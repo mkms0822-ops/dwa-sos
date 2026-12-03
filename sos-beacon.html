@@ -128,6 +128,47 @@
   html.scale-sm #sosEqOverlay{ zoom: calc(1 / 0.75); }
   html.scale-lg #sosEqOverlay{ zoom: calc(1 / 1.25); }
 </style>
+<style>
+  /* ===== ホーム画面（機能を選ぶ）とページ切り替え ===== */
+  .sos-page{ display:none; } .sos-page.on{ display:block; }
+  body:not(.on-home) .sos-foot{ display:none; }
+  .sos-home-sub{ font-size:14px; color:#90a4ae; margin:-6px 0 14px; }
+  .sos-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .sos-tile{ position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:5px;
+    min-height:112px; padding:14px 12px; border-radius:16px; border:none; color:#fff; text-align:left; cursor:pointer;
+    font-family:inherit; box-shadow:0 3px 10px rgba(0,0,0,.35); -webkit-tap-highlight-color:transparent; }
+  .sos-tile:active{ transform:scale(.97); }
+  .sos-tile .ti{ font-size:30px; line-height:1; }
+  .sos-tile b{ display:block; font-size:17px; line-height:1.3; }
+  .sos-tile small{ display:block; font-size:12px; opacity:.92; line-height:1.45; margin-top:2px; }
+  .sos-tile.wide{ grid-column:1 / -1; flex-direction:row; align-items:center; gap:14px; min-height:96px; }
+  .sos-tile.wide .ti{ font-size:44px; }
+  .sos-tile.wide b{ font-size:21px; }
+  .t-red{ background:linear-gradient(135deg,#e53935,#b71c1c); min-height:120px !important; }
+  .t-blue{ background:linear-gradient(135deg,#1e88e5,#0d47a1); }
+  .t-purple{ background:linear-gradient(135deg,#8e24aa,#4a148c); }
+  .t-green{ background:linear-gradient(135deg,#43a047,#1b5e20); }
+  .t-indigo{ background:linear-gradient(135deg,#3949ab,#1a237e); }
+  .t-teal{ background:linear-gradient(135deg,#00897b,#004d40); }
+  .t-gray{ background:linear-gradient(135deg,#546e7a,#263238); }
+  .t-install{ background:transparent; border:2px dashed #ff8a80; color:#ffcdd2; box-shadow:none; min-height:76px; }
+  .t-install .ti{ font-size:32px !important; } .t-install b{ font-size:17px !important; }
+  .sos-light .t-install{ color:#b71c1c; border-color:#e57373; }
+  .sos-tile-badge{ display:none; position:absolute; top:8px; right:8px; font-size:11px; font-weight:900; background:#fff;
+    color:#1b5e20; border-radius:10px; padding:2px 8px; animation:sosBadge 1.6s ease-in-out infinite; }
+  .sos-tile-badge.show{ display:block; }
+  @keyframes sosBadge{ 50%{ opacity:.55; } }
+  .sos-home-vol{ font-size:12.5px; color:#90a4ae; line-height:1.65; margin:14px 2px 4px; }
+  .sos-light .sos-home-vol, .sos-light .sos-home-sub{ color:#546e7a; }
+  .sos-pagebar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; margin:-6px -2px 12px;
+    padding:10px 2px; background:#0a0c10; }
+  .sos-light .sos-pagebar{ background:#f5f7fa; }
+  .sos-kiosk .sos-pagebar{ top:52px; }
+  .sos-back{ flex:0 0 auto; padding:10px 14px; border-radius:10px; border:1px solid #546e7a; background:#1f262e; color:#eceff1;
+    font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .sos-light .sos-back{ background:#fff; color:#263238; border-color:#b0bec5; }
+  .sos-pagetitle{ font-size:19px; font-weight:900; }
+</style>
 <!-- アプリとしてインストール（SOSビーコン単体） -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -211,7 +252,26 @@
 </head>
 <body class="sos-root">
 <div class="sos-wrap">
-  <div class="sos-title">// 緊急SOSビーコン</div>
+  <!-- ===== ホーム画面：機能を選ぶ ===== -->
+  <div class="sos-page on" id="pg-home">
+    <div class="sos-title">// 緊急SOSビーコン</div>
+    <div class="sos-home-sub">使う機能を選んでください</div>
+    <div class="sos-tiles">
+      <button class="sos-tile wide t-red" type="button" onclick="sosGo('beacon')"><span class="ti">🆘</span><span><b>SOSビーコン</b><small>音・光・サイレンで居場所を知らせる（電波不要）</small></span></button>
+      <button class="sos-tile t-blue" type="button" onclick="sosGo('call')"><span class="ti">📞</span><b>119・110に通報</b><small>ワンタップで電話</small></button>
+      <button class="sos-tile t-purple" type="button" onclick="sosGo('quake')"><span class="sos-tile-badge" data-badge="quake">● 監視中</span><span class="ti">🌐</span><b>地震検知</b><small>揺れたら行動を音声で案内</small></button>
+      <button class="sos-tile t-green" type="button" onclick="sosGo('fall')"><span class="sos-tile-badge" data-badge="fall">● 監視中</span><span class="ti">🛡</span><b>転倒検知</b><small>倒れたら自動でサイレン</small></button>
+      <button class="sos-tile t-indigo" type="button" onclick="sosGo('sec')"><span class="sos-tile-badge" data-badge="sec">● 監視中</span><span class="ti">🔐</span><b>防犯モード</b><small>侵入・ガラス破壊を検知</small></button>
+      <button class="sos-tile t-teal" type="button" onclick="sosGo('watch')"><span class="ti">⌚</span><b>24時間見守り</b><small>スマートウォッチの転倒検出</small></button>
+      <button class="sos-tile t-gray" type="button" onclick="sosGo('settings')"><span class="ti">⚙️</span><b>設定</b><small>音量・文字サイズ・キオスク</small></button>
+      <button class="sos-tile wide t-install" type="button" id="sosInstallTile" onclick="sosGo('settings'); sosInstall();"><span class="ti">📲</span><span><b>アプリとしてインストール</b><small>ホーム画面に赤い「SOS」アイコンを追加（電波が無くても起動）</small></span></button>
+    </div>
+    <div class="sos-home-vol">🔊 アラーム音量は最初から最大です。使う前に<b>本体の音量ボタンで「メディア音量」も最大</b>にしてください。</div>
+  </div>
+
+  <!-- ===== 設定 ===== -->
+  <div class="sos-page" id="pg-settings">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">⚙️ 設定</span></div>
   <div class="sos-tools">
     <button class="sos-tool install" type="button" id="sosInstallBtn" onclick="sosInstall()" title="SOSビーコンをアプリとしてインストール">📲 インストール</button>
     <button class="sos-tool" type="button" onclick="sosCopyLink()" title="このSOSビーコンのリンクをコピー">🔗 リンクコピー</button>
@@ -226,6 +286,9 @@
   </div>
   <div class="sos-install-help" id="sosInstallHelp"></div>
 
+  <div class="sos-sec"><h3>🔊 アラーム音量</h3>
+    <label class="sos-vol">音量 <input type="range" id="sosVol" min="10" max="100" step="5" value="100"> <b id="sosVolLabel">100%</b></label>
+  </div>
   <div class="sos-warn">
     🔊 <b>アラーム音量は最初から最大（100%）</b>です。<br>
     ブラウザからはスマホ本体の音量を変更できないため、<b>開始前に本体の音量アップボタンを押し切って「メディア音量」を最大</b>にしてください。<br>
@@ -233,8 +296,12 @@
     Android：マナーモード・サイレントモードでも鳴ります（メディア音量で再生するため）。メディア音量が0の場合と、「サイレントモード（おやすみモード）」でメディアの音を許可していない場合は鳴りません。
   </div>
 
+  </div>
+
+  <div class="sos-page" id="pg-beacon">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🆘 SOSビーコン</span></div>
   <div class="sos-sec">
-    <h3>① 音・光ビーコン（通信不要）</h3>
+    <h3>音・光ビーコン（通信不要）</h3>
     <div class="sos-note">
       画面をSOSモールス信号（・・・－－－・・・）で点滅させ、高音アラームを鳴らします。
       瓦礫の下や暗所で居場所を知らせる用途です。<b>電波が無くても動きます。</b><br>
@@ -242,7 +309,6 @@
       ※光の点滅が体質に合わない方は「光」をオフにしてください。<br>
       <b>サイレン</b>は2種類の高音を交互に鳴らし続ける連続警報音です（光なし）。救急車と同じ原理で人の耳に気づかれやすい方式です。
     </div>
-    <label class="sos-vol">音量 <input type="range" id="sosVol" min="10" max="100" step="5" value="100"> <b id="sosVolLabel">100%</b></label>
     <label class="sos-toggle"><input type="checkbox" id="sosOptSound" checked> 音（高音アラーム）</label>
     <label class="sos-toggle"><input type="checkbox" id="sosOptLight" checked> 光（画面点滅）</label>
     <button class="sos-btn red" type="button" onclick="sosBeaconStart()">▶ ビーコン開始</button>
@@ -251,8 +317,12 @@
     <div class="sos-status" id="sosSoundTestStatus"></div>
   </div>
 
+  </div>
+
+  <div class="sos-page" id="pg-fall">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🛡 転倒検知</span></div>
   <div class="sos-sec" id="sosFallSec">
-    <h3>② 転倒検知（自動アラーム）</h3>
+    <h3>転倒検知（自動アラーム）</h3>
     <div class="sos-note">
       スマホを身につけた状態で、<b>転倒のような激しい衝撃</b>を検知すると、カウントダウンのあと自動でサイレンと画面点滅を開始します。
       誤検知のときはカウントダウン中に「大丈夫」を押せば止まります。<br>
@@ -294,8 +364,12 @@
     <div class="sos-fd-meter-lbl" id="sosFallMeterLbl">センサー：停止中</div>
     <div class="sos-status" id="sosFallStatus"></div>
   </div>
+  </div>
+
+  <div class="sos-page" id="pg-quake">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🌐 地震検知</span></div>
   <div class="sos-sec" id="sosEqSec">
-    <h3>③ 地震検知モード（揺れたら音声で行動を案内）</h3>
+    <h3>地震検知モード（揺れたら音声で行動を案内）</h3>
     <div class="sos-note">
       スマホを<b>タンスや棚の上など、普段は動かない場所</b>に置いて開始します。強い揺れが続くと、
       「<b>地震です。地震です。頭を守ってください。安全を確保してください。</b>」と知らせ、
@@ -321,8 +395,12 @@
     <div class="sos-fd-meter-lbl" id="sosEqMeterLbl">揺れ：停止中</div>
     <div class="sos-status" id="sosEqStatus"></div>
   </div>
+  </div>
+
+  <div class="sos-page" id="pg-sec">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🔐 防犯モード</span></div>
   <div class="sos-sec" id="sosSecSec">
-    <h3>④ 防犯モード（侵入・ガラス破壊の検知）</h3>
+    <h3>防犯モード（侵入・ガラス破壊の検知）</h3>
     <div class="sos-note">
       スマホを<b>窓・ドアの近くの、普段は動かない場所</b>に置いて開始します。ガラスを割る・窓やドアをこじ開ける・スマホを持ち去る、などを検知すると、<b>警告音声とサイレン</b>で威嚇します。<br>
       ・<b>音と振動</b>：ガラスが割れる音（高い音を含む大きな音）と振動を同時に検知したときだけ反応（誤検知が最も少ない）<br>
@@ -381,8 +459,12 @@
     </div>
     <div class="sos-status" id="sosSecStatus"></div>
   </div>
+  </div>
+
+  <div class="sos-page" id="pg-call">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📞 119・110に通報</span></div>
   <div class="sos-sec">
-    <h3>⑤ 電話で通報（推奨）</h3>
+    <h3>電話で通報（推奨）</h3>
     <div class="sos-note">通報できる状況の方は、こちらから直接通報してください。災害用伝言ダイヤルは171です。</div>
     <div class="sos-row">
       <a class="sos-btn red" href="tel:119">📞 119へ電話<br><span style="font-size:11px;font-weight:400">火事・救急・救助</span></a>
@@ -390,10 +472,14 @@
     </div>
   </div>
 
+  </div>
+
+  <div class="sos-page" id="pg-watch">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">⌚ 24時間見守り</span></div>
   <div class="sos-sec" id="sosWatchSec">
-    <h3>⑥ 24時間の転倒検知はスマートウォッチで</h3>
+    <h3>24時間の転倒検知はスマートウォッチで</h3>
     <div class="sos-note">
-      上の②は、この画面を開いている間だけ動きます（Webページの仕組み上、閉じている間は検知できません）。
+      「転倒検知」は、この画面を開いている間だけ動きます（Webページの仕組み上、閉じている間は検知できません）。
       <b>常に見守りたい場合は、スマートウォッチの転倒検出機能</b>がおすすめです。
     </div>
     <div class="sos-note" style="margin-bottom:0">
@@ -404,7 +490,9 @@
     </div>
   </div>
 
-  <div class="sos-note" style="text-align:center">
+  </div>
+
+  <div class="sos-note sos-foot" style="text-align:center">
     通報は119（消防）・110（警察）へ。<br>この機能は公的な救助要請システムとは連動していません。<br>
     「📲 インストール」でホーム画面に入れておくと、電波が無くても起動できます。
   </div>
@@ -1944,6 +2032,46 @@
     if (document.visibilityState === 'visible' && (armed || showing)) { requestWake(); try { if (ctx && ctx.state !== 'running') ctx.resume(); } catch (e) {} }
   });
   sosEqSetSens(load('dwa_sos_eq_sens') || '5-');
+})();
+</script>
+<script>
+/* ===== ホーム画面とページ切り替え（#/beacon などで管理し、スマホの戻るボタンでホームへ戻れる） ===== */
+(function () {
+  var PAGES = ['home', 'beacon', 'call', 'quake', 'fall', 'sec', 'watch', 'settings'];
+  function fromHash() { var m = /^#\/(\w+)/.exec(location.hash || ''); return m && PAGES.indexOf(m[1]) >= 0 ? m[1] : 'home'; }
+  function show(p) {
+    for (var i = 0; i < PAGES.length; i++) { var e = document.getElementById('pg-' + PAGES[i]); if (e) e.classList.toggle('on', PAGES[i] === p); }
+    document.body.classList.toggle('on-home', p === 'home');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  window.sosGo = function (p) {
+    p = PAGES.indexOf(p) >= 0 ? p : 'home';
+    if (p === 'home') {
+      if (history.state && history.state.sosPage) { history.back(); return; }
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      show('home'); return;
+    }
+    if (fromHash() === p) { show(p); return; }
+    try { history.pushState({ sosPage: p }, '', '#/' + p); } catch (e) {}
+    show(p);
+  };
+  window.addEventListener('popstate', function () { show(fromHash()); });
+  // 監視中の機能にバッジ、インストール済みならインストールのタイルを隠す
+  function badges() {
+    var on = {
+      fall: !!(document.getElementById('sosFallArmBtn') || {}).classList && document.getElementById('sosFallArmBtn').classList.contains('armed'),
+      quake: !!document.getElementById('sosEqArmBtn') && document.getElementById('sosEqArmBtn').classList.contains('armed'),
+      sec: typeof window.sosSecState === 'function' && window.sosSecState() !== 'off'
+    };
+    var bs = document.querySelectorAll('[data-badge]');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('show', !!on[bs[i].getAttribute('data-badge')]);
+    var ib = document.getElementById('sosInstallBtn'), it = document.getElementById('sosInstallTile');
+    if (ib && it) it.style.display = (ib.style.display === 'none') ? 'none' : '';
+  }
+  setInterval(badges, 1000);
+  var start = fromHash();
+  try { if (new URLSearchParams(location.search).get('install') === '1') start = 'settings'; } catch (e) {}
+  show(start); badges();
 })();
 </script>
 </body>
