@@ -169,6 +169,77 @@
   .sos-light .sos-back{ background:#fff; color:#263238; border-color:#b0bec5; }
   .sos-pagetitle{ font-size:19px; font-weight:900; }
 </style>
+<style>
+  /* ===== 夜道モード・痴漢撃退・撮影 ===== */
+  .t-night{ background:linear-gradient(135deg,#283593,#0d1336); }
+  .t-pink{ background:linear-gradient(135deg,#ec407a,#880e4f); }
+  .sos-btn.pink{ background:#c2185b; }
+  .sos-btn.sos-big{ padding:22px 14px; font-size:21px; border-radius:14px; }
+  #sosPaOverlay{ display:none; position:fixed; inset:0; z-index:100003; background:#7f0000; color:#fff;
+    flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px 18px calc(24px + env(safe-area-inset-bottom)); }
+  #sosPaOverlay.show{ display:flex; }
+  #sosPaOverlay.blink{ animation:sosPaBlink .5s steps(2) infinite; }
+  @keyframes sosPaBlink{ 0%{ background:#ff1744; } 100%{ background:#1a0000; } }
+  #sosPaOverlay .pa-mode{ font-size:16px; font-weight:800; opacity:.9; margin-bottom:10px; }
+  #sosPaOverlay .pa-line{ font-size:clamp(30px, 9vw, 46px); font-weight:900; line-height:1.35; min-height:3.2em;
+    text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  #sosPaOverlay .pa-btns{ width:min(440px,100%); display:flex; flex-direction:column; gap:10px; margin-top:26px; }
+  #sosPaOverlay .pa-btns button, #sosPaOverlay .pa-btns a{ display:block; padding:18px; border-radius:14px; font-size:19px; font-weight:900;
+    cursor:pointer; font-family:inherit; text-decoration:none; text-align:center; }
+  .pa-cam{ background:#fff; color:#b71c1c; border:none; }
+  .pa-call{ background:#1565c0; color:#fff; border:none; }
+  .pa-stop{ background:transparent; color:#fff; border:3px solid #fff; }
+  #sosCamOverlay{ display:none; position:fixed; inset:0; z-index:100004; background:#000; color:#fff; flex-direction:column; }
+  #sosCamOverlay.show{ display:flex; }
+  #sosCamVideo{ flex:1 1 auto; width:100%; min-height:0; object-fit:cover; background:#000; }
+  .cam-top{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; z-index:2; }
+  .cam-top button{ padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,.6); background:rgba(0,0,0,.5); color:#fff; font-size:15px; font-weight:800; font-family:inherit; cursor:pointer; }
+  .cam-rec{ display:none; padding:6px 12px; border-radius:10px; background:#d50000; font-weight:900; font-size:15px; }
+  .cam-rec.on{ display:block; animation:sosBadge 1s ease-in-out infinite; }
+  .cam-bar{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-around; padding:14px 10px calc(14px + env(safe-area-inset-bottom)); background:#111; }
+  .cam-shutter{ width:76px; height:76px; border-radius:50%; border:5px solid #fff; background:#e0e0e0; cursor:pointer; }
+  .cam-shutter:active{ background:#9e9e9e; }
+  .cam-vid{ width:62px; height:62px; border-radius:50%; border:4px solid #fff; background:#d50000; color:#fff; font-size:12px; font-weight:900; cursor:pointer; font-family:inherit; }
+  .cam-vid.on{ border-radius:14px; background:#7f0000; }
+  .cam-thumb{ width:62px; height:62px; border-radius:10px; border:2px solid #fff; background:#333 center/cover no-repeat; color:#fff; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .cam-msg{ position:absolute; left:10px; right:10px; top:40%; text-align:center; font-size:15px; line-height:1.7; z-index:2; }
+  .cam-flashfx{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .25s; z-index:3; }
+  #sosCamList{ display:none; position:absolute; inset:0; z-index:4; background:rgba(0,0,0,.94); overflow-y:auto; padding:calc(14px + env(safe-area-inset-top)) 14px 24px; }
+  #sosCamList.show{ display:block; }
+  .cam-item{ display:flex; gap:10px; align-items:center; background:#1c1c1c; border-radius:12px; padding:8px; margin-bottom:8px; }
+  .cam-item img, .cam-item video{ width:96px; height:72px; object-fit:cover; border-radius:8px; background:#000; }
+  .cam-item .ci-btns{ flex:1; display:flex; flex-direction:column; gap:6px; }
+  .cam-item .ci-btns a, .cam-item .ci-btns button{ padding:9px; border-radius:8px; border:none; font-size:14px; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; font-family:inherit; }
+  .ci-save{ background:#ffca28; color:#1a1a1a; } .ci-share{ background:#4fc3f7; color:#0d2533; }
+</style>
+<style>
+  /* ===== 現在地表示 ===== */
+  .t-loc{ background:linear-gradient(135deg,#00acc1,#006064); min-height:84px !important; }
+  .sos-btn.loc{ background:#00838f; }
+  .pa-loc{ background:#ffeb3b; color:#1a1a1a; border:none; }
+  #sosLocOverlay{ display:none; position:fixed; inset:0; z-index:100005; background:#00363a; color:#fff; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
+  #sosLocOverlay.show{ display:block; }
+  .loc-box{ max-width:560px; margin:0 auto; }
+  .loc-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+  .loc-head b{ font-size:22px; }
+  .loc-head button{ padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,.6); background:transparent; color:#fff; font-size:15px; font-weight:800; font-family:inherit; cursor:pointer; }
+  .loc-card{ background:rgba(255,255,255,.1); border:2px solid #4dd0e1; border-radius:16px; padding:16px; }
+  .loc-label{ font-size:13px; opacity:.85; margin-bottom:2px; }
+  .loc-addr{ font-size:clamp(24px, 7vw, 32px); font-weight:900; line-height:1.45; margin-bottom:12px; word-break:break-all; }
+  .loc-coord{ font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.6; margin-bottom:8px; }
+  .loc-meta{ font-size:13px; opacity:.9; line-height:1.6; }
+  .loc-acc-good{ color:#a5d6a7; } .loc-acc-mid{ color:#ffe082; } .loc-acc-bad{ color:#ff8a80; }
+  .loc-say{ margin-top:12px; background:rgba(0,0,0,.25); border-radius:12px; padding:12px; font-size:15px; line-height:1.75; }
+  .loc-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+  .loc-btns button, .loc-btns a{ padding:15px 8px; border-radius:12px; border:none; font-size:16px; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; font-family:inherit; }
+  .loc-b-copy{ background:#ffca28; color:#1a1a1a; } .loc-b-share{ background:#4fc3f7; color:#0d2533; }
+  .loc-b-map{ background:#e0f7fa; color:#006064; } .loc-b-110{ background:#1565c0; color:#fff; }
+  .loc-b-refresh{ grid-column:1 / -1; background:transparent; color:#fff; border:1px solid rgba(255,255,255,.6) !important; }
+  .loc-msg{ font-size:13px; color:#a5d6a7; min-height:1.3em; margin-top:8px; }
+  html.scale-sm #sosLocOverlay{ zoom: calc(1 / 0.75); }
+  html.scale-lg #sosLocOverlay{ zoom: calc(1 / 1.25); }
+</style>
 <!-- アプリとしてインストール（SOSビーコン単体） -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -258,6 +329,9 @@
     <div class="sos-home-sub">使う機能を選んでください</div>
     <div class="sos-tiles">
       <button class="sos-tile wide t-red" type="button" onclick="sosGo('beacon')"><span class="ti">🆘</span><span><b>SOSビーコン</b><small>音・光・サイレンで居場所を知らせる（電波不要）</small></span></button>
+      <button class="sos-tile t-night" type="button" onclick="sosGo('night')"><span class="ti">🌙</span><b>夜道モード</b><small>「誰か助けて」＋サイレン・撮影</small></button>
+      <button class="sos-tile t-pink" type="button" onclick="sosGo('chikan')"><span class="ti">🚫</span><b>痴漢撃退</b><small>「痴漢です」＋サイレン・撮影</small></button>
+      <button class="sos-tile wide t-loc" type="button" onclick="sosLocShow()"><span class="ti">📍</span><span><b>現在地を表示</b><small>ワンタップで住所・緯度経度を大きく表示（110番で伝える用）</small></span></button>
       <button class="sos-tile t-blue" type="button" onclick="sosGo('call')"><span class="ti">📞</span><b>119・110に通報</b><small>ワンタップで電話</small></button>
       <button class="sos-tile t-purple" type="button" onclick="sosGo('quake')"><span class="sos-tile-badge" data-badge="quake">● 監視中</span><span class="ti">🌐</span><b>地震検知</b><small>揺れたら行動を音声で案内</small></button>
       <button class="sos-tile t-green" type="button" onclick="sosGo('fall')"><span class="sos-tile-badge" data-badge="fall">● 監視中</span><span class="ti">🛡</span><b>転倒検知</b><small>倒れたら自動でサイレン</small></button>
@@ -296,6 +370,49 @@
     Android：マナーモード・サイレントモードでも鳴ります（メディア音量で再生するため）。メディア音量が0の場合と、「サイレントモード（おやすみモード）」でメディアの音を許可していない場合は鳴りません。
   </div>
 
+  </div>
+
+  <div class="sos-page" id="pg-night">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🌙 夜道モード</span></div>
+    <div class="sos-sec">
+      <h3>夜道モード（大きな声とサイレンで助けを呼ぶ）</h3>
+      <div class="sos-note">
+        ボタンを押すと、次の音声とサイレンを<b>止めるまで繰り返し</b>ます。<br>
+        「<b>誰か助けてください</b>」→ サイレン →「<b>誰か助けてください。110番通報してください。</b>」→ サイレン …<br>
+        ※すぐ押せるよう、夜道ではこの画面を開いておくと安心です（🔒キオスクモードも便利です）。<br>
+        ※音声の大きさは端末の読み上げ機能に従うため、サイレンより小さく聞こえることがあります。
+      </div>
+      <label class="sos-toggle"><input type="checkbox" id="sosPaSiren-night" checked> サイレンも鳴らす</label>
+      <label class="sos-toggle"><input type="checkbox" id="sosPaFlash-night" checked> 画面を点滅させる</label>
+      <button class="sos-btn sos-big red" type="button" onclick="sosPaStart('night')">📢 助けを呼ぶ（開始）</button>
+      <button class="sos-btn loc" type="button" onclick="sosLocShow()">📍 現在地を表示（110番で伝える）</button>
+      <div class="sos-row">
+        <button class="sos-btn gray" type="button" onclick="sosCamOpen()">📷 写真・動画を撮る</button>
+        <a class="sos-btn blue" href="tel:110" style="text-align:center;text-decoration:none">📞 110番</a>
+      </div>
+      <div class="sos-note">撮影した写真・動画は端末の中だけに置かれ、自動で送信されることはありません。撮影より<b>身の安全を最優先</b>にしてください。</div>
+    </div>
+  </div>
+
+  <div class="sos-page" id="pg-chikan">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🚫 痴漢撃退</span></div>
+    <div class="sos-sec">
+      <h3>痴漢撃退モード（周りに知らせる）</h3>
+      <div class="sos-note">
+        ボタンを押すと「<b>痴漢です。助けてください。</b>」を<b>止めるまで繰り返し</b>、周りの人に知らせます。<br>
+        ※電車内などで声が出せないときに使えます。サイレンをオフにすると音声だけになります。<br>
+        ※音声の大きさは端末の読み上げ機能に従います。
+      </div>
+      <label class="sos-toggle"><input type="checkbox" id="sosPaSiren-chikan" checked> サイレンも鳴らす</label>
+      <label class="sos-toggle"><input type="checkbox" id="sosPaFlash-chikan" checked> 画面を点滅させる</label>
+      <button class="sos-btn sos-big pink" type="button" onclick="sosPaStart('chikan')">📢 痴漢です（開始）</button>
+      <button class="sos-btn loc" type="button" onclick="sosLocShow()">📍 現在地を表示（110番で伝える）</button>
+      <div class="sos-row">
+        <button class="sos-btn gray" type="button" onclick="sosCamOpen()">📷 写真・動画を撮る</button>
+        <a class="sos-btn blue" href="tel:110" style="text-align:center;text-decoration:none">📞 110番</a>
+      </div>
+      <div class="sos-note">撮影は証拠として役立つことがありますが、<b>無理に近づいたりせず、身の安全を最優先</b>にしてください。撮影した写真・動画は端末の中だけに置かれます。</div>
+    </div>
   </div>
 
   <div class="sos-page" id="pg-beacon">
@@ -465,6 +582,7 @@
     <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📞 119・110に通報</span></div>
   <div class="sos-sec">
     <h3>電話で通報（推奨）</h3>
+    <button class="sos-btn loc" type="button" onclick="sosLocShow()">📍 現在地を表示（場所を伝えるときに）</button>
     <div class="sos-note">通報できる状況の方は、こちらから直接通報してください。災害用伝言ダイヤルは171です。</div>
     <div class="sos-row">
       <a class="sos-btn red" href="tel:119">📞 119へ電話<br><span style="font-size:11px;font-weight:400">火事・救急・救助</span></a>
@@ -2037,7 +2155,7 @@
 <script>
 /* ===== ホーム画面とページ切り替え（#/beacon などで管理し、スマホの戻るボタンでホームへ戻れる） ===== */
 (function () {
-  var PAGES = ['home', 'beacon', 'call', 'quake', 'fall', 'sec', 'watch', 'settings'];
+  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'quake', 'fall', 'sec', 'watch', 'settings'];
   function fromHash() { var m = /^#\/(\w+)/.exec(location.hash || ''); return m && PAGES.indexOf(m[1]) >= 0 ? m[1] : 'home'; }
   function show(p) {
     for (var i = 0; i < PAGES.length; i++) { var e = document.getElementById('pg-' + PAGES[i]); if (e) e.classList.toggle('on', PAGES[i] === p); }
@@ -2072,6 +2190,374 @@
   var start = fromHash();
   try { if (new URLSearchParams(location.search).get('install') === '1') start = 'settings'; } catch (e) {}
   show(start); badges();
+})();
+</script>
+
+<div id="sosPaOverlay" role="alertdialog" aria-live="assertive">
+  <div class="pa-mode" id="sosPaMode">夜道モード</div>
+  <div class="pa-line" id="sosPaLine">誰か助けてください</div>
+  <div class="pa-btns">
+    <button type="button" class="pa-loc" onclick="sosLocShow()">📍 現在地を表示</button>
+    <button type="button" class="pa-cam" onclick="sosCamOpen()">📷 写真・動画を撮る</button>
+    <a class="pa-call" href="tel:110">📞 110番に電話</a>
+    <button type="button" class="pa-stop" onclick="sosPaStop()">■ 停止</button>
+  </div>
+</div>
+<div id="sosCamOverlay" role="dialog" aria-label="カメラ">
+  <video id="sosCamVideo" playsinline muted autoplay></video>
+  <div class="cam-flashfx" id="sosCamFx"></div>
+  <div class="cam-msg" id="sosCamMsg"></div>
+  <div class="cam-top">
+    <button type="button" onclick="sosCamClose()">✕ 閉じる</button>
+    <span class="cam-rec" id="sosCamRec">● 録画 0:00</span>
+    <button type="button" onclick="sosCamFlip()">🔄 切替</button>
+  </div>
+  <div class="cam-bar">
+    <button type="button" class="cam-thumb" id="sosCamThumb" onclick="sosCamList()">0件</button>
+    <button type="button" class="cam-shutter" aria-label="写真を撮る" onclick="sosCamShot()"></button>
+    <button type="button" class="cam-vid" id="sosCamVid" onclick="sosCamRecToggle()">動画</button>
+  </div>
+  <div id="sosCamList"></div>
+  <input type="file" id="sosCamFile" accept="image/*,video/*" capture="environment" style="display:none">
+</div>
+<script>
+/* ============================================================
+   夜道モード／痴漢撃退モード
+   ・音声（端末の読み上げ）とサイレンを交互に、停止するまで繰り返す
+   ・警報中の画面から撮影・110番ができる（警報は鳴らしたまま）
+   ============================================================ */
+(function () {
+  var MODES = {
+    night:  { name: '🌙 夜道モード', lines: ['誰か助けてください', '誰か助けてください。110番通報してください。'] },
+    chikan: { name: '🚫 痴漢撃退', lines: ['痴漢です。助けてください。'] }
+  };
+  var SIREN_MS = 3000;
+  var on = false, mode = 'night', idx = 0, ctx = null, osc = null, gain = null, sirenTimer = null, seqTimer = null, speakGuard = null, wake = null, sirenOn = false, hi = true;
+  var tts = window.speechSynthesis || null;
+  var $ = function (id) { return document.getElementById(id); };
+  function vol() { var e = $('sosVol'); return e ? Math.max(0.1, Math.min(1, Number(e.value) / 100)) : 1; }
+  function opt(k) { var e = $('sosPa' + k + '-' + mode); return !e || e.checked; }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ensureCtx() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state !== 'running') ctx.resume();
+      var b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
+    } catch (e) {}
+  }
+  function jaVoice() {
+    if (!tts) return null;
+    var ja = (tts.getVoices() || []).filter(function (v) { return /^ja/i.test(v.lang); });
+    var pref = ja.filter(function (v) { return /Google|Kyoko|O-?ren|Otoya|Hattori|Nanami|Haruka|Ayumi/i.test(v.name); });
+    return pref[0] || ja[0] || null;
+  }
+  function speak(text, done) {
+    var fin = false;
+    function end() { if (fin) return; fin = true; clearTimeout(speakGuard); done(); }
+    if (!tts) { speakGuard = setTimeout(end, 1500); return; }
+    try {
+      tts.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP'; u.rate = 1.0; u.pitch = 1.1; u.volume = 1.0;
+      var v = jaVoice(); if (v) u.voice = v;
+      u.onend = end; u.onerror = end; tts.speak(u);
+      speakGuard = setTimeout(end, text.length * 230 + 2500);
+    } catch (e) { end(); }
+  }
+  function siren(onOff) {
+    sirenOn = onOff;
+    try { if (gain) gain.gain.value = onOff ? vol() : 0.0001; } catch (e) {}
+  }
+  function loop() {
+    if (!on) return;
+    var line = MODES[mode].lines[idx % MODES[mode].lines.length]; idx++;
+    $('sosPaLine').textContent = line;
+    siren(false);
+    speak(line, function () {
+      if (!on) return;
+      if (opt('Siren')) { siren(true); $('sosPaLine').textContent = '🚨'; seqTimer = setTimeout(loop, SIREN_MS); }
+      else seqTimer = setTimeout(loop, 1000);
+    });
+  }
+  window.sosPaStart = function (m) {
+    if (on) window.sosPaStop();
+    mode = MODES[m] ? m : 'night'; idx = 0; on = true;
+    try { if (window.sosBeaconStop) window.sosBeaconStop(); } catch (e) {}
+    try { if (window.sosSirenStop) window.sosSirenStop(); } catch (e) {}
+    ensureCtx();
+    try { if (tts) { var u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; tts.speak(u0); } } catch (e) {}
+    try {
+      osc = ctx.createOscillator(); gain = ctx.createGain();
+      osc.type = 'square'; osc.frequency.value = 2800; gain.gain.value = 0.0001;
+      osc.connect(gain).connect(ctx.destination); osc.start();
+      sirenTimer = setInterval(function () {
+        hi = !hi;
+        try { osc.frequency.setValueAtTime(hi ? 2800 : 2200, ctx.currentTime); } catch (e) {}
+        try { gain.gain.value = sirenOn ? vol() : 0.0001; } catch (e) {}
+      }, 350);
+    } catch (e) { osc = null; }
+    $('sosPaMode').textContent = MODES[mode].name;
+    $('sosPaOverlay').classList.add('show');
+    $('sosPaOverlay').classList.toggle('blink', opt('Flash'));
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
+    loop();
+    try { if (window.dwaTrack) window.dwaTrack('button', 'SOS' + MODES[mode].name + '開始'); } catch (e) {}
+  };
+  window.sosPaStop = function () {
+    on = false;
+    clearTimeout(seqTimer); clearTimeout(speakGuard); clearInterval(sirenTimer); sirenTimer = null;
+    try { if (tts) tts.cancel(); } catch (e) {}
+    if (osc) { try { osc.stop(); } catch (e) {} osc = null; gain = null; }
+    $('sosPaOverlay').classList.remove('show', 'blink');
+    if (wake) { try { wake.release(); } catch (e) {} wake = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+  };
+  window.sosPaIsOn = function () { return on; };
+  // 共通の「■ 停止」でも止まるように
+  function wrapStop() {
+    var orig = window.sosAlarmStopAll;
+    if (typeof orig !== 'function' || orig._pa) return;
+    var w = function () { window.sosPaStop(); return orig.apply(this, arguments); };
+    w._pa = true; window.sosAlarmStopAll = w;
+  }
+  wrapStop(); window.addEventListener('load', wrapStop);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && on) { try { if (ctx && ctx.state !== 'running') ctx.resume(); } catch (e) {} }
+  });
+  // サイレン・点滅の設定を保存
+  ['night', 'chikan'].forEach(function (m) {
+    ['Siren', 'Flash'].forEach(function (k) {
+      var e = $('sosPa' + k + '-' + m); if (!e) return;
+      var v = load('dwa_sos_pa_' + m + '_' + k); if (v !== null) e.checked = (v === '1');
+      e.addEventListener('change', function () { save('dwa_sos_pa_' + m + '_' + k, e.checked ? '1' : '0'); });
+    });
+  });
+})();
+
+/* ============================================================
+   撮影（写真・動画）
+   ・画面内カメラで撮影するため、警報を鳴らしたまま撮れる
+   ・動画は音声なし（警報音の出力先が変わるのを防ぐため）
+   ・撮影したものは端末内だけに置き、「保存」「共有」で残す
+   ============================================================ */
+(function () {
+  var stream = null, facing = 'environment', rec = null, chunks = [], recStart = 0, recTimer = null, items = [];
+  var $ = function (id) { return document.getElementById(id); };
+  function stamp() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()); }
+  function msg(t) { $('sosCamMsg').innerHTML = t || ''; }
+  function updateThumb() {
+    var t = $('sosCamThumb'), last = items[items.length - 1];
+    t.textContent = items.length ? items.length + '件' : '0件';
+    t.style.backgroundImage = (last && last.type === 'photo') ? 'url(' + last.url + ')' : '';
+  }
+  function startStream() {
+    stopStream();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fallback(); return; }
+    msg('📷 カメラを起動しています…');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+      .then(function (s) { stream = s; var v = $('sosCamVideo'); v.srcObject = s; v.play().catch(function () {}); msg(''); })
+      .catch(function (e) {
+        msg('⚠️ カメラを使えませんでした（' + (e && e.name === 'NotAllowedError' ? 'カメラの使用が許可されていません。ブラウザの設定でこのサイトのカメラを「許可」にしてください' : (e && (e.name || e.message)) || 'エラー') + '）。<br><br>'
+          + '<button type="button" style="padding:12px 16px;border-radius:10px;border:none;font-size:16px;font-weight:800" onclick="sosCamFallback()">端末のカメラアプリで撮る</button>');
+      });
+  }
+  function stopStream() {
+    if (stream) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} stream = null; }
+    var v = $('sosCamVideo'); if (v) v.srcObject = null;
+  }
+  function fallback() { var f = $('sosCamFile'); f.value = ''; f.click(); }
+  window.sosCamFallback = fallback;
+  $('sosCamFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    items.push({ type: /^video/.test(f.type) ? 'video' : 'photo', blob: f, url: URL.createObjectURL(f), name: 'sos-' + stamp() + (/^video/.test(f.type) ? '.mp4' : '.jpg') });
+    updateThumb(); window.sosCamList();
+  });
+  window.sosCamOpen = function () { $('sosCamOverlay').classList.add('show'); $('sosCamList').classList.remove('show'); startStream(); updateThumb(); };
+  window.sosCamClose = function () {
+    if (rec && rec.state === 'recording') { rec.onstop = function () { finishRec(); stopStream(); }; rec.stop(); }
+    else stopStream();
+    clearInterval(recTimer); $('sosCamRec').classList.remove('on'); $('sosCamVid').classList.remove('on'); $('sosCamVid').textContent = '動画';
+    $('sosCamOverlay').classList.remove('show');
+  };
+  window.sosCamFlip = function () { facing = facing === 'environment' ? 'user' : 'environment'; if (!(rec && rec.state === 'recording')) startStream(); };
+  window.sosCamShot = function () {
+    var v = $('sosCamVideo');
+    if (!stream || !v.videoWidth) { fallback(); return; }
+    var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0);
+    var fx = $('sosCamFx'); fx.style.opacity = '0.9'; setTimeout(function () { fx.style.opacity = '0'; }, 120);
+    c.toBlob(function (b) {
+      if (!b) return;
+      items.push({ type: 'photo', blob: b, url: URL.createObjectURL(b), name: 'sos-' + stamp() + '.jpg' });
+      updateThumb();
+    }, 'image/jpeg', 0.92);
+  };
+  function pickMime() {
+    var cands = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    for (var i = 0; i < cands.length; i++) { try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch (e) {} }
+    return '';
+  }
+  function finishRec() {
+    var mime = (rec && rec.mimeType) || 'video/webm';
+    var b = new Blob(chunks, { type: mime }); chunks = [];
+    if (b.size) { items.push({ type: 'video', blob: b, url: URL.createObjectURL(b), name: 'sos-' + stamp() + (/mp4/.test(mime) ? '.mp4' : '.webm') }); updateThumb(); }
+  }
+  window.sosCamRecToggle = function () {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    if (!stream || !window.MediaRecorder) { fallback(); return; }
+    var mime = pickMime();
+    try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e) { fallback(); return; }
+    chunks = [];
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function () { clearInterval(recTimer); $('sosCamRec').classList.remove('on'); $('sosCamVid').classList.remove('on'); $('sosCamVid').textContent = '動画'; finishRec(); };
+    rec.start(1000); recStart = Date.now();
+    $('sosCamRec').classList.add('on'); $('sosCamVid').classList.add('on'); $('sosCamVid').textContent = '停止';
+    recTimer = setInterval(function () { var t = Math.floor((Date.now() - recStart) / 1000); $('sosCamRec').textContent = '● 録画 ' + Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }, 500);
+  };
+  window.sosCamList = function () {
+    var L = $('sosCamList');
+    if (!items.length) { L.innerHTML = '<p style="text-align:center;margin-top:40%">まだ撮影していません。</p><button type="button" class="pa-stop" style="display:block;width:100%;padding:14px;border-radius:12px;border:2px solid #fff;background:none;color:#fff;font-size:16px;font-weight:800" onclick="document.getElementById(\'sosCamList\').classList.remove(\'show\')">◀ カメラに戻る</button>'; L.classList.add('show'); return; }
+    var h = '<div style="font-size:17px;font-weight:900;margin-bottom:6px">撮影した写真・動画（' + items.length + '件）</div>'
+      + '<div style="font-size:12.5px;opacity:.85;line-height:1.6;margin-bottom:10px">このままでは端末に残りません。<b>「保存」</b>（Androidはダウンロード、iPhoneは「ファイル」に保存）か、<b>「共有」</b>→「画像を保存」「ビデオを保存」で写真アプリに残してください。</div>';
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i];
+      h += '<div class="cam-item">' + (it.type === 'photo' ? '<img src="' + it.url + '" alt="">' : '<video src="' + it.url + '" muted playsinline controls></video>')
+        + '<div class="ci-btns"><a class="ci-save" href="' + it.url + '" download="' + it.name + '">💾 保存</a>'
+        + '<button type="button" class="ci-share" onclick="sosCamShare(' + i + ')">📤 共有</button></div></div>';
+    }
+    h += '<button type="button" style="display:block;width:100%;margin-top:8px;padding:14px;border-radius:12px;border:2px solid #fff;background:none;color:#fff;font-size:16px;font-weight:800;font-family:inherit" onclick="document.getElementById(\'sosCamList\').classList.remove(\'show\')">◀ カメラに戻る</button>';
+    L.innerHTML = h; L.classList.add('show');
+  };
+  window.sosCamShare = function (i) {
+    var it = items[i]; if (!it) return;
+    try {
+      var f = new File([it.blob], it.name, { type: it.blob.type || (it.type === 'photo' ? 'image/jpeg' : 'video/mp4') });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+    } catch (e) {}
+    alert('この端末では共有できません。「保存」をお使いください。');
+  };
+  window.sosCamCount = function () { return items.length; };
+})();
+</script>
+
+<div id="sosLocOverlay" role="dialog" aria-label="現在地">
+  <div class="loc-box">
+    <div class="loc-head"><b>📍 現在地</b><button type="button" onclick="sosLocClose()">✕ 閉じる</button></div>
+    <div class="loc-card">
+      <div class="loc-label">住所（目安）</div>
+      <div class="loc-addr" id="sosLocAddr">取得中…</div>
+      <div class="loc-label">緯度・経度</div>
+      <div class="loc-coord" id="sosLocCoord">—</div>
+      <div class="loc-meta" id="sosLocMeta"></div>
+      <div class="loc-say" id="sosLocSay">📞 110番では「<b>事件です</b>」と伝え、この画面の住所（なければ緯度・経度）を読み上げてください。</div>
+    </div>
+    <div class="loc-btns">
+      <button type="button" class="loc-b-copy" onclick="sosLocCopy()">📋 コピー</button>
+      <button type="button" class="loc-b-share" onclick="sosLocShare()">📤 共有</button>
+      <a class="loc-b-map" id="sosLocMap" href="#" target="_blank" rel="noopener">🗺 地図で開く</a>
+      <a class="loc-b-110" href="tel:110">📞 110番</a>
+      <button type="button" class="loc-b-refresh" onclick="sosLocRefresh()">🔄 位置を取り直す</button>
+    </div>
+    <div class="loc-msg" id="sosLocMsg"></div>
+  </div>
+</div>
+<script>
+/* ============================================================
+   現在地表示（ワンタップ）
+   ・GPSで緯度経度を取得し、開いている間は精度が上がるたびに更新
+   ・電波があれば住所に変換（OpenStreetMap Nominatim）。電波が無くても緯度経度は表示
+   ・コピー／共有／地図で開く／110番
+   ============================================================ */
+(function () {
+  var watchId = null, cur = null, addr = '', geoTimer = null, lastGeoKey = '';
+  var $ = function (id) { return document.getElementById(id); };
+  function z(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(t) { var d = new Date(t); return z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); }
+  function msg(t) { $('sosLocMsg').textContent = t || ''; }
+  function mapUrl() { return cur ? 'https://www.google.com/maps?q=' + cur.lat + ',' + cur.lng : '#'; }
+  function text() {
+    if (!cur) return '';
+    return '【現在地】' + (addr ? addr + '\n' : '') + '緯度 ' + cur.lat + '　経度 ' + cur.lng + '（誤差 約' + cur.acc + 'm・' + hm(cur.t) + '時点）\n' + mapUrl();
+  }
+  function render() {
+    if (!cur) return;
+    $('sosLocCoord').innerHTML = '北緯 ' + cur.lat + '<br>東経 ' + cur.lng;
+    var cls = cur.acc <= 30 ? 'loc-acc-good' : cur.acc <= 100 ? 'loc-acc-mid' : 'loc-acc-bad';
+    $('sosLocMeta').innerHTML = '誤差 <b class="' + cls + '">約' + cur.acc + 'm</b>・' + hm(cur.t) + ' 時点'
+      + (cur.acc > 100 ? '<br>※誤差が大きいです。屋外の空が見える場所だと精度が上がります。' : '');
+    $('sosLocMap').href = mapUrl();
+  }
+  function setAddr(a, note) {
+    addr = a || '';
+    $('sosLocAddr').textContent = a || note || '住所を取得できませんでした';
+    $('sosLocAddr').style.fontSize = a ? '' : '18px';
+  }
+  // 住所に変換（電波があるときのみ）。位置が約30m以上動いたら取り直す
+  function reverse() {
+    if (!cur) return;
+    var key = Number(cur.lat).toFixed(4) + ',' + Number(cur.lng).toFixed(4);
+    if (key === lastGeoKey) return;
+    lastGeoKey = key;
+    if (navigator.onLine === false) { setAddr('', '（電波が無いため住所は表示できません。緯度・経度を伝えてください）'); return; }
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ja&lat=' + cur.lat + '&lon=' + cur.lng;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.json(); }).then(function (j) {
+      clearTimeout(to);
+      var a = (j && j.address) || {};
+      var parts = [a.province || a.state, a.city || a.town || a.village || a.county, a.city_district, a.suburb || a.quarter, a.neighbourhood, a.road, a.house_number]
+        .filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
+      setAddr(parts.length ? parts.join(' ') : (j && j.display_name) || '');
+    }).catch(function () { clearTimeout(to); setAddr('', '（住所を取得できませんでした。緯度・経度を伝えてください）'); });
+  }
+  function onPos(pos) {
+    var c = pos.coords;
+    var n = { lat: c.latitude.toFixed(6), lng: c.longitude.toFixed(6), acc: Math.round(c.accuracy || 0), t: pos.timestamp || Date.now() };
+    if (cur && n.acc > cur.acc && Date.now() - cur.t < 15000) return;   // 精度が悪くなった値は少しの間無視
+    cur = n; render();
+    clearTimeout(geoTimer); geoTimer = setTimeout(reverse, 600);
+  }
+  function onErr(e) {
+    if (cur) return;
+    $('sosLocAddr').style.fontSize = '18px';
+    $('sosLocAddr').textContent = e && e.code === 1
+      ? '⚠️ 位置情報が許可されていません。ブラウザ（またはスマホ）の設定で、このサイトの「位置情報」を許可してください。'
+      : '⚠️ 位置を取得できません。屋外の空が見える場所で「位置を取り直す」を押してください。';
+  }
+  function start() {
+    stop();
+    if (!navigator.geolocation) { onErr(); return; }
+    navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    try { watchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }); } catch (e) {}
+  }
+  function stop() { if (watchId != null) { try { navigator.geolocation.clearWatch(watchId); } catch (e) {} watchId = null; } }
+  window.sosLocShow = function () {
+    $('sosLocOverlay').classList.add('show');
+    if (!cur) { $('sosLocAddr').style.fontSize = '18px'; $('sosLocAddr').textContent = '📡 現在地を取得しています…'; $('sosLocCoord').textContent = '—'; $('sosLocMeta').textContent = ''; }
+    msg(''); start();
+    try { if (window.dwaTrack) window.dwaTrack('button', 'SOS現在地表示'); } catch (e) {}
+  };
+  window.sosLocClose = function () { stop(); $('sosLocOverlay').classList.remove('show'); };
+  window.sosLocRefresh = function () { cur = null; lastGeoKey = ''; addr = ''; window.sosLocShow(); };
+  window.sosLocCopy = function () {
+    var t = text(); if (!t) { msg('まだ位置を取得できていません。'); return; }
+    var ok = function () { msg('✅ コピーしました。LINEやメールに貼り付けて送れます。'); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok).catch(function () { legacy(t) ? ok() : msg(t); });
+    else (legacy(t) ? ok() : msg(t));
+  };
+  function legacy(t) {
+    try { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.top = '-1000px'; document.body.appendChild(ta); ta.select(); var r = document.execCommand('copy'); document.body.removeChild(ta); return r; } catch (e) { return false; }
+  }
+  window.sosLocShare = function () {
+    var t = text(); if (!t) { msg('まだ位置を取得できていません。'); return; }
+    if (navigator.share) navigator.share({ text: '【SOS】助けが必要です。\n' + t }).catch(function () {});
+    else window.sosLocCopy();
+  };
+  window.sosLocState = function () { return { cur: cur, addr: addr }; };
 })();
 </script>
 </body>
