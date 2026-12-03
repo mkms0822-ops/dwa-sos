@@ -2878,5 +2878,42 @@
   optsUI();
 })();
 </script>
+<style>
+  .sos-embed-close{ float:right; margin:2px 0 0 8px; padding:9px 14px; border-radius:10px; border:1px solid #546e7a; background:#1f262e;
+    color:#eceff1; font-size:14px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .sos-light .sos-embed-close{ background:#fff; color:#263238; border-color:#b0bec5; }
+  .sos-kiosk .sos-embed-close{ display:none; }
+</style>
+<script>
+/* ===== 防災情報センター（本体）の上に重ねて開かれたとき ===== */
+(function () {
+  var parentOk = false;
+  try { parentOk = window.self !== window.top && typeof window.parent.sosClosePanel === 'function'; } catch (e) {}
+  if (!parentOk) return;
+  document.documentElement.classList.add('sos-embed');
+  // ホーム画面に「閉じる」（本体に戻る）
+  var home = document.getElementById('pg-home');
+  if (home) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sos-embed-close'; b.textContent = '✕ 閉じる';
+    b.onclick = function () { try { window.parent.sosClosePanel(); } catch (e) {} };
+    home.insertBefore(b, home.firstChild);
+  }
+  // インストールは本体の中ではできないため、単体アプリをブラウザで開く
+  window.sosInstall = function () {
+    try { if (typeof window.parent.sosGoInstallApp === 'function') { window.parent.sosGoInstallApp({}); return; } } catch (e) {}
+    window.open('https://mkms0822-ops.github.io/dwa-sos/sos-beacon.html?install=1', '_blank');
+  };
+  // インストールのタイルは設定画面へ移らず、単体アプリを開くだけにする
+  var tile = document.getElementById('sosInstallTile');
+  if (tile) { tile.removeAttribute('onclick'); tile.addEventListener('click', function () { window.sosInstall(); }); }
+  function showInstall() {
+    var ib = document.getElementById('sosInstallBtn'); if (ib) ib.style.display = '';
+    var it = document.getElementById('sosInstallTile'); if (it) it.style.display = '';
+  }
+  showInstall(); setTimeout(showInstall, 1500);
+  // 閉じている間に検知したら、SOSの画面を自動で開く
+  window.addEventListener('sos:detect', function () { try { window.parent.sosOpenPanel(); } catch (e) {} });
+})();
+</script>
 </body>
 </html>
