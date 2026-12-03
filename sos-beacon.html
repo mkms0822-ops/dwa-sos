@@ -43,7 +43,10 @@
 </style>
 <style>
   /* ===== キオスクモード ===== */
-  .sos-root.sos-kiosk .sos-tools, .sos-root.sos-kiosk .sos-close, .sos-root.sos-kiosk .sos-install-help{ display:none !important; }
+  .sos-root.sos-kiosk #sosInstallBtn, .sos-root.sos-kiosk [onclick="sosCopyLink()"], .sos-root.sos-kiosk #sosShareBtn,
+  .sos-root.sos-kiosk .sos-copy-msg, .sos-root.sos-kiosk .sos-close, .sos-root.sos-kiosk .sos-install-help,
+  .sos-root.sos-kiosk #sosInstallTile, .sos-root.sos-kiosk .sos-home-share, .sos-root.sos-kiosk .sos-app{ display:none !important; }
+  /* キオスク中もライト／ダークと文字サイズは操作できる */
   .sos-root.sos-kiosk .sos-wrap{ padding-top:56px; }
   #sosKioskExit{ display:none; position:fixed; top:calc(10px + env(safe-area-inset-top)); right:10px; z-index:99995;
     padding:10px 14px; border-radius:10px; border:2px solid #ffca28; background:rgba(20,20,20,.85); color:#ffe082;
@@ -240,6 +243,15 @@
   html.scale-sm #sosLocOverlay{ zoom: calc(1 / 0.75); }
   html.scale-lg #sosLocOverlay{ zoom: calc(1 / 1.25); }
 </style>
+<style>
+  /* ===== 共有 ===== */
+  .sos-share-menu{ display:none; flex-basis:100%; gap:6px; flex-wrap:wrap; margin-top:2px; }
+  .sos-share-menu.show{ display:flex; }
+  .sos-share-menu a, .sos-share-menu button{ flex:1 1 auto; padding:9px 10px; border-radius:8px; font-size:13px; font-weight:800; text-align:center; text-decoration:none; border:none; cursor:pointer; font-family:inherit; color:#fff; }
+  .sh-line{ background:#06c755; } .sh-x{ background:#000; border:1px solid #555 !important; } .sh-mail{ background:#546e7a; } .sh-copy{ background:#37474f; }
+  .sos-home-share{ display:block; width:100%; margin:14px 0 2px; padding:13px; border-radius:12px; border:1px solid #4fc3f7; background:transparent; color:#81d4fa; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .sos-light .sos-home-share{ color:#0277bd; border-color:#0277bd; }
+</style>
 <!-- アプリとしてインストール（SOSビーコン単体） -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -340,6 +352,7 @@
       <button class="sos-tile t-gray" type="button" onclick="sosGo('settings')"><span class="ti">⚙️</span><b>設定</b><small>音量・文字サイズ・キオスク</small></button>
       <button class="sos-tile wide t-install" type="button" id="sosInstallTile" onclick="sosGo('settings'); sosInstall();"><span class="ti">📲</span><span><b>アプリとしてインストール</b><small>ホーム画面に赤い「SOS」アイコンを追加（電波が無くても起動）</small></span></button>
     </div>
+    <button class="sos-home-share" type="button" onclick="sosShareApp()">📤 このアプリを家族・友人に共有（LINEなど）</button>
     <div class="sos-home-vol">🔊 アラーム音量は最初から最大です。使う前に<b>本体の音量ボタンで「メディア音量」も最大</b>にしてください。</div>
   </div>
 
@@ -349,6 +362,7 @@
   <div class="sos-tools">
     <button class="sos-tool install" type="button" id="sosInstallBtn" onclick="sosInstall()" title="SOSビーコンをアプリとしてインストール">📲 インストール</button>
     <button class="sos-tool" type="button" onclick="sosCopyLink()" title="このSOSビーコンのリンクをコピー">🔗 リンクコピー</button>
+    <button class="sos-tool" type="button" id="sosShareBtn" onclick="sosShareApp()" title="LINEなどで共有">📤 共有</button>
     <button class="sos-tool" type="button" id="sosThemeBtn" onclick="sosToggleTheme()" title="ライト／ダーク切替">☀️ ライト</button>
       <button class="sos-tool" type="button" id="sosKioskBtn" onclick="sosKioskToggle()" title="キオスクモード（全画面・画面ON・誤操作防止）">🔒 キオスク</button>
     <span class="sos-fs" role="group" aria-label="文字サイズ">
@@ -2558,6 +2572,31 @@
     else window.sosLocCopy();
   };
   window.sosLocState = function () { return { cur: cur, addr: addr }; };
+})();
+</script>
+<script>
+/* ===== 共有（LINEなど） ===== */
+(function () {
+  function shareUrl() { return 'https://mkms0822-ops.github.io/dwa-sos/sos-beacon.html'; }
+  var TITLE = '緊急SOSビーコン（防災情報センター）';
+  var TEXT = TITLE + '：電波が無くても使える音・光ビーコン、地震検知、夜道モードなど。いざという時のために入れておいてください。';
+  window.sosShareApp = function () {
+    var url = shareUrl();
+    try { if (window.dwaTrack) window.dwaTrack('button', 'SOS共有'); } catch (e) {}
+    if (navigator.share) { navigator.share({ title: TITLE, text: TEXT, url: url }).catch(function () {}); return; }
+    // 共有メニューが無い端末：LINE・X・メール・コピーを表示
+    var box = document.getElementById('sosShareMenu');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'sosShareMenu'; box.className = 'sos-share-menu';
+      var t = document.querySelector('.sos-tools'); if (t) t.appendChild(box);
+    }
+    var enc = encodeURIComponent;
+    box.innerHTML = '<a class="sh-line" target="_blank" rel="noopener" href="https://line.me/R/share?text=' + enc(TEXT + '\n' + url) + '">LINE</a>'
+      + '<a class="sh-x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + enc(TEXT) + '&url=' + enc(url) + '">X</a>'
+      + '<a class="sh-mail" href="mailto:?subject=' + enc(TITLE) + '&body=' + enc(TEXT + '\n' + url) + '">メール</a>'
+      + '<button type="button" class="sh-copy" onclick="sosCopyLink()">コピー</button>';
+    box.classList.toggle('show');
+  };
 })();
 </script>
 </body>
