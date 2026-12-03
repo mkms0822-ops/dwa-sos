@@ -274,6 +274,22 @@
   .rl-btns a, .rl-btns button{ flex:1; padding:8px 4px; border-radius:8px; border:none; font-size:13px; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; font-family:inherit; }
   .rl-save{ background:#ffca28; color:#1a1a1a; } .rl-share{ background:#4fc3f7; color:#0d2533; } .rl-del{ background:#455a64; color:#fff; }
 </style>
+<style>
+  /* ===== プライバシーポリシー ===== */
+  .sos-policy{ font-size:14px; line-height:1.85; }
+  .sos-policy p{ margin:6px 0 10px; }
+  .sos-policy h4{ font-size:15px; color:#80cbc4; margin:16px 0 4px; }
+  .sos-light .sos-policy h4{ color:#00796b; }
+  .sos-policy ul{ margin:4px 0 10px; padding-left:1.3em; }
+  .sos-policy li{ margin:4px 0; }
+  .sos-policy a{ color:#81d4fa; } .sos-light .sos-policy a{ color:#0277bd; }
+  .pp-table{ width:100%; border-collapse:collapse; font-size:12.5px; line-height:1.6; margin:6px 0 10px; }
+  .pp-table th, .pp-table td{ border:1px solid #30363d; padding:6px; vertical-align:top; text-align:left; }
+  .pp-table th{ background:#1f262e; } .sos-light .pp-table th{ background:#eceff1; }
+  .sos-light .pp-table th, .sos-light .pp-table td{ border-color:#cfd8dc; }
+  .pp-table td:first-child{ white-space:nowrap; font-weight:700; }
+  .pp-date{ text-align:right; opacity:.8; margin-top:16px !important; }
+</style>
 <!-- アプリとしてインストール（SOSビーコン単体） -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -425,6 +441,7 @@
     <button class="sos-btn gray" type="button" onclick="sosRecListOpen()" id="sosRecListBtn">📂 記録の一覧</button>
     <div class="sos-status" id="sosARStatus"></div>
   </div>
+  <button class="sos-btn gray" type="button" onclick="sosGo('privacy')">🔒 プライバシーポリシー</button>
   <div class="sos-warn">
     🔊 <b>アラーム音量は最初から最大（100%）</b>です。<br>
     ブラウザからはスマホ本体の音量を変更できないため、<b>開始前に本体の音量アップボタンを押し切って「メディア音量」を最大</b>にしてください。<br>
@@ -432,6 +449,59 @@
     Android：マナーモード・サイレントモードでも鳴ります（メディア音量で再生するため）。メディア音量が0の場合と、「サイレントモード（おやすみモード）」でメディアの音を許可していない場合は鳴りません。
   </div>
 
+  </div>
+
+  <div class="sos-page" id="pg-privacy">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ 戻る</button><span class="sos-pagetitle">🔒 プライバシーポリシー</span></div>
+    <div class="sos-sec sos-policy">
+      <p>DWA防災情報センター（以下「運営者」）は、「緊急SOSビーコン」（以下「本アプリ」）における利用者の情報の取り扱いを、次のとおり定めます。</p>
+
+      <h4>1. 基本方針</h4>
+      <p>本アプリは、緊急時に身を守るための機能を、<b>できる限り端末の中だけで動かす</b>ように作っています。利用者の個人情報を運営者のサーバーに集めることはありません。会員登録もありません。</p>
+
+      <h4>2. 本アプリが使う情報と使い道</h4>
+      <table class="pp-table">
+        <tr><th>情報</th><th>使う機能</th><th>扱い</th></tr>
+        <tr><td>位置情報（GPS）</td><td>現在地の表示</td><td>画面に表示するために使います。住所に変換するときに限り、緯度・経度を下記3の地図サービスに送ります。運営者は受け取らず、保存もしません。</td></tr>
+        <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。</td></tr>
+        <tr><td>マイク</td><td>防犯モード（音の検知）</td><td>ガラスが割れるような音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
+        <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、記録・送信はしません。</td></tr>
+        <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
+        <tr><td>解除コード</td><td>防犯モード</td><td>入力した4桁のコードを<b>端末内</b>に保存します。ほかの用途には使いません。</td></tr>
+      </table>
+      <p>カメラ・マイク・位置情報・動きのセンサーは、端末やブラウザの許可画面で利用者が「許可」した場合にのみ使います。許可はいつでも、端末やブラウザの設定から取り消せます。</p>
+
+      <h4>3. 外部サービスへの送信</h4>
+      <ul>
+        <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
+        <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
+        <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
+      </ul>
+      <p>上記のほか、本アプリは<b>アクセス解析や広告のための情報収集を行いません</b>。</p>
+
+      <h4>4. 第三者への提供</h4>
+      <p>運営者は利用者の情報を受け取らないため、第三者へ提供することもありません。写真・動画・位置などを家族や警察などに送るかどうかは、利用者が「共有」「保存」などの操作で決めます。</p>
+
+      <h4>5. 端末内の情報の削除</h4>
+      <ul>
+        <li>写真・動画：⚙設定 →「📂 記録の一覧」→「🗑」で1件ずつ削除できます。</li>
+        <li>すべての設定と記録：ブラウザの設定で、このサイトのデータ（Cookieとサイトデータ）を削除するか、アプリをアンインストールすると消えます。</li>
+      </ul>
+
+      <h4>6. 撮影に関するお願い</h4>
+      <p>盗撮防止のため、撮影時にはシャッター音・録画の開始・終了の音声が必ず流れます。撮影は、法令と他人の権利を守り、身を守るための証拠を残す目的でのみ行ってください。</p>
+
+      <h4>7. ご注意（免責）</h4>
+      <p>本アプリは公的な救助要請システムとは連動しておらず、<b>自動で通報することはありません</b>（音声で「通報します」と流れる場合も、実際の通報は行いません）。転倒・地震・侵入の検知は、端末や置き場所によって正しく動かない場合があります。緊急時は119番・110番に通報してください。</p>
+
+      <h4>8. 改定</h4>
+      <p>本ポリシーは、必要に応じて改定することがあります。改定した場合は、この画面でお知らせします。</p>
+
+      <h4>9. お問い合わせ</h4>
+      <p>本ポリシーに関するお問い合わせは、防災情報センター（<a href="https://bousai0111.info/" target="_blank" rel="noopener">https://bousai0111.info/</a>）に掲載の連絡先までお願いします。</p>
+
+      <p class="pp-date">制定：2026年12月3日</p>
+    </div>
   </div>
 
   <div class="sos-page" id="pg-night">
@@ -674,6 +744,7 @@
   </div>
 
   <div class="sos-note sos-foot" style="text-align:center">
+    <a href="#/privacy" onclick="sosGo('privacy'); return false;" style="color:inherit">プライバシーポリシー</a><br>
     通報は119（消防）・110（警察）へ。<br>この機能は公的な救助要請システムとは連動していません。<br>
     「📲 インストール」でホーム画面に入れておくと、電波が無くても起動できます。
   </div>
@@ -2252,7 +2323,7 @@
 <script>
 /* ===== ホーム画面とページ切り替え（#/beacon などで管理し、スマホの戻るボタンでホームへ戻れる） ===== */
 (function () {
-  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'quake', 'fall', 'sec', 'watch', 'settings'];
+  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy'];
   function fromHash() { var m = /^#\/(\w+)/.exec(location.hash || ''); return m && PAGES.indexOf(m[1]) >= 0 ? m[1] : 'home'; }
   function show(p) {
     for (var i = 0; i < PAGES.length; i++) { var e = document.getElementById('pg-' + PAGES[i]); if (e) e.classList.toggle('on', PAGES[i] === p); }
