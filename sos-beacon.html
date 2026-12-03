@@ -555,7 +555,8 @@
       続けて<b>揺れている間・揺れがおさまった後にすることを、順番に音声と画面で案内</b>します。<br>
       ※揺れ始めてから検知します。<b>緊急地震速報の代わりにはなりません</b>（揺れる前に知らせる機能ではありません）。<br>
       ※この画面を開いたまま、充電しながらお使いください（<b>🔒キオスクモード併用推奨</b>）。案内のあとも余震に備えて検知を続けます。<br>
-      ※推定震度はスマホの置き場所で大きく変わるため、<b>目安</b>です。
+      ※推定震度はスマホの置き場所で大きく変わるため、<b>目安</b>です。<br>
+    ※緊急地震速報などで音声が途切れた場合は、自動で音を戻し、呼びかけを言い直します。
     </div>
     <div class="sos-fd-opts">
       <span>反応する揺れ</span>
@@ -2025,7 +2026,10 @@
   function ensureCtx() {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     try {
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        ctx.onstatechange = function () { if ((armed || showing) && ctx.state !== 'running') setTimeout(resumeAudio, 300); };
+      }
       if (ctx.state !== 'running') ctx.resume();
       var b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
     } catch (e) {}
@@ -2049,19 +2053,42 @@
     var pref = ja.filter(function (v) { return /Google|Kyoko|O-?ren|Otoya|Hattori|Nanami|Haruka|Ayumi/i.test(v.name); });
     return pref[0] || ja[0] || null;
   }
-  function speak(text, onEnd) {
-    var fin = false;
+  // 読み上げ。緊急地震速報などの割り込みで途中で止まった場合は、同じ文を言い直す（最大2回）
+  var speakSeq = 0;
+  function speak(text, onEnd, retry) {
+    var fin = false, my = ++speakSeq, t0 = Date.now();
     function done() { if (fin) return; fin = true; clearTimeout(speakGuard); if (onEnd) onEnd(); }
+    function interrupted() {
+      if (fin || my !== speakSeq) return;           // 自分で止めた・次の読み上げに移った場合は何もしない
+      if (!showing || muted || (retry || 0) >= 2) { done(); return; }
+      fin = true; clearTimeout(speakGuard);
+      // 割り込みが終わるのを少し待ってから、音を戻して言い直す
+      speakGuard = setTimeout(function () { resumeAudio(); speak(text, onEnd, (retry || 0) + 1); }, 1500);
+    }
     if (!tts || muted || !text) { speakGuard = setTimeout(done, muted ? 6000 : 0); return; }
     try {
       tts.cancel();
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP'; u.rate = 0.95; u.pitch = 1.0; u.volume = 1.0;
       var v = jaVoice(); if (v) u.voice = v;
-      u.onend = done; u.onerror = done; tts.speak(u);
+      u.onend = function () {
+        // 想定よりかなり早く終わった＝途中で切られた可能性が高い
+        if (Date.now() - t0 < text.length * 60) interrupted(); else done();
+      };
+      u.onerror = function (e) {
+        var er = e && e.error;
+        if (er === 'interrupted' || er === 'canceled' || er === 'audio-busy' || er === 'audio-hardware') interrupted(); else done();
+      };
+      tts.speak(u);
       speakGuard = setTimeout(done, text.length * 230 + 3000);
     } catch (e) { done(); }
   }
+  // 音の自動復帰：速報などで止まった音声エンジン・読み上げを元に戻す
+  function resumeAudio() {
+    try { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {}
+    try { if (tts && tts.paused) tts.resume(); } catch (e) {}
+  }
+  setInterval(function () { if (armed || showing) resumeAudio(); }, 1000);
   function primeTts() { if (!tts || primeTts._d) return; try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; tts.speak(u); primeTts._d = true; } catch (e) {} }
 
   // ---------- 揺れの検知 ----------
@@ -2137,7 +2164,7 @@
     $('sosEqDots').innerHTML = d;
     $('sosEqCalmBtn').style.display = s.phase === 'during' ? 'block' : 'none';
   }
-  function clearAuto() { clearTimeout(autoTimer); autoTimer = null; clearTimeout(speakGuard); clearTimeout(calmTimer); try { if (tts) tts.cancel(); } catch (e) {} }
+  function clearAuto() { speakSeq++; clearTimeout(autoTimer); autoTimer = null; clearTimeout(speakGuard); clearTimeout(calmTimer); try { if (tts) tts.cancel(); } catch (e) {} }
   // 手順を読み上げ → 少し間を置いて自動で次へ
   function playStep() {
     clearAuto(); render();
@@ -2211,8 +2238,13 @@
   window.sosEqGuide = function () { ensureCtx(); primeTts(); muted = false; open(false, 0); playStep(); };
   window.sosEqState = function () { return { armed: armed, showing: showing, step: step }; };
 
+  var hiddenAt = 0;
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && (armed || showing)) { requestWake(); try { if (ctx && ctx.state !== 'running') ctx.resume(); } catch (e) {} }
+    if (document.visibilityState !== 'visible') { hiddenAt = Date.now(); return; }
+    if (armed || showing) { requestWake(); resumeAudio(); }
+    // 速報の画面などで隠れていた間に案内が進んでいた場合は、今の手順を言い直す
+    if (showing && !muted && hiddenAt && Date.now() - hiddenAt > 1000) setTimeout(playStep, 800);
+    hiddenAt = 0;
   });
   sosEqSetSens(load('dwa_sos_eq_sens') || '5-');
 })();
