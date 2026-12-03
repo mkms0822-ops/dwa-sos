@@ -89,6 +89,45 @@
   html.scale-sm #sosSecOverlay, html.scale-sm #sosPinDlg{ zoom: calc(1 / 0.75); }
   html.scale-lg #sosSecOverlay, html.scale-lg #sosPinDlg{ zoom: calc(1 / 1.25); }
 </style>
+<style>
+  /* ===== 地震検知モード ===== */
+  .sos-btn.quake{ background:#6a1b9a; }
+  .sos-btn.quake.armed{ background:#4a148c; box-shadow:0 0 0 3px #ce93d8 inset; }
+  .sos-eq-meter{ height:10px; border-radius:6px; background:#263238; overflow:hidden; margin:10px 0 2px; }
+  .sos-light .sos-eq-meter{ background:#e0e0e0; }
+  #sosEqBar{ height:100%; width:0; background:linear-gradient(90deg,#66bb6a,#ffca28 45%,#ef5350 75%,#8e24aa); transition:width .08s linear; }
+  #sosEqOverlay{ display:none; position:fixed; inset:0; z-index:100002; background:#1a0f00; color:#fff; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
+  #sosEqOverlay.show{ display:block; }
+  #sosEqOverlay.alert{ animation:sosEqBlink .8s steps(2) infinite; }
+  @keyframes sosEqBlink{ 0%{ background:#b71c1c; } 100%{ background:#1a0f00; } }
+  .eq-box{ max-width:560px; margin:0 auto; }
+  .eq-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .eq-title{ font-size:26px; font-weight:900; color:#ffeb3b; letter-spacing:1px; }
+  .eq-int{ font-size:13px; background:rgba(255,255,255,.12); border-radius:10px; padding:6px 10px; text-align:center; line-height:1.3; }
+  .eq-int b{ display:block; font-size:22px; color:#ffeb3b; }
+  .eq-phase{ display:inline-block; margin:14px 0 6px; padding:5px 12px; border-radius:20px; font-size:14px; font-weight:800; background:#ffeb3b; color:#1a1a1a; }
+  .eq-phase.after{ background:#4fc3f7; }
+  .eq-card{ background:rgba(255,255,255,.08); border:2px solid rgba(255,235,59,.6); border-radius:16px; padding:18px 16px; }
+  .eq-step-no{ font-size:14px; opacity:.85; margin-bottom:4px; }
+  .eq-step-title{ font-size:26px; font-weight:900; line-height:1.35; margin-bottom:10px; }
+  .eq-step-text{ font-size:18px; line-height:1.8; }
+  .eq-dots{ display:flex; gap:6px; justify-content:center; margin:14px 0 4px; flex-wrap:wrap; }
+  .eq-dots span{ width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.25); }
+  .eq-dots span.on{ background:#ffeb3b; }
+  .eq-nav{ display:flex; gap:8px; margin-top:12px; }
+  .eq-nav button{ flex:1; padding:16px 8px; border-radius:12px; border:none; font-size:17px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .eq-prev{ background:#455a64; color:#fff; } .eq-next{ background:#ffeb3b; color:#1a1a1a; }
+  .eq-calm{ display:block; width:100%; margin-top:10px; padding:16px; border-radius:12px; border:none; font-size:17px; font-weight:800; background:#4fc3f7; color:#0d2533; cursor:pointer; font-family:inherit; }
+  .eq-sub{ display:flex; gap:8px; margin-top:10px; }
+  .eq-sub button, .eq-sub a{ flex:1; padding:12px 6px; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; text-align:center; text-decoration:none; font-family:inherit; }
+  .eq-mute{ background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); }
+  .eq-close{ background:transparent; color:#ff8a80; border:1px solid #ff8a80; }
+  .eq-call{ background:#c62828; color:#fff; border:none; }
+  .eq-note{ font-size:12px; opacity:.8; margin-top:12px; line-height:1.6; }
+  html.scale-sm #sosEqOverlay{ zoom: calc(1 / 0.75); }
+  html.scale-lg #sosEqOverlay{ zoom: calc(1 / 1.25); }
+</style>
 <!-- アプリとしてインストール（SOSビーコン単体） -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -255,8 +294,35 @@
     <div class="sos-fd-meter-lbl" id="sosFallMeterLbl">センサー：停止中</div>
     <div class="sos-status" id="sosFallStatus"></div>
   </div>
+  <div class="sos-sec" id="sosEqSec">
+    <h3>③ 地震検知モード（揺れたら音声で行動を案内）</h3>
+    <div class="sos-note">
+      スマホを<b>タンスや棚の上など、普段は動かない場所</b>に置いて開始します。強い揺れが続くと、
+      「<b>地震です。地震です。頭を守ってください。安全を確保してください。</b>」と知らせ、
+      続けて<b>揺れている間・揺れがおさまった後にすることを、順番に音声と画面で案内</b>します。<br>
+      ※揺れ始めてから検知します。<b>緊急地震速報の代わりにはなりません</b>（揺れる前に知らせる機能ではありません）。<br>
+      ※この画面を開いたまま、充電しながらお使いください（<b>🔒キオスクモード併用推奨</b>）。案内のあとも余震に備えて検知を続けます。<br>
+      ※推定震度はスマホの置き場所で大きく変わるため、<b>目安</b>です。
+    </div>
+    <div class="sos-fd-opts">
+      <span>反応する揺れ</span>
+      <span class="sos-seg" role="group" aria-label="地震検知の感度">
+        <button class="sos-tool" type="button" data-eqsens="4" onclick="sosEqSetSens('4')">震度4〜</button>
+        <button class="sos-tool" type="button" data-eqsens="5-" onclick="sosEqSetSens('5-')">震度5弱〜</button>
+        <button class="sos-tool" type="button" data-eqsens="5+" onclick="sosEqSetSens('5+')">震度5強〜</button>
+      </span>
+    </div>
+    <button class="sos-btn quake" type="button" id="sosEqArmBtn" onclick="sosEqToggle()">🌐 地震検知モードを開始</button>
+    <div class="sos-row">
+      <button class="sos-btn gray" type="button" onclick="sosEqTest()">🧪 テスト（警報と案内）</button>
+      <button class="sos-btn gray" type="button" onclick="sosEqGuide()">📖 案内だけ見る</button>
+    </div>
+    <div class="sos-eq-meter"><div id="sosEqBar"></div></div>
+    <div class="sos-fd-meter-lbl" id="sosEqMeterLbl">揺れ：停止中</div>
+    <div class="sos-status" id="sosEqStatus"></div>
+  </div>
   <div class="sos-sec" id="sosSecSec">
-    <h3>③ 防犯モード（侵入・ガラス破壊の検知）</h3>
+    <h3>④ 防犯モード（侵入・ガラス破壊の検知）</h3>
     <div class="sos-note">
       スマホを<b>窓・ドアの近くの、普段は動かない場所</b>に置いて開始します。ガラスを割る・窓やドアをこじ開ける・スマホを持ち去る、などを検知すると、<b>警告音声とサイレン</b>で威嚇します。<br>
       ・<b>音と振動</b>：ガラスが割れる音（高い音を含む大きな音）と振動を同時に検知したときだけ反応（誤検知が最も少ない）<br>
@@ -316,7 +382,7 @@
     <div class="sos-status" id="sosSecStatus"></div>
   </div>
   <div class="sos-sec">
-    <h3>④ 電話で通報（推奨）</h3>
+    <h3>⑤ 電話で通報（推奨）</h3>
     <div class="sos-note">通報できる状況の方は、こちらから直接通報してください。災害用伝言ダイヤルは171です。</div>
     <div class="sos-row">
       <a class="sos-btn red" href="tel:119">📞 119へ電話<br><span style="font-size:11px;font-weight:400">火事・救急・救助</span></a>
@@ -325,7 +391,7 @@
   </div>
 
   <div class="sos-sec" id="sosWatchSec">
-    <h3>⑤ 24時間の転倒検知はスマートウォッチで</h3>
+    <h3>⑥ 24時間の転倒検知はスマートウォッチで</h3>
     <div class="sos-note">
       上の②は、この画面を開いている間だけ動きます（Webページの仕組み上、閉じている間は検知できません）。
       <b>常に見守りたい場合は、スマートウォッチの転倒検出機能</b>がおすすめです。
@@ -1607,6 +1673,277 @@
   if (en && ['0', '10', '30'].indexOf(en) >= 0) $('sosSecEntry').value = en; else $('sosSecEntry').value = '10';
   sosSecSetVoice(load('dwa_sos_sec_voice') || '1');
   showPinState();
+})();
+</script>
+
+<div id="sosEqOverlay" role="alertdialog" aria-live="assertive">
+  <div class="eq-box">
+    <div class="eq-head">
+      <div class="eq-title">🚨 地震です</div>
+      <div class="eq-int" id="sosEqIntBox">推定震度<b id="sosEqInt">-</b>（目安）</div>
+    </div>
+    <div class="eq-phase" id="sosEqPhase">揺れている間</div>
+    <div class="eq-card">
+      <div class="eq-step-no" id="sosEqStepNo"></div>
+      <div class="eq-step-title" id="sosEqStepTitle"></div>
+      <div class="eq-step-text" id="sosEqStepText"></div>
+    </div>
+    <div class="eq-dots" id="sosEqDots"></div>
+    <div class="eq-nav">
+      <button type="button" class="eq-prev" onclick="sosEqPrev()">◀ 戻る</button>
+      <button type="button" class="eq-next" onclick="sosEqNext()">次へ ▶</button>
+    </div>
+    <button type="button" class="eq-calm" id="sosEqCalmBtn" onclick="sosEqCalm()">揺れがおさまった → 次の行動へ</button>
+    <div class="eq-sub">
+      <button type="button" class="eq-mute" id="sosEqMuteBtn" onclick="sosEqMute()">🔇 音声を止める</button>
+      <a class="eq-call" href="tel:119">📞 119</a>
+      <button type="button" class="eq-close" onclick="sosEqClose()">✕ 案内を閉じる</button>
+    </div>
+    <div class="eq-note">けが人や火災があれば119番へ。災害用伝言ダイヤルは171です。<br>この案内は一般的な行動の目安です。自治体や放送の指示がある場合はそちらに従ってください。</div>
+  </div>
+</div>
+<script>
+/* ============================================================
+   地震検知モード
+   ・スマホを家具の上に置き、加速度センサーで「一定時間続く揺れ」を検知（一瞬の衝撃では反応しない）
+   ・重力成分をゆっくり追従させて取り除き、残りの揺れ（m/s²→gal）で判定
+   ・推定震度は 計測震度 ≒ 2×log10(加速度gal)+0.94 の簡易式による目安
+   ・検知 → 警告音 → 「地震です…」 → 揺れている間／おさまった後の行動を順に音声と画面で案内
+   ・案内を閉じた後も余震に備えて検知を続ける
+   ============================================================ */
+(function () {
+  var SENS = { '4': 20, '5-': 60, '5+': 110 };   // 反応する揺れの大きさ（gal）
+  var WINDOW_MS = 2000, MIN_SPAN_MS = 1200, MIN_RATIO = 0.2;
+  var FIRST_MSG = '地震です。地震です。頭を守ってください。安全を確保してください。';
+  var STEPS = [
+    { phase: 'during', title: '頭を守る', text: '机やテーブルの下にもぐり、脚をしっかり持ってください。机がなければ、クッションやかばん、腕で頭を守り、体を低くしてください。' },
+    { phase: 'during', title: '倒れる物・ガラスから離れる', text: 'タンスや本棚、窓ガラス、照明の下から離れてください。キッチンでは食器棚や冷蔵庫に注意してください。' },
+    { phase: 'during', title: 'あわてて外に出ない', text: '揺れている間は、外に飛び出したり、火を消しに行ったりしないでください。屋根がわらや看板、ガラスが落ちてきて危険です。' },
+    { phase: 'after', title: '津波に警戒する', text: '海や川の近くにいる場合は、津波警報を待たずに、すぐに高い場所へ避難してください。避難は車ではなく徒歩が原則です。' },
+    { phase: 'after', title: '火の元を確認する', text: '揺れがおさまってから、コンロやストーブの火を消してください。ガスの元栓を閉めてください。火が出ていたら、天井に燃え移る前なら消火器で消してください。' },
+    { phase: 'after', title: '出口を確保する', text: 'ドアや窓を開けて、逃げ道を作ってください。建物がゆがむと、ドアが開かなくなることがあります。' },
+    { phase: 'after', title: '足元に注意する', text: '割れたガラスや食器でけがをしないよう、靴やスリッパをはいてください。暗いときは懐中電灯やスマホのライトを使ってください。' },
+    { phase: 'after', title: '家族とけが人を確認する', text: '家族の無事を確認し、声をかけ合ってください。けが人がいたら手当てをし、必要なら119番に通報してください。' },
+    { phase: 'after', title: '正しい情報を確認する', text: 'テレビ、ラジオ、自治体の防災情報で、津波や避難の情報を確認してください。うわさに惑わされないようにしてください。' },
+    { phase: 'after', title: '避難するときは', text: '建物に危険がある、または避難の指示が出たら避難してください。出る前にブレーカーを落とし、ガスの元栓を閉めてください。電気が戻った時の火災を防げます。' },
+    { phase: 'after', title: '余震に注意する', text: '大きな地震のあとは、同じくらいの揺れが来ることがあります。しばらくは倒れやすい物に近づかず、すぐに身を守れるようにしてください。' }
+  ];
+  var sens = '5-', armed = false, wake = null, ctx = null;
+  var lp = null, samples = [], coolUntil = 0, lastStrongAt = 0, peakGal = 0;
+  var showing = false, step = 0, muted = false, autoTimer = null, speakGuard = null, calmTimer = null, firstDone = false;
+  var tts = window.speechSynthesis || null;
+  var $ = function (id) { return document.getElementById(id); };
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function status(t) { var e = $('sosEqStatus'); if (e) e.innerHTML = t; }
+  function vol() { var e = $('sosVol'); return e ? Math.max(0.1, Math.min(1, Number(e.value) / 100)) : 1; }
+  function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function requestWake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {} }
+  function intensity(gal) {   // 簡易推定の計測震度 → 震度階級
+    if (gal <= 0) return '-';
+    var I = 2 * Math.log10(gal) + 0.94;
+    return I < 0.5 ? '0' : I < 1.5 ? '1' : I < 2.5 ? '2' : I < 3.5 ? '3' : I < 4.5 ? '4' : I < 5.0 ? '5弱' : I < 5.5 ? '5強' : I < 6.0 ? '6弱' : I < 6.5 ? '6強' : '7';
+  }
+
+  window.sosEqSetSens = function (s) {
+    if (!SENS[s]) s = '5-'; sens = s; save('dwa_sos_eq_sens', s);
+    var bs = document.querySelectorAll('#sosEqSec [data-eqsens]');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-eqsens') === s);
+  };
+
+  // ---------- 音 ----------
+  function ensureCtx() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state !== 'running') ctx.resume();
+      var b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
+    } catch (e) {}
+  }
+  function tone(freq, start, dur) {
+    try {
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + start;
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol(), t + 0.02);
+      g.gain.setValueAtTime(vol(), t + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function alertTone() {   // 高低2音を3回（約2.4秒）
+    ensureCtx(); if (!ctx) return;
+    for (var i = 0; i < 3; i++) { tone(1400, i * 0.8, 0.35); tone(1000, i * 0.8 + 0.4, 0.35); }
+  }
+  function jaVoice() {
+    if (!tts) return null;
+    var ja = (tts.getVoices() || []).filter(function (v) { return /^ja/i.test(v.lang); });
+    var pref = ja.filter(function (v) { return /Google|Kyoko|O-?ren|Otoya|Hattori|Nanami|Haruka|Ayumi/i.test(v.name); });
+    return pref[0] || ja[0] || null;
+  }
+  function speak(text, onEnd) {
+    var fin = false;
+    function done() { if (fin) return; fin = true; clearTimeout(speakGuard); if (onEnd) onEnd(); }
+    if (!tts || muted || !text) { speakGuard = setTimeout(done, muted ? 6000 : 0); return; }
+    try {
+      tts.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP'; u.rate = 0.95; u.pitch = 1.0; u.volume = 1.0;
+      var v = jaVoice(); if (v) u.voice = v;
+      u.onend = done; u.onerror = done; tts.speak(u);
+      speakGuard = setTimeout(done, text.length * 230 + 3000);
+    } catch (e) { done(); }
+  }
+  function primeTts() { if (!tts || primeTts._d) return; try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; tts.speak(u); primeTts._d = true; } catch (e) {} }
+
+  // ---------- 揺れの検知 ----------
+  function onMotion(e) {
+    if (!armed) return;
+    var a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    var now = performance.now();
+    if (!lp) { lp = [a.x, a.y, a.z]; return; }
+    // 重力成分（約2秒でゆっくり追従）
+    var k = 0.02; lp[0] += (a.x - lp[0]) * k; lp[1] += (a.y - lp[1]) * k; lp[2] += (a.z - lp[2]) * k;
+    var dx = a.x - lp[0], dy = a.y - lp[1], dz = a.z - lp[2];
+    var gal = Math.sqrt(dx * dx + dy * dy + dz * dz) * 100;
+    samples.push([now, gal]);
+    while (samples.length && now - samples[0][0] > WINDOW_MS) samples.shift();
+    var bar = $('sosEqBar'); if (bar) bar.style.width = Math.min(100, gal / 250 * 100) + '%';
+    var thr = SENS[sens];
+    if (gal > thr) { lastStrongAt = now; if (showing && gal > peakGal) { peakGal = gal; $('sosEqInt').textContent = intensity(peakGal); } }
+    if (showing || now < coolUntil || samples.length < 20) return;
+    // 2秒間のうち、閾値を超えた時間が一定割合以上で、かつ1.2秒以上にわたって続いている
+    var over = samples.filter(function (s) { return s[1] > thr; });
+    if (over.length / samples.length >= MIN_RATIO && over[over.length - 1][0] - over[0][0] >= MIN_SPAN_MS) {
+      var pk = 0; for (var i = 0; i < samples.length; i++) pk = Math.max(pk, samples[i][1]);
+      trigger(pk);
+    } else {
+      var lbl = $('sosEqMeterLbl');
+      if (lbl && samples.length % 15 === 0) lbl.textContent = '揺れ：監視中（いま約' + Math.round(gal) + 'gal・推定震度' + intensity(gal) + '相当）';
+    }
+  }
+  function arm() {
+    armed = true; lp = null; samples = []; coolUntil = performance.now() + 3000;
+    window.addEventListener('devicemotion', onMotion);
+    requestWake();
+    var b = $('sosEqArmBtn'); b.textContent = '⏹ 地震検知モードを停止（監視中）'; b.classList.add('armed');
+    status('🌐 <b>地震検知モード作動中</b>（震度' + ({ '4': '4', '5-': '5弱', '5+': '5強' })[sens] + '相当以上の揺れで作動）。スマホを家具の上に置いたまま、この画面を開いておいてください。');
+    var got = false, chk = function () { got = true; window.removeEventListener('devicemotion', chk); };
+    window.addEventListener('devicemotion', chk);
+    setTimeout(function () {
+      window.removeEventListener('devicemotion', chk);
+      if (armed && !got) status('⚠️ 加速度センサーの値が届いていません。この端末・ブラウザでは使えない可能性があります（https で開いているか、iPhoneは「動きと方向」を許可したかご確認ください）。');
+    }, 3000);
+  }
+  function disarm() {
+    armed = false;
+    window.removeEventListener('devicemotion', onMotion);
+    if (wake && !showing) { try { wake.release(); } catch (e) {} wake = null; }
+    var b = $('sosEqArmBtn'); b.textContent = '🌐 地震検知モードを開始'; b.classList.remove('armed');
+    var bar = $('sosEqBar'); if (bar) bar.style.width = '0';
+    var lbl = $('sosEqMeterLbl'); if (lbl) lbl.textContent = '揺れ：停止中';
+    status('');
+  }
+  window.sosEqToggle = function () {
+    if (armed) { disarm(); return; }
+    ensureCtx(); primeTts();
+    if (typeof DeviceMotionEvent === 'undefined') { status('⚠️ この端末・ブラウザは加速度センサーに対応していません。'); return; }
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS && typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission().then(function (st) {
+        if (st === 'granted') arm(); else status('⚠️ 「動きと方向」へのアクセスが許可されませんでした。もう一度押して「許可」を選んでください。');
+      }).catch(function () { status('⚠️ センサーの許可を確認できませんでした。もう一度押してください。'); });
+    } else arm();
+  };
+
+  // ---------- 案内画面 ----------
+  function render() {
+    var s = STEPS[step];
+    $('sosEqPhase').textContent = s.phase === 'during' ? '① 揺れている間' : '② 揺れがおさまったら';
+    $('sosEqPhase').classList.toggle('after', s.phase === 'after');
+    $('sosEqStepNo').textContent = '手順 ' + (step + 1) + ' / ' + STEPS.length;
+    $('sosEqStepTitle').textContent = s.title;
+    $('sosEqStepText').textContent = s.text;
+    var d = ''; for (var i = 0; i < STEPS.length; i++) d += '<span class="' + (i === step ? 'on' : '') + '"></span>';
+    $('sosEqDots').innerHTML = d;
+    $('sosEqCalmBtn').style.display = s.phase === 'during' ? 'block' : 'none';
+  }
+  function clearAuto() { clearTimeout(autoTimer); autoTimer = null; clearTimeout(speakGuard); clearTimeout(calmTimer); try { if (tts) tts.cancel(); } catch (e) {} }
+  // 手順を読み上げ → 少し間を置いて自動で次へ
+  function playStep() {
+    clearAuto(); render();
+    var s = STEPS[step];
+    speak(s.title + '。' + s.text, function () {
+      if (!showing) return;
+      autoTimer = setTimeout(function () {
+        if (!showing) return;
+        var next = STEPS[step + 1];
+        if (!next) { speak('案内は以上です。余震に注意してください。'); return; }
+        // 揺れている間の手順が終わっても、まだ揺れていれば最初の呼びかけを繰り返す
+        if (STEPS[step].phase === 'during' && next.phase === 'after') { waitCalm(); return; }
+        step++; playStep();
+      }, 2500);
+    });
+  }
+  function waitCalm() {
+    var now = performance.now();
+    if (armed && now - lastStrongAt < 4000) {
+      speak(FIRST_MSG, function () { if (showing) calmTimer = setTimeout(waitCalm, 1500); });
+      return;
+    }
+    speak('揺れがおさまったら、次の行動に移ってください。', function () { if (showing) { step = firstAfter(); playStep(); } });
+  }
+  function firstAfter() { for (var i = 0; i < STEPS.length; i++) if (STEPS[i].phase === 'after') return i; return 0; }
+  function open(alerting, gal) {
+    showing = true; step = 0; peakGal = gal || 0; firstDone = false;
+    $('sosEqInt').textContent = gal ? intensity(gal) : '-';
+    $('sosEqIntBox').style.display = gal ? '' : 'none';
+    $('sosEqOverlay').classList.add('show');
+    $('sosEqOverlay').classList.toggle('alert', !!alerting);
+    render(); requestWake();
+    try { if (window.sosOpenPanel && $('sosPanel') && !$('sosPanel').classList.contains('open')) window.sosOpenPanel(); } catch (e) {}
+  }
+  function trigger(gal) {
+    if (showing) return;
+    try { if (window.dwaTrack) window.dwaTrack('event', 'SOS地震検知:震度' + intensity(gal)); } catch (e) {}
+    muted = false; $('sosEqMuteBtn').textContent = '🔇 音声を止める';
+    open(true, gal);
+    vibrate([500, 200, 500, 200, 500]);
+    alertTone();
+    setTimeout(function () {
+      if (!showing) return;
+      speak(FIRST_MSG, function () {
+        if (!showing) return;
+        speak(FIRST_MSG, function () {
+          if (!showing) return;
+          $('sosEqOverlay').classList.remove('alert');
+          playStep();
+        });
+      });
+    }, 2500);
+  }
+  window.sosEqNext = function () { if (step < STEPS.length - 1) { step++; $('sosEqOverlay').classList.remove('alert'); playStep(); } };
+  window.sosEqPrev = function () { if (step > 0) { step--; playStep(); } };
+  window.sosEqCalm = function () { $('sosEqOverlay').classList.remove('alert'); step = firstAfter(); playStep(); };
+  window.sosEqMute = function () {
+    muted = !muted;
+    $('sosEqMuteBtn').textContent = muted ? '🔊 音声を再開' : '🔇 音声を止める';
+    if (muted) { try { if (tts) tts.cancel(); } catch (e) {} } else playStep();
+  };
+  window.sosEqClose = function () {
+    showing = false; clearAuto();
+    $('sosEqOverlay').classList.remove('show', 'alert');
+    coolUntil = performance.now() + 20000;   // 閉じた直後は誤作動しないよう20秒あける
+    samples = [];
+    status(armed ? '🌐 案内を閉じました。<b>余震に備えて地震検知を続けています。</b>' : '');
+  };
+  window.sosEqTest = function () { ensureCtx(); primeTts(); trigger(SENS[sens] * 1.5); };
+  window.sosEqGuide = function () { ensureCtx(); primeTts(); muted = false; open(false, 0); playStep(); };
+  window.sosEqState = function () { return { armed: armed, showing: showing, step: step }; };
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && (armed || showing)) { requestWake(); try { if (ctx && ctx.state !== 'running') ctx.resume(); } catch (e) {} }
+  });
+  sosEqSetSens(load('dwa_sos_eq_sens') || '5-');
 })();
 </script>
 </body>
