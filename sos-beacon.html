@@ -433,6 +433,7 @@
     <div class="sos-note">
       転倒・侵入・地震を検知した瞬間から、カメラで自動録画します（警報画面はそのまま使えます）。録画の開始・終了時には音と「<b>録画を開始します</b>」「<b>録画を終了しました</b>」の音声が流れます。<br>
       ※<b>盗撮防止のため、撮影音・録画の音声は消せません</b>（アプリの音量設定に関係なく最大で鳴ります）。<br>
+      ※スマホの「メディア音量」をミュートしていても分かるよう、録画の開始・終了は<b>通知（通知音）と振動</b>でも知らせ、背面カメラで録画中は<b>背面ライトが点灯</b>します（ライトは対応機種のみ）。ONにするときに通知の許可も求めます。<br>
       ※ONにするとき、カメラの使用許可を求めます。「許可」を選んでください。<br>
       ※録画した動画は<b>この端末の中に保存</b>され、下の「記録の一覧」から写真アプリへの保存・共有・削除ができます（自動で送信されることはありません）。<br>
       ※この画面を開いている間だけ動きます。音声は録音しません。<br>
@@ -489,7 +490,7 @@
       </ul>
 
       <h4>6. 撮影に関するお願い</h4>
-      <p>盗撮防止のため、撮影時にはシャッター音・録画の開始・終了の音声が必ず流れます。撮影は、法令と他人の権利を守り、身を守るための証拠を残す目的でのみ行ってください。</p>
+      <p>盗撮防止のため、撮影時にはシャッター音・録画の開始・終了の音声が必ず流れます。メディア音量をミュートしている場合に備え、録画の開始・終了は通知と振動でも知らせ、背面カメラの録画中はライトを点灯します（対応機種のみ）。撮影は、法令と他人の権利を守り、身を守るための証拠を残す目的でのみ行ってください。</p>
 
       <h4>7. ご注意（免責）</h4>
       <p>本アプリは公的な救助要請システムとは連動しておらず、<b>自動で通報することはありません</b>（音声で「通報します」と流れる場合も、実際の通報は行いません）。転倒・地震・侵入の検知は、端末や置き場所によって正しく動かない場合があります。緊急時は119番・110番に通報してください。</p>
@@ -522,7 +523,7 @@
         <button class="sos-btn gray" type="button" onclick="sosCamOpen()">📷 写真・動画を撮る</button>
         <a class="sos-btn blue" href="tel:110" style="text-align:center;text-decoration:none">📞 110番</a>
       </div>
-      <div class="sos-note">撮影した写真・動画は端末の中だけに置かれ、自動で送信されることはありません。撮影より<b>身の安全を最優先</b>にしてください。<br>※盗撮防止のため、シャッター音・録画の開始/終了の音は消せません。</div>
+      <div class="sos-note">撮影した写真・動画は端末の中だけに置かれ、自動で送信されることはありません。撮影より<b>身の安全を最優先</b>にしてください。<br>※盗撮防止のため、シャッター音・録画の開始/終了の音は消せません。メディア音量をミュートしていても、録画の開始・終了は通知音と振動で知らせ、背面カメラの録画中はライトが点灯します（対応機種のみ）。</div>
     </div>
   </div>
 
@@ -2377,7 +2378,31 @@
     } catch (e) {}
     return ctx;
   }
+  // 通知の許可（メディア音量をミュートしていても、録画の合図を通知音で鳴らすため）
+  window.sosRecAskNotify = function () {
+    try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+  };
+  // 通知で知らせる（通知音はメディア音量ではなく通知音量で鳴る）
+  function notify(body) {
+    try {
+      if (!window.Notification || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (!reg) return;
+        reg.showNotification('緊急SOSビーコン', { body: body, tag: 'sos-rec', renotify: true, silent: false,
+          vibrate: [300, 120, 300], icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  // 録画中は背面ライトを点灯（対応機種のみ）。音が出なくても撮影中であることが周りに分かる
+  window.sosRecTorch = function (stream, on) {
+    try {
+      var t = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
+      var cap = t && t.getCapabilities ? t.getCapabilities() : {};
+      if (t && cap && cap.torch) t.applyConstraints({ advanced: [{ torch: !!on }] }).catch(function () {});
+    } catch (e) {}
+  };
   window.sosRecSoundUnlock = function () {   // ボタン操作の中で呼び、後の自動録画でも鳴るようにしておく
+    window.sosRecAskNotify();
     var c = ac(); if (!c) return;
     try { var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) {}
   };
@@ -2412,11 +2437,12 @@
       tts.speak(u);   // 他の警報音声を途中で止めないよう、順番待ちで流す
     } catch (e) {}
   }
+  function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   // kind: 'shutter'（写真） / 'start'（録画開始） / 'stop'（録画終了）
   window.sosRecSound = function (kind) {
     if (kind === 'shutter') { shutter(); return; }
-    if (kind === 'start') { beep(880, 0, 0.14); beep(1320, 0.17, 0.2); say('録画を開始します。'); return; }
-    if (kind === 'stop') { beep(1320, 0, 0.14); beep(880, 0.17, 0.2); say('録画を終了しました。'); }
+    if (kind === 'start') { beep(880, 0, 0.14); beep(1320, 0.17, 0.2); say('録画を開始します。'); notify('🎥 録画を開始しました'); vib([300, 120, 300]); return; }
+    if (kind === 'stop') { beep(1320, 0, 0.14); beep(880, 0.17, 0.2); say('録画を終了しました。'); notify('⏹ 録画を終了しました'); vib([200]); }
   };
 })();
 </script>
@@ -2646,8 +2672,9 @@
     try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e) { fallback(); return; }
     chunks = [];
     rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-    rec.onstop = function () { clearInterval(recTimer); $('sosCamRec').classList.remove('on'); $('sosCamVid').classList.remove('on'); $('sosCamVid').textContent = '動画'; try { window.sosRecSound('stop'); } catch (e) {} finishRec(); };
+    rec.onstop = function () { clearInterval(recTimer); $('sosCamRec').classList.remove('on'); $('sosCamVid').classList.remove('on'); $('sosCamVid').textContent = '動画'; try { window.sosRecTorch(stream, false); window.sosRecSound('stop'); } catch (e) {} finishRec(); };
     rec.start(1000); recStart = Date.now();
+    try { if (facing === 'environment') window.sosRecTorch(stream, true); } catch (e) {}
     try { window.sosRecSound('start'); } catch (e) {}
     $('sosCamRec').classList.add('on'); $('sosCamVid').classList.add('on'); $('sosCamVid').textContent = '停止';
     recTimer = setInterval(function () { var t = Math.floor((Date.now() - recStart) / 1000); $('sosCamRec').textContent = '● 録画 ' + Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }, 500);
@@ -2913,7 +2940,7 @@
   window.sosARToggle = function (on) {
     save('dwa_sos_ar_on', on ? '1' : '0'); optsUI();
     if (!on) { status(''); return; }
-    try { window.sosRecSoundUnlock(); } catch (e) {}
+    try { window.sosRecSoundUnlock(); } catch (e) {}   // 通知の許可もここで求める
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
       $('sosAR-on').checked = false; save('dwa_sos_ar_on', '0'); optsUI();
       status('⚠️ この端末・ブラウザは録画に対応していません。'); return;
@@ -2938,6 +2965,7 @@
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = finish;
       rec.start(1000); startAt = Date.now();
+      try { if ($('sosAR-cam').value === 'environment') window.sosRecTorch(st, true); } catch (e) {}
       $('sosARBadge').classList.add('show');
       tick = setInterval(function () { var t = Math.floor((Date.now() - startAt) / 1000); $('sosARBadge').textContent = '● 自動録画中 ' + Math.floor(t / 60) + ':' + z(t % 60) + '（タップで停止）'; }, 500);
       stopTimer = setTimeout(window.sosARStop, (Number($('sosAR-dur').value) || 60) * 1000);
