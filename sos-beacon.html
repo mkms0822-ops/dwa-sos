@@ -379,6 +379,49 @@
     border:3px solid #fff; border-radius:14px; cursor:pointer; }
   #sosFlashStop.show{ display:block; }
 </style>
+<style>
+  /* ===== 電話対応ガイダンス（詐欺・勧誘） ===== */
+  .t-amber{ background:linear-gradient(135deg,#fb8c00,#bf360c); }
+  .sos-ph-step{ font-size:13px; font-weight:800; color:#ffcc80; margin:0 0 8px; }
+  .sos-light .sos-ph-step{ color:#e65100; }
+  .sos-ph-cats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .sos-ph-cat{ display:flex; align-items:center; gap:8px; text-align:left; padding:11px 10px; border-radius:12px; cursor:pointer;
+    background:#1f262e; border:2px solid #37474f; color:#eceff1; font-family:inherit; font-size:14px; font-weight:800; line-height:1.3; }
+  .sos-ph-cat .ci{ font-size:24px; flex:0 0 auto; }
+  .sos-ph-cat small{ display:block; font-size:11px; font-weight:500; opacity:.8; margin-top:2px; }
+  .sos-ph-cat.on{ border-color:#ffa726; background:#4e2a00; color:#fff; }
+  .sos-light .sos-ph-cat{ background:#fff; border-color:#cfd8dc; color:#263238; }
+  .sos-light .sos-ph-cat.on{ border-color:#e65100; background:#fff3e0; }
+  .sos-ph-tips{ font-size:13px; line-height:1.7; border-left:4px solid #ffa726; padding:8px 12px; margin:12px 0 4px;
+    background:rgba(255,167,38,.1); border-radius:0 8px 8px 0; }
+  .sos-ph-tips b{ color:#ffcc80; }
+  .sos-light .sos-ph-tips b{ color:#bf360c; }
+  .sos-ph-pats{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+  .sos-ph-pat{ display:flex; align-items:stretch; border-radius:12px; border:2px solid #37474f; background:#1f262e; overflow:hidden; }
+  .sos-ph-pat.on{ border-color:#ffa726; background:#2d2110; }
+  .sos-ph-pat.playing{ border-color:#66bb6a; animation:sosPhPulse 1.4s ease-in-out infinite; }
+  @keyframes sosPhPulse{ 50%{ box-shadow:0 0 0 4px rgba(102,187,106,.35); } }
+  .sos-ph-main{ flex:1; min-width:0; padding:10px 12px; cursor:pointer; text-align:left; background:none; border:none; color:inherit; font-family:inherit; }
+  .sos-ph-main b{ display:flex; align-items:center; gap:6px; font-size:15px; margin-bottom:4px; }
+  .sos-ph-main b i{ width:18px; height:18px; border-radius:50%; border:2px solid #78909c; display:inline-block; flex:0 0 auto; }
+  .sos-ph-pat.on .sos-ph-main b i{ border-color:#ffa726; background:radial-gradient(circle,#ffa726 45%,transparent 50%); }
+  .sos-ph-main span{ display:block; font-size:13px; line-height:1.7; opacity:.92; }
+  .sos-ph-play{ flex:0 0 64px; border:none; border-left:2px solid #37474f; background:#e65100; color:#fff; font-size:22px; font-weight:900; cursor:pointer; font-family:inherit; }
+  .sos-ph-play small{ display:block; font-size:10px; font-weight:700; }
+  .sos-ph-pat.playing .sos-ph-play{ background:#c62828; }
+  .sos-light .sos-ph-pat{ background:#fff; border-color:#cfd8dc; }
+  .sos-light .sos-ph-pat.on{ border-color:#e65100; background:#fff3e0; }
+  .sos-light .sos-ph-play{ border-left-color:#cfd8dc; }
+  .sos-ph-opt{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; font-size:14px; margin:10px 0 0; }
+  .sos-ph-opt select, .sos-ph-custom textarea{ font-size:14px; padding:7px 8px; border-radius:8px; background:#1f262e; color:#eceff1;
+    border:1px solid #546e7a; font-family:inherit; max-width:100%; }
+  .sos-light .sos-ph-opt select, .sos-light .sos-ph-custom textarea{ background:#fff; color:#263238; border-color:#b0bec5; }
+  .sos-ph-custom textarea{ width:100%; min-height:84px; line-height:1.6; resize:vertical; margin:6px 0; }
+  .sos-ph-rule{ background:rgba(255,82,82,.12); border:1px solid rgba(255,82,82,.55); color:#ffcdd2; border-radius:10px;
+    padding:10px 12px; font-size:13.5px; line-height:1.7; font-weight:700; margin-bottom:14px; }
+  .sos-light .sos-ph-rule{ background:#ffebee; color:#b71c1c; border-color:#ef9a9a; }
+  .sos-ph-stop{ background:#455a64; } .sos-ph-stop.live{ background:#c62828; }
+</style>
 </head>
 <body class="sos-root">
 <div class="sos-wrap">
@@ -391,6 +434,7 @@
       <button class="sos-tile t-night" type="button" onclick="sosGo('night')"><span class="ti">🌙</span><b>夜道モード</b><small>「誰か助けて」＋サイレン・撮影</small></button>
       <button class="sos-tile t-pink" type="button" onclick="sosGo('chikan')"><span class="ti">🚫</span><b>痴漢撃退</b><small>「痴漢です」＋サイレン・撮影</small></button>
       <button class="sos-tile wide t-loc" type="button" onclick="sosLocShow()"><span class="ti">📍</span><span><b>現在地を表示</b><small>ワンタップで住所・緯度経度を大きく表示（110番で伝える用）</small></span></button>
+      <button class="sos-tile wide t-amber" type="button" onclick="sosGo('phone')"><span class="ti">📵</span><span><b>電話対応ガイダンス</b><small>詐欺・オレオレ・勧誘の電話に、音声で断る・警告する</small></span></button>
       <button class="sos-tile t-blue" type="button" onclick="sosGo('call')"><span class="ti">📞</span><b>119・110に通報</b><small>ワンタップで電話</small></button>
       <button class="sos-tile t-purple" type="button" onclick="sosGo('quake')"><span class="sos-tile-badge" data-badge="quake">● 監視中</span><span class="ti">🌐</span><b>地震検知</b><small>揺れたら行動を音声で案内</small></button>
       <button class="sos-tile t-green" type="button" onclick="sosGo('fall')"><span class="sos-tile-badge" data-badge="fall">● 監視中</span><span class="ti">🛡</span><b>転倒検知</b><small>倒れたら自動でサイレン</small></button>
@@ -763,6 +807,65 @@
     </div>
   </div>
 
+  </div>
+
+  <!-- ===== 電話対応ガイダンス ===== -->
+  <div class="sos-page" id="pg-phone">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📵 電話対応ガイダンス</span></div>
+    <div class="sos-ph-rule">迷ったら、まず切る。お金・カード・暗証番号の話が出たら、必ず家族か警察に相談してください。</div>
+    <div class="sos-sec">
+      <div class="sos-ph-step">① どんな電話ですか？</div>
+      <div class="sos-ph-cats" id="sosPhCats"></div>
+      <div class="sos-ph-tips" id="sosPhTips"></div>
+    </div>
+    <div class="sos-sec">
+      <div class="sos-ph-step">② ガイダンスを選んで ▶ で再生</div>
+      <div class="sos-note" style="margin-top:0">左をタップで選択、右の ▶ ですぐ再生します。文面は、自分で読み上げる台本としても使えます。</div>
+      <div class="sos-ph-pats" id="sosPhPats"></div>
+      <div class="sos-row" style="margin-top:10px">
+        <button class="sos-btn orange" type="button" onclick="sosPhPlaySel()">▶ 選んだ内容を再生</button>
+        <button class="sos-btn gray sos-ph-stop" id="sosPhStopBtn" type="button" onclick="sosPhStop()">■ 停止</button>
+      </div>
+      <div class="sos-ph-opt">
+        <span>速さ</span>
+        <span class="sos-seg" role="group" aria-label="読み上げの速さ">
+          <button class="sos-tool" type="button" data-phrate="0.8" onclick="sosPhSetRate('0.8')">ゆっくり</button>
+          <button class="sos-tool" type="button" data-phrate="0.95" onclick="sosPhSetRate('0.95')">ふつう</button>
+          <button class="sos-tool" type="button" data-phrate="1.1" onclick="sosPhSetRate('1.1')">はやい</button>
+        </span>
+        <span>回数</span>
+        <select id="sosPhRep" onchange="sosPhSetRep(this.value)">
+          <option value="1">1回</option><option value="2">2回</option><option value="3">3回</option><option value="0">止めるまで繰り返す</option>
+        </select>
+      </div>
+      <div class="sos-ph-opt">
+        <span>声</span>
+        <select id="sosPhVoice" onchange="sosPhSetVoice(this.value)"><option value="">自動（日本語）</option></select>
+      </div>
+      <div class="sos-status" id="sosPhStatus"></div>
+    </div>
+    <div class="sos-sec sos-ph-custom">
+      <h3>✏️ 自分の言葉で作る</h3>
+      <div class="sos-note">よく使う断り文句を入力して再生できます（この端末に保存されます）。</div>
+      <textarea id="sosPhCustom" maxlength="400" placeholder="例：お話は分かりました。家族と相談してから、こちらからご連絡します。" oninput="sosPhSaveCustom()"></textarea>
+      <button class="sos-btn blue" type="button" onclick="sosPhPlayCustom()">▶ この文章を再生</button>
+    </div>
+    <div class="sos-sec">
+      <h3>相談窓口</h3>
+      <div class="sos-row">
+        <a class="sos-btn blue" href="tel:%239110">📞 #9110<br><span style="font-size:11px;font-weight:400">警察相談専用電話</span></a>
+        <a class="sos-btn blue" href="tel:188">📞 188<br><span style="font-size:11px;font-weight:400">消費者ホットライン</span></a>
+      </div>
+      <a class="sos-btn red" href="tel:110">📞 110 警察（被害にあった・今まさに現金を要求されている）</a>
+    </div>
+    <div class="sos-warn">
+      <b>使い方と注意</b><br>
+      この機能は、<b>通話相手へ音声を直接送るものではありません</b>。この端末のスピーカーから流した声を、電話の送話口に拾わせて使います。<br>
+      ・固定電話などで通話中に、この端末のスピーカーを<b>受話器の送話口に近づけて</b>再生<br>
+      ・通話をスピーカーフォンにして、<b>別のスマホ・タブレット</b>で再生<br>
+      ※同じスマホで通話しながらでは、再生できないことがあります。再生前に本体の音量を上げてください。<br>
+      ※実際に録音したい場合は、電話機の「通話録音」や留守番電話機能を併用してください。
+    </div>
   </div>
 
   <div class="sos-note sos-foot" style="text-align:center">
@@ -2518,7 +2621,7 @@
 <script>
 /* ===== ホーム画面とページ切り替え（#/beacon などで管理し、スマホの戻るボタンでホームへ戻れる） ===== */
 (function () {
-  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy'];
+  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'phone', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy'];
   function fromHash() { var m = /^#\/(\w+)/.exec(location.hash || ''); return m && PAGES.indexOf(m[1]) >= 0 ? m[1] : 'home'; }
   function show(p) {
     for (var i = 0; i < PAGES.length; i++) { var e = document.getElementById('pg-' + PAGES[i]); if (e) e.classList.toggle('on', PAGES[i] === p); }
@@ -3238,6 +3341,221 @@
   showInstall(); setTimeout(showInstall, 1500);
   // 閉じている間に検知したら、SOSの画面を自動で開く
   window.addEventListener('sos:detect', function () { try { window.parent.sosOpenPanel(); } catch (e) {} });
+})();
+</script>
+<script>
+/* ============================================================
+   電話対応ガイダンス（詐欺・勧誘）
+   ・項目（詐欺の種類）ごとに、複数のガイダンスから選んで再生
+   ・端末内の音声読み上げ（Web Speech API）を使用、通信は不要
+   ============================================================ */
+(function () {
+  var tts = window.speechSynthesis || null;
+  var $ = function (id) { return document.getElementById(id); };
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  var CATS = [
+    { id: 'ore', ico: '👴', name: 'オレオレ詐欺', sub: '息子・孫・親族を名乗る',
+      sign: '「風邪で声が変」「携帯を変えた」「会社のお金を使い込んだ」など。急がせて、他の人に相談させないのが特徴です。',
+      act: '一度切って、家族の「いつもの番号」に自分からかけ直す。家族で合言葉を決めておく。',
+      pats: [
+        { n: '丁寧に断って確認する', t: 'お電話ありがとうございます。いまのお話は、家族の、いつもの番号に、直接、確認いたします。確認が取れるまで、お金のお話は、できません。いったん、電話を切ります。失礼いたします。' },
+        { n: '合言葉を求める', t: 'ご本人でしたら、わが家の、合言葉を言ってください。言えない場合は、お話をお受けできません。お金は、準備しません。電話を切ります。' },
+        { n: 'きっぱり拒否・警察へ相談', t: 'これは、オレオレ詐欺の電話だと判断しました。お金は、渡しません。振り込みもしません。この電話のことは、警察に相談します。二度と、かけてこないでください。' }
+      ] },
+    { id: 'kanpu', ico: '🏧', name: '還付金詐欺', sub: '税金・医療費・保険料が戻る', 
+      sign: '「医療費や税金が戻る」「期限が今日まで」と言って、ATMへ誘導します。',
+      act: 'ATMで還付金を受け取ることはできません。役所・年金事務所の窓口で直接確認する。',
+      pats: [
+        { n: '電話では手続きしない', t: 'ご案内ありがとうございます。還付金の手続きは、電話では行いません。必要があれば、市役所や、年金事務所の窓口へ、直接、うかがいます。失礼いたします。' },
+        { n: 'ATMではできないと伝える', t: 'ATMを操作して、還付金を受け取ることは、できません。これは、還付金詐欺の手口です。ATMには、行きません。電話を切ります。' },
+        { n: '警告して終了', t: 'これは、還付金詐欺の電話です。お金は、一切、払いません。この電話のことは、警察と、市役所に、連絡します。二度と、かけてこないでください。' }
+      ] },
+    { id: 'nari', ico: '👮', name: '警察・銀行・役所を名乗る', sub: 'カード・暗証番号を要求',
+      sign: '「カードが悪用されている」「新しいカードに交換する」と言って、暗証番号を聞いたり、カードを預かりに来ます。',
+      act: 'カードも暗証番号も、渡さない・教えない。警察や銀行が電話で暗証番号を聞くことはありません。',
+      pats: [
+        { n: '窓口で直接確認する', t: 'キャッシュカードや、暗証番号は、どなたにも、お渡ししません。ご用件は、お近くの、警察署か、銀行の窓口で、直接、確認します。電話を切ります。失礼いたします。' },
+        { n: '電話ではあり得ないと伝える', t: '警察官や、銀行員が、電話で、暗証番号を聞いたり、カードを、預かりに来たりすることは、ありません。詐欺と判断しました。カードは、渡しません。' },
+        { n: '警告して終了', t: 'キャッシュカードは、絶対に、渡しません。暗証番号も、教えません。警察に、通報します。二度と、電話しないでください。' }
+      ] },
+    { id: 'kakuu', ico: '✉️', name: '架空請求・未払い料金', sub: 'SMS・はがき・電話',
+      sign: '「未払い料金がある」「訴訟になる」と不安をあおり、連絡先に電話させたり、電子マネーで払わせたりします。',
+      act: '連絡せず、お金も払わない。不安なときは消費者ホットライン188に相談。',
+      pats: [
+        { n: '書面での請求を求める', t: '身に覚えのない請求には、お支払いできません。請求の内容を、書面で、送ってください。こちらから、電話はかけません。失礼いたします。' },
+        { n: '支払わず相談する', t: '連絡先に電話をしたり、お金を払ったりすることは、ありません。消費生活センターに、相談します。電話を切ります。' },
+        { n: '警告して終了', t: 'これは、架空請求です。お金は、一切、払いません。警察と、消費生活センターに、相談します。二度と、連絡しないでください。' }
+      ] },
+    { id: 'toshi', ico: '💹', name: '投資・儲け話・SNS', sub: 'ロマンス詐欺・副業も',
+      sign: '「必ず儲かる」「あなただけに紹介」「SNSで知り合った人に勧められた」。最初は少額で信用させます。',
+      act: 'お金を送る前に、家族や警察に相談する。会ったことのない人には送金しない。',
+      pats: [
+        { n: '興味がないと断る', t: 'お話ありがとうございます。投資や、儲け話には、興味がありません。お断りします。失礼いたします。' },
+        { n: '必ず儲かる話はないと伝える', t: '必ず儲かる話は、ありません。お金を預けたり、送ったりすることは、しません。家族に、相談します。電話を切ります。' },
+        { n: '警告して終了', t: '投資詐欺の疑いがあります。お金は、送りません。この件は、警察に、相談します。二度と、かけてこないでください。' }
+      ] },
+    { id: 'pc', ico: '💻', name: 'パソコンのサポート詐欺', sub: 'ウイルス感染・遠隔操作',
+      sign: '画面に「ウイルス感染」の警告と電話番号が出る、またはサポートを名乗って電話が来る。遠隔操作や、ギフトカードの購入を求めます。',
+      act: '表示された番号には電話しない。ブラウザを閉じる（閉じられなければ電源を切る）。',
+      pats: [
+        { n: 'サポートは不要と伝える', t: 'パソコンの、ウイルス感染の連絡は、必要ありません。こちらで、専門の窓口に、確認します。失礼いたします。' },
+        { n: '遠隔操作を断る', t: '遠隔操作の、ソフトは、入れません。パソコンも、触らせません。画面に出た番号にも、電話はしません。電話を切ります。' },
+        { n: '警告して終了', t: 'サポート詐欺と判断しました。お金も、ギフトカードも、払いません。警察に、相談します。二度と、かけてこないでください。' }
+      ] },
+    { id: 'kanyu', ico: '📢', name: '勧誘・セールス', sub: 'リフォーム・光回線・保険など',
+      sign: 'リフォーム、光回線、保険、太陽光、投資用マンションなど。「今日だけ」と急がせます。',
+      act: 'その場で契約しない。一度断った相手からの再勧誘は、法律で禁止されています。',
+      pats: [
+        { n: '丁寧に断る', t: 'お電話ありがとうございます。間に合っておりますので、けっこうです。今後の、お電話も、ご遠慮ください。失礼いたします。' },
+        { n: 'きっぱり断る', t: '必要ありません。契約する気は、ありません。電話を切ります。' },
+        { n: '再勧誘の禁止を伝える', t: 'お断りします。一度、断った相手への、再勧誘は、法律で禁止されています。今後は、電話をしないでください。失礼いたします。' },
+        { n: '会社名・連絡先を確認する', t: 'まず、会社名と、担当者のお名前、連絡先を、教えてください。そのうえで、資料を、書面で送ってください。その場では、契約しません。' }
+      ] },
+    { id: 'other', ico: '❓', name: '無言・不明・自動音声', sub: '名乗らない・海外番号',
+      sign: '無言、名乗らない、「+」で始まる海外番号、自動音声で「1を押してください」など。',
+      act: '折り返さない。番号も押さない。知らない番号は留守番電話に任せる。',
+      pats: [
+        { n: '名乗りを求める', t: 'どちら様ですか。お名前と、ご用件を、はっきり言ってください。名乗れない場合は、電話を切ります。' },
+        { n: '自動音声には応じない', t: '自動音声の電話には、対応しません。番号も、押しません。電話を切ります。' },
+        { n: '確認してから連絡する', t: 'ご用件は、うかがいました。こちらで、確認してから、必要であれば、こちらから、連絡します。いったん、電話を切ります。失礼いたします。' }
+      ] }
+  ];
+
+  var cat = load('dwa_sos_ph_cat') || 'ore';
+  var sel = {};
+  try { sel = JSON.parse(load('dwa_sos_ph_sel') || '{}') || {}; } catch (e) { sel = {}; }
+  var rate = load('dwa_sos_ph_rate') || '0.95';
+  var rep = load('dwa_sos_ph_rep') || '1';
+  var voiceName = load('dwa_sos_ph_voice') || '';
+  var run = 0, timer = null, playingKey = null;
+
+  function curCat() { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === cat) return CATS[i]; return CATS[0]; }
+  function curIdx() { var c = curCat(), i = Number(sel[c.id]); return (i >= 0 && i < c.pats.length) ? i : 0; }
+
+  // ---------- 画面の描画 ----------
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function renderCats() {
+    var box = $('sosPhCats'); if (!box) return; box.textContent = '';
+    CATS.forEach(function (c) {
+      var b = el('button', 'sos-ph-cat' + (c.id === cat ? ' on' : '')); b.type = 'button';
+      b.appendChild(el('span', 'ci', c.ico));
+      var s = el('span', null, c.name); s.appendChild(el('small', null, c.sub)); b.appendChild(s);
+      b.onclick = function () { window.sosPhSetCat(c.id); };
+      box.appendChild(b);
+    });
+  }
+  function renderTips() {
+    var c = curCat(), t = $('sosPhTips'); if (!t) return; t.textContent = '';
+    var a = el('div'); a.appendChild(el('b', null, 'よくある手口：')); a.appendChild(document.createTextNode(c.sign));
+    var d = el('div'); d.appendChild(el('b', null, '対処：')); d.appendChild(document.createTextNode(c.act));
+    t.appendChild(a); t.appendChild(d);
+  }
+  function renderPats() {
+    var c = curCat(), box = $('sosPhPats'); if (!box) return; box.textContent = '';
+    var cur = curIdx();
+    c.pats.forEach(function (p, i) {
+      var key = c.id + ':' + i;
+      var row = el('div', 'sos-ph-pat' + (i === cur ? ' on' : '') + (key === playingKey ? ' playing' : ''));
+      var m = el('button', 'sos-ph-main'); m.type = 'button'; m.setAttribute('role', 'radio'); m.setAttribute('aria-checked', i === cur ? 'true' : 'false');
+      var b = el('b'); b.appendChild(el('i')); b.appendChild(document.createTextNode(p.n));
+      m.appendChild(b); m.appendChild(el('span', null, p.t));
+      m.onclick = function () { sel[c.id] = i; save('dwa_sos_ph_sel', JSON.stringify(sel)); renderPats(); };
+      var pl = el('button', 'sos-ph-play'); pl.type = 'button'; pl.setAttribute('aria-label', p.n + 'を再生');
+      pl.textContent = key === playingKey ? '■' : '▶';
+      pl.onclick = function () {
+        if (playingKey === key) { window.sosPhStop(); return; }
+        sel[c.id] = i; save('dwa_sos_ph_sel', JSON.stringify(sel)); play(p.t, key, p.n);
+      };
+      row.appendChild(m); row.appendChild(pl); box.appendChild(row);
+    });
+  }
+  function renderOpts() {
+    var bs = document.querySelectorAll('[data-phrate]');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-phrate') === rate);
+    var r = $('sosPhRep'); if (r) r.value = rep;
+    var sb = $('sosPhStopBtn'); if (sb) sb.classList.toggle('live', run > 0 && playingKey !== null);
+  }
+  function status(msg) { var s = $('sosPhStatus'); if (s) s.textContent = msg || ''; }
+
+  // ---------- 音声 ----------
+  function jaVoices() { return tts ? (tts.getVoices() || []).filter(function (v) { return /^ja/i.test(v.lang); }) : []; }
+  function pickVoice() {
+    var ja = jaVoices(); if (!ja.length) return null;
+    if (voiceName) { for (var i = 0; i < ja.length; i++) if (ja[i].name === voiceName) return ja[i]; }
+    var pref = ja.filter(function (v) { return /Google|Kyoko|O-?ren|Otoya|Hattori|Nanami|Haruka|Ayumi/i.test(v.name); });
+    return pref[0] || ja[0];
+  }
+  function fillVoices() {
+    var s = $('sosPhVoice'); if (!s) return;
+    var ja = jaVoices(), keep = voiceName;
+    s.textContent = '';
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '自動（日本語）'; s.appendChild(o0);
+    ja.forEach(function (v) { var o = document.createElement('option'); o.value = v.name; o.textContent = v.name; s.appendChild(o); });
+    s.value = keep; if (s.value !== keep) s.value = '';
+  }
+  if (tts) { fillVoices(); try { tts.addEventListener('voiceschanged', fillVoices); } catch (e) { tts.onvoiceschanged = fillVoices; } }
+
+  function sentences(t) { return t.match(/[^。]+。?/g) || [t]; }   // 長い文は途中で切れることがあるため、文ごとに読み上げる
+  function speakOne(s, cb) {
+    var fin = false, g;
+    function end() { if (fin) return; fin = true; clearTimeout(g); setTimeout(cb, 220); }
+    if (!tts) { g = setTimeout(end, s.length * 200); return; }
+    try {
+      var u = new SpeechSynthesisUtterance(s);
+      u.lang = 'ja-JP'; u.rate = Number(rate) || 0.95; u.pitch = 1.0; u.volume = 1.0;
+      var v = pickVoice(); if (v) u.voice = v;
+      u.onend = end; u.onerror = end; tts.speak(u);
+      g = setTimeout(end, s.length * 450 + 3000);
+    } catch (e) { end(); }
+  }
+  function play(text, key, label) {
+    text = (text || '').replace(/\s+/g, ' ').trim(); if (!text) return;
+    stopQuiet();
+    if (!tts) { status('このブラウザは音声読み上げに対応していません。文面を読み上げてお使いください。'); return; }
+    var my = ++run, total = Number(rep), n = 0;
+    playingKey = key || 'custom';
+    try { var u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; tts.speak(u0); } catch (e) {}
+    renderPats(); renderOpts();
+    function round() {
+      if (my !== run) return;
+      n++; status('🔊 再生中：' + (label || '自分の言葉') + (total === 0 ? '（止めるまで繰り返し）' : total > 1 ? '（' + n + '/' + total + '回目）' : ''));
+      var parts = sentences(text), i = 0;
+      (function next() {
+        if (my !== run) return;
+        if (i >= parts.length) {
+          if (total !== 0 && n >= total) { finish(my); return; }
+          timer = setTimeout(round, 2500); return;
+        }
+        speakOne(parts[i++], next);
+      })();
+    }
+    round();
+    try { if (window.dwaTrack) window.dwaTrack('button', 'SOS電話ガイダンス再生'); } catch (e) {}
+  }
+  function finish(my) { if (my !== run) return; playingKey = null; status('✅ 再生が終わりました。'); renderPats(); renderOpts(); }
+  function stopQuiet() { run++; clearTimeout(timer); try { if (tts) tts.cancel(); } catch (e) {} playingKey = null; }
+
+  // ---------- 公開関数 ----------
+  window.sosPhSetCat = function (id) { cat = id; save('dwa_sos_ph_cat', id); if (playingKey) { stopQuiet(); status(''); } renderCats(); renderTips(); renderPats(); renderOpts(); };
+  window.sosPhPlaySel = function () { var c = curCat(), i = curIdx(); play(c.pats[i].t, c.id + ':' + i, c.pats[i].n); };
+  window.sosPhPlayCustom = function () { var v = ($('sosPhCustom') || {}).value; if (!v || !v.trim()) { status('文章を入力してください。'); return; } play(v, 'custom', '自分の言葉'); };
+  window.sosPhSaveCustom = function () { save('dwa_sos_ph_custom', ($('sosPhCustom') || {}).value || ''); };
+  window.sosPhStop = function () { var was = playingKey; stopQuiet(); status(was ? '■ 停止しました。' : ''); renderPats(); renderOpts(); };
+  window.sosPhSetRate = function (r) { rate = r; save('dwa_sos_ph_rate', r); renderOpts(); };
+  window.sosPhSetRep = function (v) { rep = v; save('dwa_sos_ph_rep', v); };
+  window.sosPhSetVoice = function (v) { voiceName = v; save('dwa_sos_ph_voice', v); };
+
+  // 画面を離れたら止める（ホームに戻る・別の機能へ移る）
+  var origGo = window.sosGo;
+  if (typeof origGo === 'function') window.sosGo = function (p) { if (p !== 'phone') window.sosPhStop(); return origGo.apply(this, arguments); };
+  window.addEventListener('popstate', function () { if (!/^#\/phone/.test(location.hash || '')) window.sosPhStop(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && playingKey) window.sosPhStop(); });
+
+  var cu = $('sosPhCustom'); if (cu) cu.value = load('dwa_sos_ph_custom') || '';
+  if (!CATS.some(function (c) { return c.id === cat; })) cat = 'ore';
+  renderCats(); renderTips(); renderPats(); renderOpts();
 })();
 </script>
 </body>
