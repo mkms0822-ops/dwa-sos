@@ -422,6 +422,31 @@
   .sos-light .sos-ph-rule{ background:#ffebee; color:#b71c1c; border-color:#ef9a9a; }
   .sos-ph-stop{ background:#455a64; } .sos-ph-stop.live{ background:#c62828; }
 </style>
+<style>
+  /* ===== 通話中モード ===== */
+  #sosPhCall{ display:none; position:fixed; inset:0; z-index:100001; background:#120b04; color:#fff; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); }
+  #sosPhCall.show{ display:block; }
+  #sosPhCall .cm-in{ max-width:560px; margin:0 auto; }
+  #sosPhCall .cm-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  #sosPhCall .cm-top b{ font-size:18px; color:#ffcc80; }
+  #sosPhCall .cm-x{ padding:10px 14px; border-radius:10px; border:2px solid #ffcc80; background:transparent; color:#ffe0b2; font-size:15px; font-weight:800; font-family:inherit; cursor:pointer; }
+  #sosPhCall .cm-steps{ font-size:12.5px; line-height:1.7; color:#ffe0b2; background:rgba(255,167,38,.12); border-radius:10px; padding:8px 12px; margin-bottom:10px; }
+  #sosPhCall select{ width:100%; font-size:16px; padding:10px; border-radius:10px; background:#1f262e; color:#fff; border:1px solid #8d6e63; font-family:inherit; margin-bottom:8px; }
+  #sosPhCall .cm-pats{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  #sosPhCall .cm-pats button{ padding:9px 12px; border-radius:20px; border:2px solid #6d4c41; background:#2a1c10; color:#ffe0b2; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; }
+  #sosPhCall .cm-pats button.on{ border-color:#ffa726; background:#ffa726; color:#1a1a1a; }
+  #sosPhCall .cm-script{ background:#000; border:2px solid #5d4037; border-radius:14px; padding:14px; font-size:24px; line-height:1.75; font-weight:800; margin-bottom:12px; }
+  #sosPhCall .cm-script span{ opacity:.55; transition:opacity .15s; }
+  #sosPhCall .cm-script span.now{ opacity:1; color:#ffd54f; background:rgba(255,213,79,.14); border-radius:6px; }
+  #sosPhCall .cm-big{ display:flex; gap:8px; }
+  #sosPhCall .cm-big button{ flex:1; padding:26px 8px; border:none; border-radius:16px; font-size:24px; font-weight:900; color:#fff; font-family:inherit; cursor:pointer; }
+  #sosPhCall .cm-play{ background:#e65100; } #sosPhCall .cm-stop{ background:#455a64; flex:0 0 36% !important; } #sosPhCall .cm-stop.live{ background:#c62828; }
+  #sosPhCall .cm-opt{ display:flex; align-items:flex-start; gap:8px; font-size:13px; line-height:1.55; margin:12px 0 4px; color:#ffe0b2; }
+  #sosPhCall .cm-opt input{ width:22px; height:22px; flex:0 0 auto; }
+  #sosPhCall .cm-st{ font-size:13px; color:#ffe082; min-height:1.4em; margin-top:6px; }
+  html.scale-sm #sosPhCall{ zoom:calc(1 / 0.75); } html.scale-lg #sosPhCall{ zoom:calc(1 / 1.25); }
+</style>
 </head>
 <body class="sos-root">
 <div class="sos-wrap">
@@ -812,6 +837,7 @@
   <!-- ===== 電話対応ガイダンス ===== -->
   <div class="sos-page" id="pg-phone">
     <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📵 電話対応ガイダンス</span></div>
+    <button class="sos-btn orange" type="button" onclick="sosPhCallOpen()" style="font-size:19px;padding:18px">📞 通話中モード（スマホ通話で使う）</button>
     <div class="sos-ph-rule">迷ったら、まず切る。お金・カード・暗証番号の話が出たら、必ず家族か警察に相談してください。</div>
     <div class="sos-sec">
       <div class="sos-ph-step">① どんな電話ですか？</div>
@@ -863,7 +889,8 @@
       この機能は、<b>通話相手へ音声を直接送るものではありません</b>。この端末のスピーカーから流した声を、電話の送話口に拾わせて使います。<br>
       ・固定電話などで通話中に、この端末のスピーカーを<b>受話器の送話口に近づけて</b>再生<br>
       ・通話をスピーカーフォンにして、<b>別のスマホ・タブレット</b>で再生<br>
-      ※同じスマホで通話しながらでは、再生できないことがあります。再生前に本体の音量を上げてください。<br>
+      ・<b>同じスマホで通話中に使う</b>場合は「📞 通話中モード」を開き、通話を<b>スピーカーフォン</b>にして音量を最大に。スマホ自身のマイクが再生音を拾い、相手に聞こえます（機種により聞こえ方は異なります。通話の相手に「聞こえますか」と確かめてください）。<br>
+      ※iPhoneでは、通話中にWeb音声が鳴らないことがあります。その場合は、通話中モードの<b>大きな文面を自分で読み上げて</b>ください。<br>
       ※実際に録音したい場合は、電話機の「通話録音」や留守番電話機能を併用してください。
     </div>
   </div>
@@ -875,6 +902,21 @@
   </div>
 </div>
 
+<div id="sosPhCall" role="dialog" aria-label="通話中モード">
+  <div class="cm-in">
+    <div class="cm-top"><b>📞 通話中モード</b><button class="cm-x" type="button" onclick="sosPhCallClose()">✕ 閉じる</button></div>
+    <div class="cm-steps">① 通話を<b>スピーカーフォン</b>にする　② 本体の音量を最大に　③ ▶ を押す。通話は切れません。聞こえない場合は、下の文面を<b>自分で読み上げて</b>ください。</div>
+    <select id="sosPhCmCat" onchange="sosPhSetCat(this.value)"></select>
+    <div class="cm-pats" id="sosPhCmPats"></div>
+    <div class="cm-script" id="sosPhCmScript"></div>
+    <div class="cm-big">
+      <button class="cm-play" type="button" onclick="sosPhPlaySel()">▶ 再生</button>
+      <button class="cm-stop" id="sosPhCmStop" type="button" onclick="sosPhStop()">■ 停止</button>
+    </div>
+    <label class="cm-opt"><input type="checkbox" id="sosPhCmTune" checked onchange="sosPhCallTune(this.checked)"><span>通話向けの再生：ゆっくり・文の間を長く・開始前に「ピッピッ」と鳴らして、相手に気づかせる</span></label>
+    <div class="cm-st" id="sosPhCmStatus"></div>
+  </div>
+</div>
 <div id="sosFlash" aria-hidden="true"></div>
 <button id="sosFlashStop" type="button" onclick="sosAlarmStopAll()">■ 停止</button>
 <script>
@@ -3476,8 +3518,10 @@
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-phrate') === rate);
     var r = $('sosPhRep'); if (r) r.value = rep;
     var sb = $('sosPhStopBtn'); if (sb) sb.classList.toggle('live', run > 0 && playingKey !== null);
+    var cs = $('sosPhCmStop'); if (cs) cs.classList.toggle('live', run > 0 && playingKey !== null);
+    renderCall();
   }
-  function status(msg) { var s = $('sosPhStatus'); if (s) s.textContent = msg || ''; }
+  function status(msg) { var s = $('sosPhStatus'); if (s) s.textContent = msg || ''; var c = $('sosPhCmStatus'); if (c) c.textContent = msg || ''; }
 
   // ---------- 音声 ----------
   function jaVoices() { return tts ? (tts.getVoices() || []).filter(function (v) { return /^ja/i.test(v.lang); }) : []; }
@@ -3500,11 +3544,11 @@
   function sentences(t) { return t.match(/[^。]+。?/g) || [t]; }   // 長い文は途中で切れることがあるため、文ごとに読み上げる
   function speakOne(s, cb) {
     var fin = false, g;
-    function end() { if (fin) return; fin = true; clearTimeout(g); setTimeout(cb, 220); }
+    function end() { if (fin) return; fin = true; clearTimeout(g); setTimeout(cb, gap()); }
     if (!tts) { g = setTimeout(end, s.length * 200); return; }
     try {
       var u = new SpeechSynthesisUtterance(s);
-      u.lang = 'ja-JP'; u.rate = Number(rate) || 0.95; u.pitch = 1.0; u.volume = 1.0;
+      u.lang = 'ja-JP'; u.rate = effRate(); u.pitch = 1.0; u.volume = 1.0;
       var v = pickVoice(); if (v) u.voice = v;
       u.onend = end; u.onerror = end; tts.speak(u);
       g = setTimeout(end, s.length * 450 + 3000);
@@ -3528,14 +3572,15 @@
           if (total !== 0 && n >= total) { finish(my); return; }
           timer = setTimeout(round, 2500); return;
         }
+        if (hook) hook(i, parts);
         speakOne(parts[i++], next);
       })();
     }
-    round();
+    if (callOn()) beep(round); else round();
     try { if (window.dwaTrack) window.dwaTrack('button', 'SOS電話ガイダンス再生'); } catch (e) {}
   }
-  function finish(my) { if (my !== run) return; playingKey = null; status('✅ 再生が終わりました。'); renderPats(); renderOpts(); }
-  function stopQuiet() { run++; clearTimeout(timer); try { if (tts) tts.cancel(); } catch (e) {} playingKey = null; }
+  function finish(my) { if (my !== run) return; playingKey = null; if (hook) hook(-1); status('✅ 再生が終わりました。'); renderPats(); renderOpts(); }
+  function stopQuiet() { if (hook) hook(-1); run++; clearTimeout(timer); try { if (tts) tts.cancel(); } catch (e) {} playingKey = null; }
 
   // ---------- 公開関数 ----------
   window.sosPhSetCat = function (id) { cat = id; save('dwa_sos_ph_cat', id); if (playingKey) { stopQuiet(); status(''); } renderCats(); renderTips(); renderPats(); renderOpts(); };
@@ -3547,11 +3592,66 @@
   window.sosPhSetRep = function (v) { rep = v; save('dwa_sos_ph_rep', v); };
   window.sosPhSetVoice = function (v) { voiceName = v; save('dwa_sos_ph_voice', v); };
 
+
+  // ---------- 通話中モード（スピーカー通話で、スマホのマイクに音を拾わせる） ----------
+  var hook = null, tune = load('dwa_sos_ph_tune') !== '0', actx = null, wake = null;
+  function ov() { return $('sosPhCall'); }
+  function callOn() { var o = ov(); return !!(o && o.classList.contains('show') && tune); }
+  function effRate() { var r = Number(rate) || 0.95; return callOn() ? Math.min(r, 0.85) : r; }
+  function gap() { return callOn() ? 750 : 220; }
+  function beep(done) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state !== 'running') actx.resume();
+      var t = actx.currentTime;
+      [0, 0.32].forEach(function (d) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.value = 880; g.gain.value = 0.6; o.connect(g); g.connect(actx.destination); o.start(t + d); o.stop(t + d + 0.18);
+      });
+      setTimeout(done, 1000);
+    } catch (e) { done(); }
+  }
+  function renderCall() {
+    var o = ov(); if (!o || !o.classList.contains('show')) return;
+    var cs = $('sosPhCmCat');
+    if (!cs.options.length) CATS.forEach(function (c) { var op = document.createElement('option'); op.value = c.id; op.textContent = c.ico + ' ' + c.name; cs.appendChild(op); });
+    cs.value = cat;
+    var c = curCat(), ci = curIdx(), pb = $('sosPhCmPats'); pb.textContent = '';
+    c.pats.forEach(function (p, i) {
+      var b = el('button', i === ci ? 'on' : '', p.n); b.type = 'button';
+      b.onclick = function () { if (playingKey) stopQuiet(); sel[c.id] = i; save('dwa_sos_ph_sel', JSON.stringify(sel)); renderPats(); renderOpts(); };
+      pb.appendChild(b);
+    });
+    var sc = $('sosPhCmScript');
+    if (sc.getAttribute('data-k') !== c.id + ':' + ci) {
+      sc.setAttribute('data-k', c.id + ':' + ci); sc.textContent = '';
+      sentences(c.pats[ci].t).forEach(function (t) { sc.appendChild(el('span', null, t)); });
+    }
+  }
+  hook = function (i) {
+    var sc = $('sosPhCmScript'); if (!sc) return;
+    var sp = sc.children;
+    for (var k = 0; k < sp.length; k++) sp[k].classList.toggle('now', k === i);
+    if (i >= 0 && sp[i] && ov().classList.contains('show')) { try { sp[i].scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+  };
+  window.sosPhCallOpen = function () {
+    var o = ov(); o.classList.add('show'); o.scrollTop = 0;
+    $('sosPhCmTune').checked = tune;
+    var sc = $('sosPhCmScript'); sc.removeAttribute('data-k');
+    renderCall();
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
+  };
+  window.sosPhCallClose = function () {
+    window.sosPhStop(); ov().classList.remove('show');
+    try { if (wake) { wake.release(); wake = null; } } catch (e) {}
+  };
+  window.sosPhCallTune = function (v) { tune = !!v; save('dwa_sos_ph_tune', v ? '1' : '0'); };
+
   // 画面を離れたら止める（ホームに戻る・別の機能へ移る）
   var origGo = window.sosGo;
   if (typeof origGo === 'function') window.sosGo = function (p) { if (p !== 'phone') window.sosPhStop(); return origGo.apply(this, arguments); };
   window.addEventListener('popstate', function () { if (!/^#\/phone/.test(location.hash || '')) window.sosPhStop(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden && playingKey) window.sosPhStop(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && playingKey && !callOn()) window.sosPhStop(); });
 
   var cu = $('sosPhCustom'); if (cu) cu.value = load('dwa_sos_ph_custom') || '';
   if (!CATS.some(function (c) { return c.id === cat; })) cat = 'ore';
