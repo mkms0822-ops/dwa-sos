@@ -447,9 +447,65 @@
   #sosPhCall .cm-st{ font-size:13px; color:#ffe082; min-height:1.4em; margin-top:6px; }
   html.scale-sm #sosPhCall{ zoom:calc(1 / 0.75); } html.scale-lg #sosPhCall{ zoom:calc(1 / 1.25); }
 </style>
+<style>
+  /* ===== ヘッダー・取扱説明書・24時間監視の案内 ===== */
+  .sos-hd{ position:sticky; top:0; z-index:6; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    height:44px; margin:-6px -2px 4px; padding:0 2px; background:#0a0c10; }
+  .sos-light .sos-hd{ background:#f5f7fa; }
+  .sos-hd-t{ font-size:15px; font-weight:900; line-height:1.15; }
+  .sos-hd-t small{ display:block; font-size:10.5px; font-weight:700; color:#ffca28; }
+  .sos-light .sos-hd-t small{ color:#b26a00; }
+  .sos-hd-btn{ flex:0 0 auto; padding:9px 12px; border-radius:10px; border:2px solid #ffca28; background:#1f262e; color:#ffe082;
+    font-size:14px; font-weight:900; cursor:pointer; font-family:inherit; }
+  .sos-light .sos-hd-btn{ background:#fff8e1; color:#8d5a00; border-color:#f9a825; }
+  .sos-pagebar{ top:44px; }
+  .sos-root.sos-kiosk .sos-hd{ top:52px; }
+  .sos-root.sos-kiosk .sos-pagebar{ top:96px; }
+  .sos-home-assist{ margin:12px 0 4px; padding:10px 12px; border-radius:10px; border:1px solid #ffca28; background:rgba(255,202,40,.10);
+    font-size:12.5px; line-height:1.7; color:#ffe082; }
+  .sos-light .sos-home-assist{ background:#fff8e1; color:#7a5200; border-color:#f9a825; }
+  .sos-home-assist button{ margin-top:6px; padding:8px 12px; border-radius:8px; border:1px solid currentColor; background:transparent; color:inherit;
+    font-weight:800; font-family:inherit; cursor:pointer; font-size:13px; }
+  .sos-warn24{ margin:8px 0 10px; }
+  /* 取扱説明書 */
+  .sos-man details{ border:1px solid #30363d; border-radius:10px; margin:8px 0; padding:0 12px; }
+  .sos-light .sos-man details{ border-color:#cfd8dc; }
+  .sos-man summary{ cursor:pointer; font-weight:800; padding:11px 0; font-size:14.5px; }
+  .sos-man details[open] summary{ border-bottom:1px dashed #546e7a; margin-bottom:6px; }
+  .sos-man .man-toc{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; }
+  .sos-man .man-toc button{ padding:7px 10px; border-radius:8px; border:1px solid #546e7a; background:#1f262e; color:#eceff1; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .sos-light .sos-man .man-toc button{ background:#fff; color:#263238; border-color:#b0bec5; }
+  .sos-man .man-key{ border:2px solid #ef5350; border-radius:12px; padding:12px 12px 6px; margin:8px 0 12px; background:rgba(239,83,80,.10); }
+  .sos-light .sos-man .man-key{ background:#ffebee; }
+  .sos-man .man-key h4{ margin-top:0; color:#ff8a80; } .sos-light .sos-man .man-key h4{ color:#b71c1c; }
+  /* 24時間監視の案内ダイアログ */
+  #sosGuide{ display:none; position:fixed; inset:0; z-index:100010; background:rgba(0,0,0,.82); align-items:center; justify-content:center; padding:14px; }
+  #sosGuide.show{ display:flex; }
+  #sosGuide .gd-box{ width:min(460px,100%); max-height:92vh; overflow:auto; background:#161b22; color:#eceff1; border:2px solid #ffca28; border-radius:16px; padding:16px 16px 12px; font-size:13.5px; line-height:1.75; }
+  .sos-light #sosGuide .gd-box{ background:#fff; color:#1c2329; }
+  #sosGuide .gd-t{ font-size:18px; font-weight:900; margin-bottom:6px; color:#ffca28; } .sos-light #sosGuide .gd-t{ color:#b26a00; }
+  #sosGuide ul, #sosGuide ol{ margin:4px 0 8px; padding-left:1.3em; } #sosGuide li{ margin:3px 0; }
+  #sosGuide .gd-ok{ display:inline-block; padding:5px 10px; border-radius:8px; background:rgba(102,187,106,.18); font-weight:800; }
+  #sosGuide .gd-ng{ display:inline-block; padding:5px 10px; border-radius:8px; background:rgba(255,202,40,.2); font-weight:800; }
+  #sosGuide details{ border:1px solid #546e7a; border-radius:10px; padding:0 10px; margin:8px 0; }
+  #sosGuide summary{ cursor:pointer; font-weight:800; padding:9px 0; }
+  #sosGuide button{ display:block; width:100%; padding:13px; margin:8px 0 2px; border-radius:12px; border:none; font-size:16px; font-weight:900; cursor:pointer; font-family:inherit; }
+  #sosGuide .gd-main{ background:#ffca28; color:#1a1a1a; }
+  #sosGuide .gd-sub{ background:transparent; color:inherit; border:2px solid #78909c; font-size:14px; padding:10px; }
+  #sosGuide .gd-btns{ position:sticky; bottom:-12px; background:inherit; padding:6px 0 10px; margin-top:6px; }
+  #sosGuide .gd-msg{ font-size:12.5px; margin:4px 0; color:#ffab91; }
+  html.scale-sm #sosGuide{ zoom: calc(1 / 0.75); }
+  html.scale-lg #sosGuide{ zoom: calc(1 / 1.25); }
+</style>
+<style>.sos-man h4{ scroll-margin-top:110px; } .sos-root.sos-kiosk .sos-man h4{ scroll-margin-top:160px; }</style>
 </head>
 <body class="sos-root">
 <div class="sos-wrap">
+  <!-- ===== ヘッダー（常に表示：取扱説明書） ===== -->
+  <header class="sos-hd" role="banner">
+    <span class="sos-hd-t">🆘 SOSビーコン<small>※あくまでセキュリティ補助です</small></span>
+    <button class="sos-hd-btn" type="button" id="sosManBtn" onclick="sosGo('manual')">📖 取扱説明書</button>
+  </header>
   <!-- ===== ホーム画面：機能を選ぶ ===== -->
   <div class="sos-page on" id="pg-home">
     <div class="sos-title">// 緊急SOSビーコン</div>
@@ -470,6 +526,7 @@
     </div>
     <button class="sos-home-share" type="button" onclick="sosShareApp()">📤 このアプリを家族・友人に共有（LINEなど）</button>
     <div class="sos-home-vol">🔊 アラーム音量は最初から最大です。使う前に<b>本体の音量ボタンで「メディア音量」も最大</b>にしてください。</div>
+    <div class="sos-home-assist">⚠️ このアプリは<b>あくまでセキュリティ補助</b>です。<b>100％の動作は保証できません</b>。救急・防犯の最終的な備えにはせず、緊急時は119番・110番へ通報してください。ご利用前に<b>取扱説明書（免責事項）</b>をお読みください。<br><button type="button" onclick="sosGo('manual')">📖 取扱説明書を開く</button></div>
   </div>
 
   <!-- ===== 設定 ===== -->
@@ -520,6 +577,16 @@
     <button class="sos-btn gray" type="button" onclick="sosRecListOpen()" id="sosRecListBtn">📂 記録の一覧</button>
     <div class="sos-status" id="sosARStatus"></div>
   </div>
+  <div class="sos-sec">
+    <h3>🔒 キオスクモードと「アプリの固定」</h3>
+    <div class="sos-note">
+      転倒検知・地震検知・防犯モードを<b>開始すると、自動でキオスクモード</b>（全画面・画面ON・戻る操作の防止）になります。<br>
+      <b>キオスクモードにならない機種</b>（iPhoneなど）や、より確実に画面を固定したいときは、端末の設定で<b>「アプリの固定」スイッチをON</b>にしてください。<br>
+      ⚠️ <b>画面を閉じると24時間監視できません。</b>画面を開いたまま充電してお使いください。
+    </div>
+    <button class="sos-btn gray" type="button" onclick="sosGuideOpen('pin')">📌 アプリの固定のしかた（案内を見る）</button>
+  </div>
+  <button class="sos-btn gray" type="button" onclick="sosGo('manual')">📖 取扱説明書（免責事項を含む）</button>
   <button class="sos-btn gray" type="button" onclick="sosGo('privacy')">🔒 プライバシーポリシー</button>
   <div class="sos-warn">
     🔊 <b>アラーム音量は最初から最大（100%）</b>です。<br>
@@ -554,6 +621,7 @@
       <ul>
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
+        <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
       </ul>
       <p>上記のほか、本アプリは<b>アクセス解析や広告のための情報収集を行いません</b>。</p>
@@ -571,7 +639,14 @@
       <p>盗撮防止のため、撮影時にはシャッター音・録画の開始・終了の音声が必ず流れます。メディア音量をミュートしている場合に備え、録画の開始・終了は通知と振動でも知らせ、背面カメラの録画中はライトを点灯します（対応機種のみ）。撮影は、法令と他人の権利を守り、身を守るための証拠を残す目的でのみ行ってください。</p>
 
       <h4>7. ご注意（免責）</h4>
-      <p>本アプリは公的な救助要請システムとは連動しておらず、<b>自動で通報することはありません</b>（音声で「通報します」と流れる場合も、実際の通報は行いません）。転倒・地震・侵入の検知は、端末や置き場所によって正しく動かない場合があります。緊急時は119番・110番に通報してください。</p>
+      <p>本アプリは<b>あくまでセキュリティ補助</b>であり、<b>100％の動作を保証するものではありません</b>。警備サービス・防犯設備・医療や見守りの機器・公的な緊急通報システムの代わりにはなりません。詳しくは、ホームのヘッダーの「<a href="#/manual" onclick="sosGo('manual'); return false;">📖 取扱説明書</a>」の「免責事項」をご覧ください。</p>
+      <ul>
+        <li><b>通報・連絡：</b>公的な救助要請システムとは連動しておらず、<b>自動で通報や家族への連絡をすることはありません</b>（音声で「通報します」と流れる場合も、実際の通報は行いません）。緊急時は119番・110番に通報してください。</li>
+        <li><b>動作について：</b>転倒・地震・侵入などの検知は、端末・OS・ブラウザ・電池・置き場所・周囲の環境などにより、検知漏れ・誤検知・遅れ・警報が鳴らないことがあります。監視が動くのは<b>画面を開いている間だけ</b>で、画面を閉じる・別のアプリに切り替える・ブラウザを閉じると止まります（24時間の監視はできません）。</li>
+        <li><b>救急事案（転倒・急病・けが・災害など）：</b>救命・救助・駆けつけ・到着時間を保証しません。検知や警報、音声案内が動かなかった、または遅れたことにより生じた人身事故・病状の悪化・救助の遅れなどについて、運営者は責任を負いません。</li>
+        <li><b>窃盗事案（空き巣・侵入・ガラス破壊・盗難など）：</b>防犯モードは威嚇・注意喚起の補助であり、被害の防止、犯人の検挙、盗まれた物の回収を保証しません。録画・撮影した映像が証拠として使えることも保証しません。盗難・損壊・けがなどの被害について、運営者は責任を負いません。</li>
+        <li><b>責任の範囲：</b>運営者に故意または重大な過失がある場合、および法令により責任を免れない場合を除き、本アプリの利用または利用できなかったことによる損害について責任を負いません。</li>
+      </ul>
 
       <h4>8. 改定</h4>
       <p>本ポリシーは、必要に応じて改定することがあります。改定した場合は、この画面でお知らせします。</p>
@@ -579,7 +654,122 @@
       <h4>9. お問い合わせ</h4>
       <p>本ポリシーに関するお問い合わせは、防災情報センター（<a href="https://bousai0111.info/" target="_blank" rel="noopener">https://bousai0111.info/</a>）に掲載の連絡先までお願いします。</p>
 
-      <p class="pp-date">制定：2026年12月3日</p>
+      <p class="pp-date">制定：2026年12月3日／改定：2026年12月5日</p>
+    </div>
+  </div>
+
+  <!-- ===== 取扱説明書 ===== -->
+  <div class="sos-page" id="pg-manual">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📖 取扱説明書</span></div>
+    <div class="sos-sec sos-policy sos-man">
+      <div class="man-key">
+        <h4>⚠️ 必ずお読みください（このアプリについて）</h4>
+        <p>「緊急SOSビーコン」は、<b>あくまでセキュリティ補助のアプリ</b>です。警備会社の警備サービス、防犯・防災設備、医療・介護の見守り機器、公的な緊急通報システムの<b>代わりにはなりません</b>。</p>
+        <p><b>100％の動作を保証するものではありません。</b>端末・OS・ブラウザ・電池・設置場所・周囲の環境などにより、検知できない／誤って検知する／警報が遅れる・鳴らない場合があります。</p>
+        <p><b>画面を閉じると24時間監視できません。</b>監視は、この画面を開いている間だけ動きます。</p>
+        <p>命や財産に関わるときは、まず<b>119番（火事・救急）・110番（事件・事故）</b>へ通報してください。</p>
+      </div>
+      <div class="man-toc">
+        <button type="button" onclick="sosManJump('man-disc')">免責事項</button>
+        <button type="button" onclick="sosManJump('man-24')">24時間監視</button>
+        <button type="button" onclick="sosManJump('man-use')">各機能の使い方</button>
+        <button type="button" onclick="sosManJump('man-trouble')">動かないとき</button>
+        <button type="button" onclick="sosManJump('man-priv')">プライバシー</button>
+      </div>
+
+      <h4 id="man-disc">1. 免責事項</h4>
+      <p>本アプリのご利用前に、次の内容をご確認ください。ご利用になった場合は、これらに同意されたものとみなします。</p>
+      <p><b>（1）セキュリティ補助であること</b></p>
+      <ul>
+        <li>本アプリは、身を守る・異変に気づくための<b>補助</b>です。事故・犯罪・災害・急病を<b>防ぐこと、見つけること、助けること</b>を保証しません。</li>
+        <li>本アプリだけに頼らず、鍵・防犯設備・家族や近隣との連絡・必要に応じた警備サービスなど、<b>ほかの備えと併用</b>してください。</li>
+      </ul>
+      <p><b>（2）100％の動作保証はありません</b></p>
+      <ul>
+        <li>次のような場合、<b>正しく動かない（検知漏れ・誤検知・遅れ・警報が鳴らない・途中で止まる）</b>ことがあります：端末の機種やOS・ブラウザの違い／センサーやマイク・カメラの精度や故障／電池切れ・省電力モード／画面ロック・自動消灯／別アプリへの切り替え・通話の着信・通知／ブラウザやOSによるページの停止／音量やマナーモード・サイレントモードの設定／置き場所・周囲の騒音・暗さ／通信状況（一部機能）。</li>
+        <li>本アプリは<b>自動で通報しません</b>。音声で「通報します」と流れる場合も、実際の通報・家族への連絡は行われません。</li>
+        <li>機能は予告なく変更・停止することがあります。</li>
+      </ul>
+      <p><b>（3）救急事案（転倒・急病・けが・災害など）について</b></p>
+      <ul>
+        <li>転倒検知・地震検知などは、<b>救命・救助・駆けつけ・到着時間を保証しません</b>。転倒しても検知されない場合、検知が遅れる場合、検知しても周囲に誰もいない場合があります。</li>
+        <li>転倒検知は、スマホを身につけ、画面を開いている間だけ動きます。常に見守りたい場合は、スマートウォッチの転倒検出などの専用機器も検討してください。</li>
+        <li>地震検知は<b>緊急地震速報の代わりにはならず</b>、揺れる前には知らせません。推定震度は目安です。</li>
+        <li>本アプリの検知・音声案内・警報が動かなかった、または遅れたことにより、<b>人身事故・病状の悪化・救助の遅れなどが生じた場合でも、運営者は責任を負いません</b>（下記（6）の場合を除く）。</li>
+        <li>体調が悪い、倒れている人がいる、火事など命に関わるときは、ためらわず<b>119番</b>へ通報してください。</li>
+      </ul>
+      <p><b>（4）窃盗・侵入などの事案（空き巣・ガラス破壊・盗難・不審者など）について</b></p>
+      <ul>
+        <li>防犯モードは、侵入や不審な動きを感知したときに音声とサイレンで<b>威嚇・注意喚起する補助機能</b>です。<b>侵入・窃盗・器物損壊などの被害を防ぐこと、犯人の逮捕、盗まれた物の回収を保証しません</b>。</li>
+        <li>検知できない・誤って検知する・警報が鳴らない・端末ごと持ち去られたり壊されたりして止まる場合があります。</li>
+        <li>録画・撮影した映像は、暗い・遠い・ぶれている・端末が奪われる等で<b>証拠として使えない場合があります</b>。証拠として採用されるかは警察・裁判所等が判断します。</li>
+        <li>被害に遭った、または不審者に気づいたときは、<b>自分の安全を最優先</b>し、犯人に近づいたり取り押さえようとしたりせず、<b>110番</b>へ通報してください。</li>
+        <li>これらの被害（盗難・損壊・けがなど）について、運営者は責任を負いません（下記（6）の場合を除く）。</li>
+      </ul>
+      <p><b>（5）そのほか</b></p>
+      <ul>
+        <li><b>誤作動・周囲への影響：</b>サイレンや音声が近隣の迷惑になったり、誤作動で人を驚かせたりする場合があります。使う場所・時間・音量は、利用者の責任で配慮してください。</li>
+        <li><b>撮影・録音・個人情報：</b>撮影や録画は、法令と他人の権利（プライバシー・肖像権など）を守って行ってください。共有する場合の相手・内容は利用者が決めてください。</li>
+        <li><b>端末への影響：</b>長時間の画面ONや充電、全画面・アプリの固定により、電池・発熱・端末の動作に影響が出ることがあります。また、固定中は電話の着信や通知に気づきにくくなる場合があります。自己の責任で、安全な環境でお使いください。</li>
+        <li>外部サービス（地図・LINEなど）や端末の機能が原因の不具合・損害は、運営者の管理外です。</li>
+      </ul>
+      <p><b>（6）責任の範囲</b></p>
+      <ul>
+        <li>本アプリは無償で、現状のまま提供します。運営者は、<b>運営者に故意または重大な過失がある場合を除き</b>、本アプリの利用または利用できなかったことによって生じた損害について責任を負いません。</li>
+        <li>ただし、法令により責任を免れない場合は、その法令に従います。</li>
+      </ul>
+
+      <h4 id="man-24">2. 24時間監視のしかた（転倒検知・地震検知・防犯モード）</h4>
+      <div class="man-key"><p>⚠️ <b>画面を閉じると24時間監視できないのでご注意ください。</b>電源ボタンで画面を消す、別のアプリに切り替える、ブラウザを閉じる、画面が自動で消える、電池が切れる、のいずれでも監視は止まります。</p></div>
+      <ol>
+        <li>⚙️設定または各機能の画面で、<b>音量（メディア音量）を最大</b>にします。</li>
+        <li>転倒検知・地震検知・防犯モードの<b>「開始」ボタン</b>を押します。<b>自動でキオスクモード</b>（全画面・画面を消さない・戻る操作の防止）になります。</li>
+        <li>案内が表示されたら内容を確認し、「<b>確認しました</b>」を押します。</li>
+        <li><b>充電器につなぎ</b>、画面を開いたまま置きます。電話の着信や他アプリの通知で画面が切り替わらないよう、必要に応じて「おやすみモード」等を設定してください。</li>
+        <li>やめるときは、各機能の「停止」を押し、右上の「🔓キオスク解除」を押します（防犯モードは解除コードが必要な場合があります）。</li>
+      </ol>
+      <p><b>キオスクモードにならない機種・もっと確実に固定したいとき</b></p>
+      <p>iPhoneなど、Webページを全画面にできない機種ではキオスクモードが完全には働きません（画面ON維持と誤操作防止のみ）。その場合は、端末の設定で<b>「アプリの固定」のスイッチをONにして</b>ください。</p>
+      <ul>
+        <li><b>Android：</b>設定 →「セキュリティ」（機種により「セキュリティとプライバシー」「ロック画面とセキュリティ」など。設定内の検索で「アプリの固定」「画面の固定」「ピン留め」でも探せます）→ <b>「アプリの固定」をON</b>。そのあと、最近使ったアプリの一覧でこのアプリのアイコンを押して「固定」を選びます。</li>
+        <li><b>iPhone / iPad：</b>設定 → アクセシビリティ → <b>アクセスガイド</b>をON。このアプリを開き、サイドボタン（ホームボタン機種はホームボタン）を3回押して「開始」。</li>
+        <li>固定の解除のしかたは機種により異なります（Androidは「戻る」と「最近のアプリ」の同時長押し、またはジェスチャー操作での上スワイプ長押しなど）。固定する前に、<b>解除方法を必ず確認</b>してください。</li>
+      </ul>
+      <p>「📌 アプリの固定のしかた」（⚙️設定）や、監視開始時の案内にある<b>「端末の設定を開く」ボタン</b>は、Androidで設定画面を開こうと試みます。ブラウザや機種によっては開けないことがあります（その場合は上の手順で手動で開いてください）。</p>
+
+      <h4 id="man-use">3. 各機能の使い方</h4>
+      <details><summary>🆘 SOSビーコン（音・光で居場所を知らせる）</summary>
+        <p>画面をSOSのモールス信号で点滅させ、高音アラームを鳴らします。電波は不要です。「サイレン」は2種類の高音を交互に鳴らす連続警報音です。画面の明るさと音量を最大にしてください。光の点滅が体質に合わない方は「光」をオフにしてください。</p></details>
+      <details><summary>🌙 夜道モード／🚫 痴漢撃退</summary>
+        <p>ボタンを押すと、音声（「誰か助けてください」「痴漢です。助けてください。」など）とサイレンを、止めるまで繰り返します。サイレンや画面の点滅はオフにもできます。身の安全を最優先にし、無理に近づかないでください。</p></details>
+      <details><summary>📍 現在地を表示／📞 119・110に通報</summary>
+        <p>現在地（住所・緯度経度）を大きく表示し、110番や119番で場所を伝えるときに使えます。住所への変換時のみ、地図サービスに緯度・経度を送ります。通報できる状況では、直接電話で通報してください。<b>本アプリは自動で通報しません。</b></p></details>
+      <details><summary>🛡 転倒検知</summary>
+        <p>スマホを身につけた状態で、転倒のような激しい衝撃を検知すると、カウントダウンのあとサイレンと画面点滅を始めます。誤検知のときはカウントダウン中に「大丈夫」を押します。感度・カウントダウン・音声メッセージを選べます。<b>画面を開いている間だけ動きます。</b>iPhoneは開始時に「動きと方向」の許可が必要です。</p></details>
+      <details><summary>🌐 地震検知</summary>
+        <p>棚の上など普段動かない場所に置いて開始します。強い揺れを検知すると、音声と画面で「揺れている間」「おさまったあと」の行動を案内します。<b>緊急地震速報の代わりにはなりません。</b>推定震度は目安です。</p></details>
+      <details><summary>🔐 防犯モード</summary>
+        <p>窓やドアの近くの、普段動かない場所に置いて開始します。ガラスが割れる音・振動・人や動き（カメラ）を検知すると、警告音声とサイレンで威嚇します。検知方法（音と振動／音だけ／振動だけ／カメラ）、感度、開始までの時間、警報までの時間を選べます。4桁の解除コードを設定すると、停止や警報の停止にコードが必要になります。マイクの音・カメラの映像は端末内で判定するだけで、録音・録画・送信はしません（自動録画をONにした場合を除く）。</p></details>
+      <details><summary>🎥 自動録画・📂 記録の一覧（⚙️設定）</summary>
+        <p>検知した瞬間からカメラで自動録画できます。録画の開始・終了は音・通知・振動でお知らせします（盗撮防止のため、音は消せません）。録画は端末内に保存され、自動で送信されません。写真アプリへの保存・共有・削除は「記録の一覧」から行います。</p></details>
+      <details><summary>📵 電話対応ガイダンス</summary>
+        <p>詐欺・オレオレ・勧誘の電話に、音声で断る・警告する機能です。通話相手へ直接音を送るものではなく、端末のスピーカーの音を送話口に拾わせて使います。聞こえ方は機種により異なります。迷ったらまず切り、お金や暗証番号の話が出たら家族か警察（#9110）に相談してください。</p></details>
+      <details><summary>⌚ 24時間見守り（スマートウォッチ）</summary>
+        <p>本アプリの転倒検知は画面を開いている間だけ動くため、常時の見守りにはスマートウォッチの転倒検出機能も検討してください。</p></details>
+
+      <h4 id="man-trouble">4. 動かないとき・困ったとき</h4>
+      <ul>
+        <li><b>音が鳴らない：</b>本体の「メディア音量」を最大に。サイレントモード（おやすみモード）でメディアの音を許可していないと鳴りません。iPhoneはiOS 17以降、消音スイッチONでも鳴ります。</li>
+        <li><b>検知しない・すぐ止まる：</b>画面が消えていないか、別のアプリに切り替わっていないか、省電力モードや電池の最適化で止められていないか確認してください。「🧪テスト」で動作を確かめられます。</li>
+        <li><b>許可を求められた／拒否した：</b>マイク・カメラ・動きのセンサー・位置情報は、端末やブラウザの設定でこのサイトの許可を「許可」にしてください。</li>
+        <li><b>キオスクを解除したい：</b>右上の「🔓キオスク解除」を押します。「アプリの固定」をしている場合は、端末側の解除操作も必要です。</li>
+        <li><b>定期的な動作確認をおすすめします：</b>設置したあとや端末の更新後は、テスト機能で音・検知を確認してください。</li>
+      </ul>
+
+      <h4 id="man-priv">5. プライバシーポリシー</h4>
+      <p>情報の取り扱いは、プライバシーポリシーに定めています。免責事項（救急事案・窃盗事案を含む）も記載しています。</p>
+      <button class="sos-btn gray" type="button" onclick="sosGo('privacy')">🔒 プライバシーポリシーを見る</button>
+      <p class="pp-date">制定：2026年12月5日</p>
     </div>
   </div>
 
@@ -686,6 +876,7 @@
       </div>
       <div class="sos-fd-voice-note" id="sosFallVoiceNote">※端末の読み上げ機能を使うため、電波が無くても流れます。声の種類は端末によって異なります。</div>
     </div>
+    <div class="sos-warn sos-warn24">⚠️ <b>画面を閉じると24時間監視できません。</b><br>監視が動くのは、<b>この画面を開いている間だけ</b>です。電源ボタンで画面を消す・別のアプリに切り替える・ブラウザを閉じる・端末が省電力で停止させると、監視は止まります。<b>充電しながら、画面を開いたまま</b>お使いください。開始すると自動で🔒キオスクモードになります。</div>
     <button class="sos-btn green" type="button" id="sosFallArmBtn" onclick="sosFallToggle()">🛡 転倒検知を開始</button>
     <button class="sos-btn gray" type="button" onclick="sosFallTest()">🧪 テスト（検知したときの画面を出す）</button>
     <div class="sos-fd-meter"><div id="sosFallBar"></div></div>
@@ -715,6 +906,7 @@
         <button class="sos-tool" type="button" data-eqsens="5+" onclick="sosEqSetSens('5+')">震度5強〜</button>
       </span>
     </div>
+    <div class="sos-warn sos-warn24">⚠️ <b>画面を閉じると24時間監視できません。</b><br>監視が動くのは、<b>この画面を開いている間だけ</b>です。電源ボタンで画面を消す・別のアプリに切り替える・ブラウザを閉じる・端末が省電力で停止させると、監視は止まります。<b>充電しながら、画面を開いたまま</b>お使いください。開始すると自動で🔒キオスクモードになります。</div>
     <button class="sos-btn quake" type="button" id="sosEqArmBtn" onclick="sosEqToggle()">🌐 地震検知モードを開始</button>
     <div class="sos-row">
       <button class="sos-btn gray" type="button" onclick="sosEqTest()">🧪 テスト（警報と案内）</button>
@@ -790,6 +982,7 @@
       <span id="sosSecPinState" style="font-size:12px;color:#90a4ae"></span>
     </div>
     <div class="sos-note" style="margin-top:2px">設定すると、防犯モードの停止・警報の停止にコードが必要になります（侵入者に止められないように）。</div>
+    <div class="sos-warn sos-warn24">⚠️ <b>画面を閉じると24時間監視できません。</b><br>監視が動くのは、<b>この画面を開いている間だけ</b>です。電源ボタンで画面を消す・別のアプリに切り替える・ブラウザを閉じる・端末が省電力で停止させると、監視は止まります。<b>充電しながら、画面を開いたまま</b>お使いください。開始すると自動で🔒キオスクモードになります。</div>
     <button class="sos-btn blue2" type="button" id="sosSecArmBtn" onclick="sosSecToggle()">🔐 防犯モードを開始</button>
     <button class="sos-btn gray" type="button" onclick="sosSecTest()">🧪 テスト（警報の音声とサイレンを確認）</button>
     <div class="sos-sec-cam" id="sosSecCamBox" style="display:none"><video id="sosSecCamVideo" playsinline muted autoplay></video><canvas id="sosSecCamCv"></canvas></div>
@@ -2663,7 +2856,7 @@
 <script>
 /* ===== ホーム画面とページ切り替え（#/beacon などで管理し、スマホの戻るボタンでホームへ戻れる） ===== */
 (function () {
-  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'phone', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy'];
+  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'phone', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy', 'manual'];
   function fromHash() { var m = /^#\/(\w+)/.exec(location.hash || ''); return m && PAGES.indexOf(m[1]) >= 0 ? m[1] : 'home'; }
   function show(p) {
     for (var i = 0; i < PAGES.length; i++) { var e = document.getElementById('pg-' + PAGES[i]); if (e) e.classList.toggle('on', PAGES[i] === p); }
@@ -3656,6 +3849,133 @@
   var cu = $('sosPhCustom'); if (cu) cu.value = load('dwa_sos_ph_custom') || '';
   if (!CATS.some(function (c) { return c.id === cat; })) cat = 'ore';
   renderCats(); renderTips(); renderPats(); renderOpts();
+})();
+</script>
+
+<div id="sosGuide" role="dialog" aria-modal="true" aria-labelledby="sosGuideT"><div class="gd-box" id="sosGuideBox"></div></div>
+<script>
+/* ============================================================
+   24時間監視の開始 → 自動でキオスクモード／注意・アプリの固定の案内／取扱説明書の目次
+   ・転倒検知／地震検知／防犯モードの「開始」ボタンを押すと、自動でキオスクモードに入る
+   ・キオスク（全画面）にならない機種では「アプリの固定」をONにする案内を出す
+   ・Androidでは端末の設定画面を開く（intent）ボタンを用意（ブラウザ・機種により開けない場合あり）
+   ============================================================ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+
+  function kOn() { return typeof window.sosKioskIsOn === 'function' && window.sosKioskIsOn(); }
+  function isFull() {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) return true;
+      if (navigator.standalone === true) return true;
+      if (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  // ---------- 案内ダイアログ ----------
+  function pinHtml(open) {
+    var h = '<details' + (open ? ' open' : '') + '><summary>📌 「アプリの固定」をONにする（端末の設定）</summary>';
+    if (isIOS) {
+      h += '<ol><li>設定 → アクセシビリティ → <b>アクセスガイド</b>をON</li>'
+        + '<li>このアプリを開き、サイドボタン（ホームボタン機種はホームボタン）を<b>3回押す</b></li><li>「開始」をタップ</li></ol>'
+        + '<p>終了はサイドボタン3回押し→パスコード入力です。</p>';
+    } else {
+      h += '<ol><li>端末の<b>設定</b>を開く' + (isAndroid ? '（下のボタンでも開けます）' : '') + '</li>'
+        + '<li>「<b>セキュリティ</b>」（機種により「セキュリティとプライバシー」「ロック画面とセキュリティ」など）へ。見つからないときは設定内の検索欄に<b>「アプリの固定」「画面の固定」「ピン留め」</b>と入力</li>'
+        + '<li><b>「アプリの固定」のスイッチをON</b></li>'
+        + '<li>このアプリを開いた状態で、最近使ったアプリの画面（□ボタン、または画面下から上へスワイプして止める）を開き、アプリのアイコンをタップ →「<b>固定</b>」</li></ol>'
+        + '<p>⚠️ 解除のしかたは機種により異なります（「戻る」と「最近のアプリ」の同時長押し、上スワイプ長押しなど）。固定する前に、解除方法を確認してください。</p>';
+      if (!isAndroid) h += '<p>iPhone・iPadは「設定 → アクセシビリティ → アクセスガイド」をONにし、サイドボタンを3回押します。</p>';
+    }
+    if (isAndroid) h += '<button type="button" class="gd-sub" onclick="sosOpenDeviceSettings()">⚙️ 端末の設定を開く（Android）</button><div class="gd-msg" id="sosGuideMsg" role="status"></div>';
+    return h + '</details>';
+  }
+  function build(mode, full) {
+    var h = '';
+    if (mode === 'start') {
+      h += '<div class="gd-t" id="sosGuideT">⚠️ 画面を閉じると24時間監視できません</div>'
+        + '<p>監視が動くのは、<b>この画面を開いている間だけ</b>です。次のときは止まります。</p>'
+        + '<ul><li>電源ボタンで画面を消した／画面が自動で消えた</li><li>別のアプリに切り替えた・ブラウザを閉じた</li><li>電池切れ・省電力モードなどで端末が止めた</li></ul>'
+        + '<p><b>充電しながら、画面を開いたまま</b>置いてください。</p>';
+      h += full
+        ? '<p><span class="gd-ok">🔒 キオスクモード：ON</span>（全画面・画面ON・戻る操作の防止）</p>'
+        : '<p><span class="gd-ng">🔒 この端末ではキオスクモードが完全には働きません</span><br>下の<b>「アプリの固定」をONにする</b>案内に沿って、画面を固定してください。</p>';
+      h += '<p style="font-size:12px;opacity:.9">※本アプリは<b>あくまでセキュリティ補助</b>です。<b>100％の動作は保証できません</b>。緊急時は119番・110番へ。</p>';
+    } else {
+      h += '<div class="gd-t" id="sosGuideT">📌 アプリの固定のしかた</div>'
+        + '<p>キオスクモードにならない機種や、より確実に画面を固定したいときは、端末の設定で<b>「アプリの固定」をON</b>にしてください。</p>'
+        + '<p>⚠️ <b>画面を閉じると24時間監視できません。</b></p>';
+    }
+    h += pinHtml(mode === 'pin' || !full);
+    h += '<div class="gd-btns"><button type="button" class="gd-main" onclick="sosGuideClose()">' + (mode === 'start' ? '確認しました' : '閉じる') + '</button>'
+      + '<button type="button" class="gd-sub" onclick="sosGuideClose(); sosGo(\'manual\');">📖 取扱説明書（免責事項）を読む</button></div>';
+    return h;
+  }
+  window.sosGuideOpen = function (mode) {
+    var box = $('sosGuideBox'); if (!box) return;
+    box.innerHTML = build(mode || 'pin', isFull());
+    $('sosGuide').classList.add('show');
+    try { box.scrollTop = 0; } catch (e) {}
+  };
+  window.sosGuideClose = function () { var g = $('sosGuide'); if (g) g.classList.remove('show'); };
+
+  // 端末の設定画面を開く（Androidのみ・試行。開けない場合は手動の案内を出す）
+  window.sosOpenDeviceSettings = function () {
+    var msg = $('sosGuideMsg'); if (msg) msg.textContent = '';
+    if (!isAndroid) { if (msg) msg.textContent = 'この機能はAndroid専用です。設定アプリを手動で開いてください。'; return; }
+    var left = false;
+    function onv() { if (document.visibilityState === 'hidden') left = true; }
+    document.addEventListener('visibilitychange', onv);
+    try { location.href = 'intent:#Intent;action=android.settings.SECURITY_SETTINGS;end'; } catch (e) {}
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', onv);
+      if (!left && msg) msg.textContent = 'このブラウザ・機種からは設定を開けませんでした。設定アプリを手動で開き、検索欄に「アプリの固定」と入力してください。';
+    }, 1800);
+  };
+
+  // ---------- 開始ボタン → 自動でキオスクモード ----------
+  var BTN = { sosFallToggle: 'sosFallArmBtn', sosEqToggle: 'sosEqArmBtn', sosSecToggle: 'sosSecArmBtn' };
+  var auto = false, armedSeen = false, t0 = 0;
+  function anyArmed() {
+    for (var k in BTN) { var b = $(BTN[k]); if (b && b.classList.contains('armed')) return true; }
+    return false;
+  }
+  function onStart(name) {
+    // 加速度センサーが無い端末では、開始できないのでキオスクにしない
+    if (name !== 'sosSecToggle' && typeof DeviceMotionEvent === 'undefined') return;
+    if (!kOn() && typeof window.sosKioskToggle === 'function') {
+      window.sosKioskToggle();          // ボタン操作の中で呼ぶ（全画面にはユーザー操作が必要）
+      auto = true; armedSeen = false; t0 = Date.now();
+    }
+    setTimeout(function () { window.sosGuideOpen('start'); }, 700);   // 全画面になったか判定してから案内
+  }
+  Object.keys(BTN).forEach(function (name) {
+    var orig = window[name]; if (typeof orig !== 'function') return;
+    window[name] = function () {
+      var b = $(BTN[name]); var starting = !!b && !b.classList.contains('armed');
+      var r = orig.apply(this, arguments);
+      if (starting) onStart(name);
+      return r;
+    };
+  });
+  // 許可が得られず監視が始まらなかった場合は、自動で入ったキオスクモードを戻す
+  setInterval(function () {
+    if (!auto) return;
+    if (anyArmed()) { armedSeen = true; auto = false; return; }
+    if (Date.now() - t0 > 90000) {
+      auto = false;
+      if (kOn()) window.sosKioskToggle();
+    }
+  }, 1000);
+
+  // ---------- 取扱説明書の目次 ----------
+  window.sosManJump = function (id) {
+    var e = $(id); if (e) { try { e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { e.scrollIntoView(); } }
+  };
 })();
 </script>
 </body>
