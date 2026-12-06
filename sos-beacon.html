@@ -299,6 +299,13 @@
   .pp-table td:first-child{ white-space:nowrap; font-weight:700; }
   .pp-date{ text-align:right; opacity:.8; margin-top:16px !important; }
 </style>
+<style>
+  .sos-notify-box{ background:rgba(255,255,255,.05); border:1px solid #30363d; border-radius:10px; padding:10px 12px; margin:8px 0; font-size:14px; }
+  .sos-light .sos-notify-box{ background:#f5f7fa; border-color:#cfd8dc; }
+  .sos-notify-box .sos-btn{ font-size:15px; padding:12px 8px; }
+  .ns-ok{ color:#81c784; } .ns-ng{ color:#ff8a80; } .ns-wait{ color:#ffd54f; }
+  .sos-light .ns-ok{ color:#2e7d32; } .sos-light .ns-ng{ color:#c62828; } .sos-light .ns-wait{ color:#8a5a00; }
+</style>
 <!-- アプリとしてインストール（SOSビーコン単体） -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -573,6 +580,14 @@
       ※録画した動画は<b>この端末の中に保存</b>され、下の「記録の一覧」から写真アプリへの保存・共有・削除ができます（自動で送信されることはありません）。<br>
       ※この画面を開いている間だけ動きます。音声は録音しません。<br>
       ※スマホをポケットに入れている場合など、映像が暗くなることがあります。
+    </div>
+    <div class="sos-notify-box">
+      <div>🔔 録画の合図の通知：<b id="sosNotifyState">確認中…</b></div>
+      <div class="sos-row">
+        <button class="sos-btn gray" type="button" id="sosNotifyAskBtn" onclick="sosNotifyAsk()">🔔 通知を許可する</button>
+        <button class="sos-btn gray" type="button" onclick="sosNotifyTest()">🔔 通知のテスト</button>
+      </div>
+      <div class="sos-note" id="sosNotifyHelp" style="margin-bottom:0"></div>
     </div>
     <button class="sos-btn gray" type="button" onclick="sosRecListOpen()" id="sosRecListBtn">📂 記録の一覧</button>
     <div class="sos-status" id="sosARStatus"></div>
@@ -2915,6 +2930,7 @@
     try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
   };
   // 通知で知らせる（通知音はメディア音量ではなく通知音量で鳴る）
+  window.sosRecNotify = function (body) { notify(body); };
   function notify(body) {
     try {
       if (!window.Notification || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
@@ -3976,6 +3992,61 @@
   window.sosManJump = function (id) {
     var e = $(id); if (e) { try { e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { e.scrollIntoView(); } }
   };
+})();
+</script>
+<script>
+/* ===== 録画の合図の通知：状態の表示・許可・テスト ===== */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  function render() {
+    var st = $('sosNotifyState'), help = $('sosNotifyHelp'), ask = $('sosNotifyAskBtn');
+    if (!st) return;
+    var p = window.Notification ? Notification.permission : 'unsupported';
+    if (p === 'granted') {
+      st.className = 'ns-ok'; st.textContent = '許可済み';
+      ask.style.display = 'none';
+      help.innerHTML = '「通知のテスト」で音が鳴るか確かめてください。鳴らない場合は、スマホの設定を確認してください（下記）。'
+        + '<br>・<b>通知の音量</b>が0になっていないか（Galaxy：設定 → サウンドとバイブ → 音量 →「通知」）'
+        + '<br>・<b>マナーモード・サイレントモード（おやすみモード）</b>になっていないか'
+        + '<br>・このアプリ（またはChrome）の<b>通知の「音」がオフ</b>になっていないか（設定 → アプリ → Chrome または「SOS」→ 通知 → このサイト／通知の種類 →「音」）';
+    } else if (p === 'denied') {
+      st.className = 'ns-ng'; st.textContent = 'ブロック中';
+      ask.style.display = 'none';
+      help.innerHTML = '通知がブロックされています。ブラウザの設定で、このサイトの通知を「許可」にしてください。'
+        + '<br>Chrome：アドレス欄左のアイコン（またはメニュー︙ → 設定 → サイトの設定 → 通知）→ このサイトを「許可」';
+    } else if (p === 'unsupported' || (isIOS && !standalone)) {
+      st.className = 'ns-ng'; st.textContent = 'この画面では使えません';
+      ask.style.display = 'none';
+      help.innerHTML = isIOS ? 'iPhoneで通知を使うには、このアプリを<b>ホーム画面に追加して、そこから開く</b>必要があります（iOS 16.4以降）。'
+                             : 'このブラウザは通知に対応していません。メディア音量を上げた状態で使ってください。';
+    } else {
+      st.className = 'ns-wait'; st.textContent = '未許可';
+      ask.style.display = '';
+      help.innerHTML = '「通知を許可する」を押して「許可」を選ぶと、<b>メディア音量をミュートしていても</b>、録画の開始・終了を通知音で知らせます。';
+    }
+  }
+  window.sosNotifyAsk = function () {
+    if (!window.Notification) { render(); return; }
+    try {
+      var r = Notification.requestPermission(function () { render(); });
+      if (r && r.then) r.then(render);
+    } catch (e) { render(); }
+  };
+  window.sosNotifyTest = function () {
+    if (!window.Notification) { render(); return; }
+    if (Notification.permission === 'default') { window.sosNotifyAsk(); return; }
+    if (Notification.permission !== 'granted') { render(); return; }
+    try { window.sosRecNotify('🔔 通知のテストです。この音が鳴れば、メディア音量をミュートしていても録画の合図が鳴ります。'); } catch (e) {}
+    var help = $('sosNotifyHelp');
+    if (help && !/テストの通知を送りました/.test(help.innerHTML)) help.innerHTML = '✅ テストの通知を送りました。音が鳴らなかった場合は下記を確認してください。<br>' + help.innerHTML.replace(/^「通知のテスト」で音が鳴るか確かめてください。鳴らない場合は、スマホの設定を確認してください（下記）。/, '');
+  };
+  render();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') render(); });
+  // 自動録画がONなのに通知が未許可のときは、設定画面で気づけるよう表示を更新
+  setInterval(render, 5000);
 })();
 </script>
 </body>
