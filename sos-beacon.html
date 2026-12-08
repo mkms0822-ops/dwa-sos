@@ -803,7 +803,7 @@
       <details><summary>🔐 防犯モード</summary>
         <p>窓やドアの近くの、普段動かない場所に置いて開始します。ガラスが割れる音・振動・人や動き（カメラ）を検知すると、警告音声とサイレンで威嚇します。検知方法（音と振動／音だけ／振動だけ／カメラ）、感度、開始までの時間、警報までの時間を選べます。4桁の解除コードを設定すると、停止や警報の停止にコードが必要になります。マイクの音・カメラの映像は端末内で判定するだけで、録音・録画・送信はしません（自動録画をONにした場合は、端末内に録画します）。</p><p><b>📲 別のスマホに知らせる：</b>オンにしてQRコードを受け取る側のスマホで読み取り、無料アプリ「ntfy」に登録すると、作動・警報・停止を通知します。「警報まで」を10秒・30秒にしている場合は、警報が鳴った時点で通知します。すぐに知らせたいときは「即時」を選んでください。使う前に必ず「通知テスト」をしてください。</p></details>
       <details><summary>👪 見守りモード</summary>
-        <p>顔を3人まで登録し、朝・夜の設定時刻の前後30分に顔を映すと、声をかけて家族のスマホに通知します。時間帯の中で確認できた場合は翌日の同じ時間帯の終わりまで、それ以外は24時間、顔を確認できないと家族に通知します。つらそうに見える表情のときは体調を尋ね、「はい」を押すか2分間返事がないと通知します。<b>表情の判定は目安で、医療機器ではありません。</b>見守り用スマホにSIMが無いと119番はできません。使うには、防犯モードの画面の「📲 別のスマホに知らせる」の設定が必要です。</p></details>
+        <p>顔を3人まで登録し、朝・夜の設定時刻の前後30分に顔を映すと、声をかけて家族のスマホに通知します。時間帯の中で確認できた場合は翌日の同じ時間帯の終わりまで、それ以外は24時間、顔を確認できないと家族に通知します。つらそうに見える表情のときは体調を尋ね、「はい」を押すか2分間返事がないと通知します。<b>表情の判定は目安で、医療機器ではありません。</b>見守り用スマホにSIMが無いと119番はできません。使うには、「📲 別のスマホに知らせる」の設定が必要です。</p></details>
       <details><summary>🎥 自動録画・📂 記録の一覧（⚙️設定）</summary>
         <p>検知した瞬間からカメラで自動録画できます。録画の開始・終了は音・通知・振動でお知らせします（盗撮防止のため、音は消せません）。録画は端末内に保存され、自動で送信されません。写真アプリへの保存・共有・削除は「記録の一覧」から行います。</p></details>
       <details><summary>📵 電話対応ガイダンス</summary>
@@ -986,7 +986,8 @@
       <button class="sos-btn gray" type="button" onclick="sosEqTest()">🧪 テスト（警報と案内）</button>
       <button class="sos-btn gray" type="button" onclick="sosEqGuide()">📖 案内だけ見る</button>
     </div>
-    <button class="sos-btn gray" type="button" onclick="sosGo('sec');setTimeout(function(){document.getElementById('sosNtfyBox').scrollIntoView({block:'center'})},50)">📲 別のスマホに知らせる（設定を開く）</button>
+    <button class="sos-btn gray" type="button" onclick="sosGo('notifyset')">📲 別のスマホに知らせる：<span class="sos-ntfy-state">オフ</span></button>
+    <div class="sos-status sos-ntfy-st" aria-live="polite"></div>
     <div class="sos-eq-meter"><div id="sosEqBar"></div></div>
     <div class="sos-fd-meter-lbl" id="sosEqMeterLbl">揺れ：停止中</div>
     <div class="sos-status" id="sosEqStatus"></div>
@@ -1058,20 +1059,8 @@
     </div>
     <div class="sos-note" style="margin-top:2px">設定すると、防犯モードの停止・警報の停止にコードが必要になります（侵入者に止められないように）。</div>
     <div class="sos-warn sos-warn24">⚠️ <b>画面を閉じると24時間監視できません。</b><br>監視が動くのは、<b>この画面を開いている間だけ</b>です。電源ボタンで画面を消す・別のアプリに切り替える・ブラウザを閉じる・端末が省電力で停止させると、監視は止まります。<b>充電しながら、画面を開いたまま</b>お使いください。開始すると自動で🔒キオスクモードになります。</div>
-    <div class="sos-pa-voice" id="sosNtfyBox">
-      <label class="sos-toggle"><input type="checkbox" id="sosNtfyOn" onchange="sosNtfyToggle(this.checked)"> 📲 <b>別のスマホに知らせる</b></label>
-      <div class="sos-note">登録したスマホへ通知します（外出先でも受信できます）。<b>防犯モード</b>：警報が鳴った・止められたとき／<b>地震検知</b>：5分間停止が押されないとき／<b>見守りモード</b>：顔の確認・1日未確認・体調不良。<b>両方のスマホに通信が必要</b>です。</div>
-      <div id="sosNtfyMore" style="display:none">
-        <div class="sos-note"><b>① 通知を受け取るスマホのカメラ</b>で、このQRコードを読み取って登録します。</div>
-        <div id="sosNtfyQr" style="width:220px;max-width:100%;margin:8px auto;padding:8px;background:#fff;border-radius:8px;box-sizing:border-box"></div>
-        <button class="sos-tool" type="button" onclick="sosNtfyShare(this)">🔗 登録用リンクを送る</button>
-        <div class="sos-note" style="margin-top:8px"><b>② 登録できたら、必ずテスト</b>してください。</div>
-        <button class="sos-btn blue" type="button" onclick="sosNtfyTest()">📲 通知テストを送る</button>
-        <div class="sos-note">※QRコードとリンクは<b>合言葉と同じ</b>です。家族以外に見せないでください。知られたときは作り直せます。<br>※通知には、検知の種類と時刻、見守りモードでは登録した呼び名と確認・体調の状況を書きます。映像・位置・顔のデータは送りません。外部の無料サービス「ntfy」を使います。<br>※停電・通信の切断・このスマホの停止や破壊のときは届きません（地震と見守りの予約済みの通知を除く）。遅れることもあります。</div>
-        <button class="sos-tool" type="button" onclick="sosNtfyRenew()">🔄 合言葉を作り直す</button>
-      </div>
-      <div class="sos-status" id="sosNtfyStatus" aria-live="polite"></div>
-    </div>
+    <button class="sos-btn gray" type="button" onclick="sosGo('notifyset')">📲 別のスマホに知らせる：<span class="sos-ntfy-state">オフ</span></button>
+    <div class="sos-status sos-ntfy-st" aria-live="polite"></div>
     <button class="sos-btn blue2" type="button" id="sosSecArmBtn" onclick="sosSecToggle()">🔐 防犯モードを開始</button>
     <button class="sos-btn gray" type="button" onclick="sosSecTest()">🧪 テスト（警報の音声とサイレンを確認）</button>
     <div class="sos-sec-cam" id="sosSecCamBox" style="display:none"><video id="sosSecCamVideo" playsinline muted autoplay></video><canvas id="sosSecCamCv"></canvas></div>
@@ -1109,7 +1098,8 @@
         <label>夜 <input type="time" id="sosMmPm" onchange="sosMmSave()" style="font-size:16px;padding:6px"></label>
         <label>表情の声かけ <select id="sosMmSens" onchange="sosMmSave()"><option value="off">しない</option><option value="low">控えめ</option><option value="mid">ふつう</option><option value="high">多め</option></select></label>
       </div>
-      <button class="sos-btn gray" type="button" onclick="sosGo('sec');setTimeout(function(){document.getElementById('sosNtfyBox').scrollIntoView({block:'center'})},50)">📲 別のスマホに知らせる（設定を開く）</button>
+      <button class="sos-btn gray" type="button" onclick="sosGo('notifyset')">📲 別のスマホに知らせる：<span class="sos-ntfy-state">オフ</span></button>
+    <div class="sos-status sos-ntfy-st" aria-live="polite"></div>
     </div>
     <div class="sos-sec">
       <h3>③ 開始</h3>
@@ -1118,6 +1108,28 @@
       <button class="sos-btn blue" type="button" id="sosMmOpen" style="display:none" onclick="sosMmShow()">🕰 見守り画面を表示</button>
       <div class="sos-row"><button class="sos-btn gray" type="button" onclick="sosMmPreview()">▶ 声かけを試聴</button><button class="sos-btn gray" type="button" onclick="sosMmTestAsk()">🧪 体調の質問を試す</button></div>
       <div class="sos-note">※「体調の質問を試す」で「はい」を押すか、2分間答えないと、<b>実際に家族へ通知</b>します。<br>※充電しながら、顔が映る高さ・明るい場所に置き、画面を開いたままにしてください。カメラが動くのは確認の時間帯だけです。<br>※防犯モードとは同時に使えません。よく似た家族は見分けられないことがあります。旅行などで留守にするときは停止してください。</div>
+    </div>
+  </div>
+
+  <!-- 通知の設定（防犯モード・地震検知・見守りモードで共通） -->
+  <div class="sos-page" id="pg-notifyset">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ 戻る</button><span class="sos-pagetitle">📲 通知の設定</span></div>
+    <div class="sos-sec">
+      <h3>別のスマホに知らせる（見守り・地震・防犯で共通）</h3>
+    <div class="sos-pa-voice" id="sosNtfyBox">
+      <label class="sos-toggle"><input type="checkbox" id="sosNtfyOn" onchange="sosNtfyToggle(this.checked)"> 📲 <b>別のスマホに知らせる</b></label>
+      <div class="sos-note">登録したスマホへ通知します（外出先でも受信できます）。<b>防犯モード</b>：警報が鳴った・止められたとき／<b>地震検知</b>：5分間停止が押されないとき／<b>見守りモード</b>：顔の確認・1日未確認・体調不良。<b>両方のスマホに通信が必要</b>です。</div>
+      <div id="sosNtfyMore" style="display:none">
+        <div class="sos-note"><b>① 通知を受け取るスマホのカメラ</b>で、このQRコードを読み取って登録します。</div>
+        <div id="sosNtfyQr" style="width:220px;max-width:100%;margin:8px auto;padding:8px;background:#fff;border-radius:8px;box-sizing:border-box"></div>
+        <button class="sos-tool" type="button" onclick="sosNtfyShare(this)">🔗 登録用リンクを送る</button>
+        <div class="sos-note" style="margin-top:8px"><b>② 登録できたら、必ずテスト</b>してください。</div>
+        <button class="sos-btn blue" type="button" onclick="sosNtfyTest()">📲 通知テストを送る</button>
+        <div class="sos-note">※QRコードとリンクは<b>合言葉と同じ</b>です。家族以外に見せないでください。知られたときは作り直せます。<br>※通知には、検知の種類と時刻、見守りモードでは登録した呼び名と確認・体調の状況を書きます。映像・位置・顔のデータは送りません。外部の無料サービス「ntfy」を使います。<br>※停電・通信の切断・このスマホの停止や破壊のときは届きません（地震と見守りの予約済みの通知を除く）。遅れることもあります。</div>
+        <button class="sos-tool" type="button" onclick="sosNtfyRenew()">🔄 合言葉を作り直す</button>
+      </div>
+      <div class="sos-status sos-ntfy-st" aria-live="polite"></div>
+    </div>
     </div>
   </div>
 
@@ -1138,9 +1150,9 @@
         <input type="text" readonly id="sosNtfyName" onclick="this.select()" aria-label="合言葉" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font-size:15px;border-radius:8px;border:1px solid #607d8b">
         <button class="sos-tool" type="button" onclick="sosNtfyCopy(this)">📋 合言葉をコピー</button>
         <div class="sos-note" style="margin-top:10px"><b>③ すぐ届くようにします</b>（Android・大切）<br>・ntfyで登録した名前を開き、右上のメニューから<b>「即時配信（Instant delivery）」をオン</b>にする<br>・ntfyの<b>電池の最適化をオフ</b>（制限なし）にする<br>・夜も鳴らすには、端末の設定でntfyの通知のうち<b>優先度が最大のもの</b>に「サイレントモードの例外」を許可する</div>
-        <div class="sos-note"><b>④ 見張る側のスマホで「📲 通知テストを送る」</b>を押し、届くか確かめます。</div>
+        <div class="sos-note"><b>④ 置いておく側のスマホで「📲 通知テストを送る」</b>を押し、届くか確かめます。</div>
       </div>
-      <div class="sos-note" id="sosNtfyNone">見張る側のスマホで、防犯モードの「📲 別のスマホに知らせる」をオンにし、表示されたQRコードをこのスマホのカメラで読み取ってください。</div>
+      <div class="sos-note" id="sosNtfyNone">置いておく側のスマホで、見守りモードなどの画面にある「📲 別のスマホに知らせる」をオンにし、表示されたQRコードをこのスマホのカメラで読み取ってください。</div>
     </div>
   </div>
 
@@ -3101,7 +3113,8 @@
   var job = {};
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function st(t) { $('sosNtfyStatus').textContent = t; }
+  function each(c, t) { var l = document.querySelectorAll(c); for (var i = 0; i < l.length; i++) l[i].textContent = t; }
+  function st(t) { each('.sos-ntfy-st', t); }
   function on() { return load('dwa_sos_ntfy_on') === '1' && valid(load('dwa_sos_ntfy_topic')); }
   function valid(t) { return /^dwasos[a-z0-9]{24}$/.test(t || ''); }
   function make() {
@@ -3203,7 +3216,7 @@
     var s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = draw; s.onerror = fail; document.head.appendChild(s);
   }
   function refresh() {
-    var o = on(); $('sosNtfyOn').checked = o; $('sosNtfyMore').style.display = o ? '' : 'none';
+    var o = on(); each('.sos-ntfy-state', o ? 'オン' : 'オフ（設定する）'); $('sosNtfyOn').checked = o; $('sosNtfyMore').style.display = o ? '' : 'none';
     if (o) drawQr();
   }
   window.sosNtfyToggle = function (v) {
@@ -3499,7 +3512,7 @@
     }
     if (reg || starting) return;
     if (!S.people.length) { st('⚠️ 先に顔を登録してください。'); return; }
-    if (!window.sosNtfyIsOn()) { st('⚠️ 先に「📲 別のスマホに知らせる」を設定してください（下のボタン）。'); return; }
+    if (!window.sosNtfyIsOn()) { st('⚠️ 先に「📲 別のスマホに知らせる」を設定してください（「② 時刻と通知先」のボタン）。'); return; }
     if (window.sosSecState && window.sosSecState() !== 'off') { st('⚠️ 防犯モードとは同時に使えません。防犯モードを停止してください。'); return; }
     try { if (tts) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; tts.speak(u); } } catch (e) {}
     starting = true; st('カメラを確認しています…');
@@ -3603,7 +3616,7 @@
 <script>
 /* ===== ホーム画面とページ切り替え（#/beacon などで管理し、スマホの戻るボタンでホームへ戻れる） ===== */
 (function () {
-  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'phone', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy', 'manual', 'notify', 'mimamori'];
+  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'phone', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy', 'manual', 'notify', 'mimamori', 'notifyset'];
   function fromHash() { var m = /^#\/(\w+)/.exec(location.hash || ''); return m && PAGES.indexOf(m[1]) >= 0 ? m[1] : 'home'; }
   function show(p) {
     for (var i = 0; i < PAGES.length; i++) { var e = document.getElementById('pg-' + PAGES[i]); if (e) e.classList.toggle('on', PAGES[i] === p); }
