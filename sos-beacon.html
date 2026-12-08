@@ -641,7 +641,8 @@
         <tr><td>位置情報（GPS）</td><td>現在地の表示</td><td>画面に表示するために使います。住所に変換するときに限り、緯度・経度を下記3の地図サービスに送ります。運営者は受け取らず、保存もしません。</td></tr>
         <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知は、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
         <tr><td>マイク</td><td>防犯モード（音の検知）</td><td>ガラスが割れるような音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
-        <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、記録・送信はしません。</td></tr>
+        <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
+        <tr><td>検知の種類と時刻</td><td>防犯モードの「別のスマホに知らせる」</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
         <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
         <tr><td>解除コード</td><td>防犯モード</td><td>入力した4桁のコードを<b>端末内</b>に保存します。ほかの用途には使いません。</td></tr>
       </table>
@@ -650,6 +651,7 @@
       <h4>3. 外部サービスへの送信</h4>
       <ul>
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：防犯モードの「別のスマホに知らせる」をオンにした場合に限り、作動・警報・停止・テストのときに、検知の種類・時刻と、端末内で作った合言葉を送ります。映像・音声・位置・氏名は送りません。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -671,7 +673,7 @@
       <h4>7. ご注意（免責）</h4>
       <p>本アプリは<b>あくまでセキュリティ補助</b>であり、<b>100％の動作を保証するものではありません</b>。警備サービス・防犯設備・医療や見守りの機器・公的な緊急通報システムの代わりにはなりません。詳しくは、ホームのヘッダーの「<a href="#/manual" onclick="sosGo('manual'); return false;">📖 取扱説明書</a>」の「免責事項」をご覧ください。</p>
       <ul>
-        <li><b>通報・連絡：</b>公的な救助要請システムとは連動しておらず、<b>自動で通報や家族への連絡をすることはありません</b>（音声で「通報します」と流れる場合も、実際の通報は行いません）。緊急時は119番・110番に通報してください。</li>
+        <li><b>通報・連絡：</b>公的な救助要請システムとは連動しておらず、<b>自動で通報することはありません</b>。家族などへの連絡も、防犯モードの「別のスマホに知らせる」をオンにした場合の通知を除き、行いません。この通知は、遅れたり届かなかったりすることがあります（音声で「通報します」と流れる場合も、実際の通報は行いません）。緊急時は119番・110番に通報してください。</li>
         <li><b>動作について：</b>転倒・地震・侵入などの検知は、端末・OS・ブラウザ・電池・置き場所・周囲の環境などにより、検知漏れ・誤検知・遅れ・警報が鳴らないことがあります。監視が動くのは<b>画面を開いている間だけ</b>で、画面を閉じる・別のアプリに切り替える・ブラウザを閉じると止まります（24時間の監視はできません）。</li>
         <li><b>救急事案（転倒・急病・けが・災害など）：</b>救命・救助・駆けつけ・到着時間を保証しません。検知や警報、音声案内が動かなかった、または遅れたことにより生じた人身事故・病状の悪化・救助の遅れなどについて、運営者は責任を負いません。</li>
         <li><b>窃盗事案（空き巣・侵入・ガラス破壊・盗難など）：</b>防犯モードは威嚇・注意喚起の補助であり、被害の防止、犯人の検挙、盗まれた物の回収を保証しません。録画・撮影した映像が証拠として使えることも保証しません。盗難・損壊・けがなどの被害について、運営者は責任を負いません。</li>
@@ -684,7 +686,7 @@
       <h4>9. お問い合わせ</h4>
       <p>本ポリシーに関するお問い合わせは、防災情報センター（<a href="https://bousai0111.info/" target="_blank" rel="noopener">https://bousai0111.info/</a>）に掲載の連絡先までお願いします。</p>
 
-      <p class="pp-date">制定：2026年12月3日／改定：2026年12月5日</p>
+      <p class="pp-date">制定：2026年12月3日／改定：2026年12月9日</p>
     </div>
   </div>
 
@@ -717,7 +719,7 @@
       <p><b>（2）100％の動作保証はありません</b></p>
       <ul>
         <li>次のような場合、<b>正しく動かない（検知漏れ・誤検知・遅れ・警報が鳴らない・途中で止まる）</b>ことがあります：端末の機種やOS・ブラウザの違い／センサーやマイク・カメラの精度や故障／電池切れ・省電力モード／画面ロック・自動消灯／別アプリへの切り替え・通話の着信・通知／ブラウザやOSによるページの停止／音量やマナーモード・サイレントモードの設定／置き場所・周囲の騒音・暗さ／通信状況（一部機能）。</li>
-        <li>本アプリは<b>自動で通報しません</b>。音声で「通報します」と流れる場合も、実際の通報・家族への連絡は行われません。</li>
+        <li>本アプリは<b>自動で通報しません</b>。音声で「通報します」と流れる場合も、実際の通報は行われません。家族への連絡も、防犯モードの「別のスマホに知らせる」をオンにした場合の通知だけで、届くことを保証しません。</li>
         <li>機能は予告なく変更・停止することがあります。</li>
       </ul>
       <p><b>（3）救急事案（転倒・急病・けが・災害など）について</b></p>
@@ -785,7 +787,7 @@
       <details><summary>🌐 地震検知</summary>
         <p>棚の上など普段動かない場所に置いて開始します。強い揺れを検知すると、音声と画面で「揺れている間」「おさまったあと」の行動を案内します。<b>緊急地震速報の代わりにはなりません。</b>推定震度は目安です。</p></details>
       <details><summary>🔐 防犯モード</summary>
-        <p>窓やドアの近くの、普段動かない場所に置いて開始します。ガラスが割れる音・振動・人や動き（カメラ）を検知すると、警告音声とサイレンで威嚇します。検知方法（音と振動／音だけ／振動だけ／カメラ）、感度、開始までの時間、警報までの時間を選べます。4桁の解除コードを設定すると、停止や警報の停止にコードが必要になります。マイクの音・カメラの映像は端末内で判定するだけで、録音・録画・送信はしません（自動録画をONにした場合を除く）。</p></details>
+        <p>窓やドアの近くの、普段動かない場所に置いて開始します。ガラスが割れる音・振動・人や動き（カメラ）を検知すると、警告音声とサイレンで威嚇します。検知方法（音と振動／音だけ／振動だけ／カメラ）、感度、開始までの時間、警報までの時間を選べます。4桁の解除コードを設定すると、停止や警報の停止にコードが必要になります。マイクの音・カメラの映像は端末内で判定するだけで、録音・録画・送信はしません（自動録画をONにした場合は、端末内に録画します）。</p><p><b>📲 別のスマホに知らせる：</b>オンにしてQRコードを受け取る側のスマホで読み取り、無料アプリ「ntfy」に登録すると、作動・警報・停止を通知します。「警報まで」を10秒・30秒にしている場合は、警報が鳴った時点で通知します。すぐに知らせたいときは「即時」を選んでください。使う前に必ず「通知テスト」をしてください。</p></details>
       <details><summary>🎥 自動録画・📂 記録の一覧（⚙️設定）</summary>
         <p>検知した瞬間からカメラで自動録画できます。録画の開始・終了は音・通知・振動でお知らせします（盗撮防止のため、音は消せません）。録画は端末内に保存され、自動で送信されません。写真アプリへの保存・共有・削除は「記録の一覧」から行います。</p></details>
       <details><summary>📵 電話対応ガイダンス</summary>
@@ -985,7 +987,7 @@
       ・<b>カメラ</b>：映像から<b>人</b>（または動き）を検知。出入口や窓が映る向きに置き、<b>明るい場所</b>で使うと確実です（暗いと検知しにくい）。人の判定AIは<b>初回だけ通信して読み込み</b>ます。<br>
       　「距離で警戒」をオンにすると、<b>先に「距離合わせ」</b>（カメラの約1m先に立つ）が必要です。人の大きさから距離を推定し、<b>約2m以内で画面が赤く点滅、約1m以内で警報音</b>が鳴ります（推定のため誤差があります）。<br>
       ※この画面を開いたまま、充電しながらお使いください（<b>🔒キオスクモード併用推奨</b>）。<br>
-      ※マイクの音・カメラの映像は端末内で解析するだけで、録音・録画・送信はしません。<br>
+      ※マイクの音・カメラの映像は端末内で解析するだけで、録音・録画・送信はしません（「📲 別のスマホに知らせる」で送るのは文字だけです）。<br>
       ※音声で「通報します」と流れますが、<b>実際の通報は行いません</b>（威嚇用）。
     </div>
     <div class="sos-fd-opts">
@@ -1038,6 +1040,20 @@
     </div>
     <div class="sos-note" style="margin-top:2px">設定すると、防犯モードの停止・警報の停止にコードが必要になります（侵入者に止められないように）。</div>
     <div class="sos-warn sos-warn24">⚠️ <b>画面を閉じると24時間監視できません。</b><br>監視が動くのは、<b>この画面を開いている間だけ</b>です。電源ボタンで画面を消す・別のアプリに切り替える・ブラウザを閉じる・端末が省電力で停止させると、監視は止まります。<b>充電しながら、画面を開いたまま</b>お使いください。開始すると自動で🔒キオスクモードになります。</div>
+    <div class="sos-pa-voice" id="sosNtfyBox">
+      <label class="sos-toggle"><input type="checkbox" id="sosNtfyOn" onchange="sosNtfyToggle(this.checked)"> 📲 <b>別のスマホに知らせる</b></label>
+      <div class="sos-note">警報が鳴ったとき・止められたときに、登録したスマホへ通知します（外出先でも受信できます）。<b>両方のスマホに通信が必要</b>です。</div>
+      <div id="sosNtfyMore" style="display:none">
+        <div class="sos-note"><b>① 通知を受け取るスマホのカメラ</b>で、このQRコードを読み取って登録します。</div>
+        <div id="sosNtfyQr" style="width:220px;max-width:100%;margin:8px auto;padding:8px;background:#fff;border-radius:8px;box-sizing:border-box"></div>
+        <button class="sos-tool" type="button" onclick="sosNtfyShare(this)">🔗 登録用リンクを送る</button>
+        <div class="sos-note" style="margin-top:8px"><b>② 登録できたら、必ずテスト</b>してください。</div>
+        <button class="sos-btn blue" type="button" onclick="sosNtfyTest()">📲 通知テストを送る</button>
+        <div class="sos-note">※QRコードとリンクは<b>合言葉と同じ</b>です。家族以外に見せないでください。知られたときは作り直せます。<br>※通知には、検知の種類と時刻だけを書きます。映像・位置・名前は送りません。外部の無料サービス「ntfy」を使います。<br>※停電・通信の切断・このスマホの停止や破壊のときは届きません。遅れることもあります。</div>
+        <button class="sos-tool" type="button" onclick="sosNtfyRenew()">🔄 合言葉を作り直す</button>
+      </div>
+      <div class="sos-status" id="sosNtfyStatus" aria-live="polite"></div>
+    </div>
     <button class="sos-btn blue2" type="button" id="sosSecArmBtn" onclick="sosSecToggle()">🔐 防犯モードを開始</button>
     <button class="sos-btn gray" type="button" onclick="sosSecTest()">🧪 テスト（警報の音声とサイレンを確認）</button>
     <div class="sos-sec-cam" id="sosSecCamBox" style="display:none"><video id="sosSecCamVideo" playsinline muted autoplay></video><canvas id="sosSecCamCv"></canvas></div>
@@ -1048,6 +1064,29 @@
     </div>
     <div class="sos-status" id="sosSecStatus"></div>
   </div>
+  </div>
+
+  <!-- 通知を受け取る側のスマホで開く登録画面（#/notify/合言葉） -->
+  <div class="sos-page" id="pg-notify">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📲 通知の受け取り登録</span></div>
+    <div class="sos-sec">
+      <h3>このスマホで防犯モードの通知を受け取る</h3>
+      <div id="sosNtfyRecv">
+        <div class="sos-note"><b>① 無料アプリ「ntfy」を入れます</b>（通知を許可してください）</div>
+        <div class="sos-row">
+          <a class="sos-btn green" style="text-align:center;text-decoration:none" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a>
+          <a class="sos-btn gray" style="text-align:center;text-decoration:none" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>
+        </div>
+        <div class="sos-note"><b>② この画面に戻って登録します</b>（Android）</div>
+        <a class="sos-btn blue" id="sosNtfySub" style="display:block;text-align:center;text-decoration:none">🔔 ntfyに登録する</a>
+        <div class="sos-note">開かないとき・iPhoneのとき：ntfyアプリの「＋」を押し、次の合言葉（トピック名）を貼り付けます。</div>
+        <input type="text" readonly id="sosNtfyName" onclick="this.select()" aria-label="合言葉" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font-size:15px;border-radius:8px;border:1px solid #607d8b">
+        <button class="sos-tool" type="button" onclick="sosNtfyCopy(this)">📋 合言葉をコピー</button>
+        <div class="sos-note" style="margin-top:10px"><b>③ すぐ届くようにします</b>（Android・大切）<br>・ntfyで登録した名前を開き、右上のメニューから<b>「即時配信（Instant delivery）」をオン</b>にする<br>・ntfyの<b>電池の最適化をオフ</b>（制限なし）にする<br>・夜も鳴らすには、端末の設定でntfyの通知のうち<b>優先度が最大のもの</b>に「サイレントモードの例外」を許可する</div>
+        <div class="sos-note"><b>④ 見張る側のスマホで「📲 通知テストを送る」</b>を押し、届くか確かめます。</div>
+      </div>
+      <div class="sos-note" id="sosNtfyNone">見張る側のスマホで、防犯モードの「📲 別のスマホに知らせる」をオンにし、表示されたQRコードをこのスマホのカメラで読み取ってください。</div>
+    </div>
   </div>
 
   <div class="sos-page" id="pg-call">
@@ -2269,7 +2308,7 @@
       var sd = 0; for (i = 0; i < n; i++) { var dx = calib[i][0] - m[0], dy = calib[i][1] - m[1], dz = calib[i][2] - m[2]; sd += dx * dx + dy * dy + dz * dz; }
       base = m; vibNoise = Math.min(0.5, Math.sqrt(sd / n));
     }
-    state = 'armed';
+    state = 'armed'; tell('start');
     status('🔐 <b>防犯モード作動中</b>（' + ({ both: '音と振動', sound: '音だけ', vib: '振動だけ', cam: 'カメラ' })[mode] + '・感度' + ({ low: '低', mid: '中', high: '高' })[sens] + '）。この画面を開いたままにしてください。' + (camFallback ? '<br>※AIを読み込めなかったため、「動き全般」で検知します。' : '') + (mode === 'cam' && distOn() ? '<br>📏 約2m以内で画面が赤く点滅、約1m以内で警報を鳴らします。' : ''));
   }
 
@@ -2502,7 +2541,10 @@
     }, 1000);
     try { if (window.dwaTrack) window.dwaTrack('button', 'SOS防犯モード開始:' + mode); } catch (e) {}
   }
+  var alarmTest = false;
+  function tell(kind, why) { try { if (window.sosNtfySend) window.sosNtfySend(kind, why); } catch (e) {} }
   function stopAll() {
+    if (state === 'alarm' && !alarmTest) tell('stop');
     state = 'off';
     if (exitTimer) { clearInterval(exitTimer); exitTimer = null; }
     if (entryTimer) { clearInterval(entryTimer); entryTimer = null; }
@@ -2568,6 +2610,7 @@
   function startAlarm(why) {
     $('sosSecOverlay').classList.remove('show');
     state = 'alarm';
+    alarmTest = (why === 'テスト'); if (!alarmTest) tell('alarm', why);
     try { if (window.sosBeaconStop) window.sosBeaconStop(); } catch (e) {}
     try { if (window.sosSirenStop) window.sosSirenStop(); } catch (e) {}
     setAudioSession('playback'); ensureCtx();
@@ -2958,9 +3001,117 @@
 })();
 </script>
 <script>
+/* ============================================================
+   別のスマホに知らせる（防犯モード）
+   ・無料の通知サービス ntfy（https://ntfy.sh）に、検知の種類と時刻だけを送る
+   ・合言葉（トピック名）は端末内で乱数から作る。知っている人だけが受信できる
+   ・送れなかったときは、警報が続いている間くり返し送り直す
+   ============================================================ */
+(function () {
+  var SERVER = 'https://ntfy.sh/';
+  var RETRY = [3, 5, 10, 20, 30];   // 秒。以降は30秒ごと
+  var $ = function (id) { return document.getElementById(id); };
+  var job = 0;
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function st(t) { $('sosNtfyStatus').textContent = t; }
+  function on() { return load('dwa_sos_ntfy_on') === '1' && valid(load('dwa_sos_ntfy_topic')); }
+  function valid(t) { return /^dwasos[a-z0-9]{24}$/.test(t || ''); }
+  function make() {
+    var c = 'abcdefghijkmnpqrstuvwxyz23456789', a = new Uint8Array(24), t = 'dwasos';   // 32文字（偏りなし）
+    crypto.getRandomValues(a);
+    for (var i = 0; i < a.length; i++) t += c[a[i] % 32];
+    save('dwa_sos_ntfy_topic', t);
+  }
+  function link() { return location.origin + location.pathname + '#/notify/' + load('dwa_sos_ntfy_topic'); }
+  function clock() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+
+  // ---------- 送信 ----------
+  function post(title, message, priority, tag) {
+    var ab = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ab) ab.abort(); }, 10000);
+    return fetch(SERVER, {
+      method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer', signal: ab ? ab.signal : undefined,
+      body: JSON.stringify({ topic: load('dwa_sos_ntfy_topic'), title: title, message: message, priority: priority, tags: [tag] })
+    }).then(function (r) { clearTimeout(timer); if (!r.ok) { var e = new Error('HTTP ' + r.status); e.busy = (r.status === 429); throw e; } },
+      function (e) { clearTimeout(timer); throw e; });
+  }
+  var BUSY = '通知サービスの送信回数の上限に達しています（同じ回線を使う人の分も数えられます）。時間をおくか、別の回線でお試しください。';
+  window.sosNtfySend = function (kind, why) {
+    if (!on()) return;
+    var my = ++job, n = 0, at = clock();
+    var m = kind === 'alarm' ? ['侵入を検知・警報が鳴っています', at + '　' + (why || '検知') + '。一人で確認に戻らず、危険を感じたら110番してください。', 5, 'rotating_light']
+      : kind === 'stop' ? ['警報が止められました', at + '　心当たりがない場合は注意してください。防犯モードは停止しています。', 5, 'warning']
+      : ['防犯モードが作動しました', at + '　検知したらお知らせします。', 2, 'lock'];
+    (function go() {
+      post(m[0], m[1], m[2], m[3]).then(function () { if (my === job) st('✅ ' + at + ' 別のスマホへ送信しました（' + m[0] + '）'); }, function (e) {
+        if (my !== job) return;
+        if (kind === 'start' && n >= 2) { st('⚠️ 別のスマホへ送信できません。' + (e && e.busy ? BUSY : '通信を確認してください。') + '（このままでは警報の通知も届きません）'); return; }
+        st('⚠️ 送信できませんでした。送り直しています…');
+        setTimeout(function () { if (my === job && on()) go(); }, RETRY[Math.min(n++, RETRY.length - 1)] * 1000);
+      });
+    })();
+  };
+  window.sosNtfyTest = function () {
+    st('送信中…');
+    post('通知テスト', clock() + '　この通知が見えていれば、登録できています。', 5, 'bell').then(function () {
+      st('✅ 送信しました。受け取るスマホに届いたか確認してください（届かないときは、登録と通知の許可を確認）。');
+    }, function (e) { st('⚠️ 送信できませんでした。' + (e && e.busy ? BUSY : 'このスマホの通信を確認して、もう一度お試しください。')); });
+  };
+
+  // ---------- 設定 ----------
+  function drawQr() {
+    var box = $('sosNtfyQr');
+    function draw() {
+      try { var q = window.qrcode(0, 'M'); q.addData(link()); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); }
+      catch (e) { fail(); }
+    }
+    function fail() { box.textContent = ''; st('⚠️ QRコードを表示できません。「🔗 登録用リンクを送る」を使ってください。'); }
+    if (window.qrcode) { draw(); return; }
+    var s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = draw; s.onerror = fail; document.head.appendChild(s);
+  }
+  function refresh() {
+    var o = on(); $('sosNtfyOn').checked = o; $('sosNtfyMore').style.display = o ? '' : 'none';
+    if (o) drawQr();
+  }
+  window.sosNtfyToggle = function (v) {
+    if (window.sosSecState && window.sosSecState() !== 'off') { refresh(); st('⚠️ 防犯モードを停止してから変更してください。'); return; }
+    if (v && !valid(load('dwa_sos_ntfy_topic'))) make();
+    save('dwa_sos_ntfy_on', v ? '1' : '0'); st(v ? '' : '別のスマホへの通知をオフにしました。'); refresh();
+    if (v && !on()) st('⚠️ 設定を保存できませんでした。プライベートブラウズでは使えません。');
+  };
+  window.sosNtfyRenew = function () {
+    if (window.sosSecState && window.sosSecState() !== 'off') { st('⚠️ 防犯モードを停止してから変更してください。'); return; }
+    if (!window.confirm('合言葉を作り直すと、登録済みのスマホには届かなくなります。作り直しますか？')) return;
+    make(); refresh(); st('✅ 作り直しました。受け取るスマホで、もう一度QRコードを読み取ってください。');
+  };
+  function copy(text, b, label) {
+    var bad = function () { b.textContent = 'コピーできませんでした'; };
+    if (!navigator.clipboard) { bad(); return; }
+    navigator.clipboard.writeText(text).then(function () { b.textContent = label; }, bad);
+  }
+  window.sosNtfyShare = function (b) {
+    if (navigator.share) navigator.share({ title: 'SOSビーコンの通知登録', url: link() }).catch(function () {});
+    else copy(link(), b, '✅ リンクをコピーしました');
+  };
+  window.sosNtfyCopy = function (b) { $('sosNtfyName').select(); copy($('sosNtfyName').value, b, '✅ コピーしました'); };
+
+  // ---------- 受け取る側の登録画面 ----------
+  function recv() {
+    var m = /^#\/notify\/([a-z0-9]+)$/.exec(location.hash || ''), t = m && valid(m[1]) ? m[1] : '';
+    if (!t && /^#\/notify/.test(location.hash || '') === false) return;
+    $('sosNtfyRecv').style.display = t ? '' : 'none'; $('sosNtfyNone').style.display = t ? 'none' : '';
+    $('sosNtfyName').value = t;
+    if (t) $('sosNtfySub').href = 'ntfy://ntfy.sh/' + t + '?display=' + encodeURIComponent('SOSビーコン防犯');
+  }
+  window.addEventListener('popstate', recv);
+  recv(); refresh();
+})();
+</script>
+<script>
 /* ===== ホーム画面とページ切り替え（#/beacon などで管理し、スマホの戻るボタンでホームへ戻れる） ===== */
 (function () {
-  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'phone', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy', 'manual'];
+  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'phone', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy', 'manual', 'notify'];
   function fromHash() { var m = /^#\/(\w+)/.exec(location.hash || ''); return m && PAGES.indexOf(m[1]) >= 0 ? m[1] : 'home'; }
   function show(p) {
     for (var i = 0; i < PAGES.length; i++) { var e = document.getElementById('pg-' + PAGES[i]); if (e) e.classList.toggle('on', PAGES[i] === p); }
