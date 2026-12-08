@@ -157,6 +157,7 @@
   .sos-tile.wide .ti{ font-size:44px; }
   .sos-tile.wide b{ font-size:21px; }
   .t-red{ background:linear-gradient(135deg,#e53935,#b71c1c); min-height:120px !important; }
+  .t-risk{ background:linear-gradient(135deg,#c2410c,#7c2d12); min-height:120px !important; text-decoration:none; box-sizing:border-box; }
   .t-blue{ background:linear-gradient(135deg,#1e88e5,#0d47a1); }
   .t-purple{ background:linear-gradient(135deg,#8e24aa,#4a148c); }
   .t-green{ background:linear-gradient(135deg,#43a047,#1b5e20); }
@@ -518,7 +519,8 @@
     <div class="sos-title">// 緊急SOSビーコン</div>
     <div class="sos-home-sub">使う機能を選んでください</div>
     <div class="sos-tiles">
-      <button class="sos-tile wide t-red" type="button" onclick="sosGo('beacon')"><span class="ti">🆘</span><span><b>SOSビーコン</b><small>音・光・サイレンで居場所を知らせる（電波不要）</small></span></button>
+      <button class="sos-tile t-red" type="button" onclick="sosGo('beacon')"><span class="ti">🆘</span><b>SOSビーコン</b><small>音・光・サイレンで居場所を知らせる（電波不要）</small></button>
+      <a class="sos-tile t-risk" href="https://mkms0822-ops.github.io/Crime-risk-app/" target="_blank" rel="noopener"><span class="ti">🕒</span><b>いまの犯罪リスク</b><small>時間と場所から、多い犯罪と対策を見る（別ページ）</small></a>
       <button class="sos-tile t-night" type="button" onclick="sosGo('night')"><span class="ti">🌙</span><b>夜道モード</b><small>「誰か助けて」＋サイレン・撮影</small></button>
       <button class="sos-tile t-pink" type="button" onclick="sosGo('chikan')"><span class="ti">🚫</span><b>痴漢撃退</b><small>「痴漢です」＋サイレン・撮影</small></button>
       <button class="sos-tile wide t-loc" type="button" onclick="sosLocShow()"><span class="ti">📍</span><span><b>現在地を表示</b><small>ワンタップで住所・緯度経度を大きく表示（110番で伝える用）</small></span></button>
@@ -755,6 +757,10 @@
       <h4 id="man-use">3. 各機能の使い方</h4>
       <details><summary>🆘 SOSビーコン（音・光で居場所を知らせる）</summary>
         <p>画面をSOSのモールス信号で点滅させ、高音アラームを鳴らします。電波は不要です。「サイレン」は2種類の高音を交互に鳴らす連続警報音です。画面の明るさと音量を最大にしてください。光の点滅が体質に合わない方は「光」をオフにしてください。</p></details>
+      <details><summary>🕒 いまの犯罪リスク（時間と場所から危険度を見る）</summary>
+        <p>ホーム画面右上のボタンを押すと、「いまの犯罪リスク」が別ページで開きます。場所を選んで「対策を見る」を押すと、いまの時間に多い犯罪と対策が分かります。1時間後・今夜・明日の朝などの危険度や、防犯チェックリストも見られます。</p>
+        <p>危険度は、警察庁の全国の犯罪統計から計算した<b>目安</b>です。お住まいの地域の実際の危険や、安全を示すものではありません。「普通」の時間でも犯罪は起きます。危険を感じたら、すぐに110番へ通報してください。</p>
+        <p>初めて開くときは通信が必要です。別ページを開いている間は、このアプリの転倒検知・地震検知・防犯モードなどの<b>監視が止まることがあります</b>。見終わったらSOSビーコンの画面に戻り、監視中か確認してください。</p></details>
       <details><summary>🌙 夜道モード／🚫 痴漢撃退</summary>
         <p>ボタンを押すと、音声（「誰か助けてください」「痴漢です。助けてください。」など）とサイレンを、止めるまで繰り返します。サイレンや画面の点滅はオフにもできます。身の安全を最優先にし、無理に近づかないでください。</p></details>
       <details><summary>📍 現在地を表示／📞 119・110に通報</summary>
