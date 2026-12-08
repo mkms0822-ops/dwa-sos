@@ -158,6 +158,18 @@
   .sos-tile.wide b{ font-size:21px; }
   .t-red{ background:linear-gradient(135deg,#e53935,#b71c1c); min-height:120px !important; }
   .t-risk{ background:linear-gradient(135deg,#c2410c,#7c2d12); min-height:120px !important; text-decoration:none; box-sizing:border-box; }
+  #sosMmStand{ position:fixed; inset:0; z-index:99980; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:60px 18px 18px; box-sizing:border-box; background:#000; color:#90a4ae; text-align:center; overflow:auto; }
+  #sosMmStand.show{ display:flex; } #sosMmStand.active{ color:#fff; }
+  #sosMmClock{ font-size:64px; font-weight:700; line-height:1; } #sosMmMsg{ font-size:21px; font-weight:700; line-height:1.6; min-height:2em; }
+  #sosMmVideo{ display:none; width:min(70vw,300px); border-radius:16px; transform:scaleX(-1); } #sosMmStand.active #sosMmVideo{ display:block; }
+  #sosMmStand button, #sosMmStand .mm-119{ font-family:inherit; font-weight:800; border-radius:14px; padding:14px 16px; font-size:16px; border:2px solid #455a64; background:#111; color:#b0bec5; }
+  #sosMmStand .mm-bad{ width:100%; max-width:420px; font-size:19px; border-color:#b71c1c; color:#ffcdd2; } #sosMmStand .mm-row{ display:flex; gap:10px; }
+  #sosMmStand .mm-dlg{ position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:60px 20px 20px; box-sizing:border-box; background:#fff; color:#111820; font-size:24px; font-weight:700; line-height:1.6; overflow:auto; }
+  #sosMmStand .mm-dlg p{ margin:0; max-width:560px; } #sosMmStand .mm-dlg small{ font-size:15px; }
+  #sosMmStand .mm-dlg button, #sosMmStand .mm-119{ width:100%; max-width:420px; box-sizing:border-box; font-size:28px; padding:20px; color:#fff; border:0; text-decoration:none; }
+  #sosMmStand .mm-yes{ background:#a31515; } #sosMmStand .mm-dlg .mm-no{ background:#3f525c; }
+  #sosMmStand .mm-119{ background:#c62828; animation:mm119 1.2s ease-in-out infinite; } @keyframes mm119{ 50%{ background:#7f0000; box-shadow:0 0 0 10px #ff8a80; } }
+  .sos-mm-p{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; font-size:14px; }
   .sos-tiles-top{ grid-template-rows:1fr 2fr; margin-bottom:10px; }
   .sos-quick{ min-height:0; padding:6px 10px; flex-direction:row; align-items:center; gap:7px; text-decoration:none; box-sizing:border-box; }
   .sos-quick .ti{ font-size:22px; } .sos-quick b{ font-size:15px; word-break:keep-all; overflow-wrap:anywhere; }
@@ -542,6 +554,7 @@
       <button class="sos-tile t-purple" type="button" onclick="sosGo('quake')"><span class="sos-tile-badge" data-badge="quake">● 監視中</span><span class="ti">🌐</span><b>地震検知</b><small>揺れたら行動を音声で案内</small></button>
       <button class="sos-tile t-green" type="button" onclick="sosGo('fall')"><span class="sos-tile-badge" data-badge="fall">● 監視中</span><span class="ti">🛡</span><b>転倒検知</b><small>倒れたら自動でサイレン</small></button>
       <button class="sos-tile t-indigo" type="button" onclick="sosGo('sec')"><span class="sos-tile-badge" data-badge="sec">● 監視中</span><span class="ti">🔐</span><b>防犯モード</b><small>侵入・ガラス破壊・人を検知</small></button>
+      <button class="sos-tile sos-tile-mm t-green" type="button" onclick="sosGo('mimamori')" style="grid-column:1/-1"><span class="sos-tile-badge" data-badge="mm">● 見守り中</span><span class="ti">👪</span><b>見守りモード</b><small>朝と夜に顔を映して無事を家族に知らせる・体調の声かけ</small></button>
       <button class="sos-tile t-teal" type="button" onclick="sosGo('watch')"><span class="ti">⌚</span><b>24時間見守り</b><small>スマートウォッチの転倒検出</small></button>
       <button class="sos-tile t-gray" type="button" onclick="sosGo('settings')"><span class="ti">⚙️</span><b>設定</b><small>音量・文字サイズ・キオスク</small></button>
       <button class="sos-tile wide t-install" type="button" id="sosInstallTile" onclick="sosGo('settings'); sosInstall();"><span class="ti">📲</span><span><b>アプリとしてインストール</b><small>ホーム画面に赤い「SOS」アイコンを追加（電波が無くても起動）</small></span></button>
@@ -642,7 +655,8 @@
         <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知は、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
         <tr><td>マイク</td><td>防犯モード（音の検知）</td><td>ガラスが割れるような音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
         <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
-        <tr><td>検知の種類と時刻</td><td>防犯モードの「別のスマホに知らせる」</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
+        <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。呼び名・確認した時刻・体調の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
+        <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
         <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
         <tr><td>解除コード</td><td>防犯モード</td><td>入力した4桁のコードを<b>端末内</b>に保存します。ほかの用途には使いません。</td></tr>
       </table>
@@ -651,7 +665,7 @@
       <h4>3. 外部サービスへの送信</h4>
       <ul>
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
-        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：防犯モードの「別のスマホに知らせる」をオンにした場合に限り、作動・警報・停止・テストのときに、検知の種類・時刻と、端末内で作った合言葉を送ります。映像・音声・位置・氏名は送りません。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・見守りモードの作動や検知、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、体調の知らせも送ります。映像・音声・位置・顔のデータは送りません。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -673,7 +687,7 @@
       <h4>7. ご注意（免責）</h4>
       <p>本アプリは<b>あくまでセキュリティ補助</b>であり、<b>100％の動作を保証するものではありません</b>。警備サービス・防犯設備・医療や見守りの機器・公的な緊急通報システムの代わりにはなりません。詳しくは、ホームのヘッダーの「<a href="#/manual" onclick="sosGo('manual'); return false;">📖 取扱説明書</a>」の「免責事項」をご覧ください。</p>
       <ul>
-        <li><b>通報・連絡：</b>公的な救助要請システムとは連動しておらず、<b>自動で通報することはありません</b>。家族などへの連絡も、防犯モードの「別のスマホに知らせる」をオンにした場合の通知を除き、行いません。この通知は、遅れたり届かなかったりすることがあります（音声で「通報します」と流れる場合も、実際の通報は行いません）。緊急時は119番・110番に通報してください。</li>
+        <li><b>通報・連絡：</b>公的な救助要請システムとは連動しておらず、<b>自動で通報することはありません</b>。家族などへの連絡も、「別のスマホに知らせる」をオンにした場合の通知を除き、行いません。この通知は、遅れたり届かなかったりすることがあります（音声で「通報します」と流れる場合も、実際の通報は行いません）。緊急時は119番・110番に通報してください。</li>
         <li><b>動作について：</b>転倒・地震・侵入などの検知は、端末・OS・ブラウザ・電池・置き場所・周囲の環境などにより、検知漏れ・誤検知・遅れ・警報が鳴らないことがあります。監視が動くのは<b>画面を開いている間だけ</b>で、画面を閉じる・別のアプリに切り替える・ブラウザを閉じると止まります（24時間の監視はできません）。</li>
         <li><b>救急事案（転倒・急病・けが・災害など）：</b>救命・救助・駆けつけ・到着時間を保証しません。検知や警報、音声案内が動かなかった、または遅れたことにより生じた人身事故・病状の悪化・救助の遅れなどについて、運営者は責任を負いません。</li>
         <li><b>窃盗事案（空き巣・侵入・ガラス破壊・盗難など）：</b>防犯モードは威嚇・注意喚起の補助であり、被害の防止、犯人の検挙、盗まれた物の回収を保証しません。録画・撮影した映像が証拠として使えることも保証しません。盗難・損壊・けがなどの被害について、運営者は責任を負いません。</li>
@@ -719,7 +733,7 @@
       <p><b>（2）100％の動作保証はありません</b></p>
       <ul>
         <li>次のような場合、<b>正しく動かない（検知漏れ・誤検知・遅れ・警報が鳴らない・途中で止まる）</b>ことがあります：端末の機種やOS・ブラウザの違い／センサーやマイク・カメラの精度や故障／電池切れ・省電力モード／画面ロック・自動消灯／別アプリへの切り替え・通話の着信・通知／ブラウザやOSによるページの停止／音量やマナーモード・サイレントモードの設定／置き場所・周囲の騒音・暗さ／通信状況（一部機能）。</li>
-        <li>本アプリは<b>自動で通報しません</b>。音声で「通報します」と流れる場合も、実際の通報は行われません。家族への連絡も、防犯モードの「別のスマホに知らせる」をオンにした場合の通知だけで、届くことを保証しません。</li>
+        <li>本アプリは<b>自動で通報しません</b>。音声で「通報します」と流れる場合も、実際の通報は行われません。家族への連絡も、「別のスマホに知らせる」をオンにした場合の通知だけで、届くことを保証しません。</li>
         <li>機能は予告なく変更・停止することがあります。</li>
       </ul>
       <p><b>（3）救急事案（転倒・急病・けが・災害など）について</b></p>
@@ -788,6 +802,8 @@
         <p>棚の上など普段動かない場所に置いて開始します。強い揺れを検知すると、音声と画面で「揺れている間」「おさまったあと」の行動を案内します。<b>緊急地震速報の代わりにはなりません。</b>推定震度は目安です。</p></details>
       <details><summary>🔐 防犯モード</summary>
         <p>窓やドアの近くの、普段動かない場所に置いて開始します。ガラスが割れる音・振動・人や動き（カメラ）を検知すると、警告音声とサイレンで威嚇します。検知方法（音と振動／音だけ／振動だけ／カメラ）、感度、開始までの時間、警報までの時間を選べます。4桁の解除コードを設定すると、停止や警報の停止にコードが必要になります。マイクの音・カメラの映像は端末内で判定するだけで、録音・録画・送信はしません（自動録画をONにした場合は、端末内に録画します）。</p><p><b>📲 別のスマホに知らせる：</b>オンにしてQRコードを受け取る側のスマホで読み取り、無料アプリ「ntfy」に登録すると、作動・警報・停止を通知します。「警報まで」を10秒・30秒にしている場合は、警報が鳴った時点で通知します。すぐに知らせたいときは「即時」を選んでください。使う前に必ず「通知テスト」をしてください。</p></details>
+      <details><summary>👪 見守りモード</summary>
+        <p>顔を3人まで登録し、朝・夜の設定時刻の前後30分に顔を映すと、声をかけて家族のスマホに通知します。時間帯の中で確認できた場合は翌日の同じ時間帯の終わりまで、それ以外は24時間、顔を確認できないと家族に通知します。つらそうに見える表情のときは体調を尋ね、「はい」を押すか2分間返事がないと通知します。<b>表情の判定は目安で、医療機器ではありません。</b>見守り用スマホにSIMが無いと119番はできません。使うには、防犯モードの画面の「📲 別のスマホに知らせる」の設定が必要です。</p></details>
       <details><summary>🎥 自動録画・📂 記録の一覧（⚙️設定）</summary>
         <p>検知した瞬間からカメラで自動録画できます。録画の開始・終了は音・通知・振動でお知らせします（盗撮防止のため、音は消せません）。録画は端末内に保存され、自動で送信されません。写真アプリへの保存・共有・削除は「記録の一覧」から行います。</p></details>
       <details><summary>📵 電話対応ガイダンス</summary>
@@ -953,7 +969,8 @@
       ※揺れ始めてから検知します。<b>緊急地震速報の代わりにはなりません</b>（揺れる前に知らせる機能ではありません）。<br>
       ※この画面を開いたまま、充電しながらお使いください（<b>🔒キオスクモード併用推奨</b>）。案内のあとも余震に備えて検知を続けます。<br>
       ※推定震度はスマホの置き場所で大きく変わるため、<b>目安</b>です。<br>
-    ※緊急地震速報などで音声が途切れた場合は、自動で音を戻し、呼びかけを言い直します。
+    ※緊急地震速報などで音声が途切れた場合は、自動で音を戻し、呼びかけを言い直します。<br>
+      📲 「別のスマホに知らせる」をオンにすると、検知してから<b>5分間「■ 停止（無事です）」が押されないとき、家族に通知</b>します（「✕ 案内を閉じる」でも止まります。テストでは通知しません）。留守中の地震でも通知されます。
     </div>
     <div class="sos-fd-opts">
       <span>反応する揺れ</span>
@@ -969,6 +986,7 @@
       <button class="sos-btn gray" type="button" onclick="sosEqTest()">🧪 テスト（警報と案内）</button>
       <button class="sos-btn gray" type="button" onclick="sosEqGuide()">📖 案内だけ見る</button>
     </div>
+    <button class="sos-btn gray" type="button" onclick="sosGo('sec');setTimeout(function(){document.getElementById('sosNtfyBox').scrollIntoView({block:'center'})},50)">📲 別のスマホに知らせる（設定を開く）</button>
     <div class="sos-eq-meter"><div id="sosEqBar"></div></div>
     <div class="sos-fd-meter-lbl" id="sosEqMeterLbl">揺れ：停止中</div>
     <div class="sos-status" id="sosEqStatus"></div>
@@ -1042,14 +1060,14 @@
     <div class="sos-warn sos-warn24">⚠️ <b>画面を閉じると24時間監視できません。</b><br>監視が動くのは、<b>この画面を開いている間だけ</b>です。電源ボタンで画面を消す・別のアプリに切り替える・ブラウザを閉じる・端末が省電力で停止させると、監視は止まります。<b>充電しながら、画面を開いたまま</b>お使いください。開始すると自動で🔒キオスクモードになります。</div>
     <div class="sos-pa-voice" id="sosNtfyBox">
       <label class="sos-toggle"><input type="checkbox" id="sosNtfyOn" onchange="sosNtfyToggle(this.checked)"> 📲 <b>別のスマホに知らせる</b></label>
-      <div class="sos-note">警報が鳴ったとき・止められたときに、登録したスマホへ通知します（外出先でも受信できます）。<b>両方のスマホに通信が必要</b>です。</div>
+      <div class="sos-note">登録したスマホへ通知します（外出先でも受信できます）。<b>防犯モード</b>：警報が鳴った・止められたとき／<b>地震検知</b>：5分間停止が押されないとき／<b>見守りモード</b>：顔の確認・1日未確認・体調不良。<b>両方のスマホに通信が必要</b>です。</div>
       <div id="sosNtfyMore" style="display:none">
         <div class="sos-note"><b>① 通知を受け取るスマホのカメラ</b>で、このQRコードを読み取って登録します。</div>
         <div id="sosNtfyQr" style="width:220px;max-width:100%;margin:8px auto;padding:8px;background:#fff;border-radius:8px;box-sizing:border-box"></div>
         <button class="sos-tool" type="button" onclick="sosNtfyShare(this)">🔗 登録用リンクを送る</button>
         <div class="sos-note" style="margin-top:8px"><b>② 登録できたら、必ずテスト</b>してください。</div>
         <button class="sos-btn blue" type="button" onclick="sosNtfyTest()">📲 通知テストを送る</button>
-        <div class="sos-note">※QRコードとリンクは<b>合言葉と同じ</b>です。家族以外に見せないでください。知られたときは作り直せます。<br>※通知には、検知の種類と時刻だけを書きます。映像・位置・名前は送りません。外部の無料サービス「ntfy」を使います。<br>※停電・通信の切断・このスマホの停止や破壊のときは届きません。遅れることもあります。</div>
+        <div class="sos-note">※QRコードとリンクは<b>合言葉と同じ</b>です。家族以外に見せないでください。知られたときは作り直せます。<br>※通知には、検知の種類と時刻、見守りモードでは登録した呼び名と確認・体調の状況を書きます。映像・位置・顔のデータは送りません。外部の無料サービス「ntfy」を使います。<br>※停電・通信の切断・このスマホの停止や破壊のときは届きません（地震と見守りの予約済みの通知を除く）。遅れることもあります。</div>
         <button class="sos-tool" type="button" onclick="sosNtfyRenew()">🔄 合言葉を作り直す</button>
       </div>
       <div class="sos-status" id="sosNtfyStatus" aria-live="polite"></div>
@@ -1066,11 +1084,48 @@
   </div>
   </div>
 
+  <div class="sos-page" id="pg-mimamori">
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">👪 見守りモード</span></div>
+    <div class="sos-sec">
+      <h3>顔を映して、朝と夜の無事を家族に知らせる</h3>
+      <div class="sos-note">・朝・夜の設定時刻の<b>前後30分</b>に顔を映すと、声をかけて家族に「確認しました」と通知します。<br>・<b>1日顔を確認できないと、家族に通知</b>します。このスマホが電池切れや故障で止まったときも届きます。<br>・つらそうな表情に見えたら体調を尋ね、「はい」で家族に通知し、119番のボタンを出します。</div>
+      <div class="sos-warn">⚠️ <b>表情の判定は目安です。</b>病気やけがを見つけるものではなく、具合が悪くても気づけないことがあります。<br>⚠️ <b>SIMが入っていない（契約のない）スマホからは119番できません。</b>電話できるスマホを近くに置いてください。</div>
+    </div>
+    <div class="sos-sec">
+      <h3>① 顔の登録 <span id="sosMmCount"></span></h3>
+      <div id="sosMmList"></div>
+      <div id="sosMmAddBox" class="sos-pa-voice">
+        <input type="text" id="sosMmName" maxlength="10" autocomplete="off" aria-label="呼び名" placeholder="呼び名（例：お母）" style="display:block;width:100%;box-sizing:border-box;padding:10px;font-size:16px;border-radius:8px;border:1px solid #607d8b">
+        <label class="sos-toggle"><input type="checkbox" id="sosMmAgree"> 顔の登録と家族への通知に、本人が同意しています</label>
+        <video id="sosMmRegVideo" playsinline muted style="display:none;width:100%;border-radius:10px;transform:scaleX(-1)"></video>
+        <button class="sos-btn blue" type="button" id="sosMmAddBtn" onclick="sosMmAdd()">📷 この人の顔を登録する</button>
+        <div class="sos-note">写真は保存しません。顔の特徴を表す数値だけを、このスマホの中に保存します。呼び名は「さん」を付けて呼び、通知にも書きます。</div>
+      </div>
+    </div>
+    <div class="sos-sec">
+      <h3>② 時刻と通知先</h3>
+      <div class="sos-fd-opts">
+        <label>朝 <input type="time" id="sosMmAm" onchange="sosMmSave()" style="font-size:16px;padding:6px"></label>
+        <label>夜 <input type="time" id="sosMmPm" onchange="sosMmSave()" style="font-size:16px;padding:6px"></label>
+        <label>表情の声かけ <select id="sosMmSens" onchange="sosMmSave()"><option value="off">しない</option><option value="low">控えめ</option><option value="mid">ふつう</option><option value="high">多め</option></select></label>
+      </div>
+      <button class="sos-btn gray" type="button" onclick="sosGo('sec');setTimeout(function(){document.getElementById('sosNtfyBox').scrollIntoView({block:'center'})},50)">📲 別のスマホに知らせる（設定を開く）</button>
+    </div>
+    <div class="sos-sec">
+      <h3>③ 開始</h3>
+      <div class="sos-status" id="sosMmStatus" aria-live="polite"></div>
+      <button class="sos-btn green" type="button" id="sosMmArmBtn" onclick="sosMmToggle()">👪 見守りモードを開始</button>
+      <button class="sos-btn blue" type="button" id="sosMmOpen" style="display:none" onclick="sosMmShow()">🕰 見守り画面を表示</button>
+      <div class="sos-row"><button class="sos-btn gray" type="button" onclick="sosMmPreview()">▶ 声かけを試聴</button><button class="sos-btn gray" type="button" onclick="sosMmTestAsk()">🧪 体調の質問を試す</button></div>
+      <div class="sos-note">※「体調の質問を試す」で「はい」を押すか、2分間答えないと、<b>実際に家族へ通知</b>します。<br>※充電しながら、顔が映る高さ・明るい場所に置き、画面を開いたままにしてください。カメラが動くのは確認の時間帯だけです。<br>※防犯モードとは同時に使えません。よく似た家族は見分けられないことがあります。旅行などで留守にするときは停止してください。</div>
+    </div>
+  </div>
+
   <!-- 通知を受け取る側のスマホで開く登録画面（#/notify/合言葉） -->
   <div class="sos-page" id="pg-notify">
     <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📲 通知の受け取り登録</span></div>
     <div class="sos-sec">
-      <h3>このスマホで防犯モードの通知を受け取る</h3>
+      <h3>このスマホで通知を受け取る</h3>
       <div id="sosNtfyRecv">
         <div class="sos-note"><b>① 無料アプリ「ntfy」を入れます</b>（通知を許可してください）</div>
         <div class="sos-row">
@@ -2039,6 +2094,15 @@
 })();
 </script>
 
+<div id="sosMmStand" role="region" aria-label="見守り画面">
+  <div id="sosMmClock">--:--</div>
+  <video id="sosMmVideo" playsinline muted></video>
+  <div id="sosMmMsg" aria-live="polite"></div>
+  <button type="button" class="mm-bad" onclick="sosMmYes()">😣 体調が悪い（家族に知らせる）</button>
+  <div class="mm-row"><button type="button" onclick="sosMmNow()">🙂 今すぐ顔を確認</button><button type="button" onclick="sosMmHide()">⚙️ 設定へ</button></div>
+  <div class="mm-dlg" id="sosMmAsk" role="alertdialog"><p id="sosMmAskT"></p><button type="button" class="mm-yes" onclick="sosMmYes()">はい</button><button type="button" class="mm-no" onclick="sosMmNo()">いいえ</button></div>
+  <div class="mm-dlg" id="sosMmHelp" role="alertdialog"><p id="sosMmSent"></p><p><b>具合がよほど悪い場合は、救急車を呼んでください。</b></p><a class="mm-119" href="tel:119">📞 119番（救急車）</a><small>このスマホで電話できないときは、ほかの電話から119番してください。</small><button type="button" class="mm-no" onclick="sosMmHelpClose()">閉じる</button></div>
+</div>
 <div id="sosKioskBadge">🔒 キオスクモード</div>
 <button type="button" id="sosKioskExit" onclick="sosKioskToggle()">🔓 キオスク解除</button>
 <div id="sosKioskToast" role="status"></div>
@@ -2711,6 +2775,7 @@
       <div class="eq-step-text" id="sosEqStepText"></div>
     </div>
     <div class="eq-dots" id="sosEqDots"></div>
+    <button type="button" id="sosEqSafe" onclick="sosEqClose()" style="display:none;width:100%;margin:10px 0;padding:14px;border:3px solid #fff;border-radius:14px;background:#14561a;color:#fff;font-size:22px;font-weight:800;line-height:1.4;font-family:inherit">■ 停止（無事です）<br><span id="sosEqSafeT" style="font-size:14px"></span></button>
     <div class="eq-nav">
       <button type="button" class="eq-prev" onclick="sosEqPrev()">◀ 戻る</button>
       <button type="button" class="eq-next" onclick="sosEqNext()">次へ ▶</button>
@@ -2950,8 +3015,28 @@
     render(); requestWake();
     try { if (window.sosOpenPanel && $('sosPanel') && !$('sosPanel').classList.contains('open')) window.sosOpenPanel(); } catch (e) {}
   }
-  function trigger(gal) {
+  // 検知と同時に「5分後の通知」を予約し、■停止で取り消す（揺れの後に通信や電源が切れても届くように）
+  var safeAt = 0, safeTimer = null;
+  function safeStart(gal) {
+    if (!window.sosNtfyIsOn || !window.sosNtfyIsOn()) return;
+    safeAt = Date.now() + 5 * 60000;
+    var d = new Date(), t = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    window.sosNtfyPlan('quake', safeAt, '地震のあと、5分間停止ボタンが押されていません', t + '　強い揺れを検知しました（推定震度' + intensity(gal) + '・目安）。電話や災害用伝言ダイヤル171などで無事を確かめてください。停電・通信障害で停止を確認できない場合や、留守の場合もあります。', 5, 'rotating_light');
+    $('sosEqSafe').style.display = 'block'; safeTick(); safeTimer = setInterval(safeTick, 1000);
+  }
+  function safeTick() {
+    var s = Math.max(0, Math.ceil((safeAt - Date.now()) / 1000));
+    $('sosEqSafeT').textContent = s ? 'あと' + Math.floor(s / 60) + '分' + (s % 60) + '秒で家族に通知します' : '5分たったため、家族に通知します（押すと無事を知らせます）';
+  }
+  function safeStop() {
+    if (!safeAt) return;
+    var late = Date.now() >= safeAt; safeAt = 0; clearInterval(safeTimer); $('sosEqSafe').style.display = 'none';
+    window.sosNtfyPlan('quake', 0);
+    if (late) window.sosNtfySay('quake', '地震のあと、停止ボタンが押されました', '見守り用スマホが操作されました。念のため、連絡して無事を確かめてください。', 4, 'white_check_mark');
+  }
+  function trigger(gal, test) {
     if (showing) return;
+    if (!test) safeStart(gal);
     try { window.dispatchEvent(new CustomEvent('sos:detect', { detail: { source: 'quake' } })); } catch (e) {}
     try { if (window.dwaTrack) window.dwaTrack('event', 'SOS地震検知:震度' + intensity(gal)); } catch (e) {}
     muted = false; $('sosEqMuteBtn').textContent = '🔇 音声を止める';
@@ -2979,14 +3064,16 @@
     if (muted) { try { if (tts) tts.cancel(); } catch (e) {} } else playStep();
   };
   window.sosEqClose = function () {
+    safeStop();
     showing = false; clearAuto();
     $('sosEqOverlay').classList.remove('show', 'alert');
     coolUntil = performance.now() + 20000;   // 閉じた直後は誤作動しないよう20秒あける
     samples = [];
     status(armed ? '🌐 案内を閉じました。<b>余震に備えて地震検知を続けています。</b>' : '');
   };
-  window.sosEqTest = function () { ensureCtx(); primeTts(); trigger(SENS[sens] * 1.5); };
+  window.sosEqTest = function () { ensureCtx(); primeTts(); trigger(SENS[sens] * 1.5, true); };
   window.sosEqGuide = function () { ensureCtx(); primeTts(); muted = false; open(false, 0); playStep(); };
+  window.sosEqDebug = function () { trigger(SENS[sens] * 1.5); };   // 動作確認用
   window.sosEqState = function () { return { armed: armed, showing: showing, step: step }; };
 
   var hiddenAt = 0;
@@ -3002,7 +3089,7 @@
 </script>
 <script>
 /* ============================================================
-   別のスマホに知らせる（防犯モード）
+   別のスマホに知らせる（防犯モード・地震検知・見守りモード）
    ・無料の通知サービス ntfy（https://ntfy.sh）に、検知の種類と時刻だけを送る
    ・合言葉（トピック名）は端末内で乱数から作る。知っている人だけが受信できる
    ・送れなかったときは、警報が続いている間くり返し送り直す
@@ -3011,7 +3098,7 @@
   var SERVER = 'https://ntfy.sh/';
   var RETRY = [3, 5, 10, 20, 30];   // 秒。以降は30秒ごと
   var $ = function (id) { return document.getElementById(id); };
-  var job = 0;
+  var job = {};
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function st(t) { $('sosNtfyStatus').textContent = t; }
@@ -3027,31 +3114,76 @@
   function clock() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
 
   // ---------- 送信 ----------
-  function post(title, message, priority, tag) {
+  function request(url, opt) {
     var ab = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ab) ab.abort(); }, 10000);
-    return fetch(SERVER, {
-      method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer', signal: ab ? ab.signal : undefined,
-      body: JSON.stringify({ topic: load('dwa_sos_ntfy_topic'), title: title, message: message, priority: priority, tags: [tag] })
-    }).then(function (r) { clearTimeout(timer); if (!r.ok) { var e = new Error('HTTP ' + r.status); e.busy = (r.status === 429); throw e; } },
+    opt.keepalive = true; opt.credentials = 'omit'; opt.referrerPolicy = 'no-referrer'; opt.cache = 'no-store'; if (ab) opt.signal = ab.signal;
+    return fetch(url, opt).then(function (r) { clearTimeout(timer); if (!r.ok) { var e = new Error('HTTP ' + r.status); e.busy = (r.status === 429); throw e; } },
       function (e) { clearTimeout(timer); throw e; });
+  }
+  function post(title, message, priority, tag, extra) {
+    var b = { topic: load('dwa_sos_ntfy_topic'), title: title, message: message, priority: priority, tags: [tag] };
+    for (var k in extra || {}) b[k] = extra[k];
+    return request(SERVER, { method: 'POST', body: JSON.stringify(b) });
   }
   var BUSY = '通知サービスの送信回数の上限に達しています（同じ回線を使う人の分も数えられます）。時間をおくか、別の回線でお試しください。';
   window.sosNtfySend = function (kind, why) {
     if (!on()) return;
-    var my = ++job, n = 0, at = clock();
+    var at = clock();
     var m = kind === 'alarm' ? ['侵入を検知・警報が鳴っています', at + '　' + (why || '検知') + '。一人で確認に戻らず、危険を感じたら110番してください。', 5, 'rotating_light']
       : kind === 'stop' ? ['警報が止められました', at + '　心当たりがない場合は注意してください。防犯モードは停止しています。', 5, 'warning']
       : ['防犯モードが作動しました', at + '　検知したらお知らせします。', 2, 'lock'];
+    say('sec', m[0], m[1], m[2], m[3], null, kind === 'start' ? 3 : 0);
+  };
+  // すぐに送る。送れなければ送り直す（同じ種類 ch の新しい知らせが出たら、古い方はやめる）
+  function say(ch, title, message, priority, tag, cb, max) {
+    if (!on()) { if (cb) cb(false); return; }
+    var my = job[ch] = (job[ch] || 0) + 1, n = 0, at = clock();
     (function go() {
-      post(m[0], m[1], m[2], m[3]).then(function () { if (my === job) st('✅ ' + at + ' 別のスマホへ送信しました（' + m[0] + '）'); }, function (e) {
-        if (my !== job) return;
-        if (kind === 'start' && n >= 2) { st('⚠️ 別のスマホへ送信できません。' + (e && e.busy ? BUSY : '通信を確認してください。') + '（このままでは警報の通知も届きません）'); return; }
+      post(title, message, priority, tag).then(function () { st('✅ ' + at + ' 別のスマホへ送信しました（' + title + '）'); if (cb) cb(true); }, function (e) {
+        if (my !== job[ch]) return;
+        if (cb) cb(false);
+        if (max && n >= max - 1) { st('⚠️ 別のスマホへ送信できません。' + (e && e.busy ? BUSY : '通信を確認してください。') + '（このままでは警報の通知も届きません）'); return; }
         st('⚠️ 送信できませんでした。送り直しています…');
-        setTimeout(function () { if (my === job && on()) go(); }, RETRY[Math.min(n++, RETRY.length - 1)] * 1000);
+        setTimeout(function () { if (my === job[ch] && on()) go(); }, RETRY[Math.min(n++, RETRY.length - 1)] * 1000);
       });
     })();
+  }
+  window.sosNtfySay = say;
+  window.sosNtfyIsOn = on;
+
+  // ---------- 予約通知：「無事なら取り消す」通知をサーバーに預ける ----------
+  // このスマホが途中で止まっても、取り消されなければ時刻どおりに届く。通信できないときは、つながるまで同期し直す
+  var plan = {}, syncing = false;
+  try { plan = JSON.parse(load('dwa_sos_ntfy_plan') || '{}') || {}; } catch (e) { plan = {}; }
+  function keepPlan() { save('dwa_sos_ntfy_plan', JSON.stringify(plan)); }
+  // at=0 で取り消し。すでに届いた後の取り消しなら true を返す
+  window.sosNtfyPlan = function (key, at, title, message, priority, tag) {
+    if (!on()) return false;
+    var o = plan[key], fired = !!(o && o.at && o.ok && Date.now() >= o.at);
+    if (!at) {
+      if (!o) return false;
+      if (!o.tried || fired) delete plan[key]; else { o.at = 0; o.ok = false; o.v++; }
+    } else {
+      var fresh = !o || fired;   // 届いた後は、別の通知として予約する
+      plan[key] = { at: at, title: title, message: message, priority: priority, tag: tag, ok: false, v: o ? o.v + 1 : 1, tried: fresh ? false : o.tried, seq: fresh ? key + '-' + Date.now().toString(36) : o.seq };
+    }
+    keepPlan(); sync(); return fired;
   };
+  window.sosNtfyPlanOk = function (key) { return !plan[key] || plan[key].ok; };
+  function sync() {
+    if (syncing || !on()) return;
+    var now = Date.now(), key = Object.keys(plan).filter(function (k) { var o = plan[k]; return !o.ok && !(o.at && o.at > now && o.at - now < 15000); })[0];   // 予約は10秒以上先だけ可能
+    if (!key) return;
+    var o = plan[key], v = o.v; syncing = true; o.tried = true; keepPlan();
+    (o.at ? post(o.title, o.message, o.priority, o.tag, o.at > now ? { sequence_id: o.seq, delay: String(Math.round(o.at / 1000)) } : { sequence_id: o.seq })
+      : request(SERVER + load('dwa_sos_ntfy_topic') + '/' + o.seq + '/delete', {})).then(function () {
+      syncing = false;
+      if (plan[key] === o && o.v === v) { if (o.at) o.ok = true; else delete plan[key]; keepPlan(); }
+      sync();
+    }, function () { syncing = false; });
+  }
+  setInterval(sync, 10000); window.addEventListener('online', sync);
   window.sosNtfyTest = function () {
     st('送信中…');
     post('通知テスト', clock() + '　この通知が見えていれば、登録できています。', 5, 'bell').then(function () {
@@ -3075,15 +3207,18 @@
     if (o) drawQr();
   }
   window.sosNtfyToggle = function (v) {
+    if (window.sosMmIsOn && window.sosMmIsOn()) { refresh(); st('⚠️ 見守りモードを停止してから変更してください。'); return; }
     if (window.sosSecState && window.sosSecState() !== 'off') { refresh(); st('⚠️ 防犯モードを停止してから変更してください。'); return; }
     if (v && !valid(load('dwa_sos_ntfy_topic'))) make();
+    if (!v) { plan = {}; keepPlan(); }
     save('dwa_sos_ntfy_on', v ? '1' : '0'); st(v ? '' : '別のスマホへの通知をオフにしました。'); refresh();
     if (v && !on()) st('⚠️ 設定を保存できませんでした。プライベートブラウズでは使えません。');
   };
   window.sosNtfyRenew = function () {
+    if (window.sosMmIsOn && window.sosMmIsOn()) { refresh(); st('⚠️ 見守りモードを停止してから変更してください。'); return; }
     if (window.sosSecState && window.sosSecState() !== 'off') { st('⚠️ 防犯モードを停止してから変更してください。'); return; }
     if (!window.confirm('合言葉を作り直すと、登録済みのスマホには届かなくなります。作り直しますか？')) return;
-    make(); refresh(); st('✅ 作り直しました。受け取るスマホで、もう一度QRコードを読み取ってください。');
+    plan = {}; keepPlan(); make(); refresh(); st('✅ 作り直しました。受け取るスマホで、もう一度QRコードを読み取ってください。');
   };
   function copy(text, b, label) {
     var bad = function () { b.textContent = 'コピーできませんでした'; };
@@ -3102,16 +3237,373 @@
     if (!t && /^#\/notify/.test(location.hash || '') === false) return;
     $('sosNtfyRecv').style.display = t ? '' : 'none'; $('sosNtfyNone').style.display = t ? 'none' : '';
     $('sosNtfyName').value = t;
-    if (t) $('sosNtfySub').href = 'ntfy://ntfy.sh/' + t + '?display=' + encodeURIComponent('SOSビーコン防犯');
+    if (t) $('sosNtfySub').href = 'ntfy://ntfy.sh/' + t + '?display=' + encodeURIComponent('SOSビーコン');
   }
   window.addEventListener('popstate', recv);
-  recv(); refresh();
+  recv(); refresh(); setTimeout(sync, 2000);
+})();
+</script>
+<script>
+/* ============================================================
+   見守りモード（顔で朝・夜の無事を確認）
+   ・顔の特徴（数値）は端末内だけに保存し、判定も端末内のAI（face/ フォルダ）で行う。映像は保存・送信しない
+   ・カメラが動くのは、朝・夜の設定時刻の前後30分と、「今すぐ顔を確認」を押したときだけ
+   ・確認できるたびに「1日後の未確認通知」を通知サービスに予約し直す
+     → このスマホが電池切れ・故障・通信切れで止まっても、予約した通知が家族に届く
+   ・表情の判定は目安。病気やけがを診断するものではない
+   ============================================================ */
+(function () {
+  var AM = [
+    'おはようございます。今日もお元気ですね。', 'おはようございます。お顔が見られてうれしいです。', 'おはようございます。今日も一日、よろしくお願いします。',
+    'おはようございます。よく眠れましたか。', 'おはようございます。今日も素敵な一日になりますように。', 'おはようございます。まずはお水を一杯、いかがですか。',
+    'おはようございます。朝ごはんは、しっかり食べましょう。', 'おはようございます。カーテンを開けて、朝の光を浴びましょう。', 'おはようございます。ゆっくり背伸びをしてみませんか。',
+    'おはようございます。深呼吸をひとつ、いかがですか。', 'おはようございます。今日も無理をせず、いきましょう。', 'おはようございます。今日もあなたのペースで過ごしてください。',
+    'おはようございます。新しい一日の始まりです。', 'おはようございます。今日も会えましたね。', 'おはようございます。今朝のご気分はいかがですか。',
+    'おはようございます。お薬のある方は、飲み忘れに気をつけてくださいね。', 'おはようございます。足もとに気をつけて、ゆっくり動きましょう。', 'おはようございます。今日もいいことがありますように。',
+    'おはようございます。笑顔で一日を始めましょう。', 'おはようございます。今日もあなたを応援しています。', 'おはようございます。温かい飲み物で、ほっと一息つきませんか。',
+    'おはようございます。お部屋の空気を入れ替えると、気持ちがいいですよ。', 'おはようございます。今日の天気を見てみましょう。', 'おはようございます。今日は何をして過ごしますか。',
+    'おはようございます。楽しみをひとつ、見つけてみませんか。', 'おはようございます。肩をくるくる回して、体をほぐしましょう。', 'おはようございます。今日もお顔を見せてくれて、ありがとうございます。',
+    'おはようございます。一日の始まりは、ゆっくりで大丈夫です。', 'おはようございます。好きな音楽をかけてみるのもいいですね。', 'おはようございます。今日もこまめに水分をとりましょう。',
+    'おはようございます。お出かけの際は、車に気をつけてくださいね。', 'おはようございます。戸締まりと火の元を確かめて、安心な一日を。', 'おはようございます。誰かに電話をしてみるのも、いいかもしれませんね。',
+    'おはようございます。知らない番号の電話には、気をつけてくださいね。', 'おはようございます。今日も元気に過ごせますように。', 'おはようございます。朝のごあいさつができて、安心しました。',
+    'おはようございます。手足を軽く動かして、体を目覚めさせましょう。', 'おはようございます。今日も一歩ずつ、いきましょう。', 'おはようございます。すてきな朝ですね。',
+    'おはようございます。体を冷やさないように、服装で調節してくださいね。', 'おはようございます。疲れたら、いつでも休んでくださいね。', 'おはようございます。今日も穏やかな一日になりますように。',
+    'おはようございます。ご家族も、きっと安心していますよ。', 'おはようございます。今日の予定を確認してみましょう。', 'おはようございます。あなたの一日が、明るいものになりますように。'
+  ];
+  var PM = [
+    'こんばんは。今日も一日お疲れさまでした。', 'こんばんは。お顔が見られて、ほっとしました。', 'こんばんは。今日も一日、よく頑張りましたね。',
+    'こんばんは。今日はどんな一日でしたか。', 'こんばんは。ゆっくり体を休めてくださいね。', 'こんばんは。今夜もぐっすり眠れますように。',
+    'こんばんは。戸締まりを確認しましょう。', 'こんばんは。火の元は大丈夫ですか。', 'こんばんは。夕ごはんは、おいしく食べられましたか。',
+    'こんばんは。寝る前のお薬を、忘れていませんか。', 'こんばんは。お風呂の温度に気をつけて、温まってくださいね。', 'こんばんは。今日も無事に過ごせて、何よりです。',
+    'こんばんは。夜は足もとが暗いので、気をつけてくださいね。', 'こんばんは。明日もまた、お顔を見せてくださいね。', 'こんばんは。今日よかったことを、ひとつ思い出してみませんか。',
+    'こんばんは。温かい飲み物で、くつろぎましょう。', 'こんばんは。肩の力を抜いて、のんびりしましょう。', 'こんばんは。今日もあなたに会えて、うれしいです。',
+    'こんばんは。寝る前に、コップ一杯のお水をどうぞ。', 'こんばんは。夜中に歩くときは、明かりをつけてくださいね。', 'こんばんは。枕元に、ライトと履き物を置いておくと安心です。',
+    'こんばんは。静かな夜を、ゆったりお過ごしください。', 'こんばんは。好きな番組や本で、ゆっくりしませんか。', 'こんばんは。疲れがたまっていませんか。早めに休みましょう。',
+    'こんばんは。深呼吸をして、心を落ち着けましょう。', 'こんばんは。今日もたくさんのことをしましたね。', 'こんばんは。お部屋の温度は、ちょうどいいですか。',
+    'こんばんは。携帯電話の充電も、忘れずに。', 'こんばんは。今日の疲れは、今日のうちに取りましょう。', 'こんばんは。何もしない時間も、大切な時間ですよ。',
+    'こんばんは。歯みがきは、お済みですか。', 'こんばんは。軽く足首を回すと、体がほぐれますよ。', 'こんばんは。今夜も安心してお過ごしください。',
+    'こんばんは。ご家族にも、お元気な様子が届きますよ。', 'こんばんは。明日もいい日になりますように。', 'こんばんは。今日も見守らせてくれて、ありがとうございます。',
+    'こんばんは。玄関の鍵を、もう一度見ておきましょう。', 'こんばんは。布団を整えて、気持ちよく眠りましょう。', 'こんばんは。夜更かしは、ほどほどにしましょうね。',
+    'こんばんは。楽しい夢が見られますように。', 'こんばんは。今日の自分を、ほめてあげてくださいね。', 'こんばんは。心配ごとは、一人で抱えず誰かに話してくださいね。',
+    'こんばんは。体を冷やさないように、お休みください。', 'こんばんは。穏やかな夜になりますように。', 'こんばんは。一日の終わりに会えて、うれしいです。'
+  ];
+  var DAY = [
+    'こんにちは。お元気そうですね。', 'こんにちは。お顔を見せてくれて、ありがとうございます。', 'こんにちは。お昼ごはんは食べましたか。', 'こんにちは。水分をとって、ひと休みしましょう。',
+    'こんにちは。午後も無理をせず、過ごしましょう。', 'こんにちは。少し体を動かしてみませんか。', 'こんにちは。今日もいい一日になっていますか。', 'こんにちは。お茶の時間にしませんか。',
+    'こんにちは。窓の外を眺めて、目を休めましょう。', 'こんにちは。会えてうれしいです。'
+  ];
+  var ASK = '体の調子はいかがですか？もし体の調子が悪いようでしたら、通知しますがいかがですか？';
+  var HELP = '具合がよほど悪い場合は、救急車を呼んでください。';
+  var HALF = 30 * 60000, DAYMS = 86400000, GRACE = 2 * 60000, ANSWER_SEC = 120;
+  var NEAR = 0.48;                                        // 同じ人とみなす距離（小さいほど厳しい）
+  var SENS = { off: 9, low: 0.75, mid: 0.55, high: 0.35 };   // 登録時の表情と比べて、つらそうな度合いがこれだけ増えたら声をかける
+  var FILES = ['face-api.js', 'tiny_face_detector_model', 'face_landmark_68_model', 'face_expression_model', 'face_recognition_model'];
+  var $ = function (id) { return document.getElementById(id); };
+  var tts = window.speechSynthesis || null;
+  var S = { on: false, am: '07:00', pm: '20:00', sens: 'mid', people: [] };
+  try { var o = JSON.parse(localStorage.getItem('dwa_sos_mm') || 'null'); if (o && Array.isArray(o.people)) S = o; } catch (e) {}
+  function keep() { try { localStorage.setItem('dwa_sos_mm', JSON.stringify(S)); return true; } catch (e) { return false; } }
+  function st(t) { $('sosMmStatus').textContent = t; }
+  function z(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+  function call(p) { return p.name + 'さん'; }
+
+  // ---------- 時間帯 ----------
+  function windowsNear(now) {
+    var r = [];
+    for (var k = -1; k <= 2; k++) ['am', 'pm'].forEach(function (w) {
+      var a = S[w].split(':'), d = new Date(now); d.setDate(d.getDate() + k); d.setHours(+a[0], +a[1], 0, 0);
+      r.push({ w: w, key: w + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()), start: d.getTime() - HALF, end: d.getTime() + HALF });
+    });
+    return r.sort(function (a, b) { return a.start - b.start; });
+  }
+  function current(now) { return windowsNear(now).filter(function (x) { return now >= x.start && now < x.end; })[0] || null; }
+  function upcoming(now) { return windowsNear(now).filter(function (x) { return x.start > now; })[0]; }
+  // 未確認とみなす時刻：時間帯の中で確認したら翌日の同じ時間帯の終わり、それ以外は24時間後
+  function deadline(t) { var c = current(t); return (c ? c.end : t) + DAYMS + GRACE; }
+  function reserve(p, at) {
+    p.due = at;
+    window.sosNtfyPlan('mm' + p.id, at, call(p) + 'の顔を1日確認できていません',
+      (p.last ? '最後の確認：' + hm(p.last) : 'まだ一度も確認できていません') + '。電話などで様子を確かめてください。見守り用スマホの電池切れ・通信切れの場合もあります。', 5, 'warning');
+  }
+
+  // ---------- 音声 ----------
+  var spkGuard = null;
+  function speak(text, done) {
+    var fin = false, end = function () { if (fin) return; fin = true; clearTimeout(spkGuard); if (done) done(); };
+    clearTimeout(spkGuard);
+    if (!tts) { spkGuard = setTimeout(end, 3000); return; }
+    try {
+      tts.cancel();
+      var u = new SpeechSynthesisUtterance(text), ja = (tts.getVoices() || []).filter(function (v) { return /^ja/i.test(v.lang); });
+      u.lang = 'ja-JP'; u.rate = 0.9; u.volume = 1; if (ja.length) u.voice = ja.filter(function (v) { return /Google|Kyoko|O-?ren|Nanami|Haruka|Ayumi/i.test(v.name); })[0] || ja[0];
+      u.onend = u.onerror = end; speak.u = u; tts.speak(u);
+      spkGuard = setTimeout(end, text.length * 260 + 3000);
+    } catch (e) { end(); }
+  }
+  // 同じ文が続かないよう、ひととおり流し終えるまで重複なしで選ぶ
+  var bag = {};
+  function greet(now) {
+    var h = new Date(now).getHours(), k = h >= 4 && h < 11 ? 'am' : h >= 11 && h < 17 ? 'day' : 'pm', src = { am: AM, day: DAY, pm: PM }[k];
+    var c = current(now); if (c && (k !== 'day')) { k = c.w; src = c.w === 'am' ? AM : PM; }
+    if (!bag[k] || !bag[k].length) bag[k] = src.slice();
+    return bag[k].splice(Math.floor(Math.random() * bag[k].length), 1)[0];
+  }
+  window.sosMmLines = function () { return AM.concat(PM, DAY); };
+
+  // ---------- 顔認識AI（ほかのAIと混ざらないよう、専用の枠の中で動かす） ----------
+  var ai = null;
+  function loadAi() {
+    if (ai) return ai;
+    var base = new URL('face/', location.href.split('#')[0]).href;
+    var urls = []; FILES.forEach(function (f) { if (/\.js$/.test(f)) urls.push(base + f); else urls.push(base + f + '-weights_manifest.json', base + f + '.bin'); });
+    // 次回から電波が無くても使えるよう保存（失敗しても続ける）
+    var pre = window.caches ? caches.open('dwa-sos-face-1').then(function (c) {
+      return Promise.all(urls.map(function (u) { return c.match(u).then(function (m) { return m || c.add(u); }); }));
+    }).catch(function () {}) : Promise.resolve();
+    ai = pre.then(function () {
+      return new Promise(function (ok, ng) {
+        var f = document.createElement('iframe'); f.title = '顔認識'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+        f.style.cssText = 'position:fixed;left:-10px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+        f.onload = function () {
+          f.onload = null;
+          var s = f.contentDocument.createElement('script'); s.src = urls[0];
+          s.onload = function () { ok(f); }; s.onerror = function () { f.remove(); ng(new Error('load')); };
+          f.contentDocument.body.appendChild(s);
+        };
+        f.srcdoc = '<!DOCTYPE html><body></body>'; document.body.appendChild(f);
+      });
+    }).then(function (f) {
+      var api = f.contentWindow.faceapi, n = api.nets;
+      return Promise.all([n.tinyFaceDetector, n.faceLandmark68Net, n.faceExpressionNet, n.faceRecognitionNet].map(function (x) { return x.loadFromUri(base); }))
+        .then(function () { return { api: api, cv: f.contentDocument.createElement('canvas') }; }, function (e) { f.remove(); throw e; });
+    });
+    ai.catch(function () { ai = null; });
+    return ai;
+  }
+  function look(v) {
+    return loadAi().then(function (m) {
+      if (!v.videoWidth) return [];
+      var k = Math.min(1, 640 / v.videoWidth); m.cv.width = Math.round(v.videoWidth * k); m.cv.height = Math.round(v.videoHeight * k);
+      m.cv.getContext('2d').drawImage(v, 0, 0, m.cv.width, m.cv.height);
+      var opt = new m.api.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
+      // まず軽い検出だけを行い、顔があるときだけ詳しく調べる（発熱を抑える）
+      return m.api.detectAllFaces(m.cv, opt).then(function (d) {
+        if (!d.length) return [];
+        return m.api.detectAllFaces(m.cv, opt).withFaceLandmarks().withFaceExpressions().withFaceDescriptors().then(function (r) {
+          return r.map(function (x) { var e = x.expressions; return { w: x.detection.box.width / m.cv.width, d: Array.prototype.slice.call(x.descriptor), bad: Math.min(1, e.sad + e.fearful + e.disgusted + e.angry) }; });
+        });
+      });
+    });
+  }
+  function dist(a, b) { var s = 0; for (var i = 0; i < 128; i++) s += (a[i] - b[i]) * (a[i] - b[i]); return Math.sqrt(s); }
+  function near(p, d) { return Math.min.apply(null, p.d.map(function (x) { return dist(x, d); })); }
+  function who(d) { var b = null, bd = NEAR; S.people.forEach(function (p) { var n = near(p, d); if (n < bd) { bd = n; b = p; } }); return b; }
+  function avg(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+
+  // ---------- カメラ ----------
+  function openCam(v) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('この端末・ブラウザはカメラに対応していません'));
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(function (s) {
+      v.srcObject = s; return v.play().catch(function () {}).then(function () { return s; });
+    });
+  }
+  function closeCam(v) { if (v.srcObject) { v.srcObject.getTracks().forEach(function (t) { t.stop(); }); v.srcObject = null; } }
+  function camErr(e) { return e && e.name === 'NotAllowedError' ? 'カメラが許可されていません。ブラウザの設定で「許可」にしてください。' : 'カメラまたは顔認識AIを使えませんでした。初回は通信が必要です。'; }
+
+  // ---------- 顔の登録（3人まで） ----------
+  var reg = false;
+  window.sosMmAdd = function () {
+    if (reg) return;
+    if (S.on) { st('⚠️ 見守りモードを停止してから登録してください。'); return; }
+    if (S.people.length >= 3) { st('⚠️ 登録できるのは3人までです。'); return; }
+    var name = $('sosMmName').value.trim().replace(/さん$/, '');
+    if (!name) { st('⚠️ 先に呼び名を入力してください。'); return; }
+    if (!$('sosMmAgree').checked) { st('⚠️ 本人の同意を確認し、チェックを入れてください。'); return; }
+    var v = $('sosMmRegVideo'), got = [], t0 = 0;
+    reg = true; $('sosMmAddBtn').disabled = true; v.style.display = 'block';
+    st('📷 カメラと顔認識AIを準備しています…（初回は約8MBを読み込みます）');
+    function end(t) { closeCam(v); v.style.display = 'none'; reg = false; $('sosMmAddBtn').disabled = false; st(t); render(); }
+    openCam(v).then(loadAi).then(function () {
+      t0 = Date.now();
+      (function step() {
+        if (Date.now() - t0 > 60000) { end('⚠️ 顔をうまく読み取れませんでした。明るい場所で、一人だけ正面から映してください。'); return; }
+        look(v).then(function (f) {
+          if (f.length > 1) st('⚠️ 一人だけで映ってください。');
+          else if (!f.length || f[0].w < 0.15) st('🙂 ふだんの表情で、顔を正面から大きく映してください（' + got.length + '/6）');
+          else {
+            if (got.length && dist(got[0].d, f[0].d) > 0.5) got = [];   // 途中で別の人に替わった
+            got.push(f[0]); st('🙂 読み取り中です。少しずつ顔の向きを変えてください（' + got.length + '/6）');
+          }
+          if (got.length < 6) { setTimeout(step, 500); return; }
+          var same = who(got[0].d); if (same) { end('⚠️ ' + call(same) + 'として登録済みの顔と、よく似ています。登録し直すときは、先に削除してください。'); return; }
+          var id = 1; while (S.people.some(function (p) { return p.id === id; })) id++;
+          S.people.push({ id: id, name: name, base: Math.min(0.5, avg(got.map(function (g) { return g.bad; }))), last: 0, done: '', due: 0,
+            d: got.map(function (g) { return g.d.map(function (n) { return Math.round(n * 1e4) / 1e4; }); }) });
+          if (!keep()) { S.people.pop(); end('⚠️ 保存できませんでした。プライベートブラウズでは使えません。'); return; }
+          $('sosMmName').value = ''; $('sosMmAgree').checked = false;
+          end('✅ ' + name + 'さんの顔を登録しました。');
+        }).catch(function () { end('⚠️ ' + camErr()); });
+      })();
+    }).catch(function (e) { end('⚠️ ' + camErr(e)); });
+  };
+  function render() {
+    var l = $('sosMmList'); l.textContent = '';
+    S.people.forEach(function (p) {
+      var r = document.createElement('div'), t = document.createElement('span'), b = document.createElement('button');
+      r.className = 'sos-mm-p'; t.textContent = '🙂 ' + call(p) + '　最後の確認：' + (p.last ? hm(p.last) : 'なし');
+      b.type = 'button'; b.className = 'sos-tool'; b.textContent = '🗑 削除';
+      b.onclick = function () {
+        if (S.on) { st('⚠️ 見守りモードを停止してから削除してください。'); return; }
+        if (!window.confirm(call(p) + 'の顔の登録を削除しますか？')) return;
+        S.people = S.people.filter(function (x) { return x !== p; }); keep(); render(); st('削除しました。');
+      };
+      r.appendChild(t); r.appendChild(b); l.appendChild(r);
+    });
+    $('sosMmAddBox').style.display = S.people.length < 3 ? '' : 'none';
+    $('sosMmCount').textContent = S.people.length + '/3人';
+    ['Am', 'Pm', 'Sens'].forEach(function (k) { var e = $('sosMm' + k); e.value = S[k.toLowerCase()]; e.disabled = S.on; });
+    var a = $('sosMmArmBtn'); a.textContent = S.on ? '⏹ 見守りモードを停止' : '👪 見守りモードを開始'; a.classList.toggle('armed', S.on);
+    $('sosMmOpen').style.display = S.on ? '' : 'none';
+  }
+  window.sosMmSave = function () {
+    var a = $('sosMmAm').value, p = $('sosMmPm').value;
+    var m = function (t) { var x = t.split(':'); return x[0] * 60 + +x[1]; };
+    if (!a || !p) { render(); return; }
+    var g = Math.abs(m(a) - m(p));
+    if (Math.min(g, 1440 - g) < 120) { st('⚠️ 朝と夜の時刻は、2時間以上あけてください。'); render(); return; }
+    S.am = a; S.pm = p; S.sens = $('sosMmSens').value; keep(); st('✅ 設定を保存しました。');
+  };
+
+  // ---------- 見守り ----------
+  var video = $('sosMmVideo'), tick = null, camOn = false, starting = false, busy = false, gen = 0, manualUntil = 0, hits = {}, wake = null, camRetry = 0, ansTimer = null;
+  function wakeLock() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (S.on) wake = w; else w.release(); }).catch(function () {}); } catch (e) {} }
+  function msg(t) { $('sosMmMsg').textContent = t; }
+  function show(v) { $('sosMmStand').classList.toggle('show', v); }
+  window.sosMmShow = function () { if (S.on) show(true); };
+  window.sosMmHide = function () { show(false); };
+  window.sosMmIsOn = function () { return S.on; };
+  function begin() {
+    wakeLock(); show(true); clearInterval(tick); tick = setInterval(onTick, 1000); onTick(); render();
+    loadAi().catch(function () { msg('⚠️ 顔認識AIを読み込めません。通信を確認してください。'); });
+  }
+  window.sosMmToggle = function () {
+    if (S.on) {
+      if (!window.confirm('見守りモードを停止しますか？（停止したことを家族に知らせます）')) return;
+      S.on = false; clearInterval(tick); clearTimeout(ansTimer); stopCam(); busy = false; show(false); dlg('');
+      try { if (tts) tts.cancel(); } catch (e) {}
+      if (wake) { try { wake.release(); } catch (e) {} wake = null; }
+      S.people.forEach(function (p) { p.due = 0; window.sosNtfyPlan('mm' + p.id, 0); });
+      window.sosNtfySay('mm', '見守りモードを停止しました', hm(Date.now()) + '　顔の確認と未確認の通知を止めています。', 3, 'white_square_button');
+      keep(); render(); st('見守りモードを停止しました。'); return;
+    }
+    if (reg || starting) return;
+    if (!S.people.length) { st('⚠️ 先に顔を登録してください。'); return; }
+    if (!window.sosNtfyIsOn()) { st('⚠️ 先に「📲 別のスマホに知らせる」を設定してください（下のボタン）。'); return; }
+    if (window.sosSecState && window.sosSecState() !== 'off') { st('⚠️ 防犯モードとは同時に使えません。防犯モードを停止してください。'); return; }
+    try { if (tts) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; tts.speak(u); } } catch (e) {}
+    starting = true; st('カメラを確認しています…');
+    openCam(video).then(function () {
+      closeCam(video); starting = false; S.on = true; var now = Date.now();
+      S.people.forEach(function (p) { p.done = ''; reserve(p, deadline(now)); });
+      window.sosNtfySay('mm', '見守りモードを始めました', hm(now) + '　朝' + S.am + '・夜' + S.pm + 'の前後30分に顔を確認します。', 2, 'family');
+      keep(); st('👪 見守りモード作動中。この画面を開いたまま、充電しながらお使いください。'); begin();
+    }).catch(function (e) { starting = false; closeCam(video); st('⚠️ ' + camErr(e)); render(); });
+  };
+  window.sosMmNow = function () { manualUntil = Date.now() + 120000; hits = {}; S.people.forEach(function (p) { p.man = 0; }); camRetry = 0; onTick(); };
+  function waiting(now) {   // いま確認したい人
+    var c = current(now);
+    return S.people.filter(function (p) { return (c && p.done !== c.key) || (now < manualUntil && !p.man); });
+  }
+  function onTick() {
+    if (!S.on) return;
+    var now = Date.now(), d = new Date(now), ck = $('sosMmClock');
+    ck.textContent = z(d.getHours()) + ':' + z(d.getMinutes());
+    // 有機ELの焼き付きを抑えるため、時計の位置を1分ごとに少しずらす
+    ck.style.transform = 'translate(' + (d.getMinutes() % 7 - 3) * 6 + 'px,' + (d.getMinutes() % 5 - 2) * 6 + 'px)';
+    S.people.forEach(function (p) { if (p.due && now > p.due + 60000) { reserve(p, p.due + DAYMS * Math.ceil((now - p.due) / DAYMS)); keep(); } });
+    if (busy) return;
+    var w = waiting(now);
+    $('sosMmStand').classList.toggle('active', !!w.length);
+    if (w.length) {
+      if (!camOn && now >= camRetry) startCam();
+      if (camOn) msg('🙂 ' + w.map(call).join('・') + '、顔を映してください');
+    } else {
+      stopCam(); var n = upcoming(now);
+      msg('次の確認：' + hm(n.start) + '〜' + hm(n.end).split(' ')[1]);
+    }
+  }
+  function startCam() {
+    camOn = true; var my = ++gen;
+    openCam(video).then(function () { if (my !== gen || !S.on) { if (my === gen) closeCam(video); return; } loop(my); })
+      .catch(function (e) { if (my !== gen) return; stopCam(); camRetry = Date.now() + 30000; msg('⚠️ ' + camErr(e)); });
+  }
+  function stopCam() { if (!camOn && !video.srcObject) return; camOn = false; gen++; closeCam(video); hits = {}; }
+  function loop(my) {
+    if (my !== gen) return;
+    if (busy) { setTimeout(function () { loop(my); }, 500); return; }
+    look(video).then(function (fs) {
+      if (my !== gen || busy) return;
+      var now = Date.now(), w = waiting(now);
+      fs.forEach(function (f) {
+        var p = f.w >= 0.08 && who(f.d); if (!p || w.indexOf(p) < 0) return;
+        var h = hits[p.id]; if (!h || now - h.t > 10000) h = hits[p.id] = { b: [] };
+        h.t = now; h.b.push(f.bad);
+      });
+      for (var i = 0; i < w.length; i++) { var h = hits[w[i].id]; if (h && h.b.length >= 4) { delete hits[w[i].id]; found(w[i], avg(h.b) - w[i].base); break; } }
+    }).catch(function () { if (my === gen) { stopCam(); camRetry = Date.now() + 30000; msg('⚠️ 顔認識AIを使えません。30秒後に再試行します。'); } })
+      .then(function () { if (my === gen) setTimeout(function () { loop(my); }, 700); });
+  }
+  function found(p, bad) {
+    var now = Date.now(), c = current(now), hard = bad >= SENS[S.sens], g = greet(now);
+    busy = true; p.last = now; p.man = 1; if (c) p.done = c.key;
+    reserve(p, deadline(now)); keep(); render();
+    window.sosNtfySay('mmseen' + p.id, call(p) + 'の顔を確認しました', hm(now) + (c ? '（' + (c.w === 'am' ? '朝' : '夜') + 'の確認）' : '') + (hard ? '　つらそうに見える表情のため、声をかけています。' : ''), 3, 'white_check_mark');
+    msg('✅ ' + call(p) + 'を確認しました');
+    if (hard) ask(p, call(p) + '、' + g.split('。')[0] + '。'); else speak(call(p) + '、' + g, function () { busy = false; });
+  }
+
+  // ---------- 体調の質問・119番 ----------
+  function dlg(id) { ['sosMmAsk', 'sosMmHelp'].forEach(function (x) { $(x).style.display = x === id ? 'flex' : 'none'; }); }
+  var asked = null;
+  function ask(p, head) {
+    asked = p; busy = true; show(true); dlg('sosMmAsk'); $('sosMmAskT').textContent = ASK; speak((head || '') + ASK);
+    clearTimeout(ansTimer);
+    ansTimer = setTimeout(function () {
+      window.sosNtfySay('mmhelp', call(p) + 'から返事がありません', hm(Date.now()) + '　つらそうに見える表情だったため体調を尋ねましたが、' + ANSWER_SEC / 60 + '分間返事がありません。電話などで様子を確かめてください。', 4, 'question');
+      dlg(''); busy = false;
+    }, ANSWER_SEC * 1000);
+  }
+  window.sosMmYes = function () {
+    clearTimeout(ansTimer); busy = true; show(true); dlg('sosMmHelp');
+    var n = asked ? call(asked) : '見守り中の方'; asked = null;
+    $('sosMmSent').textContent = '家族に通知を送っています…';
+    window.sosNtfySay('mmhelp', n + 'が体調不良を知らせています', hm(Date.now()) + '　「体調が悪い」と本人が知らせました。すぐに電話などで確かめ、必要なら119番してください。', 5, 'sos',
+      function (ok) { $('sosMmSent').textContent = ok ? '✅ 家族に通知を送りました' : '⚠️ まだ送れていません。送り直しています…'; });
+    speak('通知を送ります。' + HELP);
+    ansTimer = setTimeout(window.sosMmHelpClose, 30 * 60000);   // 閉じ忘れても、次の確認を止めない
+  };
+  window.sosMmNo = function () { clearTimeout(ansTimer); asked = null; dlg(''); speak('わかりました。無理をせず、ゆっくり過ごしてくださいね。', function () { busy = false; }); };
+  window.sosMmHelpClose = function () { clearTimeout(ansTimer); try { if (tts) tts.cancel(); } catch (e) {} dlg(''); busy = false; };
+  window.sosMmTestAsk = function () { if (!S.on) { st('⚠️ 見守りモードを開始してから試してください。'); return; } ask(S.people[0]); };
+  window.sosMmPreview = function () { if (!S.on) speak(greet(Date.now())); };
+
+  // 防犯モードとはカメラ・警報が重なるため同時に使わない
+  var sec = window.sosSecToggle;
+  window.sosSecToggle = function () {
+    if (S.on && window.sosSecState() === 'off') { $('sosSecStatus').textContent = '⚠️ 見守りモードとは同時に使えません。見守りモードを停止してください。'; return; }
+    return sec.apply(this, arguments);
+  };
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.on) { wakeLock(); onTick(); } });
+  render(); dlg('');
+  // ページが再読み込みされたときは自動で再開（音声は画面を1回タップすると出る）
+  if (S.on) { begin(); st('👪 見守りモードを再開しました。音声を出すため、画面を1回タップしてください。'); document.addEventListener('pointerdown', function () { try { if (tts) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; tts.speak(u); } } catch (e) {} }, { once: true }); }
 })();
 </script>
 <script>
 /* ===== ホーム画面とページ切り替え（#/beacon などで管理し、スマホの戻るボタンでホームへ戻れる） ===== */
 (function () {
-  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'phone', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy', 'manual', 'notify'];
+  var PAGES = ['home', 'beacon', 'night', 'chikan', 'call', 'phone', 'quake', 'fall', 'sec', 'watch', 'settings', 'privacy', 'manual', 'notify', 'mimamori'];
   function fromHash() { var m = /^#\/(\w+)/.exec(location.hash || ''); return m && PAGES.indexOf(m[1]) >= 0 ? m[1] : 'home'; }
   function show(p) {
     for (var i = 0; i < PAGES.length; i++) { var e = document.getElementById('pg-' + PAGES[i]); if (e) e.classList.toggle('on', PAGES[i] === p); }
@@ -3135,6 +3627,7 @@
     var on = {
       fall: !!(document.getElementById('sosFallArmBtn') || {}).classList && document.getElementById('sosFallArmBtn').classList.contains('armed'),
       quake: !!document.getElementById('sosEqArmBtn') && document.getElementById('sosEqArmBtn').classList.contains('armed'),
+      mm: !!window.sosMmIsOn && window.sosMmIsOn(),
       sec: typeof window.sosSecState === 'function' && window.sosSecState() !== 'off'
     };
     var bs = document.querySelectorAll('[data-badge]');
@@ -4238,7 +4731,7 @@
   };
 
   // ---------- 開始ボタン → 自動でキオスクモード ----------
-  var BTN = { sosFallToggle: 'sosFallArmBtn', sosEqToggle: 'sosEqArmBtn', sosSecToggle: 'sosSecArmBtn' };
+  var BTN = { sosFallToggle: 'sosFallArmBtn', sosEqToggle: 'sosEqArmBtn', sosSecToggle: 'sosSecArmBtn', sosMmToggle: 'sosMmArmBtn' };
   var auto = false, armedSeen = false, t0 = 0;
   function anyArmed() {
     for (var k in BTN) { var b = $(BTN[k]); if (b && b.classList.contains('armed')) return true; }
@@ -4246,7 +4739,7 @@
   }
   function onStart(name) {
     // 加速度センサーが無い端末では、開始できないのでキオスクにしない
-    if (name !== 'sosSecToggle' && typeof DeviceMotionEvent === 'undefined') return;
+    if (name !== 'sosSecToggle' && name !== 'sosMmToggle' && typeof DeviceMotionEvent === 'undefined') return;
     if (!kOn() && typeof window.sosKioskToggle === 'function') {
       window.sosKioskToggle();          // ボタン操作の中で呼ぶ（全画面にはユーザー操作が必要）
       auto = true; armedSeen = false; t0 = Date.now();
