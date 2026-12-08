@@ -38,6 +38,14 @@
   #sosFallOverlay button{ display:block; width:100%; padding:20px; margin:10px 0; border-radius:14px; font-size:20px; font-weight:900; cursor:pointer; font-family:inherit; }
   #sosFallOverlay .fd-ok{ background:#fff; color:#b71c1c; border:none; }
   #sosFallOverlay .fd-now{ background:transparent; color:#fff; border:2px solid #fff; font-size:16px; padding:14px; }
+  #sosFallAct{ display:none; position:fixed; inset:0; z-index:100000; overflow:auto; padding:56px 14px 14px; box-sizing:border-box; background:#37474f; text-align:center; }
+  #sosFallAct.show{ display:flex; } #sosFallAct.alarm{ animation:faBlink .7s steps(1) infinite; } @keyframes faBlink{ 0%{ background:#fff; } 50%{ background:#b71c1c; } }
+  #sosFallAct .fa-box{ margin:auto; width:min(440px,100%); background:#fff; color:#111820; border-radius:18px; padding:14px; box-sizing:border-box; }
+  #sosFallAct .fa-t{ font-size:23px; font-weight:900; line-height:1.4; } #sosFallAct .fa-n{ font-size:14px; font-weight:700; margin:4px 0; }
+  #sosFallAct button, #sosFallAct a{ display:block; width:100%; box-sizing:border-box; margin:9px 0 0; padding:13px 10px; border:0; border-radius:13px; font:inherit; font-size:18px; font-weight:800; line-height:1.4; color:#fff; text-decoration:none; }
+  #sosFallAct .fa-119{ background:#a31515; font-size:23px; } #sosFallAct .fa-by{ background:#0d4a94; } #sosFallAct .fa-ems{ background:#8a3a00; } #sosFallAct .fa-ok{ background:#14561a; }
+  #sosFallAct .fa-loc{ background:#fff; color:#111820; border:2px solid #546e7a; font-size:15px; padding:10px; }
+  html.scale-sm #sosFallAct{ zoom: calc(1 / 0.75); } html.scale-lg #sosFallAct{ zoom: calc(1 / 1.25); }
   html.scale-sm #sosFallOverlay{ zoom: calc(1 / 0.75); }
   html.scale-lg #sosFallOverlay{ zoom: calc(1 / 1.25); }
 </style>
@@ -666,7 +674,7 @@
         <tr><td>マイク</td><td>防犯モード（音の検知）</td><td>ガラスが割れるような音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
         <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
         <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。映像は見守り中つねに端末内で判定します。呼び名・確認した時刻・選んだ体調・緊急の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
-        <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
+        <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
         <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
         <tr><td>解除コード</td><td>防犯モード</td><td>入力した4桁のコードを<b>端末内</b>に保存します。ほかの用途には使いません。</td></tr>
       </table>
@@ -675,7 +683,7 @@
       <h4>3. 外部サービスへの送信</h4>
       <ul>
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
-        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・見守りモードの作動や検知、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。映像・音声・位置・顔のデータは送りません。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。映像・音声・位置・顔のデータは送りません。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -803,10 +811,12 @@
         <p>危険度は、警察庁の全国の犯罪統計から計算した<b>目安</b>です。お住まいの地域の実際の危険や、安全を示すものではありません。「普通」の時間でも犯罪は起きます。危険を感じたら、すぐに110番へ通報してください。</p>
         <p>初めて開くときは通信が必要です。別ページを開いている間は、このアプリの転倒検知・地震検知・防犯モードなどの<b>監視が止まることがあります</b>。見終わったらSOSビーコンの画面に戻り、監視中か確認してください。</p></details>
       <details><summary>🌙 夜道モード／🚫 痴漢撃退</summary>
+        <p>「別のスマホに知らせる」がオンなら、「今から夜道を歩くよ」「無事に着いたよ」「助けを呼ぶ」「痴漢です」を押したときと、警報を止めたときに家族へ通知します。</p>
         <p>ボタンを押すと、音声（「誰か助けてください」「痴漢です。助けてください。」など）とサイレンを、止めるまで繰り返します。サイレンや画面の点滅はオフにもできます。「流す音声」に文章を入力すると、その文章を読み上げます（モードごとに100文字まで・端末の中に保存）。事前に「▶ 試聴」で確かめてください。身の安全を最優先にし、無理に近づかないでください。</p></details>
       <details><summary>📍 現在地を表示／📞 119・110に通報</summary>
         <p>現在地（住所・緯度経度）を大きく表示し、110番や119番で場所を伝えるときに使えます。住所への変換時のみ、地図サービスに緯度・経度を送ります。通報できる状況では、直接電話で通報してください。<b>本アプリは自動で通報しません。</b></p></details>
       <details><summary>🛡 転倒検知</summary>
+        <p><b>転倒後のボタン：</b>警報中は、「本人です。大丈夫です」「私は本人ではありません。警報を停止します。」「私は救急隊員です。今から救急搬送します。」が出ます。通行人が警報を止めた後も画面は残り、救急隊員が押せます。「別のスマホに知らせる」がオンなら、検知した時点と、それぞれのボタンを押したときに家族へ通知します。ボタンを押した人が本当に救急隊員かどうかは確認できません。</p>
         <p>スマホを身につけた状態で、転倒のような激しい衝撃を検知すると、カウントダウンのあとサイレンと画面点滅を始めます。誤検知のときはカウントダウン中に「大丈夫」を押します。感度・カウントダウン・音声メッセージを選べます。<b>画面を開いている間だけ動きます。</b>iPhoneは開始時に「動きと方向」の許可が必要です。</p></details>
       <details><summary>🌐 地震検知</summary>
         <p>棚の上など普段動かない場所に置いて開始します。強い揺れを検知すると、音声と画面で「揺れている間」「おさまったあと」の行動を案内します。<b>緊急地震速報の代わりにはなりません。</b>推定震度は目安です。</p></details>
@@ -847,9 +857,14 @@
         ※すぐ押せるよう、夜道ではこの画面を開いておくと安心です（🔒キオスクモードも便利です）。<br>
         ※音声の大きさは端末の読み上げ機能に従うため、サイレンより小さく聞こえることがあります。
       </div>
+      <button class="sos-btn blue" type="button" id="sosWalkBtn" onclick="sosWalk()">🚶 今から夜道を歩くよ（家族に知らせる）</button>
+      <div class="sos-status" id="sosWalkSt" aria-live="polite"></div>
       <label class="sos-toggle"><input type="checkbox" id="sosPaSiren-night" checked> サイレンも鳴らす</label>
       <label class="sos-toggle"><input type="checkbox" id="sosPaFlash-night" checked> 画面を点滅させる</label>
       <button class="sos-btn sos-big red" type="button" onclick="sosPaStart('night')">📢 助けを呼ぶ（開始）</button>
+      <div class="sos-note">押すと、家族のスマホにも通知します（下の設定がオンのとき）。止めたときも知らせます。</div>
+      <button class="sos-btn gray" type="button" onclick="sosGo('notifyset')">📲 別のスマホに知らせる：<span class="sos-ntfy-state">オフ</span></button>
+    <div class="sos-status sos-ntfy-st" aria-live="polite"></div>
       <div class="sos-pa-voice">
         <b>🗣 流す音声</b>
         <label class="sos-toggle"><input type="radio" name="sosPaUse-night" id="sosPaStd-night" value="0" checked> 標準の音声</label>
@@ -881,6 +896,9 @@
       <label class="sos-toggle"><input type="checkbox" id="sosPaSiren-chikan" checked> サイレンも鳴らす</label>
       <label class="sos-toggle"><input type="checkbox" id="sosPaFlash-chikan" checked> 画面を点滅させる</label>
       <button class="sos-btn sos-big pink" type="button" onclick="sosPaStart('chikan')">📢 痴漢です（開始）</button>
+      <div class="sos-note">押すと、家族のスマホにも通知します（下の設定がオンのとき）。止めたときも知らせます。</div>
+      <button class="sos-btn gray" type="button" onclick="sosGo('notifyset')">📲 別のスマホに知らせる：<span class="sos-ntfy-state">オフ</span></button>
+    <div class="sos-status sos-ntfy-st" aria-live="polite"></div>
       <div class="sos-pa-voice">
         <b>🗣 流す音声</b>
         <label class="sos-toggle"><input type="radio" name="sosPaUse-chikan" id="sosPaStd-chikan" value="0" checked> 標準の音声</label>
@@ -962,6 +980,9 @@
     <div class="sos-warn sos-warn24">⚠️ <b>画面を閉じると24時間監視できません。</b><br>監視が動くのは、<b>この画面を開いている間だけ</b>です。電源ボタンで画面を消す・別のアプリに切り替える・ブラウザを閉じる・端末が省電力で停止させると、監視は止まります。<b>充電しながら、画面を開いたまま</b>お使いください。開始すると自動で🔒キオスクモードになります。</div>
     <button class="sos-btn green" type="button" id="sosFallArmBtn" onclick="sosFallToggle()">🛡 転倒検知を開始</button>
     <button class="sos-btn gray" type="button" onclick="sosFallTest()">🧪 テスト（検知したときの画面を出す）</button>
+    <div class="sos-note">下の設定がオンなら、<b>検知・復旧・警報・通行人の停止・救急搬送</b>を家族のスマホに通知します。テストでは「【テスト】」と付けて通知します。</div>
+    <button class="sos-btn gray" type="button" onclick="sosGo('notifyset')">📲 別のスマホに知らせる：<span class="sos-ntfy-state">オフ</span></button>
+    <div class="sos-status sos-ntfy-st" aria-live="polite"></div>
     <div class="sos-fd-meter"><div id="sosFallBar"></div></div>
     <div class="sos-fd-meter-lbl" id="sosFallMeterLbl">センサー：停止中</div>
     <div class="sos-status" id="sosFallStatus"></div>
@@ -1128,10 +1149,10 @@
   <div class="sos-page" id="pg-notifyset">
     <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ 戻る</button><span class="sos-pagetitle">📲 通知の設定</span></div>
     <div class="sos-sec">
-      <h3>別のスマホに知らせる（見守り・地震・防犯で共通）</h3>
+      <h3>別のスマホに知らせる（全機能で共通）</h3>
     <div class="sos-pa-voice" id="sosNtfyBox">
       <label class="sos-toggle"><input type="checkbox" id="sosNtfyOn" onchange="sosNtfyToggle(this.checked)"> 📲 <b>別のスマホに知らせる</b></label>
-      <div class="sos-note">登録したスマホへ通知します（外出先でも受信できます）。<b>防犯モード</b>：警報が鳴った・止められたとき／<b>地震検知</b>：5分間停止が押されないとき／<b>見守りモード</b>：顔の確認・1日未確認・体調不良。<b>両方のスマホに通信が必要</b>です。</div>
+      <div class="sos-note">登録したスマホへ通知します（外出先でも受信できます）。<b>防犯モード</b>：警報が鳴った・止められたとき／<b>地震検知</b>：5分間停止が押されないとき／<b>転倒検知</b>：検知・復旧・警報・通行人の停止・救急搬送／<b>夜道・痴漢撃退</b>：歩き始め・到着・助けを呼んだとき・止めたとき／<b>見守りモード</b>：顔の確認・1日未確認・体調不良。<b>両方のスマホに通信が必要</b>です。</div>
       <div id="sosNtfyMore" style="display:none">
         <div class="sos-note"><b>① 通知を受け取るスマホのカメラ</b>で、このQRコードを読み取って登録します。</div>
         <div id="sosNtfyQr" style="width:220px;max-width:100%;margin:8px auto;padding:8px;background:#fff;border-radius:8px;box-sizing:border-box"></div>
@@ -1801,8 +1822,21 @@
     <div class="fd-t">⚠️ 転倒を検知しました</div>
     <div class="fd-n" id="sosFallCount">20</div>
     <div class="fd-s">秒後にサイレンを鳴らします</div>
-    <button type="button" class="fd-ok" onclick="sosFallCancel()">大丈夫（キャンセル）</button>
+    <div id="sosFallNet1" style="font-size:15px;font-weight:700" aria-live="polite"></div>
+    <button type="button" class="fd-ok" onclick="sosFallCancel()">✅ 大丈夫です（復旧）</button>
     <button type="button" class="fd-now" onclick="sosFallNow()">🚨 今すぐ鳴らす</button>
+  </div>
+</div>
+<div id="sosFallAct" role="alertdialog" aria-label="転倒後の操作">
+  <div class="fa-box">
+    <div class="fa-t" id="sosFallActT">🚨 人が倒れています</div>
+    <div id="sosFallNet2" class="fa-n" aria-live="polite"></div>
+    <a class="fa-119" href="tel:119">📞 119番（救急車）</a>
+    <button type="button" class="fa-by" id="sosFallBy" onclick="sosFallPerson('by')">🙋 私は本人ではありません。<br>警報を停止します。</button>
+    <button type="button" class="fa-ems" id="sosFallEms" onclick="sosFallPerson('ems')">🚑 私は救急隊員です。<br>今から救急搬送します。</button>
+    <button type="button" class="fa-ok" id="sosFallOk" onclick="sosFallPerson('ok')">✅ 本人です。大丈夫です（復旧）</button>
+    <button type="button" class="fa-loc" onclick="sosLocShow()">📍 現在地を表示（119番で伝える）</button>
+    <button type="button" class="fa-loc" id="sosFallEnd" onclick="sosFallActClose()">この画面を閉じる</button>
   </div>
 </div>
 <script>
@@ -2006,9 +2040,13 @@
   };
 
   // ---------- 検知 → カウントダウン ----------
-  function detected() {
+  var isTest = false;
+  function tell(title, body, pr, tag, id) { if (window.sosNtfyLine) window.sosNtfyLine('fall', (isTest ? '【テスト】' : '') + title, body, pr, tag, id && window.sosNtfyText(id)); }
+  function detected(test) {
     if (pending || alarmOn) return;
+    isTest = test === true; actShow(false);
     pending = true; cdLeft = cdSec;
+    tell('転倒を検知しました', cdSec + '秒以内に本人の操作がなければ、警報を鳴らします。', 5, 'warning', 'sosFallNet1');
     try { window.dispatchEvent(new CustomEvent('sos:detect', { detail: { source: 'fall' } })); } catch (e) {}
     $('sosFallCount').textContent = cdLeft;
     $('sosFallOverlay').classList.add('show');
@@ -2026,6 +2064,7 @@
     try { if (window.dwaTrack) window.dwaTrack('event', 'SOS転倒検知'); } catch (e) {}
   }
   window.sosFallCancel = function () {
+    if (pending) tell('大丈夫です（復旧）', '転倒を検知しましたが、「大丈夫です」が押されました。', 4, 'white_check_mark');
     if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
     pending = false;
     $('sosFallOverlay').classList.remove('show');
@@ -2039,8 +2078,8 @@
     startAlarm();
   };
   window.sosFallTest = function () {
-    ensureCtx(); primeTts();   // テストでも、そのまま待つと本番と同じくサイレンが鳴る
-    detected();
+    ensureCtx(); primeTts();   // テストでも、そのまま待つと本番と同じくサイレンが鳴る（通知には【テスト】と付く）
+    detected(true);
   };
 
   // ---------- 自動アラーム（サイレン＋画面点滅） ----------
@@ -2059,7 +2098,8 @@
     } catch (e) { osc = null; }
     var flash = $('sosFlash'), stop = $('sosFlashStop');
     if (flash) flash.classList.add('show');
-    if (stop) stop.classList.add('show');
+    actShow(true);
+    tell('転倒後、反応がありません', '本人の操作がないか、助けを求めています。警報を鳴らしています。すぐに連絡し、必要なら119番してください。', 5, 'rotating_light', 'sosFallNet2');
     high = true;
     alarmTimer = setInterval(function () {
       high = !high;
@@ -2091,13 +2131,34 @@
     coolUntil = performance.now() + 5000;
     status(armed ? '🛡 アラームを停止しました。転倒検知を続けています。' : 'アラームを停止しました。');
   }
-  window.sosFallAlarmStop = stopAlarm;
+  window.sosFallAlarmStop = function () { stopAlarm(); actShow(false); };
+  // 警報中：本人・通行人・救急隊員が押すボタン。通行人が警報を止めた後も、救急隊員が押せるよう画面を残す
+  function actShow(v) {
+    var a = $('sosFallAct'); a.classList.toggle('show', v); a.classList.toggle('alarm', v && alarmOn);
+    if (!v) return;
+    a.scrollTop = 0; $('sosFallActT').textContent = '🚨 人が倒れています'; $('sosFallNet2').textContent = '';
+    ['sosFallBy', 'sosFallEms', 'sosFallOk'].forEach(function (i) { $(i).style.display = ''; }); $('sosFallEnd').style.display = 'none';
+  }
+  window.sosFallActClose = function () { actShow(false); };
+  window.sosFallPerson = function (w) {
+    stopAlarm(); $('sosFallAct').classList.remove('alarm'); $('sosFallEnd').style.display = '';
+    if (w === 'ok') { tell('大丈夫です（復旧）', '警報のあと、「本人です。大丈夫です」が押されました。念のため連絡してください。', 4, 'white_check_mark'); actShow(false); return; }
+    $('sosFallBy').style.display = 'none';
+    if (w === 'by') {
+      $('sosFallActT').textContent = 'ありがとうございます。反応がない・けががあるときは、119番をお願いします。';
+      tell('通行人が警報を停止しました', '「私は本人ではありません。警報を停止します。」が押されました。本人のそばに人がいます。本人のスマホに電話してください。', 5, 'raising_hand', 'sosFallNet2');
+    } else {
+      $('sosFallEms').style.display = $('sosFallOk').style.display = 'none';
+      $('sosFallActT').textContent = '救急搬送を家族に知らせます。';
+      tell('救急隊員が救急搬送します', '「私は救急隊員です。今から救急搬送します。」が押されました。本人のスマホに電話し、搬送先の病院を確かめてください。', 5, 'ambulance', 'sosFallNet2');
+    }
+  };
 
   // 共通の「■ 停止」ボタンで転倒アラームも止まるようにする
   function wrapStop() {
     var orig = window.sosAlarmStopAll;
     if (typeof orig !== 'function' || orig._fd) return;
-    var w = function () { try { orig.apply(this, arguments); } catch (e) {} stopAlarm(); };
+    var w = function () { try { orig.apply(this, arguments); } catch (e) {} stopAlarm(); actShow(false); };
     w._fd = true; window.sosAlarmStopAll = w;
   }
   wrapStop();
@@ -3187,6 +3248,24 @@
     })();
   }
   window.sosNtfySay = say;
+  // 起きた順番どおりに、届くまで送る（転倒・夜道・痴漢撃退）。cb：true=送信済み／false=送り直し中／null=通知オフ
+  var lineQ = {};
+  window.sosNtfyLine = function (ch, title, message, priority, tag, cb) {
+    if (!on()) { if (cb) cb(null); return; }
+    var q = lineQ[ch] || (lineQ[ch] = []), n = 0;
+    q.push({ a: [title, clock() + '　' + message, priority, tag], cb: cb });
+    if (q.length > 1) { if (cb) cb(false); return; }
+    (function go() {
+      if (!on()) { q.length = 0; return; }
+      var x = q[0];
+      post.apply(null, x.a).then(function () { n = 0; q.shift(); st('✅ 別のスマホへ送信しました（' + x.a[0] + '）'); if (x.cb) x.cb(true); if (q.length) go(); }, function (e) {
+        q.forEach(function (y) { if (y.cb) y.cb(false); });
+        st('⚠️ 送信できませんでした。送り直しています…' + (e && e.busy ? BUSY : ''));
+        setTimeout(go, RETRY[Math.min(n++, RETRY.length - 1)] * 1000);
+      });
+    })();
+  };
+  window.sosNtfyText = function (id) { return function (r) { var e = $(id); if (e) e.textContent = r === true ? '✅ 家族に知らせました' : r === false ? '⚠️ まだ送れていません。送り直しています…' : '※家族への通知はオフです'; }; };
   window.sosNtfyIsOn = on;
 
   // ---------- 予約通知：「無事なら取り消す」通知をサーバーに預ける ----------
@@ -3861,6 +3940,7 @@
 <div id="sosPaOverlay" role="alertdialog" aria-live="assertive">
   <div class="pa-mode" id="sosPaMode">夜道モード</div>
   <div class="pa-line" id="sosPaLine">誰か助けてください</div>
+  <div id="sosPaNet" style="font-size:15px;font-weight:700;margin-bottom:10px" aria-live="polite"></div>
   <div class="pa-btns">
     <button type="button" class="pa-loc" onclick="sosLocShow()">📍 現在地を表示</button>
     <button type="button" class="pa-cam" onclick="sosCamOpen()">📷 写真・動画を撮る</button>
@@ -3997,6 +4077,8 @@
       }, 350);
     } catch (e) { osc = null; }
     $('sosPaMode').textContent = MODES[mode].name;
+    if (window.sosNtfyLine) window.sosNtfyLine('pa', mode === 'chikan' ? '「痴漢です」が押されました' : '夜道で「助けを呼ぶ」が押されました',
+      (mode === 'chikan' ? '痴漢撃退モード' : '夜道モード') + 'で周囲に助けを求めています。すぐに連絡し、危険が考えられるときは110番してください。', 5, 'rotating_light', window.sosNtfyText('sosPaNet'));
     $('sosPaOverlay').classList.add('show');
     $('sosPaOverlay').classList.toggle('blink', opt('Flash'));
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
@@ -4005,6 +4087,7 @@
     try { if (window.dwaTrack) window.dwaTrack('button', 'SOS' + MODES[mode].name + '開始'); } catch (e) {}
   };
   window.sosPaStop = function () {
+    if (on && window.sosNtfyLine) window.sosNtfyLine('pa', (mode === 'chikan' ? '痴漢撃退' : '夜道') + 'の警報が止められました', '本人が止めたとは限りません。連絡して無事を確かめてください。', 4, 'white_square_button');
     on = false;
     clearTimeout(seqTimer); clearTimeout(speakGuard); clearInterval(sirenTimer); sirenTimer = null;
     try { if (tts) tts.cancel(); } catch (e) {}
@@ -4014,6 +4097,15 @@
     try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
   };
   window.sosPaIsOn = function () { return on; };
+  // 今から夜道を歩くよ → 無事に着いたよ
+  function walkShow() { $('sosWalkBtn').textContent = load('dwa_sos_walk') === '1' ? '🏠 無事に着いたよ（家族に知らせる）' : '🚶 今から夜道を歩くよ（家族に知らせる）'; }
+  window.sosWalk = function () {
+    if (!window.sosNtfyIsOn || !window.sosNtfyIsOn()) { $('sosWalkSt').textContent = '⚠️ 先に、下の「📲 別のスマホに知らせる」をオンにしてください。'; return; }
+    var back = load('dwa_sos_walk') === '1'; save('dwa_sos_walk', back ? '0' : '1'); walkShow();
+    if (back) window.sosNtfyLine('pa', '無事に着きました', '夜道を歩き終えたと、本人が知らせました。', 3, 'house', window.sosNtfyText('sosWalkSt'));
+    else window.sosNtfyLine('pa', '今から夜道を歩きます', '着いたら「無事に着きました」と知らせます。しばらく届かないときは、連絡してみてください。', 4, 'walking', window.sosNtfyText('sosWalkSt'));
+  };
+  walkShow();
   // 共通の「■ 停止」でも止まるように
   function wrapStop() {
     var orig = window.sosAlarmStopAll;
