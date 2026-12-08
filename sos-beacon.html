@@ -1103,7 +1103,7 @@
     </div>
     <div class="sos-sec">
       <h3>③ 開始</h3>
-      <div class="sos-status" id="sosMmStatus" aria-live="polite"></div>
+      <div class="sos-status" id="sosMmStatus" aria-live="polite" style="font-size:16px;font-weight:700;margin-bottom:8px"></div>
       <button class="sos-btn green" type="button" id="sosMmArmBtn" onclick="sosMmToggle()">👪 見守りモードを開始</button>
       <button class="sos-btn blue" type="button" id="sosMmOpen" style="display:none" onclick="sosMmShow()">🕰 見守り画面を表示</button>
       <div class="sos-row"><button class="sos-btn gray" type="button" onclick="sosMmPreview()">▶ 声かけを試聴</button><button class="sos-btn gray" type="button" onclick="sosMmTestAsk()">🧪 体調の質問を試す</button></div>
@@ -3319,6 +3319,7 @@
   function st(t) { $('sosMmStatus').textContent = t; }
   function z(n) { return (n < 10 ? '0' : '') + n; }
   function hm(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+  function tellNo(t) { st('⚠️ ' + t); var e = $('sosMmStatus'); setTimeout(function () { try { e.scrollIntoView({ block: 'center' }); } catch (x) {} }, 100); try { navigator.vibrate && navigator.vibrate(200); } catch (x) {} }
   function call(p) { return p.name + 'さん'; }
 
   // ---------- 時間帯 ----------
@@ -3510,10 +3511,14 @@
       window.sosNtfySay('mm', '見守りモードを停止しました', hm(Date.now()) + '　顔の確認と未確認の通知を止めています。', 3, 'white_square_button');
       keep(); render(); st('見守りモードを停止しました。'); return;
     }
-    if (reg || starting) return;
-    if (!S.people.length) { st('⚠️ 先に顔を登録してください。'); return; }
-    if (!window.sosNtfyIsOn()) { st('⚠️ 先に「📲 別のスマホに知らせる」を設定してください（「② 時刻と通知先」のボタン）。'); return; }
-    if (window.sosSecState && window.sosSecState() !== 'off') { st('⚠️ 防犯モードとは同時に使えません。防犯モードを停止してください。'); return; }
+    if (starting) return;
+    var no = reg ? '顔の登録が終わってから開始してください。'
+      : !S.people.length ? '開始できません。先に「① 顔の登録」をしてください。'
+      : !window.sosNtfyIsOn() ? '開始できません。先に「② 時刻と通知先」の「📲 別のスマホに知らせる」をオンにしてください。'
+      : window.sosSecState && window.sosSecState() !== 'off' ? '開始できません。防犯モードとは同時に使えないため、防犯モードを停止してください。' : '';
+    if (no) { tellNo(no); return; }
+    // 全画面はボタン操作の中でしか始められないため先に入り、始められなければ戻す
+    var k = !!window.sosKioskToggle && !window.sosKioskIsOn(); if (k) window.sosKioskToggle();
     try { if (tts) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; tts.speak(u); } } catch (e) {}
     starting = true; st('カメラを確認しています…');
     openCam(video).then(function () {
@@ -3521,7 +3526,8 @@
       S.people.forEach(function (p) { p.done = ''; reserve(p, deadline(now)); });
       window.sosNtfySay('mm', '見守りモードを始めました', hm(now) + '　朝' + S.am + '・夜' + S.pm + 'の前後30分に顔を確認します。', 2, 'family');
       keep(); st('👪 見守りモード作動中。この画面を開いたまま、充電しながらお使いください。'); begin();
-    }).catch(function (e) { starting = false; closeCam(video); st('⚠️ ' + camErr(e)); render(); });
+      setTimeout(function () { if (S.on && window.sosGuideOpen) window.sosGuideOpen('start'); }, 700);
+    }).catch(function (e) { starting = false; closeCam(video); if (k && window.sosKioskIsOn()) window.sosKioskToggle(); render(); tellNo('開始できません。' + camErr(e)); });
   };
   window.sosMmNow = function () { manualUntil = Date.now() + 120000; hits = {}; S.people.forEach(function (p) { p.man = 0; }); camRetry = 0; onTick(); };
   function waiting(now) {   // いま確認したい人
@@ -3604,7 +3610,7 @@
   // 防犯モードとはカメラ・警報が重なるため同時に使わない
   var sec = window.sosSecToggle;
   window.sosSecToggle = function () {
-    if (S.on && window.sosSecState() === 'off') { $('sosSecStatus').textContent = '⚠️ 見守りモードとは同時に使えません。見守りモードを停止してください。'; return; }
+    if (S.on && window.sosSecState() === 'off') { $('sosSecStatus').textContent = '⚠️ 見守りモードとは同時に使えません。見守りモードを停止してください。'; return false; }
     return sec.apply(this, arguments);
   };
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.on) { wakeLock(); onTick(); } });
@@ -4744,7 +4750,7 @@
   };
 
   // ---------- 開始ボタン → 自動でキオスクモード ----------
-  var BTN = { sosFallToggle: 'sosFallArmBtn', sosEqToggle: 'sosEqArmBtn', sosSecToggle: 'sosSecArmBtn', sosMmToggle: 'sosMmArmBtn' };
+  var BTN = { sosFallToggle: 'sosFallArmBtn', sosEqToggle: 'sosEqArmBtn', sosSecToggle: 'sosSecArmBtn' };   // 見守りモードは、開始できたときだけ自分で呼ぶ
   var auto = false, armedSeen = false, t0 = 0;
   function anyArmed() {
     for (var k in BTN) { var b = $(BTN[k]); if (b && b.classList.contains('armed')) return true; }
@@ -4752,7 +4758,7 @@
   }
   function onStart(name) {
     // 加速度センサーが無い端末では、開始できないのでキオスクにしない
-    if (name !== 'sosSecToggle' && name !== 'sosMmToggle' && typeof DeviceMotionEvent === 'undefined') return;
+    if (name !== 'sosSecToggle' && typeof DeviceMotionEvent === 'undefined') return;
     if (!kOn() && typeof window.sosKioskToggle === 'function') {
       window.sosKioskToggle();          // ボタン操作の中で呼ぶ（全画面にはユーザー操作が必要）
       auto = true; armedSeen = false; t0 = Date.now();
@@ -4764,7 +4770,7 @@
     window[name] = function () {
       var b = $(BTN[name]); var starting = !!b && !b.classList.contains('armed');
       var r = orig.apply(this, arguments);
-      if (starting) onStart(name);
+      if (starting && r !== false) onStart(name);
       return r;
     };
   });
