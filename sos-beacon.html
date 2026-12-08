@@ -158,6 +158,14 @@
   .sos-tile.wide b{ font-size:21px; }
   .t-red{ background:linear-gradient(135deg,#e53935,#b71c1c); min-height:120px !important; }
   .t-risk{ background:linear-gradient(135deg,#c2410c,#7c2d12); min-height:120px !important; text-decoration:none; box-sizing:border-box; }
+  .sos-tiles-top{ grid-template-rows:1fr 2fr; margin-bottom:10px; }
+  .sos-quick{ min-height:0; padding:6px 10px; flex-direction:row; align-items:center; gap:7px; text-decoration:none; box-sizing:border-box; }
+  .sos-quick .ti{ font-size:22px; } .sos-quick b{ font-size:15px; word-break:keep-all; }
+  .t-near{ background:linear-gradient(135deg,#2e7d32,#14532d); }
+  .sos-pa-voice{ margin:12px 0; padding:12px; border:1px solid #455a64; border-radius:10px; }
+  .sos-pa-voice textarea{ display:block; width:100%; margin:6px 0; padding:10px; font-size:16px; line-height:1.6; resize:vertical; border-radius:8px;
+    background:#1f262e; color:#eceff1; border:1px solid #546e7a; font-family:inherit; }
+  .sos-light .sos-pa-voice textarea{ background:#fff; color:#263238; border-color:#b0bec5; }
   .t-blue{ background:linear-gradient(135deg,#1e88e5,#0d47a1); }
   .t-purple{ background:linear-gradient(135deg,#8e24aa,#4a148c); }
   .t-green{ background:linear-gradient(135deg,#43a047,#1b5e20); }
@@ -518,9 +526,14 @@
   <div class="sos-page on" id="pg-home">
     <div class="sos-title">// 緊急SOSビーコン</div>
     <div class="sos-home-sub">使う機能を選んでください</div>
-    <div class="sos-tiles">
+    <!-- 上の段（マニュアル・近くを探す）は、下の段（SOSビーコン）の半分の高さになる -->
+    <div class="sos-tiles sos-tiles-top">
+      <a class="sos-tile sos-quick t-teal" href="https://bousai0111.info/Manual.html" target="_blank" rel="noopener"><span class="ti">📕</span><b>緊急対応<wbr>マニュアル</b></a>
+      <a class="sos-tile sos-quick t-near" id="sosNearTile" href="https://bousai0111.info/#near" target="_blank" rel="noopener"><span class="ti">🔎</span><b>近くを探す</b></a>
       <button class="sos-tile t-red" type="button" onclick="sosGo('beacon')"><span class="ti">🆘</span><b>SOSビーコン</b><small>音・光・サイレンで居場所を知らせる（電波不要）</small></button>
       <a class="sos-tile t-risk" href="https://mkms0822-ops.github.io/Crime-risk-app/" target="_blank" rel="noopener"><span class="ti">🕒</span><b>いまの犯罪リスク</b><small>時間と場所から、多い犯罪と対策を見る（別ページ）</small></a>
+    </div>
+    <div class="sos-tiles">
       <button class="sos-tile t-night" type="button" onclick="sosGo('night')"><span class="ti">🌙</span><b>夜道モード</b><small>「誰か助けて」＋サイレン・撮影</small></button>
       <button class="sos-tile t-pink" type="button" onclick="sosGo('chikan')"><span class="ti">🚫</span><b>痴漢撃退</b><small>「痴漢です」＋サイレン・撮影</small></button>
       <button class="sos-tile wide t-loc" type="button" onclick="sosLocShow()"><span class="ti">📍</span><span><b>現在地を表示</b><small>ワンタップで住所・緯度経度を大きく表示（110番で伝える用）</small></span></button>
@@ -757,12 +770,14 @@
       <h4 id="man-use">3. 各機能の使い方</h4>
       <details><summary>🆘 SOSビーコン（音・光で居場所を知らせる）</summary>
         <p>画面をSOSのモールス信号で点滅させ、高音アラームを鳴らします。電波は不要です。「サイレン」は2種類の高音を交互に鳴らす連続警報音です。画面の明るさと音量を最大にしてください。光の点滅が体質に合わない方は「光」をオフにしてください。</p></details>
+      <details><summary>📕 緊急対応マニュアル／🔎 近くを探す</summary>
+        <p>ホーム画面の一番上のボタンから、防災情報センターの「緊急対応マニュアル」と「近くを探す」を開けます。<b>どちらも通信が必要です。</b>別ページを開いている間は、転倒検知・地震検知・防犯モードなどの<b>監視が止まることがあります</b>。戻ったら監視中か確認してください。</p></details>
       <details><summary>🕒 いまの犯罪リスク（時間と場所から危険度を見る）</summary>
-        <p>ホーム画面右上のボタンを押すと、「いまの犯罪リスク」が別ページで開きます。場所を選んで「対策を見る」を押すと、いまの時間に多い犯罪と対策が分かります。1時間後・今夜・明日の朝などの危険度や、防犯チェックリストも見られます。</p>
+        <p>ホーム画面のボタンを押すと、「いまの犯罪リスク」が別ページで開きます。場所を選んで「対策を見る」を押すと、いまの時間に多い犯罪と対策が分かります。1時間後・今夜・明日の朝などの危険度や、防犯チェックリストも見られます。</p>
         <p>危険度は、警察庁の全国の犯罪統計から計算した<b>目安</b>です。お住まいの地域の実際の危険や、安全を示すものではありません。「普通」の時間でも犯罪は起きます。危険を感じたら、すぐに110番へ通報してください。</p>
         <p>初めて開くときは通信が必要です。別ページを開いている間は、このアプリの転倒検知・地震検知・防犯モードなどの<b>監視が止まることがあります</b>。見終わったらSOSビーコンの画面に戻り、監視中か確認してください。</p></details>
       <details><summary>🌙 夜道モード／🚫 痴漢撃退</summary>
-        <p>ボタンを押すと、音声（「誰か助けてください」「痴漢です。助けてください。」など）とサイレンを、止めるまで繰り返します。サイレンや画面の点滅はオフにもできます。身の安全を最優先にし、無理に近づかないでください。</p></details>
+        <p>ボタンを押すと、音声（「誰か助けてください」「痴漢です。助けてください。」など）とサイレンを、止めるまで繰り返します。サイレンや画面の点滅はオフにもできます。「流す音声」に文章を入力すると、その文章を読み上げます（モードごとに100文字まで・端末の中に保存）。事前に「▶ 試聴」で確かめてください。身の安全を最優先にし、無理に近づかないでください。</p></details>
       <details><summary>📍 現在地を表示／📞 119・110に通報</summary>
         <p>現在地（住所・緯度経度）を大きく表示し、110番や119番で場所を伝えるときに使えます。住所への変換時のみ、地図サービスに緯度・経度を送ります。通報できる状況では、直接電話で通報してください。<b>本アプリは自動で通報しません。</b></p></details>
       <details><summary>🛡 転倒検知</summary>
@@ -799,14 +814,23 @@
     <div class="sos-sec">
       <h3>夜道モード（大きな声とサイレンで助けを呼ぶ）</h3>
       <div class="sos-note">
-        ボタンを押すと、次の音声とサイレンを<b>止めるまで繰り返し</b>ます。<br>
-        「<b>誰か助けてください</b>」→ サイレン →「<b>誰か助けてください。110番通報してください。</b>」→ サイレン …<br>
+        ボタンを押すと、音声とサイレンを<b>止めるまで繰り返し</b>ます。<br>
+        標準の音声：「<b>誰か助けてください</b>」→ サイレン →「<b>誰か助けてください。110番通報してください。</b>」→ サイレン …<br>
         ※すぐ押せるよう、夜道ではこの画面を開いておくと安心です（🔒キオスクモードも便利です）。<br>
         ※音声の大きさは端末の読み上げ機能に従うため、サイレンより小さく聞こえることがあります。
       </div>
       <label class="sos-toggle"><input type="checkbox" id="sosPaSiren-night" checked> サイレンも鳴らす</label>
       <label class="sos-toggle"><input type="checkbox" id="sosPaFlash-night" checked> 画面を点滅させる</label>
       <button class="sos-btn sos-big red" type="button" onclick="sosPaStart('night')">📢 助けを呼ぶ（開始）</button>
+      <div class="sos-pa-voice">
+        <b>🗣 流す音声</b>
+        <label class="sos-toggle"><input type="radio" name="sosPaUse-night" id="sosPaStd-night" value="0" checked> 標準の音声</label>
+        <label class="sos-toggle"><input type="radio" name="sosPaUse-night" id="sosPaOwn-night" value="1"> 入力した文章</label>
+        <textarea id="sosPaText-night" maxlength="100" rows="2" aria-label="音声で流す文章" placeholder="例：助けてください。警察を呼んでください。"></textarea>
+        <div class="sos-note" id="sosPaNow-night" aria-live="polite"></div>
+        <button class="sos-tool" type="button" id="sosPaTry-night" onclick="sosPaPreview('night')">▶ 試聴</button>
+        <div class="sos-note">100文字まで。改行すると、1行ずつサイレンと交互に流します。自動で端末の中に保存されます。</div>
+      </div>
       <button class="sos-btn loc" type="button" onclick="sosLocShow()">📍 現在地を表示（110番で伝える）</button>
       <div class="sos-row">
         <button class="sos-btn gray" type="button" onclick="sosCamOpen()">📷 写真・動画を撮る</button>
@@ -821,13 +845,23 @@
     <div class="sos-sec">
       <h3>痴漢撃退モード（周りに知らせる）</h3>
       <div class="sos-note">
-        ボタンを押すと「<b>痴漢です。助けてください。</b>」を<b>止めるまで繰り返し</b>、周りの人に知らせます。<br>
+        ボタンを押すと、音声を<b>止めるまで繰り返し</b>、周りの人に知らせます。<br>
+        標準の音声：「<b>痴漢です。助けてください。</b>」<br>
         ※電車内などで声が出せないときに使えます。サイレンをオフにすると音声だけになります。<br>
         ※音声の大きさは端末の読み上げ機能に従います。
       </div>
       <label class="sos-toggle"><input type="checkbox" id="sosPaSiren-chikan" checked> サイレンも鳴らす</label>
       <label class="sos-toggle"><input type="checkbox" id="sosPaFlash-chikan" checked> 画面を点滅させる</label>
       <button class="sos-btn sos-big pink" type="button" onclick="sosPaStart('chikan')">📢 痴漢です（開始）</button>
+      <div class="sos-pa-voice">
+        <b>🗣 流す音声</b>
+        <label class="sos-toggle"><input type="radio" name="sosPaUse-chikan" id="sosPaStd-chikan" value="0" checked> 標準の音声</label>
+        <label class="sos-toggle"><input type="radio" name="sosPaUse-chikan" id="sosPaOwn-chikan" value="1"> 入力した文章</label>
+        <textarea id="sosPaText-chikan" maxlength="100" rows="2" aria-label="音声で流す文章" placeholder="例：やめてください。駅員さんを呼んでください。"></textarea>
+        <div class="sos-note" id="sosPaNow-chikan" aria-live="polite"></div>
+        <button class="sos-tool" type="button" id="sosPaTry-chikan" onclick="sosPaPreview('chikan')">▶ 試聴</button>
+        <div class="sos-note">100文字まで。改行すると、1行ずつサイレンと交互に流します。自動で端末の中に保存されます。</div>
+      </div>
       <button class="sos-btn loc" type="button" onclick="sosLocShow()">📍 現在地を表示（110番で伝える）</button>
       <div class="sos-row">
         <button class="sos-btn gray" type="button" onclick="sosCamOpen()">📷 写真・動画を撮る</button>
@@ -3119,16 +3153,48 @@
       u.lang = 'ja-JP'; u.rate = 1.0; u.pitch = 1.1; u.volume = 1.0;
       var v = jaVoice(); if (v) u.voice = v;
       u.onend = end; u.onerror = end; tts.speak(u);
-      speakGuard = setTimeout(end, text.length * 230 + 2500);
+      speakGuard = setTimeout(end, text.length * 230 + (text.match(/[0-9０-９]/g) || []).length * 400 + 2500);   // 数字は読み上げが長い
     } catch (e) { end(); }
   }
+  // 流す文章：「入力した文章」を選び、中身があればそれを、無ければ標準の音声を使う
+  var lines = MODES.night.lines, pu = null, puMode = '';
+  function ownLines(m) {
+    return ($('sosPaText-' + m).value || '').split(/\n+/).map(function (t) { return t.trim(); })
+      .filter(function (t) { return /[0-9A-Za-z０-９Ａ-Ｚａ-ｚぁ-んァ-ヶｦ-ﾟ一-龠々\u00c0-\u024f\u0400-\u04ff\uac00-\ud7a3]/.test(t); });
+  }
+  function linesOf(m) {
+    var own = $('sosPaOwn-' + m).checked ? ownLines(m) : [];
+    return own.length ? own : MODES[m].lines;
+  }
+  function showNow(m) {
+    $('sosPaNow-' + m).textContent = ($('sosPaOwn-' + m).checked && !ownLines(m).length ? '⚠️ 文章が空のため、標準の音声を流します：' : '開始すると流れる音声：')
+      + linesOf(m).map(function (t) { return '「' + t + '」'; }).join('→');
+  }
+  function previewStop() {
+    if (!pu) return;
+    pu = null; try { tts.cancel(); } catch (e) {}
+    $('sosPaTry-' + puMode).textContent = '▶ 試聴';
+  }
+  window.sosPaPreview = function (m) {
+    var again = pu && puMode === m;
+    previewStop();
+    if (again || on) return;
+    if (!tts) { $('sosPaNow-' + m).textContent = '⚠️ この端末・ブラウザは音声の読み上げに対応していません。'; return; }
+    var u = new SpeechSynthesisUtterance(linesOf(m).join('。'));
+    u.lang = 'ja-JP'; u.rate = 1.0; u.pitch = 1.1; u.volume = 1.0;
+    var v = jaVoice(); if (v) u.voice = v;
+    u.onend = u.onerror = function () { if (pu === u) { pu = null; $('sosPaTry-' + m).textContent = '▶ 試聴'; } };
+    pu = u; puMode = m; $('sosPaTry-' + m).textContent = '■ 試聴を止める';
+    try { tts.cancel(); tts.speak(u); } catch (e) { previewStop(); }
+  };
+  window.addEventListener('popstate', previewStop);
   function siren(onOff) {
     sirenOn = onOff;
     try { if (gain) gain.gain.value = onOff ? vol() : 0.0001; } catch (e) {}
   }
   function loop() {
     if (!on) return;
-    var line = MODES[mode].lines[idx % MODES[mode].lines.length]; idx++;
+    var line = lines[idx % lines.length]; idx++;
     $('sosPaLine').textContent = line;
     siren(false);
     speak(line, function () {
@@ -3140,6 +3206,7 @@
   window.sosPaStart = function (m) {
     if (on) window.sosPaStop();
     mode = MODES[m] ? m : 'night'; idx = 0; on = true;
+    previewStop(); lines = linesOf(mode);
     try { if (window.sosBeaconStop) window.sosBeaconStop(); } catch (e) {}
     try { if (window.sosSirenStop) window.sosSirenStop(); } catch (e) {}
     ensureCtx();
@@ -3183,8 +3250,19 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && on) { try { if (ctx && ctx.state !== 'running') ctx.resume(); } catch (e) {} }
   });
-  // サイレン・点滅の設定を保存
+  // 流す音声・サイレン・点滅の設定を保存
   ['night', 'chikan'].forEach(function (m) {
+    var tx = $('sosPaText-' + m), own = $('sosPaOwn-' + m), std = $('sosPaStd-' + m);
+    tx.value = load('dwa_sos_pa_' + m + '_text') || '';
+    own.checked = load('dwa_sos_pa_' + m + '_own') === '1'; std.checked = !own.checked;
+    function keepUse() { save('dwa_sos_pa_' + m + '_own', own.checked ? '1' : '0'); previewStop(); showNow(m); }
+    own.addEventListener('change', keepUse); std.addEventListener('change', keepUse);
+    tx.addEventListener('input', function () {
+      save('dwa_sos_pa_' + m + '_text', tx.value);
+      if (tx.value.trim()) own.checked = true;   // 入力したら、その文章を使う
+      keepUse();
+    });
+    showNow(m);
     ['Siren', 'Flash'].forEach(function (k) {
       var e = $('sosPa' + k + '-' + m); if (!e) return;
       var v = load('dwa_sos_pa_' + m + '_' + k); if (v !== null) e.checked = (v === '1');
@@ -3645,6 +3723,14 @@
     var it = document.getElementById('sosInstallTile'); if (it) it.style.display = '';
   }
   showInstall(); setTimeout(showInstall, 1500);
+  // 「近くを探す」は別タブにせず、下にある本体の画面で開く
+  var near = document.getElementById('sosNearTile');
+  if (near) near.addEventListener('click', function (e) {
+    try {
+      if (typeof window.parent.openNear !== 'function') return;
+      e.preventDefault(); window.parent.sosClosePanel(); window.parent.openNear();
+    } catch (x) {}
+  });
   // 閉じている間に検知したら、SOSの画面を自動で開く
   window.addEventListener('sos:detect', function () { try { window.parent.sosOpenPanel(); } catch (e) {} });
 })();
