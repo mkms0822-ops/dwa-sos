@@ -529,7 +529,7 @@
     <!-- 上の段（マニュアル・近くを探す）は、下の段（SOSビーコン）の半分の高さになる -->
     <div class="sos-tiles sos-tiles-top">
       <a class="sos-tile sos-quick t-teal" href="https://bousai0111.info/Manual.html" target="_blank" rel="noopener"><span class="ti">📕</span><b>緊急対応<wbr>マニュアル</b></a>
-      <a class="sos-tile sos-quick t-near" id="sosNearTile" href="https://bousai0111.info/#near" target="_blank" rel="noopener"><span class="ti">🔎</span><b>近くを探す</b></a>
+      <a class="sos-tile sos-quick t-near" id="sosNearTile" href="https://mkms0822-ops.github.io/chikaku-sagasu/" target="_blank" rel="noopener"><span class="ti">🔎</span><b>近くを探す</b></a>
       <button class="sos-tile t-red" type="button" onclick="sosGo('beacon')"><span class="ti">🆘</span><b>SOSビーコン</b><small>音・光・サイレンで居場所を知らせる（電波不要）</small></button>
       <a class="sos-tile t-risk" href="https://mkms0822-ops.github.io/Crime-risk-app/" target="_blank" rel="noopener"><span class="ti">🕒</span><b>いまの犯罪リスク</b><small>時間と場所から、多い犯罪と対策を見る（別ページ）</small></a>
     </div>
@@ -3723,14 +3723,6 @@
     var it = document.getElementById('sosInstallTile'); if (it) it.style.display = '';
   }
   showInstall(); setTimeout(showInstall, 1500);
-  // 「近くを探す」は別タブにせず、下にある本体の画面で開く
-  var near = document.getElementById('sosNearTile');
-  if (near) near.addEventListener('click', function (e) {
-    try {
-      if (typeof window.parent.openNear !== 'function') return;
-      e.preventDefault(); window.parent.sosClosePanel(); window.parent.openNear();
-    } catch (x) {}
-  });
   // 閉じている間に検知したら、SOSの画面を自動で開く
   window.addEventListener('sos:detect', function () { try { window.parent.sosOpenPanel(); } catch (e) {} });
 })();
