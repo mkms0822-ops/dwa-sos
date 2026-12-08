@@ -1,10 +1,10 @@
 /* SOSビーコン専用 Service Worker（対象は sos/ フォルダ内だけ。サイト本体の sw.js とは別物）
    電波が無くてもアプリを起動できるよう、必要なファイルを端末に保存しておく。
    sos-beacon.html などを更新したら CACHE_NAME の日付を変えると、利用者の端末も新しい版に入れ替わる。 */
-var CACHE_NAME = 'dwa-sos-2026-12-08a';
+var CACHE_NAME = 'dwa-sos-2026-12-08b';
 var FILES = [
   './sos-beacon.html',
-  './manifest.webmanifest',
+  './sos-app.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-192.png',
@@ -14,7 +14,7 @@ var FILES = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE_NAME).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE_NAME).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {

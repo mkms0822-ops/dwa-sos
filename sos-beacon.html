@@ -308,7 +308,7 @@
   .sos-light .ns-ok{ color:#2e7d32; } .sos-light .ns-ng{ color:#c62828; } .sos-light .ns-wait{ color:#8a5a00; }
 </style>
 <!-- アプリとしてインストール（SOSビーコン単体） -->
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="sos-app.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SOS">
@@ -1396,7 +1396,7 @@
 (function () {
   var btn = document.getElementById('sosInstallBtn');
   var help = document.getElementById('sosInstallHelp');
-  var deferred = null;
+  var deferred = null, waitTimer = 0;
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/i.test(ua);
@@ -1410,7 +1410,7 @@
 
   var params = new URLSearchParams(location.search);
   // LINE・Instagram・Facebook等のアプリ内ブラウザ（ここではインストール不可）
-  var inAppBrowser = /Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK|YJApp|GSA\//i.test(ua);
+  var inAppBrowser = /; wv\)|Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK|YJApp|GSA\//i.test(ua);
   // 防災情報センター（DWA）アプリの中から開かれた：standaloneだがSOSアプリ自身ではない
   var inOtherApp = isStandalone() && params.get('install') === '1';
   var browserName = isIOS ? 'Safari' : (isAndroid ? 'Chrome' : 'ブラウザ');
@@ -1418,8 +1418,22 @@
     showHelp('⚠️ <b>' + reason + '</b><br>'
       + 'SOSビーコンをインストールするには、' + browserName + 'で開き直す必要があります。<br>'
       + '<button type="button" class="sos-btn red" style="margin:10px 0 6px" onclick="sosOpenInBrowser()">🌐 ' + browserName + 'で開く</button>'
-      + 'うまく開かない場合は「🔗 リンクコピー」を押し、' + browserName + 'のアドレス欄に貼り付けて開いてください。');
+      + manualOpenHtml());
   }
+  // 「Chromeで開く」は端末やアプリによって効かないため、確実な手順を必ず一緒に出す
+  function manualOpenHtml() {
+    return '<b>ボタンで開かないときは</b><br>'
+      + (isAndroid ? '・右上の<b>︙メニュー</b>があれば →<b>「Chromeで開く」</b>（「ブラウザで開く」）を選ぶ<br>' : '')
+      + '・または、下のリンクをコピーして' + browserName + 'のアドレス欄に貼り付ける'
+      + '<input type="text" readonly value="' + appUrl().split('&')[0] + '" onclick="this.select()" aria-label="SOSアプリのリンク" style="display:block;width:100%;margin:8px 0;padding:10px;font-size:13px;border-radius:8px;border:1px solid #607d8b">'
+      + '<button type="button" class="sos-btn gray" style="margin:0;font-size:14px;padding:11px" onclick="sosCopyInstallLink(this)">🔗 リンクをコピー</button>';
+  }
+  window.sosCopyInstallLink = function (b) {
+    var inp = b.previousElementSibling;
+    var done = function () { b.textContent = '✅ コピーしました。' + browserName + 'に貼り付けてください'; };
+    var old = function () { inp.focus(); inp.select(); try { if (document.execCommand('copy')) { done(); return; } } catch (e) {} b.textContent = '上のリンクを長押ししてコピーしてください'; };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(inp.value).then(done).catch(old); else old();
+  };
 
   // SOSアプリとして起動中ならボタンを隠す（他アプリの中で開いている場合は残す）
   if (isStandalone() && !inOtherApp) { btn.style.display = 'none'; }
@@ -1438,6 +1452,9 @@
     e.preventDefault();
     deferred = e; window.__sosBipFired = true;
     btn.style.display = '';
+    // 案内を表示して待っている間に準備ができたら、その場にボタンを出す
+    var w = document.getElementById('sosInstWait');
+    if (w) w.innerHTML = '✅ <b>準備ができました</b><button type="button" class="sos-btn red" style="margin:8px 0" onclick="sosInstall()">📲 インストールする</button>';
   });
   window.addEventListener('appinstalled', function () {
     deferred = null;
@@ -1450,12 +1467,26 @@
   var ua0 = navigator.userAgent || '';
   var _isIOS = /iPad|iPhone|iPod/.test(ua0) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var _isAndroid = /Android/i.test(ua0);
-  function appUrl() { return location.origin + location.pathname + '?install=1'; }
+  // サイト内の sos/ は本体アプリと範囲が重なりインストールできない端末があるため、単体アプリのURLを使う
+  var onMainSite = /(^|\.)bousai0111\.info$/.test(location.hostname);
+  function appUrl() {
+    return (onMainSite ? 'https://mkms0822-ops.github.io/dwa-sos/sos-beacon.html' : location.origin + location.pathname) + '?install=1&via=browser';
+  }
   window.sosOpenInBrowser = function () {
     var url = appUrl();
+    // 2秒たっても画面が切り替わらなければ、開けなかったと伝える
+    var left = false;
+    var mark = function () { left = true; };
+    document.addEventListener('visibilitychange', mark, { once: true });
+    window.addEventListener('pagehide', mark, { once: true });
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', mark);
+      window.removeEventListener('pagehide', mark);
+      if (!left) showHelp('⚠️ <b>' + browserName + 'を自動で開けませんでした。</b><br>' + manualOpenHtml());
+    }, 2000);
     if (/Line\//i.test(ua0)) { location.href = url + '&openExternalBrowser=1'; return; }   // LINE：外部ブラウザで開く公式パラメータ
     if (_isAndroid) {
-      location.href = 'intent://' + location.host + location.pathname + '?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
       return;
     }
     if (_isIOS) { location.href = 'x-safari-' + url; return; }   // iOS 17以降：Safariで開く
@@ -1512,7 +1543,7 @@
         else row('ok', 'アプリ設定（manifest）とアイコン ' + icons.length + '件を読み込めました');
       });
     }).catch(function (e) {
-      row('ng', 'アプリ設定ファイル（manifest.webmanifest）を読み込めません', String(e.message || e) + '<br>' + manifestUrl.replace(location.origin, '') + ' がアップロードされているか確認してください。');
+      row('ng', 'アプリ設定ファイルを読み込めません', String(e.message || e) + '<br>' + manifestUrl.replace(location.origin, '') + ' がアップロードされているか確認してください。');
     }) : Promise.resolve(row('ng', 'アプリ設定（manifest）の指定がありません')));
     // 5. Service Worker
     tasks.push(('serviceWorker' in navigator) ? navigator.serviceWorker.getRegistration(here).then(function (reg) {
@@ -1552,13 +1583,23 @@
   };
 
   window.sosInstall = function () {
-    if (inOtherApp) { showOpenBrowserHelp('今は「防災情報センター」アプリの中で開いています。'); return; }
+    if (inOtherApp) {
+      showOpenBrowserHelp(params.get('via') === 'browser'
+        ? 'まだアプリの中の画面で開いています（' + browserName + 'に切り替わりませんでした）。すでに赤い「SOS」アイコンがある場合は、インストール済みです。'
+        : '今は「防災情報センター」などのアプリの中で開いています。');
+      return;
+    }
     if (inAppBrowser) { showOpenBrowserHelp('今はLINEなどのアプリ内の画面で開いています。'); return; }
+    if (onMainSite && !isStandalone()) { location.href = appUrl(); return; }
     if (deferred) {
       var d = deferred; deferred = null;
-      d.prompt();
+      var failed = function () { showHelp('⚠️ <b>インストール画面を出せませんでした。</b><br>ページを再読み込みして、もう一度押してください。<button type="button" class="sos-btn red" style="margin:8px 0" onclick="location.reload()">🔄 再読み込み</button>'); };
+      try { Promise.resolve(d.prompt()).catch(failed); } catch (e) { failed(); return; }
       if (d.userChoice) d.userChoice.then(function (r) {
-        if (r && r.outcome === 'accepted') btn.style.display = 'none';
+        if (r && r.outcome === 'accepted') {
+          btn.style.display = 'none';
+          showHelp('⏳ <b>インストールしています…</b><br>ホーム画面に赤い「SOS」アイコンができるまで、少しお待ちください。', true);
+        } else showHelp('インストールをキャンセルしました。もう一度入れるときは、ページを再読み込みしてください。<button type="button" class="sos-btn gray" style="margin:8px 0" onclick="location.reload()">🔄 再読み込み</button>');
       }).catch(function () {});
       return;
     }
@@ -1570,12 +1611,20 @@
         + '→ ホーム画面に赤い「SOS」アイコンができます。');
     } else if (isAndroid) {
       showHelp('📲 <b>Androidでのインストール方法</b><br>'
-        + '（この端末ではボタンから直接インストール画面を出せない状態です。数秒待ってからもう一度押すか、次の手順で追加してください）<br>'
-        + '① <b>Chrome</b>でこのページを開く（LINEなどアプリ内の画面では不可）<br>'
+        + '<div id="sosInstWait" style="margin:6px 0">' + (window.__sosBipFired
+          ? 'もう一度ボタンで入れるときは、ページを再読み込みしてください。'
+          : '⏳ Chromeがインストールの準備をしています。<b>画面を1回タップして30秒ほど</b>お待ちください。準備ができると、ここにボタンが出ます。') + '</div>'
+        + '<b>待たずに入れる手順</b><br>'
+        + '① <b>左上に「✕」がある画面</b>なら、先に右上の︙→<b>「Chromeで開く」</b>を選ぶ<br>'
         + '② 右上の<b>︙メニュー</b>をタップ<br>'
         + '③ <b>「アプリをインストール」</b>または<b>「ホーム画面に追加」</b>を選ぶ<br>'
         + '　※「ホーム画面に追加」を選んだら、次の画面で<b>「インストール」</b>を選んでください<br>'
         + '→ ホーム画面に赤い「SOS」アイコンができます。');
+      clearTimeout(waitTimer);
+      waitTimer = setTimeout(function () {
+        var w = document.getElementById('sosInstWait');
+        if (w && !deferred && !window.__sosBipFired) w.innerHTML = '⚠️ <b>ボタンでのインストールは使えないようです。</b>すでにインストール済みでないか（ホーム画面・アプリ一覧）を確認し、無ければ下の手順で入れてください。';
+      }, 45000);
     } else {
       showHelp('📲 <b>インストール方法</b><br>'
         + 'Chrome・Edgeではアドレスバー右端のインストールアイコン、またはメニューの<b>「アプリをインストール」</b>から追加できます。<br>'
