@@ -158,12 +158,22 @@
   .sos-tile.wide b{ font-size:21px; }
   .t-red{ background:linear-gradient(135deg,#e53935,#b71c1c); min-height:120px !important; }
   .t-risk{ background:linear-gradient(135deg,#c2410c,#7c2d12); min-height:120px !important; text-decoration:none; box-sizing:border-box; }
-  #sosMmStand{ position:fixed; inset:0; z-index:99980; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:60px 18px 18px; box-sizing:border-box; background:#000; color:#90a4ae; text-align:center; overflow:auto; }
+  #sosMmStand{ position:fixed; inset:0; z-index:99980; display:none; flex-direction:column; padding:56px 18px 14px; box-sizing:border-box; background:#000; color:#90a4ae; text-align:center; overflow:auto; }
   #sosMmStand.show{ display:flex; } #sosMmStand.active{ color:#fff; }
-  #sosMmClock{ font-size:64px; font-weight:700; line-height:1; } #sosMmMsg{ font-size:21px; font-weight:700; line-height:1.6; min-height:2em; }
-  #sosMmVideo{ display:none; width:min(70vw,300px); border-radius:16px; transform:scaleX(-1); } #sosMmStand.active #sosMmVideo{ display:block; }
+  #sosMmBody{ margin:auto; width:100%; max-width:460px; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  #sosMmClock{ font-size:52px; font-weight:700; line-height:1; } #sosMmMsg{ font-size:18px; font-weight:700; line-height:1.5; } #sosMmNet{ font-size:14px; }
+  #sosMmCond{ width:100%; } #sosMmCondT{ font-size:20px; font-weight:800; color:#fff; margin-bottom:8px; }
+  #sosMmStand #sosMmCond > button{ display:block; width:100%; margin:0 0 8px; padding:12px; font-size:20px; color:#fff; border:2px solid #cfd8dc; }
+  #sosMmWho{ display:flex; gap:8px; justify-content:center; } #sosMmStand #sosMmWho button{ padding:8px 12px; margin-bottom:8px; } #sosMmStand #sosMmWho .on{ background:#fff; color:#111; }
+  /* 体調ボタンが出ている間は、5つとも1画面に収まるよう詰める */
+  #sosMmStand.cond #sosMmBody{ gap:7px; } #sosMmStand.cond #sosMmClock{ font-size:34px; } #sosMmStand.cond #sosMmVideo{ width:130px; height:98px; object-fit:cover; }
+  #sosMmStand.cond #sosMmMsg{ font-size:14px; } #sosMmStand.cond #sosMmCondT{ font-size:18px; margin-bottom:6px; } #sosMmStand.cond #sosMmCond > button{ padding:9px; margin-bottom:7px; }
+  #sosMmStand.cond .mm-row button{ padding:8px 12px; font-size:14px; } #sosMmStand.cond #sosMmWho button{ padding:6px 10px; margin-bottom:6px; font-size:15px; }
+  #sosMmStand #sosMmSos{ width:190px; height:190px; border-radius:50%; border:6px solid #ff8a80; background:#b71c1c; color:#fff; font-size:38px; line-height:1.3; padding:0; } #sosMmSos span{ font-size:14px; }
+  #sosMmStand .mm-dlg .mm-miss{ background:#fff; color:#37474f; border:2px solid #90a4ae; font-size:17px; padding:12px; }
+  #sosMmVideo{ width:min(60vw,200px); border-radius:14px; transform:scaleX(-1); opacity:.6; } #sosMmStand.active #sosMmVideo{ opacity:1; }
   #sosMmStand button, #sosMmStand .mm-119{ font-family:inherit; font-weight:800; border-radius:14px; padding:14px 16px; font-size:16px; border:2px solid #455a64; background:#111; color:#b0bec5; }
-  #sosMmStand .mm-bad{ width:100%; max-width:420px; font-size:19px; border-color:#b71c1c; color:#ffcdd2; } #sosMmStand .mm-row{ display:flex; gap:10px; }
+  #sosMmStand .mm-row{ display:flex; gap:10px; }
   #sosMmStand .mm-dlg{ position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:60px 20px 20px; box-sizing:border-box; background:#fff; color:#111820; font-size:24px; font-weight:700; line-height:1.6; overflow:auto; }
   #sosMmStand .mm-dlg p{ margin:0; max-width:560px; } #sosMmStand .mm-dlg small{ font-size:15px; }
   #sosMmStand .mm-dlg button, #sosMmStand .mm-119{ width:100%; max-width:420px; box-sizing:border-box; font-size:28px; padding:20px; color:#fff; border:0; text-decoration:none; }
@@ -554,7 +564,7 @@
       <button class="sos-tile t-purple" type="button" onclick="sosGo('quake')"><span class="sos-tile-badge" data-badge="quake">● 監視中</span><span class="ti">🌐</span><b>地震検知</b><small>揺れたら行動を音声で案内</small></button>
       <button class="sos-tile t-green" type="button" onclick="sosGo('fall')"><span class="sos-tile-badge" data-badge="fall">● 監視中</span><span class="ti">🛡</span><b>転倒検知</b><small>倒れたら自動でサイレン</small></button>
       <button class="sos-tile t-indigo" type="button" onclick="sosGo('sec')"><span class="sos-tile-badge" data-badge="sec">● 監視中</span><span class="ti">🔐</span><b>防犯モード</b><small>侵入・ガラス破壊・人を検知</small></button>
-      <button class="sos-tile sos-tile-mm t-green" type="button" onclick="sosGo('mimamori')" style="grid-column:1/-1"><span class="sos-tile-badge" data-badge="mm">● 見守り中</span><span class="ti">👪</span><b>見守りモード</b><small>朝と夜に顔を映して無事を家族に知らせる・体調の声かけ</small></button>
+      <button class="sos-tile sos-tile-mm t-green" type="button" onclick="sosGo('mimamori')" style="grid-column:1/-1"><span class="sos-tile-badge" data-badge="mm">● 見守り中</span><span class="ti">👪</span><b>見守りモード</b><small>顔と体調ボタンで無事を家族に知らせる・緊急ボタン</small></button>
       <button class="sos-tile t-teal" type="button" onclick="sosGo('watch')"><span class="ti">⌚</span><b>24時間見守り</b><small>スマートウォッチの転倒検出</small></button>
       <button class="sos-tile t-gray" type="button" onclick="sosGo('settings')"><span class="ti">⚙️</span><b>設定</b><small>音量・文字サイズ・キオスク</small></button>
       <button class="sos-tile wide t-install" type="button" id="sosInstallTile" onclick="sosGo('settings'); sosInstall();"><span class="ti">📲</span><span><b>アプリとしてインストール</b><small>ホーム画面に赤い「SOS」アイコンを追加（電波が無くても起動）</small></span></button>
@@ -655,7 +665,7 @@
         <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知は、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
         <tr><td>マイク</td><td>防犯モード（音の検知）</td><td>ガラスが割れるような音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
         <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
-        <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。呼び名・確認した時刻・体調の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
+        <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。映像は見守り中つねに端末内で判定します。呼び名・確認した時刻・選んだ体調・緊急の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
         <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
         <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
         <tr><td>解除コード</td><td>防犯モード</td><td>入力した4桁のコードを<b>端末内</b>に保存します。ほかの用途には使いません。</td></tr>
@@ -665,7 +675,7 @@
       <h4>3. 外部サービスへの送信</h4>
       <ul>
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
-        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・見守りモードの作動や検知、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、体調の知らせも送ります。映像・音声・位置・顔のデータは送りません。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・見守りモードの作動や検知、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。映像・音声・位置・顔のデータは送りません。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -803,7 +813,7 @@
       <details><summary>🔐 防犯モード</summary>
         <p>窓やドアの近くの、普段動かない場所に置いて開始します。ガラスが割れる音・振動・人や動き（カメラ）を検知すると、警告音声とサイレンで威嚇します。検知方法（音と振動／音だけ／振動だけ／カメラ）、感度、開始までの時間、警報までの時間を選べます。4桁の解除コードを設定すると、停止や警報の停止にコードが必要になります。マイクの音・カメラの映像は端末内で判定するだけで、録音・録画・送信はしません（自動録画をONにした場合は、端末内に録画します）。</p><p><b>📲 別のスマホに知らせる：</b>オンにしてQRコードを受け取る側のスマホで読み取り、無料アプリ「ntfy」に登録すると、作動・警報・停止を通知します。「警報まで」を10秒・30秒にしている場合は、警報が鳴った時点で通知します。すぐに知らせたいときは「即時」を選んでください。使う前に必ず「通知テスト」をしてください。</p></details>
       <details><summary>👪 見守りモード</summary>
-        <p>顔を3人まで登録し、朝・夜の設定時刻の前後30分に顔を映すと、声をかけて家族のスマホに通知します。時間帯の中で確認できた場合は翌日の同じ時間帯の終わりまで、それ以外は24時間、顔を確認できないと家族に通知します。つらそうに見える表情のときは体調を尋ね、「はい」を押すか2分間返事がないと通知します。<b>表情の判定は目安で、医療機器ではありません。</b>見守り用スマホにSIMが無いと119番はできません。使うには、「📲 別のスマホに知らせる」の設定が必要です。</p></details>
+        <p>顔を3人まで登録し、選んだ時刻（朝・昼・夜のうち1つ以上）の前後30分に顔を映すと、声をかけて家族のスマホに通知します。5つの体調ボタンはどれを押しても通知し、「悪い」では119番のボタンも出ます。それ以外の時間は赤い緊急ボタンが出ます。1日体調ボタンを押さないときも通知します。見守り中はカメラが常に動きます。時間帯の中で確認できた場合は翌日の同じ時間帯の終わりまで、それ以外は24時間、顔を確認できないと家族に通知します。つらそうに見える表情のときは体調を尋ね、「はい」を押すか2分間返事がないと通知します。<b>表情の判定は目安で、医療機器ではありません。</b>見守り用スマホにSIMが無いと119番はできません。使うには、「📲 別のスマホに知らせる」の設定が必要です。</p></details>
       <details><summary>🎥 自動録画・📂 記録の一覧（⚙️設定）</summary>
         <p>検知した瞬間からカメラで自動録画できます。録画の開始・終了は音・通知・振動でお知らせします（盗撮防止のため、音は消せません）。録画は端末内に保存され、自動で送信されません。写真アプリへの保存・共有・削除は「記録の一覧」から行います。</p></details>
       <details><summary>📵 電話対応ガイダンス</summary>
@@ -1077,7 +1087,7 @@
     <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">👪 見守りモード</span></div>
     <div class="sos-sec">
       <h3>顔を映して、朝と夜の無事を家族に知らせる</h3>
-      <div class="sos-note">・朝・夜の設定時刻の<b>前後30分</b>に顔を映すと、声をかけて家族に「確認しました」と通知します。<br>・<b>1日顔を確認できないと、家族に通知</b>します。このスマホが電池切れや故障で止まったときも届きます。<br>・つらそうな表情に見えたら体調を尋ね、「はい」で家族に通知し、119番のボタンを出します。</div>
+      <div class="sos-note">・選んだ時刻（朝・昼・夜）の<b>前後30分</b>に顔を映すと、声をかけて家族に通知します。<b>5つの体調ボタン</b>も出て、どれを押しても家族に通知します（「悪い」では119番のボタンも出ます）。<br>・それ以外の時間は<b>赤い緊急ボタン</b>が出ます。押すと家族に通知し、119番のボタンを出します。<br>・<b>1日顔を確認できないとき・1日体調ボタンを押さないときも、家族に通知</b>します。顔の未確認の通知は、このスマホが電池切れや故障で止まったときも届きます。<br>・つらそうな表情に見えたら体調を尋ね、「はい」で家族に通知し、119番のボタンを出します。</div>
       <div class="sos-warn">⚠️ <b>表情の判定は目安です。</b>病気やけがを見つけるものではなく、具合が悪くても気づけないことがあります。<br>⚠️ <b>SIMが入っていない（契約のない）スマホからは119番できません。</b>電話できるスマホを近くに置いてください。</div>
     </div>
     <div class="sos-sec">
@@ -1094,8 +1104,10 @@
     <div class="sos-sec">
       <h3>② 時刻と通知先</h3>
       <div class="sos-fd-opts">
-        <label>朝 <input type="time" id="sosMmAm" onchange="sosMmSave()" style="font-size:16px;padding:6px"></label>
-        <label>夜 <input type="time" id="sosMmPm" onchange="sosMmSave()" style="font-size:16px;padding:6px"></label>
+        <label style="display:block"><input type="checkbox" id="sosMmUseAm" onchange="sosMmSave()" style="width:20px;height:20px;vertical-align:middle"> 朝 <input type="time" id="sosMmAm" onchange="sosMmSave()" aria-label="朝の確認時刻" style="font-size:16px;padding:6px"></label>
+        <label style="display:block"><input type="checkbox" id="sosMmUseNn" onchange="sosMmSave()" style="width:20px;height:20px;vertical-align:middle"> 昼 <input type="time" id="sosMmNn" onchange="sosMmSave()" aria-label="昼の確認時刻" style="font-size:16px;padding:6px"></label>
+        <label style="display:block"><input type="checkbox" id="sosMmUsePm" onchange="sosMmSave()" style="width:20px;height:20px;vertical-align:middle"> 夜 <input type="time" id="sosMmPm" onchange="sosMmSave()" aria-label="夜の確認時刻" style="font-size:16px;padding:6px"></label>
+        <div class="sos-note" style="width:100%;margin:0">朝・昼・夜のうち、<b>1つ以上を必ず選びます</b>（時刻の前後30分に体調ボタンが出ます）。</div>
         <label>表情の声かけ <select id="sosMmSens" onchange="sosMmSave()"><option value="off">しない</option><option value="low">控えめ</option><option value="mid">ふつう</option><option value="high">多め</option></select></label>
       </div>
       <button class="sos-btn gray" type="button" onclick="sosGo('notifyset')">📲 別のスマホに知らせる：<span class="sos-ntfy-state">オフ</span></button>
@@ -1107,7 +1119,8 @@
       <button class="sos-btn green" type="button" id="sosMmArmBtn" onclick="sosMmToggle()">👪 見守りモードを開始</button>
       <button class="sos-btn blue" type="button" id="sosMmOpen" style="display:none" onclick="sosMmShow()">🕰 見守り画面を表示</button>
       <div class="sos-row"><button class="sos-btn gray" type="button" onclick="sosMmPreview()">▶ 声かけを試聴</button><button class="sos-btn gray" type="button" onclick="sosMmTestAsk()">🧪 体調の質問を試す</button></div>
-      <div class="sos-note">※「体調の質問を試す」で「はい」を押すか、2分間答えないと、<b>実際に家族へ通知</b>します。<br>※充電しながら、顔が映る高さ・明るい場所に置き、画面を開いたままにしてください。カメラが動くのは確認の時間帯だけです。<br>※防犯モードとは同時に使えません。よく似た家族は見分けられないことがあります。旅行などで留守にするときは停止してください。</div>
+      <button class="sos-btn gray" type="button" onclick="sosMmTestCond()">🧪 体調ボタンを試す（「テスト」と通知します）</button>
+      <div class="sos-note">※「体調の質問を試す」で「はい」を押すか、2分間答えないと、<b>実際に家族へ通知</b>します。<br>※充電しながら、顔が映る高さ・明るい場所に置き、画面を開いたままにしてください。見守り中はカメラが常に動きます（映像は保存・送信しません）。本体が熱くなるときは、ケースを外して風通しのよい場所に置いてください。<br>※防犯モードとは同時に使えません。よく似た家族は見分けられないことがあります。旅行などで留守にするときは停止してください。</div>
     </div>
   </div>
 
@@ -2107,13 +2120,24 @@
 </script>
 
 <div id="sosMmStand" role="region" aria-label="見守り画面">
+  <div id="sosMmBody">
   <div id="sosMmClock">--:--</div>
   <video id="sosMmVideo" playsinline muted></video>
   <div id="sosMmMsg" aria-live="polite"></div>
-  <button type="button" class="mm-bad" onclick="sosMmYes()">😣 体調が悪い（家族に知らせる）</button>
+  <div id="sosMmCond" style="display:none">
+    <div id="sosMmCondT"></div><div id="sosMmWho"></div>
+    <button type="button" style="background:#0d4f9e" onclick="sosMmCond(0)">😄 とても調子がいい</button>
+    <button type="button" style="background:#14561a" onclick="sosMmCond(1)">🙂 調子がいい</button>
+    <button type="button" style="background:#3f525c" onclick="sosMmCond(2)">😐 普通</button>
+    <button type="button" style="background:#8a3a00" onclick="sosMmCond(3)">😟 少し悪い</button>
+    <button type="button" style="background:#a31515" onclick="sosMmCond(4)">😣 悪い</button>
+  </div>
+  <button type="button" id="sosMmSos" onclick="sosMmSosPress()">緊急<br><span>押すと家族に通知</span></button>
+  <div id="sosMmNet" aria-live="polite"></div>
   <div class="mm-row"><button type="button" onclick="sosMmNow()">🙂 今すぐ顔を確認</button><button type="button" onclick="sosMmHide()">⚙️ 設定へ</button></div>
+  </div>
   <div class="mm-dlg" id="sosMmAsk" role="alertdialog"><p id="sosMmAskT"></p><button type="button" class="mm-yes" onclick="sosMmYes()">はい</button><button type="button" class="mm-no" onclick="sosMmNo()">いいえ</button></div>
-  <div class="mm-dlg" id="sosMmHelp" role="alertdialog"><p id="sosMmSent"></p><p><b>具合がよほど悪い場合は、救急車を呼んでください。</b></p><a class="mm-119" href="tel:119">📞 119番（救急車）</a><small>このスマホで電話できないときは、ほかの電話から119番してください。</small><button type="button" class="mm-no" onclick="sosMmHelpClose()">閉じる</button></div>
+  <div class="mm-dlg" id="sosMmHelp" role="alertdialog"><p id="sosMmSent"></p><p><b>具合がよほど悪い場合は、救急車を呼んでください。</b></p><a class="mm-119" href="tel:119">📞 119番（救急車）</a><small>このスマホで電話できないときは、ほかの電話から119番してください。</small><button type="button" class="mm-no" onclick="sosMmHelpClose()">閉じる</button><button type="button" class="mm-miss" onclick="sosMmMistake()">間違えて押しました</button></div>
 </div>
 <div id="sosKioskBadge">🔒 キオスクモード</div>
 <button type="button" id="sosKioskExit" onclick="sosKioskToggle()">🔓 キオスク解除</button>
@@ -3260,7 +3284,7 @@
 /* ============================================================
    見守りモード（顔で朝・夜の無事を確認）
    ・顔の特徴（数値）は端末内だけに保存し、判定も端末内のAI（face/ フォルダ）で行う。映像は保存・送信しない
-   ・カメラが動くのは、朝・夜の設定時刻の前後30分と、「今すぐ顔を確認」を押したときだけ
+   ・見守り中はカメラを常に動かす。定時（朝・昼・夜の前後30分）は体調ボタン、それ以外は緊急ボタンを出す
    ・確認できるたびに「1日後の未確認通知」を通知サービスに予約し直す
      → このスマホが電池切れ・故障・通信切れで止まっても、予約した通知が家族に届く
    ・表情の判定は目安。病気やけがを診断するものではない
@@ -3315,6 +3339,10 @@
   var tts = window.speechSynthesis || null;
   var S = { on: false, am: '07:00', pm: '20:00', sens: 'mid', people: [] };
   try { var o = JSON.parse(localStorage.getItem('dwa_sos_mm') || 'null'); if (o && Array.isArray(o.people)) S = o; } catch (e) {}
+  if (!S.nn) S.nn = '12:00';
+  if (!S.use) S.use = { am: true, nn: false, pm: true };
+  var WN = { am: '朝', nn: '昼', pm: '夜' }, WK = ['am', 'nn', 'pm'];
+  function used() { return WK.filter(function (w) { return S.use[w]; }); }
   function keep() { try { localStorage.setItem('dwa_sos_mm', JSON.stringify(S)); return true; } catch (e) { return false; } }
   function st(t) { $('sosMmStatus').textContent = t; }
   function z(n) { return (n < 10 ? '0' : '') + n; }
@@ -3325,7 +3353,7 @@
   // ---------- 時間帯 ----------
   function windowsNear(now) {
     var r = [];
-    for (var k = -1; k <= 2; k++) ['am', 'pm'].forEach(function (w) {
+    for (var k = -1; k <= 2; k++) used().forEach(function (w) {
       var a = S[w].split(':'), d = new Date(now); d.setDate(d.getDate() + k); d.setHours(+a[0], +a[1], 0, 0);
       r.push({ w: w, key: w + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()), start: d.getTime() - HALF, end: d.getTime() + HALF });
     });
@@ -3359,7 +3387,7 @@
   var bag = {};
   function greet(now) {
     var h = new Date(now).getHours(), k = h >= 4 && h < 11 ? 'am' : h >= 11 && h < 17 ? 'day' : 'pm', src = { am: AM, day: DAY, pm: PM }[k];
-    var c = current(now); if (c && (k !== 'day')) { k = c.w; src = c.w === 'am' ? AM : PM; }
+    var c = current(now); if (c) { k = c.w === 'nn' ? 'day' : c.w; src = { am: AM, day: DAY, pm: PM }[k]; }
     if (!bag[k] || !bag[k].length) bag[k] = src.slice();
     return bag[k].splice(Math.floor(Math.random() * bag[k].length), 1)[0];
   }
@@ -3476,21 +3504,25 @@
     });
     $('sosMmAddBox').style.display = S.people.length < 3 ? '' : 'none';
     $('sosMmCount').textContent = S.people.length + '/3人';
-    ['Am', 'Pm', 'Sens'].forEach(function (k) { var e = $('sosMm' + k); e.value = S[k.toLowerCase()]; e.disabled = S.on; });
+    ['Am', 'Nn', 'Pm', 'Sens'].forEach(function (k) {
+      var w = k.toLowerCase(), e = $('sosMm' + k), u = $('sosMmUse' + k); e.value = S[w]; e.disabled = S.on || (u && !S.use[w]);
+      if (u) { u.checked = !!S.use[w]; u.disabled = S.on; }
+    });
     var a = $('sosMmArmBtn'); a.textContent = S.on ? '⏹ 見守りモードを停止' : '👪 見守りモードを開始'; a.classList.toggle('armed', S.on);
     $('sosMmOpen').style.display = S.on ? '' : 'none';
   }
   window.sosMmSave = function () {
-    var a = $('sosMmAm').value, p = $('sosMmPm').value;
-    var m = function (t) { var x = t.split(':'); return x[0] * 60 + +x[1]; };
-    if (!a || !p) { render(); return; }
-    var g = Math.abs(m(a) - m(p));
-    if (Math.min(g, 1440 - g) < 120) { st('⚠️ 朝と夜の時刻は、2時間以上あけてください。'); render(); return; }
-    S.am = a; S.pm = p; S.sens = $('sosMmSens').value; keep(); st('✅ 設定を保存しました。');
+    var m = function (t) { var x = t.split(':'); return x[0] * 60 + +x[1]; }, t = {}, use = {}, bad = false;
+    ['Am', 'Nn', 'Pm'].forEach(function (k) { var w = k.toLowerCase(); t[w] = $('sosMm' + k).value || S[w]; use[w] = $('sosMmUse' + k).checked; });
+    var l = WK.filter(function (w) { return use[w]; });
+    l.forEach(function (a, i) { l.slice(i + 1).forEach(function (b) { var g = Math.abs(m(t[a]) - m(t[b])); if (Math.min(g, 1440 - g) < 120) bad = true; }); });
+    if (bad) { render(); tellNo('保存できません。確認の時刻は、2時間以上あけてください。'); return; }
+    WK.forEach(function (w) { S[w] = t[w]; }); S.use = use; S.sens = $('sosMmSens').value; keep(); render();
+    if (l.length) st('✅ 設定を保存しました。'); else st('⚠️ 朝・昼・夜のうち、1つ以上を選んでください。選ばないと見守りを開始できません。');
   };
 
   // ---------- 見守り ----------
-  var video = $('sosMmVideo'), tick = null, camOn = false, starting = false, busy = false, gen = 0, manualUntil = 0, hits = {}, wake = null, camRetry = 0, ansTimer = null;
+  var video = $('sosMmVideo'), tick = null, camOn = false, starting = false, busy = false, gen = 0, manualUntil = 0, testUntil = 0, pick = 0, pickAt = 0, gap = 700, hits = {}, wake = null, camRetry = 0, ansTimer = null;
   function wakeLock() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (S.on) wake = w; else w.release(); }).catch(function () {}); } catch (e) {} }
   function msg(t) { $('sosMmMsg').textContent = t; }
   function show(v) { $('sosMmStand').classList.toggle('show', v); }
@@ -3504,7 +3536,7 @@
   window.sosMmToggle = function () {
     if (S.on) {
       if (!window.confirm('見守りモードを停止しますか？（停止したことを家族に知らせます）')) return;
-      S.on = false; clearInterval(tick); clearTimeout(ansTimer); stopCam(); busy = false; show(false); dlg('');
+      S.on = false; clearInterval(tick); clearTimeout(ansTimer); stopCam(); busy = false; testUntil = 0; show(false); dlg('');
       try { if (tts) tts.cancel(); } catch (e) {}
       if (wake) { try { wake.release(); } catch (e) {} wake = null; }
       S.people.forEach(function (p) { p.due = 0; window.sosNtfyPlan('mm' + p.id, 0); });
@@ -3514,6 +3546,7 @@
     if (starting) return;
     var no = reg ? '顔の登録が終わってから開始してください。'
       : !S.people.length ? '開始できません。先に「① 顔の登録」をしてください。'
+      : !used().length ? '開始できません。「② 時刻と通知先」で、朝・昼・夜のうち1つ以上を選んでください。'
       : !window.sosNtfyIsOn() ? '開始できません。先に「② 時刻と通知先」の「📲 別のスマホに知らせる」をオンにしてください。'
       : window.sosSecState && window.sosSecState() !== 'off' ? '開始できません。防犯モードとは同時に使えないため、防犯モードを停止してください。' : '';
     if (no) { tellNo(no); return; }
@@ -3523,39 +3556,82 @@
     starting = true; st('カメラを確認しています…');
     openCam(video).then(function () {
       closeCam(video); starting = false; S.on = true; var now = Date.now();
-      S.people.forEach(function (p) { p.done = ''; reserve(p, deadline(now)); });
-      window.sosNtfySay('mm', '見守りモードを始めました', hm(now) + '　朝' + S.am + '・夜' + S.pm + 'の前後30分に顔を確認します。', 2, 'family');
+      S.people.forEach(function (p) { p.done = p.ans = ''; p.pdue = deadline(now); reserve(p, deadline(now)); });
+      window.sosNtfySay('mm', '見守りモードを始めました', hm(now) + '　' + used().map(function (w) { return WN[w] + S[w]; }).join('・') + 'の前後30分に体調を確認します。', 2, 'family');
       keep(); st('👪 見守りモード作動中。この画面を開いたまま、充電しながらお使いください。'); begin();
       setTimeout(function () { if (S.on && window.sosGuideOpen) window.sosGuideOpen('start'); }, 700);
     }).catch(function (e) { starting = false; closeCam(video); if (k && window.sosKioskIsOn()) window.sosKioskToggle(); render(); tellNo('開始できません。' + camErr(e)); });
   };
-  window.sosMmNow = function () { manualUntil = Date.now() + 120000; hits = {}; S.people.forEach(function (p) { p.man = 0; }); camRetry = 0; onTick(); };
-  function waiting(now) {   // いま確認したい人
+  window.sosMmNow = function () { manualUntil = Date.now() + 120000; hits = {}; S.people.forEach(function (p) { p.man = 0; }); camRetry = 0; gap = 700; onTick(); };
+  function waiting(now) {   // いま顔を確認したい人
     var c = current(now);
     return S.people.filter(function (p) { return (c && p.done !== c.key) || (now < manualUntil && !p.man); });
   }
+  function unanswered(now) {   // 体調ボタンをまだ押していない人
+    if (now < testUntil) return S.people.slice();
+    var c = current(now); return c ? S.people.filter(function (p) { return p.ans !== c.key; }) : [];
+  }
   function onTick() {
     if (!S.on) return;
-    var now = Date.now(), d = new Date(now), ck = $('sosMmClock');
+    var now = Date.now(), d = new Date(now), ck = $('sosMmClock'), c = current(now);
     ck.textContent = z(d.getHours()) + ':' + z(d.getMinutes());
-    // 有機ELの焼き付きを抑えるため、時計の位置を1分ごとに少しずらす
-    ck.style.transform = 'translate(' + (d.getMinutes() % 7 - 3) * 6 + 'px,' + (d.getMinutes() % 5 - 2) * 6 + 'px)';
-    S.people.forEach(function (p) { if (p.due && now > p.due + 60000) { reserve(p, p.due + DAYMS * Math.ceil((now - p.due) / DAYMS)); keep(); } });
-    if (busy) return;
-    var w = waiting(now);
-    $('sosMmStand').classList.toggle('active', !!w.length);
-    if (w.length) {
-      if (!camOn && now >= camRetry) startCam();
-      if (camOn) msg('🙂 ' + w.map(call).join('・') + '、顔を映してください');
-    } else {
-      stopCam(); var n = upcoming(now);
-      msg('次の確認：' + hm(n.start) + '〜' + hm(n.end).split(' ')[1]);
-    }
+    // 有機ELの焼き付きを抑えるため、表示の位置を1分ごとに少しずらす
+    $('sosMmBody').style.transform = 'translate(' + (d.getMinutes() % 7 - 3) * 3 + 'px,' + (d.getMinutes() % 5 - 2) * 4 + 'px)';
+    S.people.forEach(function (p) {
+      if (p.due && now > p.due + 60000) { reserve(p, p.due + DAYMS * Math.ceil((now - p.due) / DAYMS)); keep(); }
+      // 最後に見た時刻のほうが新しければ、予約の時刻が来る前に延ばす
+      else if (p.due && p.last && p.due - now < 10 * 60000 && deadline(p.last) > p.due + 60000) { reserve(p, deadline(p.last)); keep(); }
+      if (!p.pdue) { p.pdue = deadline(now); keep(); }
+      if (now > p.pdue) {
+        // 顔も見えていないときは「1日確認できていません」の通知が別に届く
+        if (now - p.last < DAYMS) window.sosNtfySay('mmpress' + p.id, call(p) + 'が体調ボタンを1日押していません', '顔は' + hm(p.last) + 'に確認できています。電話などで様子を聞いてみてください。', 4, 'warning');
+        p.pdue += DAYMS * Math.ceil((now - p.pdue) / DAYMS); keep();
+      }
+    });
+    if (!camOn && now >= camRetry) startCam();   // カメラは常にON
+    var u = unanswered(now), w = waiting(now);
+    panel(u, now, c);
+    $('sosMmStand').classList.toggle('active', !!(u.length || w.length));
+    if (busy || !camOn) return;
+    if (u.length) msg(now < testUntil ? '【テスト】体調のボタンを押してください' : '体調のボタンを押してください');
+    else if (w.length) msg('🙂 ' + w.map(call).join('・') + '、顔を映してください');
+    else { var n = upcoming(now); msg('見守り中　次の確認 ' + hm(n.start) + '〜' + hm(n.end).split(' ')[1]); }
   }
+  // 定時は5つの体調ボタン、それ以外は赤い緊急ボタン
+  function panel(u, now, c) {
+    $('sosMmStand').classList.toggle('cond', !!u.length); $('sosMmCond').style.display = u.length ? '' : 'none'; $('sosMmSos').style.display = u.length ? 'none' : '';
+    if (!u.length) return;
+    if (!u.some(function (p) { return p.id === pick; })) { pick = u[0].id; pickAt = 0; }
+    var p = u.filter(function (x) { return x.id === pick; })[0], k = u.map(function (x) { return x.id; }).join() + '/' + pick;
+    $('sosMmCondT').textContent = call(p) + '、' + (c ? WN[c.w] + 'の' : '') + '体調は？';
+    var b = $('sosMmWho'); if (b.getAttribute('data-k') === k) return;
+    b.setAttribute('data-k', k); b.textContent = ''; if (u.length < 2) return;
+    u.forEach(function (x) {
+      var e = document.createElement('button'); e.type = 'button'; e.textContent = call(x); e.className = x.id === pick ? 'on' : '';
+      e.onclick = function () { pick = x.id; pickAt = Date.now(); onTick(); }; b.appendChild(e);
+    });
+  }
+  var COND = [['とても調子がいい', 3, 'star2', 'とても調子がいいのですね。うれしいです。'], ['調子がいい', 3, 'smile', '調子がいいのですね。よかったです。'], ['普通', 3, 'slightly_smiling_face', '教えてくれて、ありがとうございます。'],
+    ['少し悪い', 4, 'worried', '少し悪いのですね。無理をせず、ゆっくり休んでください。'], ['悪い', 5, 'sos', '']];
+  window.sosMmCond = function (i) {
+    var now = Date.now(), test = now < testUntil, u = unanswered(now), p = u.filter(function (x) { return x.id === pick; })[0], c = current(now), m = COND[i];
+    if (!S.on || !p || !m) return;
+    clearTimeout(ansTimer); testUntil = 0; pickAt = 0;
+    if (!test) { p.ans = p.done = c.key; p.last = now; p.pdue = deadline(now); reserve(p, deadline(now)); keep(); render(); }
+    var title = (test ? '【テスト】' : '') + call(p) + 'の体調：' + m[0], body = hm(now) + (test ? '　体調ボタンのテストです。' : '（' + WN[c.w] + 'の確認）') + (i === 4 && !test ? '　すぐに電話などで確かめ、必要なら119番してください。' : '');
+    if (i === 4) { help(p, title, body, m[2]); return; }
+    window.sosNtfySay('mmcond' + p.id, title, body, m[1], m[2], function (ok) { if (!ok) $('sosMmNet').textContent = '⚠️ 通知を送り直しています…'; else { var t = $('sosMmNet').textContent = '✅ 家族に通知しました（' + m[0] + '）'; setTimeout(function () { if ($('sosMmNet').textContent === t) $('sosMmNet').textContent = ''; }, 10000); } });
+    busy = true; onTick(); msg('✅ ' + call(p) + '：' + m[0]); speak(m[3], free);
+  };
+  window.sosMmTestCond = function () { if (!S.on) { tellNo('見守りモードを開始してから試してください。'); return; } testUntil = Date.now() + 120000; show(true); onTick(); };
   function startCam() {
     camOn = true; var my = ++gen;
-    openCam(video).then(function () { if (my !== gen || !S.on) { if (my === gen) closeCam(video); return; } loop(my); })
-      .catch(function (e) { if (my !== gen) return; stopCam(); camRetry = Date.now() + 30000; msg('⚠️ ' + camErr(e)); });
+    openCam(video).then(function (s) {
+      if (my !== gen || !S.on) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      // ほかのアプリなどにカメラを取られたら、つなぎ直す
+      s.getVideoTracks().forEach(function (t) { t.onended = function () { if (my === gen) { stopCam(); camRetry = Date.now() + 5000; } }; });
+      loop(my);
+    }).catch(function (e) { if (my !== gen) return; stopCam(); camRetry = Date.now() + 30000; msg('⚠️ ' + camErr(e)); });
   }
   function stopCam() { if (!camOn && !video.srcObject) return; camOn = false; gen++; closeCam(video); hits = {}; }
   function loop(my) {
@@ -3563,26 +3639,49 @@
     if (busy) { setTimeout(function () { loop(my); }, 500); return; }
     look(video).then(function (fs) {
       if (my !== gen || busy) return;
-      var now = Date.now(), w = waiting(now);
+      var now = Date.now(), w = waiting(now), seen = false;
       fs.forEach(function (f) {
-        var p = f.w >= 0.08 && who(f.d); if (!p || w.indexOf(p) < 0) return;
-        var h = hits[p.id]; if (!h || now - h.t > 10000) h = hits[p.id] = { b: [] };
+        var p = f.w >= 0.08 && who(f.d); if (!p) return;
+        seen = true; if (now - pickAt > 20000) pick = p.id;   // 映っている人の体調ボタンにする（手で選んだ直後は変えない）
+        var h = hits[p.id]; if (!h || now - h.t > 20000) h = hits[p.id] = { b: [] };
         h.t = now; h.b.push(f.bad);
       });
-      for (var i = 0; i < w.length; i++) { var h = hits[w[i].id]; if (h && h.b.length >= 4) { delete hits[w[i].id]; found(w[i], avg(h.b) - w[i].base); break; } }
+      // 発熱を抑えるため、定時以外はゆっくり調べる
+      gap = w.length || seen ? 700 : 2500;
+      for (var i = 0; i < S.people.length; i++) {
+        var p = S.people[i], h = hits[p.id], want = w.indexOf(p) >= 0;
+        if (!h || h.b.length < (want ? 4 : 6)) continue;
+        delete hits[p.id];
+        if (want) { found(p, avg(h.b) - p.base); break; }
+        if (!w.length) gap = 15000;
+        if (passing(p, avg(h.b) - p.base)) break;
+      }
     }).catch(function () { if (my === gen) { stopCam(); camRetry = Date.now() + 30000; msg('⚠️ 顔認識AIを使えません。30秒後に再試行します。'); } })
-      .then(function () { if (my === gen) setTimeout(function () { loop(my); }, 700); });
+      .then(function () {
+        if (my !== gen) return;
+        var t = Date.now(); (function wait() { if (my !== gen) return; if (Date.now() - t >= (waiting(Date.now()).length ? 700 : gap)) loop(my); else setTimeout(wait, 300); })();
+      });
+  }
+  // 定時以外に映ったとき：声はかけず、無事の時刻だけを更新（予約の延長は通知サービスの回数を抑えるため2時間おき）
+  function passing(p, bad) {
+    var now = Date.now(); p.last = now;
+    if (deadline(now) - p.due > 2 * 3600000) reserve(p, deadline(now));
+    var hard = bad >= SENS[S.sens] && now - (p.asked || 0) > 3 * 3600000 && !unanswered(now).length;
+    if (hard) { p.asked = now; ask(p, call(p) + '、'); }
+    keep(); render(); return hard;
   }
   function found(p, bad) {
     var now = Date.now(), c = current(now), hard = bad >= SENS[S.sens], g = greet(now);
-    busy = true; p.last = now; p.man = 1; if (c) p.done = c.key;
+    busy = true; p.last = now; p.man = 1; if (c) p.done = c.key; if (hard) p.asked = now;
+    var need = !!c && p.ans !== c.key; pick = p.id;
     reserve(p, deadline(now)); keep(); render();
-    window.sosNtfySay('mmseen' + p.id, call(p) + 'の顔を確認しました', hm(now) + (c ? '（' + (c.w === 'am' ? '朝' : '夜') + 'の確認）' : '') + (hard ? '　つらそうに見える表情のため、声をかけています。' : ''), 3, 'white_check_mark');
+    window.sosNtfySay('mmseen' + p.id, call(p) + 'の顔を確認しました', hm(now) + (c ? '（' + WN[c.w] + 'の確認）' : '') + (hard ? '　つらそうに見える表情のため、声をかけています。' : ''), 3, 'white_check_mark');
     msg('✅ ' + call(p) + 'を確認しました');
-    if (hard) ask(p, call(p) + '、' + g.split('。')[0] + '。'); else speak(call(p) + '、' + g, function () { busy = false; });
+    if (hard) ask(p, call(p) + '、' + g.split('。')[0] + '。'); else speak(call(p) + '、' + g + (need ? '体調のボタンを押してください。' : ''), free);
   }
 
   // ---------- 体調の質問・119番 ----------
+  function free() { if ($('sosMmAsk').style.display !== 'flex' && $('sosMmHelp').style.display !== 'flex') busy = false; }
   function dlg(id) { ['sosMmAsk', 'sosMmHelp'].forEach(function (x) { $(x).style.display = x === id ? 'flex' : 'none'; }); }
   var asked = null;
   function ask(p, head) {
@@ -3593,16 +3692,29 @@
       dlg(''); busy = false;
     }, ANSWER_SEC * 1000);
   }
-  window.sosMmYes = function () {
-    clearTimeout(ansTimer); busy = true; show(true); dlg('sosMmHelp');
-    var n = asked ? call(asked) : '見守り中の方'; asked = null;
+  function help(p, title, body, tag) {
+    clearTimeout(ansTimer); busy = true; show(true); dlg('sosMmHelp'); asked = null; helpWho = p;
     $('sosMmSent').textContent = '家族に通知を送っています…';
-    window.sosNtfySay('mmhelp', n + 'が体調不良を知らせています', hm(Date.now()) + '　「体調が悪い」と本人が知らせました。すぐに電話などで確かめ、必要なら119番してください。', 5, 'sos',
-      function (ok) { $('sosMmSent').textContent = ok ? '✅ 家族に通知を送りました' : '⚠️ まだ送れていません。送り直しています…'; });
+    window.sosNtfySay('mmhelp', title, body, 5, tag, function (ok) { $('sosMmSent').textContent = ok ? '✅ 家族に通知を送りました' : '⚠️ まだ送れていません。送り直しています…'; });
     speak('通知を送ります。' + HELP);
     ansTimer = setTimeout(window.sosMmHelpClose, 30 * 60000);   // 閉じ忘れても、次の確認を止めない
+  }
+  var helpWho = null;
+  function nowWho() { var f = S.people.filter(function (p) { return Date.now() - p.last < 60000; }); return S.people.length === 1 ? S.people[0] : f.length === 1 ? f[0] : null; }
+  window.sosMmYes = function () {   // 体調の質問に「はい」
+    var p = asked, now = Date.now(), c = current(now);
+    if (p && c) { p.ans = c.key; p.pdue = deadline(now); keep(); }
+    help(p, (p ? call(p) : '見守り中の方') + 'が体調不良を知らせています', hm(now) + '　「体調が悪い」と本人が知らせました。すぐに電話などで確かめ、必要なら119番してください。', 'sos');
   };
-  window.sosMmNo = function () { clearTimeout(ansTimer); asked = null; dlg(''); speak('わかりました。無理をせず、ゆっくり過ごしてくださいね。', function () { busy = false; }); };
+  window.sosMmSosPress = function () {   // 赤い緊急ボタン
+    var p = nowWho();
+    help(p, '緊急ボタンが押されました' + (p ? '（' + call(p) + '）' : ''), hm(Date.now()) + '　見守り画面の緊急ボタンが押されました。すぐに電話などで確かめ、必要なら119番してください。', 'rotating_light');
+  };
+  window.sosMmMistake = function () {
+    window.sosNtfySay('mmhelp', '先ほどの知らせは、押し間違いです' + (helpWho ? '（' + call(helpWho) + '）' : ''), hm(Date.now()) + '　「間違えて押しました」が押されました。念のため、連絡して確かめてください。', 4, 'information_source');
+    window.sosMmHelpClose();
+  };
+  window.sosMmNo = function () { clearTimeout(ansTimer); asked = null; dlg(''); speak('わかりました。無理をせず、ゆっくり過ごしてくださいね。', free); };
   window.sosMmHelpClose = function () { clearTimeout(ansTimer); try { if (tts) tts.cancel(); } catch (e) {} dlg(''); busy = false; };
   window.sosMmTestAsk = function () { if (!S.on) { st('⚠️ 見守りモードを開始してから試してください。'); return; } ask(S.people[0]); };
   window.sosMmPreview = function () { if (!S.on) speak(greet(Date.now())); };
