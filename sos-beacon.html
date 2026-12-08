@@ -3617,7 +3617,7 @@
     for (var i = 0; i < c.length; i++) { try { if (MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) {} }
     return '';
   }
-  function optsUI() { $('sosAR-opts').style.opacity = enabled() ? '1' : '.45'; }
+  function optsUI() { $('sosAR-opts').style.opacity = enabled() ? '1' : '.75'; }
   window.sosARToggle = function (on) {
     save('dwa_sos_ar_on', on ? '1' : '0'); optsUI();
     if (!on) { status(''); return; }
@@ -4182,5 +4182,76 @@
   setInterval(render, 5000);
 })();
 </script>
+<style>
+  /* ===== ライトモードの視認性（文字と背景のコントラスト 7:1 以上が目安。警報などの重ね表示は対象外） ===== */
+  .sos-root.sos-light{ background:#f5f7fa; color:#111820; }
+  .sos-light .sos-wrap{ font-weight:500; }
+  .sos-light .sos-wrap b, .sos-light .sos-wrap h3, .sos-light .sos-wrap h4, .sos-light .sos-wrap .sos-btn{ font-weight:800; }
+  /* 見出し・本文 */
+  .sos-light .sos-wrap .sos-title, .sos-light .sos-wrap .man-key h4, .sos-light .sos-wrap .sos-vol b, .sos-light .sos-wrap .sos-install-help > b{ color:#9b1111; }
+  .sos-light .sos-wrap .sos-sec h3, .sos-light .sos-wrap .sos-policy h4{ color:#00524a; }
+  .sos-light .sos-wrap .man-key h4{ color:#8e0f0f; }
+  .sos-light .sos-wrap .sos-install-help b{ color:#9b1111; }
+  .sos-light .sos-wrap .sos-sec{ border-color:#90a4ae; }
+  .sos-light .sos-wrap .sos-note, .sos-light .sos-wrap .sos-home-sub, .sos-light .sos-wrap .sos-home-vol,
+  .sos-light .sos-wrap .sos-fd-voice-note, .sos-light .sos-wrap .sos-fd-meter-lbl, .sos-light .sos-wrap .sos-sec-meters span,
+  .sos-light .sos-wrap #sosSecCalState, .sos-light .sos-wrap #sosSecPinState{ color:#26323a !important; }
+  .sos-light .sos-wrap .sos-note, .sos-light .sos-wrap .sos-home-vol, .sos-light .sos-wrap .sos-home-assist{ font-size:13.5px; }
+  .sos-light .sos-wrap .sos-fd-voice-note, .sos-light .sos-wrap .sos-fd-meter-lbl, .sos-light .sos-wrap .sos-sec-meters span{ font-size:12.5px; font-weight:600; }
+  .sos-light .sos-wrap .sos-toggle, .sos-light .sos-wrap .sos-vol, .sos-light .sos-wrap .sos-fd-voice label{ color:#111820; font-weight:600; }
+  .sos-light .sos-wrap .sos-status{ color:#5f3d00; font-weight:700; }
+  .sos-light .sos-wrap .sos-copy-msg, .sos-light .sos-wrap .ns-ok{ color:#14561a; }
+  .sos-light .sos-wrap .ns-ng{ color:#9b1111; } .sos-light .sos-wrap .ns-wait{ color:#5f3d00; }
+  .sos-light .sos-wrap .sos-policy a{ color:#01497c; font-weight:700; }
+  .sos-light .sos-wrap .pp-date{ opacity:1; }
+  /* 注意書き */
+  .sos-light .sos-wrap .sos-warn, .sos-light .sos-wrap .sos-ph-rule{ color:#8e0f0f; border-color:#c62828; font-weight:600; }
+  .sos-light .sos-wrap .sos-home-assist, .sos-light .sos-wrap .sos-home-assist button, .sos-light .sos-wrap .sos-lock-msg{ color:#4a3100; }
+  .sos-light .sos-wrap .sos-home-assist, .sos-light .sos-wrap .sos-lock-msg, .sos-light .sos-hd .sos-hd-btn{ border-color:#a86400; }
+  .sos-light .sos-hd .sos-hd-btn{ color:#5a3800; }
+  .sos-light .sos-hd .sos-hd-t small{ color:#6b3f00; font-size:11.5px; }
+  .sos-light #sosGuide .gd-t{ color:#6b3f00; }
+  /* 入力欄・小さいボタン */
+  .sos-light .sos-wrap select, .sos-light .sos-wrap textarea, .sos-light .sos-wrap input[type="text"], .sos-light .sos-wrap input[type="password"],
+  .sos-light .sos-wrap input[type="tel"]{ color:#111820; border-color:#546e7a; font-weight:600; }
+  .sos-light .sos-wrap ::placeholder{ color:#4a5a64; opacity:1; font-weight:500; }
+  .sos-light .sos-wrap .sos-tool, .sos-light .sos-wrap .sos-back, .sos-light .sos-embed-close, .sos-light .sos-wrap .man-toc button{ color:#111820; border-color:#546e7a; font-weight:700; }
+  .sos-light .sos-wrap .sos-seg .sos-tool.on{ background:#14561a; border-color:#14561a; color:#fff; font-weight:800; }
+  .sos-light .sos-wrap .sos-tool.install, .sos-light .sos-wrap .sos-fs .sos-tool.on{ background:#a31515; border-color:#a31515; color:#fff; font-weight:800; }
+  .sos-light .sos-wrap .sos-home-share{ color:#01497c; border-color:#01497c; border-width:2px; }
+  /* 大きいボタン */
+  .sos-light .sos-wrap .sos-btn.red{ background:#a31515; }
+  .sos-light .sos-wrap .sos-btn.orange{ background:#932f00; }
+  .sos-light .sos-wrap .sos-btn.gray{ background:#3f525c; }
+  .sos-light .sos-wrap .sos-btn.blue{ background:#0d4a94; }
+  .sos-light .sos-wrap .sos-btn.loc{ background:#005a63; }
+  .sos-light .sos-wrap .sos-btn.pink{ background:#a1124a; }
+  .sos-light .sos-wrap .sos-btn.green{ background:#14561a; }
+  .sos-light .sos-wrap .sos-btn.green.armed{ background:#0c3d11; }
+  .sos-light .sos-wrap .sos-btn span{ font-weight:700; }
+  .sos-light .sos-wrap .sos-row .sos-btn span{ font-size:12.5px !important; }
+  /* 電話対応ガイダンス */
+  .sos-light .sos-wrap .sos-ph-step, .sos-light .sos-wrap .sos-ph-tips b{ color:#7a2600; }
+  .sos-light .sos-wrap .sos-ph-cat{ color:#111820; border-color:#78909c; }
+  .sos-light .sos-wrap .sos-ph-pat{ border-color:#78909c; }
+  .sos-light .sos-wrap .sos-ph-cat.on, .sos-light .sos-wrap .sos-ph-pat.on{ border-color:#bf4300; }
+  .sos-light .sos-wrap .sos-ph-cat small{ font-size:12px; font-weight:600; opacity:1; }
+  .sos-light .sos-wrap .sos-ph-main span{ opacity:1; }
+  /* ホームのタイル */
+  .sos-light .sos-tile small{ font-size:13px; font-weight:600; opacity:1; }
+  .sos-light .sos-tile b{ font-weight:800; }
+  .sos-light .t-red{ background:linear-gradient(135deg,#b01818,#8e0f0f); }
+  .sos-light .t-risk{ background:linear-gradient(135deg,#963008,#6d2409); }
+  .sos-light .t-pink{ background:linear-gradient(135deg,#ab1450,#7d0d3b); }
+  .sos-light .t-loc{ background:linear-gradient(135deg,#005f69,#00444b); }
+  .sos-light .t-amber{ background:linear-gradient(135deg,#943200,#702500); }
+  .sos-light .t-blue{ background:linear-gradient(135deg,#0d4f9e,#0a3a78); }
+  .sos-light .t-purple{ background:linear-gradient(135deg,#6f1b86,#4a148c); }
+  .sos-light .t-green, .sos-light .t-near{ background:linear-gradient(135deg,#1c5e21,#12431a); }
+  .sos-light .t-indigo{ background:linear-gradient(135deg,#303f9f,#1a237e); }
+  .sos-light .t-teal{ background:linear-gradient(135deg,#005e54,#00433b); }
+  .sos-light .t-gray{ background:linear-gradient(135deg,#3f525c,#263238); }
+  .sos-light .sos-tile.t-install{ background:#fff; color:#8e0f0f; border-color:#a31515; }
+</style>
 </body>
 </html>
