@@ -669,7 +669,7 @@
       <h4>2. 本アプリが使う情報と使い道</h4>
       <table class="pp-table">
         <tr><th>情報</th><th>使う機能</th><th>扱い</th></tr>
-        <tr><td>位置情報（GPS）</td><td>現在地の表示</td><td>画面に表示するために使います。住所に変換するときに限り、緯度・経度を下記3の地図サービスに送ります。運営者は受け取らず、保存もしません。</td></tr>
+        <tr><td>位置情報（GPS）</td><td>現在地の表示・家族への通知</td><td>画面に表示するために使います。住所に変換するときに限り、緯度・経度を下記3の地図サービスに送ります。「別のスマホに知らせる」の「現在地の地図リンクも送る」をオンにした場合は、助けを呼んだとき・転倒したとき・通知テストのときに、緯度・経度を下記3の通知サービスで家族のスマホに送ります。運営者は受け取らず、保存もしません。</td></tr>
         <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知は、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
         <tr><td>マイク</td><td>防犯モード（音の検知）</td><td>ガラスが割れるような音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
         <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
@@ -683,7 +683,7 @@
       <h4>3. 外部サービスへの送信</h4>
       <ul>
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
-        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。映像・音声・位置・顔のデータは送りません。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -811,7 +811,7 @@
         <p>危険度は、警察庁の全国の犯罪統計から計算した<b>目安</b>です。お住まいの地域の実際の危険や、安全を示すものではありません。「普通」の時間でも犯罪は起きます。危険を感じたら、すぐに110番へ通報してください。</p>
         <p>初めて開くときは通信が必要です。別ページを開いている間は、このアプリの転倒検知・地震検知・防犯モードなどの<b>監視が止まることがあります</b>。見終わったらSOSビーコンの画面に戻り、監視中か確認してください。</p></details>
       <details><summary>🌙 夜道モード／🚫 痴漢撃退</summary>
-        <p>「別のスマホに知らせる」がオンなら、「今から夜道を歩くよ」「無事に着いたよ」「助けを呼ぶ」「痴漢です」を押したときと、警報を止めたときに家族へ通知します。</p>
+        <p>「別のスマホに知らせる」がオンなら、「今から夜道を歩くよ」「無事に着いたよ」「助けを呼ぶ」「痴漢です」を押したときと、警報を止めたときに家族へ通知します。「現在地の地図リンクも送る」をオンにすると、「助けを呼ぶ」「痴漢です」と転倒検知のときに、現在地も続けて送ります（最大25秒ほどかかり、屋内・地下ではずれたり取得できないことがあります）。</p>
         <p>ボタンを押すと、音声（「誰か助けてください」「痴漢です。助けてください。」など）とサイレンを、止めるまで繰り返します。サイレンや画面の点滅はオフにもできます。「流す音声」に文章を入力すると、その文章を読み上げます（モードごとに100文字まで・端末の中に保存）。事前に「▶ 試聴」で確かめてください。身の安全を最優先にし、無理に近づかないでください。</p></details>
       <details><summary>📍 現在地を表示／📞 119・110に通報</summary>
         <p>現在地（住所・緯度経度）を大きく表示し、110番や119番で場所を伝えるときに使えます。住所への変換時のみ、地図サービスに緯度・経度を送ります。通報できる状況では、直接電話で通報してください。<b>本アプリは自動で通報しません。</b></p></details>
@@ -1157,9 +1157,11 @@
         <div class="sos-note"><b>① 通知を受け取るスマホのカメラ</b>で、このQRコードを読み取って登録します。</div>
         <div id="sosNtfyQr" style="width:220px;max-width:100%;margin:8px auto;padding:8px;background:#fff;border-radius:8px;box-sizing:border-box"></div>
         <button class="sos-tool" type="button" onclick="sosNtfyShare(this)">🔗 登録用リンクを送る</button>
+        <label class="sos-toggle" style="margin-top:12px"><input type="checkbox" id="sosNtfyLocOn" onchange="sosNtfyLocToggle(this.checked)"> 📍 <b>助けを呼んだとき・転倒したときに、現在地の地図リンクも送る</b></label>
+        <div class="sos-note">夜道の「助けを呼ぶ」、「痴漢です」、転倒検知のときだけ送ります（ふだんの居場所は送りません）。持ち歩くスマホでオンにしてください。</div>
         <div class="sos-note" style="margin-top:8px"><b>② 登録できたら、必ずテスト</b>してください。</div>
         <button class="sos-btn blue" type="button" onclick="sosNtfyTest()">📲 通知テストを送る</button>
-        <div class="sos-note">※QRコードとリンクは<b>合言葉と同じ</b>です。家族以外に見せないでください。知られたときは作り直せます。<br>※通知には、検知の種類と時刻、見守りモードでは登録した呼び名と確認・体調の状況を書きます。映像・位置・顔のデータは送りません。外部の無料サービス「ntfy」を使います。<br>※停電・通信の切断・このスマホの停止や破壊のときは届きません（地震と見守りの予約済みの通知を除く）。遅れることもあります。</div>
+        <div class="sos-note">※QRコードとリンクは<b>合言葉と同じ</b>です。家族以外に見せないでください。知られたときは作り直せます。<br>※通知には、検知の種類と時刻、見守りモードでは登録した呼び名と確認・体調の状況を書きます。映像・顔のデータは送りません。位置は、上の「📍」をオンにした場合に、助けを呼んだとき・転倒したときだけ送ります。外部の無料サービス「ntfy」を使います。<br>※停電・通信の切断・このスマホの停止や破壊のときは届きません（地震と見守りの予約済みの通知を除く）。遅れることもあります。</div>
         <button class="sos-tool" type="button" onclick="sosNtfyRenew()">🔄 合言葉を作り直す</button>
       </div>
       <div class="sos-status sos-ntfy-st" aria-live="polite"></div>
@@ -2040,13 +2042,14 @@
   };
 
   // ---------- 検知 → カウントダウン ----------
-  var isTest = false;
+  var isTest = false, locStop = function () {};
   function tell(title, body, pr, tag, id) { if (window.sosNtfyLine) window.sosNtfyLine('fall', (isTest ? '【テスト】' : '') + title, body, pr, tag, id && window.sosNtfyText(id)); }
   function detected(test) {
     if (pending || alarmOn) return;
     isTest = test === true; actShow(false);
     pending = true; cdLeft = cdSec;
     tell('転倒を検知しました', cdSec + '秒以内に本人の操作がなければ、警報を鳴らします。', 5, 'warning', 'sosFallNet1');
+    locStop(); if (window.sosNtfyLoc) locStop = window.sosNtfyLoc('fall', (isTest ? '【テスト】' : '') + '転倒した場所・');
     try { window.dispatchEvent(new CustomEvent('sos:detect', { detail: { source: 'fall' } })); } catch (e) {}
     $('sosFallCount').textContent = cdLeft;
     $('sosFallOverlay').classList.add('show');
@@ -2064,6 +2067,7 @@
     try { if (window.dwaTrack) window.dwaTrack('event', 'SOS転倒検知'); } catch (e) {}
   }
   window.sosFallCancel = function () {
+    locStop();   // すぐに復旧したら、位置の取得をやめる
     if (pending) tell('大丈夫です（復旧）', '転倒を検知しましたが、「大丈夫です」が押されました。', 4, 'white_check_mark');
     if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
     pending = false;
@@ -3250,10 +3254,10 @@
   window.sosNtfySay = say;
   // 起きた順番どおりに、届くまで送る（転倒・夜道・痴漢撃退）。cb：true=送信済み／false=送り直し中／null=通知オフ
   var lineQ = {};
-  window.sosNtfyLine = function (ch, title, message, priority, tag, cb) {
+  window.sosNtfyLine = function (ch, title, message, priority, tag, cb, extra) {
     if (!on()) { if (cb) cb(null); return; }
     var q = lineQ[ch] || (lineQ[ch] = []), n = 0;
-    q.push({ a: [title, clock() + '　' + message, priority, tag], cb: cb });
+    q.push({ a: [title, clock() + '　' + message, priority, tag, extra], cb: cb });
     if (q.length > 1) { if (cb) cb(false); return; }
     (function go() {
       if (!on()) { q.length = 0; return; }
@@ -3264,6 +3268,43 @@
         setTimeout(go, RETRY[Math.min(n++, RETRY.length - 1)] * 1000);
       });
     })();
+  };
+  // ---------- 現在地の地図リンク（利用者がオンにした場合だけ） ----------
+  // 警報の通知を先に送り、位置が分かり次第つづけて送る。最大25秒で、いちばん精度のよい位置を使う
+  function locOn() { return load('dwa_sos_ntfy_loc') === '1' && !!navigator.geolocation; }
+  function findLoc(done) {
+    var best = null, fin = false, id = null, err = 0;
+    function end() { if (fin) return; fin = true; clearTimeout(t); try { navigator.geolocation.clearWatch(id); } catch (e) {} done(best, err); }
+    var t = setTimeout(end, 25000);
+    id = navigator.geolocation.watchPosition(function (p) {
+      if (fin) return;
+      if (!best || p.coords.accuracy < best.accuracy) best = p.coords;
+      if (best.accuracy <= 30) end();
+    }, function (e) { err = e.code; if (e.code === 1) end(); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 24000 });
+    if (fin) try { navigator.geolocation.clearWatch(id); } catch (e) {}
+    return function () { fin = true; clearTimeout(t); try { navigator.geolocation.clearWatch(id); } catch (e) {} };
+  }
+  // 戻り値：取り消し用の関数
+  window.sosNtfyLoc = function (ch, head, cb) {
+    if (!on() || !locOn()) return function () {};
+    return findLoc(function (c, err) {
+      if (!c) { window.sosNtfyLine(ch, head + '現在地を取得できませんでした', err === 1 ? 'スマホの位置情報が許可されていません。電話で場所を確かめてください。' : '屋内や地下など、位置が分からない場所の可能性があります。電話で場所を確かめてください。', 4, 'round_pushpin'); if (cb) cb(false); return; }
+      var u = 'https://www.google.com/maps/search/?api=1&query=' + c.latitude.toFixed(6) + ',' + c.longitude.toFixed(6);
+      window.sosNtfyLine(ch, head + '現在地', '誤差 約' + Math.round(c.accuracy) + 'm。押すと地図が開きます。\n' + u, 5, 'round_pushpin', null, { click: u });
+      if (cb) cb(true);
+    });
+  };
+  window.sosNtfyLocToggle = function (v) {
+    var b = $('sosNtfyLocOn');
+    if (!v) { save('dwa_sos_ntfy_loc', '0'); st('現在地は送りません。'); return; }
+    if (!navigator.geolocation) { b.checked = false; st('⚠️ この端末・ブラウザは位置情報に対応していません。'); return; }
+    st('📍 位置情報を確認しています。許可を求められたら「許可」を選んでください…');
+    // 緊急時に許可の画面が出ないよう、オンにした時に許可をもらっておく
+    navigator.geolocation.getCurrentPosition(ok, function (e) {
+      if (e.code === 1) { b.checked = false; save('dwa_sos_ntfy_loc', '0'); st('⚠️ 位置情報が許可されていません。ブラウザの設定でこのサイトの位置情報を「許可」にしてから、もう一度オンにしてください。'); }
+      else { save('dwa_sos_ntfy_loc', '1'); st('✅ オンにしました。ただし、今は位置を取得できませんでした。スマホの「位置情報」がオンか確認し、屋外で通知テストをしてください。'); }
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+    function ok() { save('dwa_sos_ntfy_loc', '1'); st('✅ 助けを呼んだとき・転倒したときに、現在地も送ります。通知テストで確かめてください。'); }
   };
   window.sosNtfyText = function (id) { return function (r) { var e = $(id); if (e) e.textContent = r === true ? '✅ 家族に知らせました' : r === false ? '⚠️ まだ送れていません。送り直しています…' : '※家族への通知はオフです'; }; };
   window.sosNtfyIsOn = on;
@@ -3303,7 +3344,8 @@
   window.sosNtfyTest = function () {
     st('送信中…');
     post('通知テスト', clock() + '　この通知が見えていれば、登録できています。', 5, 'bell').then(function () {
-      st('✅ 送信しました。受け取るスマホに届いたか確認してください（届かないときは、登録と通知の許可を確認）。');
+      st('✅ 送信しました。受け取るスマホに届いたか確認してください（届かないときは、登録と通知の許可を確認）。' + (locOn() ? ' 現在地も続けて送ります…' : ''));
+      window.sosNtfyLoc('test', '【テスト】', function (ok) { if (!ok) st('⚠️ 現在地を取得できませんでした。スマホの「位置情報」と、ブラウザの許可を確認してください。'); });
     }, function (e) { st('⚠️ 送信できませんでした。' + (e && e.busy ? BUSY : 'このスマホの通信を確認して、もう一度お試しください。')); });
   };
 
@@ -3319,7 +3361,7 @@
     var s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = draw; s.onerror = fail; document.head.appendChild(s);
   }
   function refresh() {
-    var o = on(); each('.sos-ntfy-state', o ? 'オン' : 'オフ（設定する）'); $('sosNtfyOn').checked = o; $('sosNtfyMore').style.display = o ? '' : 'none';
+    var o = on(); each('.sos-ntfy-state', o ? 'オン' : 'オフ（設定する）'); $('sosNtfyOn').checked = o; $('sosNtfyLocOn').checked = locOn(); $('sosNtfyMore').style.display = o ? '' : 'none';
     if (o) drawQr();
   }
   window.sosNtfyToggle = function (v) {
@@ -4079,6 +4121,7 @@
     $('sosPaMode').textContent = MODES[mode].name;
     if (window.sosNtfyLine) window.sosNtfyLine('pa', mode === 'chikan' ? '「痴漢です」が押されました' : '夜道で「助けを呼ぶ」が押されました',
       (mode === 'chikan' ? '痴漢撃退モード' : '夜道モード') + 'で周囲に助けを求めています。すぐに連絡し、危険が考えられるときは110番してください。', 5, 'rotating_light', window.sosNtfyText('sosPaNet'));
+    if (window.sosNtfyLoc) window.sosNtfyLoc('pa', mode === 'chikan' ? '「痴漢です」の' : '「助けを呼ぶ」の');   // すぐ止められても現在地は送る
     $('sosPaOverlay').classList.add('show');
     $('sosPaOverlay').classList.toggle('blink', opt('Flash'));
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
