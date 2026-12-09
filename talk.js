@@ -244,11 +244,11 @@
 
   // ---------- 5ひきの個性 ----------
   var PET = {
-    dog: { name: 'コロ', me: '犬', end: ['ワン！', 'ワンワン！'], hi: ['わあい！', 'しっぽがぶんぶんです！', 'ワン！'], pitch: 1.25, rate: 1.02, like: '骨つき肉とお散歩', age: '人間でいうと、二十歳くらい', mood: '元気いっぱい' },
-    cat: { name: 'ミケ', me: '猫', end: ['ニャ。', 'ニャーン。'], hi: ['ニャ？', 'ごろごろ…。', 'のびーっ。'], pitch: 1.45, rate: 0.97, like: 'お魚とひなたぼっこ', age: 'ないしょです', mood: 'のんびりごきげん' },
-    rabbit: { name: 'ミミ', me: 'うさぎ', end: ['ぴょん！', 'ぴょんぴょん。'], hi: ['ぴょん！', '耳がぴーんとしました！', 'うふふ。'], pitch: 1.6, rate: 1.0, like: 'にんじんとタンポポ', age: '三歳です', mood: 'はずむ気分' },
-    bear: { name: 'クマ吉', me: 'くま', end: ['クマ。', 'がおー、なんてね。'], hi: ['のっしのっし。', 'おっ。', 'もふもふ…。'], pitch: 0.85, rate: 0.93, like: 'はちみつとお昼寝', age: '百歳くらいの気分', mood: 'ほっこりした気分' },
-    penguin: { name: 'ペン太', me: 'ペンギン', end: ['ペン！', 'ペタペタ。'], hi: ['ペタペタ！', 'パタパタ！', 'つるん！'], pitch: 1.35, rate: 1.05, like: 'お魚と氷すべり', age: '五歳です', mood: 'すいすい泳げそうな気分' }
+    dog: { name: 'コロ', me: '犬', end: ['ワン！', 'ワンワン！'], hi: ['わあい！', 'しっぽがぶんぶんです！', 'ワン！'], pitch: 1.1, rate: 1.04, like: '骨つき肉とお散歩', age: '人間でいうと、二十歳くらい', mood: '元気いっぱい' },
+    cat: { name: 'ミケ', me: '猫', end: ['ニャ。', 'ニャーン。'], hi: ['ニャ？', 'ごろごろ…。', 'のびーっ。'], pitch: 1.15, rate: 0.98, like: 'お魚とひなたぼっこ', age: 'ないしょです', mood: 'のんびりごきげん' },
+    rabbit: { name: 'ミミ', me: 'うさぎ', end: ['ぴょん！', 'ぴょんぴょん。'], hi: ['ぴょん！', '耳がぴーんとしました！', 'うふふ。'], pitch: 1.2, rate: 1.02, like: 'にんじんとタンポポ', age: '三歳です', mood: 'はずむ気分' },
+    bear: { name: 'クマ吉', me: 'くま', end: ['クマ。', 'がおー、なんてね。'], hi: ['のっしのっし。', 'おっ。', 'もふもふ…。'], pitch: 0.94, rate: 0.96, like: 'はちみつとお昼寝', age: '百歳くらいの気分', mood: 'ほっこりした気分' },
+    penguin: { name: 'ペン太', me: 'ペンギン', end: ['ペン！', 'ペタペタ。'], hi: ['ペタペタ！', 'パタパタ！', 'つるん！'], pitch: 1.13, rate: 1.06, like: 'お魚と氷すべり', age: '五歳です', mood: 'すいすい泳げそうな気分' }
   };
 
   // ---------- 本体 ----------
@@ -540,6 +540,23 @@
   // ---------- 声とマイク ----------
   var tts = window.speechSynthesis || null, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var open = false, brain = null, who = '', whoId = '', rec = null, silent = 0, gen = 0, guard = null, idle = null, heardAt = 0;
+  // 声：高さを変えすぎると機械っぽくなるため控えめにし、声の種類は設定で選べる
+  function voices() { return (tts && tts.getVoices() || []).filter(function (x) { return /^ja/i.test(x.lang); }); }
+  function pickVoice() {
+    var l = voices(), s = l.filter(function (x) { return x.voiceURI === M.voice; })[0]; if (s) return s;
+    var n = l.filter(function (x) { return x.localService; }); if (!n.length) n = l;
+    return n.filter(function (x) { return /Natural|Neural|Enhanced|Premium|拡張|プレミアム|Google/i.test(x.name); })[0] || n.filter(function (x) { return /Kyoko|O-?ren|Nanami|Haruka|Ayumi/i.test(x.name); })[0] || n[0] || null;
+  }
+  function listVoices() {
+    var e = $('sosPetVoice'); e.textContent = ''; e.appendChild(new Option('おまかせ', ''));
+    voices().forEach(function (x) { e.appendChild(new Option(x.name + (x.localService ? '' : '（通信を使う声）'), x.voiceURI)); }); e.value = M.voice || ''; if (e.selectedIndex < 0) e.value = '';
+  }
+  if (tts) { listVoices(); if (tts.addEventListener) tts.addEventListener('voiceschanged', listVoices); }
+  window.sosPetVoiceSet = function (v) { M.voice = v; keep(); window.sosPetVoiceTry(); };
+  window.sosPetVoiceTry = function () {
+    if (!tts || open) return; var p = Brain.PET[M.pet], u = new SpeechSynthesisUtterance('こんにちは。' + p.me + 'の' + p.name + 'です。今日もいっぱい、お話ししましょうね。'), v = pickVoice();
+    u.lang = 'ja-JP'; u.pitch = p.pitch; u.rate = p.rate; if (v) u.voice = v; window.sosPetVoiceTry.u = u; tts.cancel(); tts.speak(u);
+  };
   function pose(c) { $('sosAvBig').className = 'av ' + c; }
   function mic(t, on) { var b = $('sosTalkMic'); b.textContent = t; b.classList.toggle('on', !!on); }
   function hush() { var r = rec; rec = null; if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} }
@@ -549,8 +566,8 @@
     var ms = text.length * 190 + 2500;
     if (!tts) { guard = setTimeout(end, Math.min(ms, 9000)); return; }
     try {
-      tts.cancel(); var p = Brain.PET[M.pet], u = new SpeechSynthesisUtterance(text.replace(/[「」]/g, ' ')), v = (tts.getVoices() || []).filter(function (x) { return /^ja/i.test(x.lang); });
-      u.lang = 'ja-JP'; u.pitch = p.pitch; u.rate = p.rate * 0.97; u.volume = 1; if (v.length) u.voice = v.filter(function (x) { return x.localService; })[0] || v[0];
+      tts.cancel(); var p = Brain.PET[M.pet], u = new SpeechSynthesisUtterance(text.replace(/[「」]/g, ' ')), v = pickVoice();
+      u.lang = 'ja-JP'; u.pitch = p.pitch; u.rate = p.rate; u.volume = 1; if (v) u.voice = v;
       u.onend = u.onerror = end; say.u = u; tts.speak(u); guard = setTimeout(end, ms + 4000);
     } catch (e) { end(); }
   }

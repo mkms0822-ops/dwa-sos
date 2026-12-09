@@ -1175,6 +1175,8 @@
     <div class="sos-sec">
       <h3>④ おしゃべりの相手</h3>
       <div id="sosPetPick"></div>
+      <div class="sos-fd-opts"><label>声 <select id="sosPetVoice" onchange="sosPetVoiceSet(this.value)" style="max-width:210px"></select></label><button class="sos-tool" type="button" onclick="sosPetVoiceTry()">▶ 試聴</button></div>
+      <div class="sos-note">声が機械っぽいとき（Android）：スマホの設定で「読み上げ」または「音声出力」を検索 → 優先するエンジンを<b>「Google音声サービス」</b>にする → ⚙ →「音声データのインストール」→「日本語」で<b>好きな声</b>を選ぶ → Chromeを開き直す。「通信を使う声」を選ぶと、話す文章が音声サービスに送られます。</div>
       <label class="sos-toggle"><input type="checkbox" id="sosTalkUseMic" onchange="sosTalkMicSet(this.checked)"> マイクで話す（おしゃべり中だけ）</label>
       <div class="sos-note">見守り画面の「💬 おしゃべり」から話せます。聞き取りにはブラウザの音声認識を使い、Chromeでは<b>音声がGoogleのサーバーに送られます</b>（通信が必要です）。返事はこのスマホの中の会話データから作ります。話した内容から好きなもの・行った場所・やりたいことの言葉だけを、このスマホの中に覚えます。<br>※「苦しい」「助けて」などの言葉には、体調を尋ねて家族への通知をすすめます。聞き取れないこともあるため、<b>緊急のときは必ず赤いボタン</b>を押してください。</div>
       <button class="sos-tool" type="button" onclick="sosTalkForgetAll()">🗑 おしゃべりで覚えたことを消す</button>
