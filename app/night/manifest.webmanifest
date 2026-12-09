@@ -1,0 +1,39 @@
+{
+  "id": "/dwa-sos/app/night/",
+  "name": "SOSビーコン 夜道モード",
+  "short_name": "夜道モード",
+  "description": "夜道で助けを呼ぶ・おしゃべりしながら帰る（SOSビーコン）",
+  "lang": "ja",
+  "start_url": "../../sos-beacon.html#/night",
+  "scope": "../../",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0c10",
+  "theme_color": "#1a237e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

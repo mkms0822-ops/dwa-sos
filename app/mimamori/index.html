@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>見守り（SOSビーコン）をホーム画面に置く</title>
+<meta name="description" content="SOSビーコンの「見守り」を、ホーム画面のアイコンからすぐ開けるようにします。">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="見守り">
+<meta name="theme-color" content="#1b5e20">
+<script>
+/* ホーム画面のアイコンから開いたときは、すぐ「見守り」の画面へ */
+(function () { var go = '../../sos-beacon.html#/mimamori';
+  try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || /[?&]go=1/.test(location.search)) location.replace(go); } catch (e) {} })();
+</script>
+<style>
+  body{ margin:0; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:#0a0c10; color:#fff; line-height:1.7; }
+  main{ max-width:480px; margin:0 auto; padding:24px 18px 40px; text-align:center; }
+  img{ width:112px; height:112px; border-radius:24px; }
+  h1{ font-size:22px; margin:12px 0 4px; } p{ margin:8px 0; }
+  .b{ display:block; width:100%; box-sizing:border-box; margin:12px 0; padding:16px; border:0; border-radius:14px; font:inherit; font-size:19px; font-weight:800; text-decoration:none; color:#fff; background:#1b5e20; }
+  .b[disabled]{ opacity:.45; } .g{ background:#37474f; font-size:16px; padding:12px; }
+  .box{ text-align:left; background:#161b22; border:1px solid #30363d; border-radius:12px; padding:12px 14px; margin:14px 0; font-size:16px; }
+  .box b{ color:#ffd54f; } #st{ min-height:1.6em; font-weight:700; color:#a5d6a7; }
+  @media (prefers-color-scheme: light){ body{ background:#f5f7fa; color:#111820; } .box{ background:#fff; border-color:#c9d1d9; } .box b{ color:#8a4b00; } }
+</style>
+</head>
+<body>
+<main>
+  <img src="./icon-512.png" alt="">
+  <h1>「見守り」をホーム画面に置く</h1>
+  <p>顔と体調ボタンで毎日の無事を家族に知らせる。<br>ホーム画面のアイコンを押すと、すぐこの画面が開きます。</p>
+  <button class="b" id="add" type="button" disabled>📲 ホーム画面に追加する</button>
+  <div id="st" aria-live="polite"></div>
+  <div class="box" id="and"><b>Android（Chrome）</b>：上のボタンが押せないときは、右上の「︙」→「<b>ホーム画面に追加</b>」または「<b>アプリをインストール</b>」を選んでください。</div>
+  <div class="box" id="ios"><b>iPhone・iPad（Safari）</b>：画面下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→ 右上の「追加」を押してください。名前は「見守り」のままにしてください。</div>
+  <div class="box" id="inapp" style="display:none">LINEなどのアプリ内で開いています。右上のメニューから「<b>ブラウザで開く</b>」（Androidは Chrome、iPhoneは Safari）を選んでから追加してください。</div>
+  <a class="b g" href="../../sos-beacon.html#/mimamori">▶ 今すぐ「見守り」を開く</a>
+  <a class="b g" href="../../sos-beacon.html">◀ SOSビーコンに戻る</a>
+  <p style="font-size:14px;opacity:.8">本体のSOSビーコンと同じ設定（顔の登録・通知など）をそのまま使います。</p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, ua = navigator.userAgent, dp = null;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $(ios ? 'and' : 'ios').style.display = 'none';
+  if (/Line\/|FBAN|FBAV|Instagram|Twitter|YJApp/i.test(ua)) $('inapp').style.display = 'block';
+  if (ios) $('add').style.display = 'none';
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; $('add').disabled = false; $('st').textContent = ''; });
+  $('add').addEventListener('click', function () {
+    if (!dp) return; dp.prompt();
+    dp.userChoice.then(function (c) { $('st').textContent = c && c.outcome === 'accepted' ? '✅ 追加しています。ホーム画面を確認してください。' : '追加しませんでした。'; dp = null; $('add').disabled = true; });
+  });
+  window.addEventListener('appinstalled', function () { $('st').textContent = '✅ ホーム画面に「見守り」を追加しました。'; });
+  if (!ios) setTimeout(function () { if (!dp) $('st').textContent = 'すでに追加済みか、このブラウザではボタンが使えません。下の手順で追加してください。'; }, 4000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {});
+})();
+</script>
+</body>
+</html>

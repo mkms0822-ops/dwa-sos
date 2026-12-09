@@ -1,7 +1,7 @@
 /* SOSビーコン専用 Service Worker（対象は sos/ フォルダ内だけ。サイト本体の sw.js とは別物）
    電波が無くてもアプリを起動できるよう、必要なファイルを端末に保存しておく。
    sos-beacon.html などを更新したら CACHE_NAME の日付を変えると、利用者の端末も新しい版に入れ替わる。 */
-var CACHE_NAME = 'dwa-sos-2026-12-10a';
+var CACHE_NAME = 'dwa-sos-2026-12-10b';
 var FILES = [
   './sos-beacon.html',
   './sos-app.webmanifest',
@@ -12,7 +12,50 @@ var FILES = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './icons/favicon-32.png'
+  './icons/favicon-32.png',
+  // 機能ごとのホーム画面アイコン（app/〜/）
+  './app/night/',
+  './app/night/manifest.webmanifest',
+  './app/night/icon-192.png',
+  './app/night/icon-512.png',
+  './app/night/icon-maskable-192.png',
+  './app/night/icon-maskable-512.png',
+  './app/night/apple-touch-icon.png',
+  './app/mimamori/',
+  './app/mimamori/manifest.webmanifest',
+  './app/mimamori/icon-192.png',
+  './app/mimamori/icon-512.png',
+  './app/mimamori/icon-maskable-192.png',
+  './app/mimamori/icon-maskable-512.png',
+  './app/mimamori/apple-touch-icon.png',
+  './app/sec/',
+  './app/sec/manifest.webmanifest',
+  './app/sec/icon-192.png',
+  './app/sec/icon-512.png',
+  './app/sec/icon-maskable-192.png',
+  './app/sec/icon-maskable-512.png',
+  './app/sec/apple-touch-icon.png',
+  './app/quake/',
+  './app/quake/manifest.webmanifest',
+  './app/quake/icon-192.png',
+  './app/quake/icon-512.png',
+  './app/quake/icon-maskable-192.png',
+  './app/quake/icon-maskable-512.png',
+  './app/quake/apple-touch-icon.png',
+  './app/fall/',
+  './app/fall/manifest.webmanifest',
+  './app/fall/icon-192.png',
+  './app/fall/icon-512.png',
+  './app/fall/icon-maskable-192.png',
+  './app/fall/icon-maskable-512.png',
+  './app/fall/apple-touch-icon.png',
+  './app/phone/',
+  './app/phone/manifest.webmanifest',
+  './app/phone/icon-192.png',
+  './app/phone/icon-512.png',
+  './app/phone/icon-maskable-192.png',
+  './app/phone/icon-maskable-512.png',
+  './app/phone/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (e) {
@@ -34,17 +77,19 @@ self.addEventListener('fetch', function (e) {
 
   // ページ本体：通信できれば最新版（3秒で諦める）、ダメなら保存済みの版で即起動
   if (req.mode === 'navigate') {
+    // app/〜/ の入口ページは別に保存（本体の保存を上書きしない）
+    var entry = /\/app\/[a-z]+\/(index\.html)?$/.test(url.pathname) ? url.pathname.replace(/index\.html$/, '') : '';
     e.respondWith(new Promise(function (resolve) {
       var done = false;
       function fromCache() {
         if (done) return; done = true;
-        caches.match('./sos-beacon.html').then(function (r) { resolve(r); });
+        (entry ? caches.match(entry).then(function (r) { return r || caches.match('./sos-beacon.html'); }) : caches.match('./sos-beacon.html')).then(function (r) { resolve(r); });
       }
       var timer = setTimeout(fromCache, 3000);
       fetch(req).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
-          caches.open(CACHE_NAME).then(function (c) { c.put('./sos-beacon.html', copy); });
+          caches.open(CACHE_NAME).then(function (c) { c.put(entry || './sos-beacon.html', copy); });
           if (!done) { done = true; clearTimeout(timer); resolve(res); }
         } else { clearTimeout(timer); fromCache(); }
       }).catch(function () { clearTimeout(timer); fromCache(); });

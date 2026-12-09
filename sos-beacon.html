@@ -256,6 +256,10 @@
   .sos-pagebar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; margin:-6px -2px 12px;
     padding:10px 2px; background:#0a0c10; }
   .sos-light .sos-pagebar{ background:#f5f7fa; }
+  .sos-pagebar .sos-pagetitle{ min-width:0; flex:1 1 auto; }
+  .sos-pg-home{ margin-left:auto; flex:none; font-family:inherit; font-size:13px; font-weight:800; padding:7px 9px; border-radius:10px; border:1px solid #607d8b; background:#1c2733; color:#fff; cursor:pointer; }
+  .sos-light .sos-pg-home{ background:#fff; color:#0d3c78; border-color:#0d3c78; }
+  @media (max-width:430px){ .sos-pg-home{ font-size:11.5px; padding:4px 6px; line-height:1.3; white-space:nowrap; } .sos-pagebar{ gap:7px; } .sos-pagebar .sos-pagetitle{ font-size:16px; word-break:keep-all; overflow-wrap:anywhere; } .sos-pagebar .sos-back{ padding:9px 9px; } }
   .sos-kiosk .sos-pagebar{ top:52px; }
   .sos-back{ flex:0 0 auto; padding:10px 14px; border-radius:10px; border:1px solid #546e7a; background:#1f262e; color:#eceff1;
     font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; }
@@ -872,6 +876,8 @@
         <p>検知した瞬間からカメラで自動録画できます。録画の開始・終了は音・通知・振動でお知らせします（盗撮防止のため、音は消せません）。録画は端末内に保存され、自動で送信されません。写真アプリへの保存・共有・削除は「記録の一覧」から行います。</p></details>
       <details><summary>📵 電話対応ガイダンス</summary>
         <p>詐欺・オレオレ・勧誘の電話に、音声で断る・警告する機能です。通話相手へ直接音を送るものではなく、端末のスピーカーの音を送話口に拾わせて使います。聞こえ方は機種により異なります。迷ったらまず切り、お金や暗証番号の話が出たら家族か警察（#9110）に相談してください。「+」から始まる国際電話の詐欺を防ぐため、固定電話の国際電話を無料で止められる「国際電話不取扱受付センター」への申込みボタン（Web・電話）もあります。</p></details>
+      <details><summary>📲 機能ごとにホーム画面に置く</summary>
+        <p>夜道モード・見守りモード・防犯モード・地震検知・転倒検知・電話対応ガイダンスの画面右上の「📲 ホームに置く」を押すと、その機能だけのアイコンをホーム画面に追加できます。アイコンを押すと、その画面がすぐ開きます。設定（顔の登録・通知など）は本体と共通です。iPhoneは、開いた画面で共有ボタン→「ホーム画面に追加」を選んでください。</p></details>
       <details><summary>⌚ 24時間見守り（スマートウォッチ）</summary>
         <p>本アプリの転倒検知は画面を開いている間だけ動くため、常時の見守りにはスマートウォッチの転倒検出機能も検討してください。</p></details>
 
@@ -892,7 +898,7 @@
   </div>
 
   <div class="sos-page" id="pg-night">
-    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🌙 夜道モード</span></div>
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🌙 夜道モード</span><button class="sos-pg-home" type="button" onclick="sosAppAdd('night')" title="この機能だけのアイコンをホーム画面に置く">📲 ホームに<br>置く</button></div>
     <div class="sos-sec">
       <h3>夜道モード（大きな声とサイレンで助けを呼ぶ）</h3>
       <div class="sos-note">
@@ -985,7 +991,7 @@
   </div>
 
   <div class="sos-page" id="pg-fall">
-    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🛡 転倒検知</span></div>
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🛡 転倒検知</span><button class="sos-pg-home" type="button" onclick="sosAppAdd('fall')" title="この機能だけのアイコンをホーム画面に置く">📲 ホームに<br>置く</button></div>
   <div class="sos-sec" id="sosFallSec">
     <h3>転倒検知（自動アラーム）</h3>
     <div class="sos-note">
@@ -1036,7 +1042,7 @@
   </div>
 
   <div class="sos-page" id="pg-quake">
-    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🌐 地震検知</span></div>
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🌐 地震検知</span><button class="sos-pg-home" type="button" onclick="sosAppAdd('quake')" title="この機能だけのアイコンをホーム画面に置く">📲 ホームに<br>置く</button></div>
   <div class="sos-sec" id="sosEqSec">
     <h3>地震検知モード（揺れたら音声で行動を案内）</h3>
     <div class="sos-note">
@@ -1072,7 +1078,7 @@
   </div>
 
   <div class="sos-page" id="pg-sec">
-    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🔐 防犯モード</span></div>
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🔐 防犯モード</span><button class="sos-pg-home" type="button" onclick="sosAppAdd('sec')" title="この機能だけのアイコンをホーム画面に置く">📲 ホームに<br>置く</button></div>
   <div class="sos-sec" id="sosSecSec">
     <h3>防犯モード（侵入・ガラス破壊の検知）</h3>
     <div class="sos-note">
@@ -1151,7 +1157,7 @@
   </div>
 
   <div class="sos-page" id="pg-mimamori">
-    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">👪 見守りモード</span></div>
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">👪 見守りモード</span><button class="sos-pg-home" type="button" onclick="sosAppAdd('mimamori')" title="この機能だけのアイコンをホーム画面に置く">📲 ホームに<br>置く</button></div>
     <div class="sos-sec">
       <h3>顔を映して、朝と夜の無事を家族に知らせる</h3>
       <div class="sos-note">・選んだ時刻（朝・昼・夜）の<b>前後30分</b>に顔を映すと、声をかけて家族に通知します。<b>5つの体調ボタン</b>も出て、どれを押しても家族に通知します（「悪い」では119番のボタンも出ます）。<br>・それ以外の時間は<b>赤い緊急ボタン</b>が出ます。押すと家族に通知し、119番のボタンを出します。<br>・<b>1日顔を確認できないとき・1日体調ボタンを押さないときも、家族に通知</b>します。顔の未確認の通知は、このスマホが電池切れや故障で止まったときも届きます。<br>・つらそうな表情に見えたら体調を尋ね、「はい」で家族に通知し、119番のボタンを出します。</div>
@@ -1285,7 +1291,7 @@
 
   <!-- ===== 電話対応ガイダンス ===== -->
   <div class="sos-page" id="pg-phone">
-    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📵 電話対応ガイダンス</span></div>
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📵 電話対応<wbr>ガイダンス</span><button class="sos-pg-home" type="button" onclick="sosAppAdd('phone')" title="この機能だけのアイコンをホーム画面に置く">📲 ホームに<br>置く</button></div>
     <button class="sos-btn orange" type="button" onclick="sosPhCallOpen()" style="font-size:19px;padding:18px">📞 通話中モード（スマホ通話で使う）</button>
     <div class="sos-ph-rule">迷ったら、まず切る。お金・カード・暗証番号の話が出たら、必ず家族か警察に相談してください。</div>
     <div class="sos-sec">
@@ -4039,6 +4045,11 @@
     document.body.classList.toggle('on-home', p === 'home');
     try { window.scrollTo(0, 0); } catch (e) {}
   }
+  // 機能ごとのホーム画面アイコン：app/〜/ の入口ページで追加する
+  window.sosAppAdd = function (k) {
+    var p = location.pathname; if (/\/sos$/.test(p)) p += '/';
+    location.href = p.replace(/[^\/]*$/, '') + 'app/' + k + '/';
+  };
   window.sosGo = function (p) {
     p = PAGES.indexOf(p) >= 0 ? p : 'home';
     if (p === 'home') {

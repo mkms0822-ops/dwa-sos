@@ -1,0 +1,39 @@
+{
+  "id": "/dwa-sos/app/fall/",
+  "name": "SOSビーコン 転倒検知",
+  "short_name": "転倒検知",
+  "description": "転んで動けないときに警報で知らせる（SOSビーコン）",
+  "lang": "ja",
+  "start_url": "../../sos-beacon.html#/fall",
+  "scope": "../../",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0c10",
+  "theme_color": "#004d40",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
