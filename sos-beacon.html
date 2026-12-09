@@ -4048,7 +4048,15 @@
   // 機能ごとのホーム画面アイコン：app/〜/ の入口ページで追加する
   window.sosAppAdd = function (k) {
     var p = location.pathname; if (/\/sos$/.test(p)) p += '/';
-    location.href = p.replace(/[^\/]*$/, '') + 'app/' + k + '/';
+    var path = p.replace(/[^\/]*$/, '') + 'app/' + k + '/', sa = false;
+    try { sa = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
+    if (sa && /Android/i.test(navigator.userAgent)) {   // アプリの中からは追加できないので、Chromeで開く
+      var u = location.origin + path + '?add=1';
+      location.href = 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
+      return;
+    }
+    try { sessionStorage.setItem('sosAppAdd', '1'); } catch (e) {}
+    location.href = path;
   };
   window.sosGo = function (p) {
     p = PAGES.indexOf(p) >= 0 ? p : 'home';

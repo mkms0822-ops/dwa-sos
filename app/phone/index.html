@@ -14,8 +14,14 @@
 <meta name="theme-color" content="#b71c1c">
 <script>
 /* ホーム画面のアイコンから開いたときは、すぐ「電話対応」の画面へ */
-(function () { var go = '../../sos-beacon.html#/phone';
-  try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || /[?&]go=1/.test(location.search)) location.replace(go); } catch (e) {} })();
+(function () { var go = '../../sos-beacon.html#/phone', btn = false, sa = false;
+  try { btn = sessionStorage.getItem('sosAppAdd') === '1'; sessionStorage.removeItem('sosAppAdd'); } catch (e) {}
+  try { sa = !!navigator.standalone || ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }); } catch (e) {}
+  window.__inApp = sa && btn;
+  var q = location.search;
+  // ホーム画面のアイコン（アプリ／ショートカット）から開いたときだけ、すぐ機能の画面へ
+  if (/[?&]go=1/.test(q) || (sa && !btn) || (!sa && !btn && !/[?&]add=1/.test(q) && !document.referrer && history.length <= 2)) location.replace(go);
+})();
 </script>
 <style>
   body{ margin:0; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:#0a0c10; color:#fff; line-height:1.7; }
@@ -34,6 +40,9 @@
   <img src="./icon-512.png" alt="">
   <h1>「電話対応」をホーム画面に置く</h1>
   <p>詐欺・勧誘の電話を音声で断る。<br>ホーム画面のアイコンを押すと、すぐこの画面が開きます。</p>
+  <div class="box" id="app" style="display:none"><b>いまは、SOSビーコンのアプリの中で開いています。</b>アプリの中からはホーム画面に追加できないため、ブラウザで開いてください。
+    <a class="b" id="toChrome" href="#">🌐 Chromeで開いて追加する</a>
+    <span id="iosApp"><b>iPhone</b>：下のボタンでアドレスをコピーし、<b>Safari</b>のアドレス欄に貼り付けて開いてから、共有ボタン（□に↑）→「ホーム画面に追加」を選んでください。<button class="b g" id="copy" type="button">📋 アドレスをコピー</button></span></div>
   <button class="b" id="add" type="button" disabled>📲 ホーム画面に追加する</button>
   <div id="st" aria-live="polite"></div>
   <div class="box" id="and"><b>Android（Chrome）</b>：上のボタンが押せないときは、右上の「︙」→「<b>ホーム画面に追加</b>」または「<b>アプリをインストール</b>」を選んでください。</div>
@@ -50,13 +59,23 @@
   $(ios ? 'and' : 'ios').style.display = 'none';
   if (/Line\/|FBAN|FBAV|Instagram|Twitter|YJApp/i.test(ua)) $('inapp').style.display = 'block';
   if (ios) $('add').style.display = 'none';
+  var self = location.origin + location.pathname + '?add=1';
+  if (window.__inApp) {
+    $('app').style.display = 'block'; $('add').style.display = 'none'; $('and').style.display = 'none'; $('ios').style.display = 'none';
+    if (ios) $('toChrome').style.display = 'none'; else $('iosApp').style.display = 'none';
+    $('toChrome').href = 'intent://' + self.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(self) + ';end';
+    $('copy').addEventListener('click', function () {
+      var ok = function () { $('copy').textContent = '✅ コピーしました（Safariに貼り付けてください）'; };
+      try { navigator.clipboard.writeText(self).then(ok, function () { prompt('このアドレスをコピーしてください', self); }); } catch (e) { prompt('このアドレスをコピーしてください', self); }
+    });
+  }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; $('add').disabled = false; $('st').textContent = ''; });
   $('add').addEventListener('click', function () {
     if (!dp) return; dp.prompt();
     dp.userChoice.then(function (c) { $('st').textContent = c && c.outcome === 'accepted' ? '✅ 追加しています。ホーム画面を確認してください。' : '追加しませんでした。'; dp = null; $('add').disabled = true; });
   });
   window.addEventListener('appinstalled', function () { $('st').textContent = '✅ ホーム画面に「電話対応」を追加しました。'; });
-  if (!ios) setTimeout(function () { if (!dp) $('st').textContent = 'すでに追加済みか、このブラウザではボタンが使えません。下の手順で追加してください。'; }, 4000);
+  if (!ios && !window.__inApp) setTimeout(function () { if (!dp) $('st').textContent = 'すでに追加済みか、このブラウザではボタンが使えません。下の手順で追加してください。'; }, 4000);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(function () {});
 })();
 </script>
