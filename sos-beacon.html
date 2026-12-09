@@ -168,18 +168,46 @@
   .t-risk{ background:linear-gradient(135deg,#c2410c,#7c2d12); min-height:120px !important; text-decoration:none; box-sizing:border-box; }
   #sosMmStand{ position:fixed; inset:0; z-index:99980; display:none; flex-direction:column; padding:56px 18px 14px; box-sizing:border-box; background:#000; color:#90a4ae; text-align:center; overflow:auto; }
   #sosMmStand.show{ display:flex; } #sosMmStand.active{ color:#fff; }
-  #sosMmBody{ margin:auto; width:100%; max-width:460px; display:flex; flex-direction:column; align-items:center; gap:12px; }
-  #sosMmClock{ font-size:52px; font-weight:700; line-height:1; } #sosMmMsg{ font-size:18px; font-weight:700; line-height:1.5; } #sosMmNet{ font-size:14px; }
+  #sosMmBody{ margin:auto; width:100%; max-width:460px; display:flex; flex-direction:column; align-items:center; gap:9px; }
+  #sosMmClock{ font-size:40px; font-weight:700; line-height:1; } #sosMmMsg{ font-size:18px; font-weight:700; line-height:1.5; } #sosMmNet{ font-size:14px; }
   #sosMmCond{ width:100%; } #sosMmCondT{ font-size:20px; font-weight:800; color:#fff; margin-bottom:8px; }
   #sosMmStand #sosMmCond > button{ display:block; width:100%; margin:0 0 8px; padding:12px; font-size:20px; color:#fff; border:2px solid #cfd8dc; }
   #sosMmWho{ display:flex; gap:8px; justify-content:center; } #sosMmStand #sosMmWho button{ padding:8px 12px; margin-bottom:8px; } #sosMmStand #sosMmWho .on{ background:#fff; color:#111; }
+  #sosMmStand #sosTalkGo{ background:#ffd54f; color:#3e2723; border:0; font-size:19px; padding:12px 22px; border-radius:26px; }
+  #sosMmStand.cond #sosTalkGo, #sosMmStand.cond #sosAvStage{ display:none; }
+  #sosAvStage{ width:100%; height:92px; overflow:hidden; } .av svg{ display:block; width:100%; height:100%; overflow:visible; } #sosAvMini{ width:72px; height:90px; }
+  #sosAvMini svg{ transform:scaleX(var(--dir,1)); }
+  .av g{ transform-box:view-box; } .av-head{ transform-origin:100px 138px; } .av-ears{ transform-origin:100px 60px; } .av-eye{ transform-origin:100px 92px; } .av-mouth{ transform-origin:100px 112px; transform:scaleY(0); }
+  .av-aL{ transform-origin:60px 146px; } .av-aR{ transform-origin:140px 146px; } .av-tail{ transform-origin:142px 172px; } .av-lL{ transform-origin:78px 200px; } .av-lR{ transform-origin:122px 200px; } .av-all{ transform-origin:100px 220px; }
+  .av-eye{ animation:avBlink 4.2s infinite; } @keyframes avBlink{ 0%,94%,100%{ transform:scaleY(1); } 97%{ transform:scaleY(.08); } }
+  .av .av-all{ animation:avBreath 3s ease-in-out infinite; } @keyframes avBreath{ 50%{ transform:scaleY(1.015); } }
+  .av.talk .av-mouth{ animation:avMouth .34s ease-in-out infinite; } @keyframes avMouth{ 0%,100%{ transform:scaleY(.15); } 35%{ transform:scaleY(1); } 65%{ transform:scaleY(.45); } 80%{ transform:scaleY(.85); } }
+  .av.talk .av-all{ animation:avBob .7s ease-in-out infinite; } @keyframes avBob{ 50%{ transform:translateY(-5px) scaleY(1.02); } }
+  .av.talk .av-head{ animation:avTilt 1.9s ease-in-out infinite; } @keyframes avTilt{ 25%{ transform:rotate(-5deg); } 75%{ transform:rotate(5deg); } }
+  .av.talk .av-aL, .av.jump .av-aL{ animation:avArmL 1.1s ease-in-out infinite; } .av.talk .av-aR, .av.wave .av-aR, .av.jump .av-aR{ animation:avArmR .9s ease-in-out infinite; } @keyframes avArmL{ 50%{ transform:rotate(38deg); } } @keyframes avArmR{ 50%{ transform:rotate(-62deg); } }
+  .av.talk .av-tail, .av.walk .av-tail, .av.hear .av-tail{ animation:avTail .5s ease-in-out infinite alternate; } @keyframes avTail{ from{ transform:rotate(-9deg); } to{ transform:rotate(12deg); } }
+  .av.hear .av-head{ transform:rotate(7deg); transition:transform .4s; } .av.nod .av-head{ animation:avNod .45s ease-in-out 2; } @keyframes avNod{ 50%{ transform:translateY(7px); } }
+  .av.walk .av-all{ animation:avWalk .5s ease-in-out infinite; } @keyframes avWalk{ 0%,100%{ transform:rotate(-4deg); } 50%{ transform:rotate(4deg) translateY(-3px); } }
+  .av.walk .av-lL{ animation:avLeg .5s ease-in-out infinite; } .av.walk .av-lR{ animation:avLeg .5s ease-in-out -.25s infinite; } @keyframes avLeg{ 50%{ transform:translateY(-9px); } }
+  .av.jump .av-all{ animation:avJump .8s ease-in-out infinite; } @keyframes avJump{ 40%{ transform:translateY(-14px); } } .av.look .av-head{ animation:avTilt 2.4s ease-in-out; }
+  .av.sleep .av-eye{ animation:none; transform:scaleY(.08); } .av.sleep .av-head{ transform:translateY(8px) rotate(5deg); }
+  #sosTalk{ position:fixed; inset:0; display:none; flex-direction:column; align-items:center; gap:8px; padding:56px 14px 12px; box-sizing:border-box; background:#fff6e3; color:#33241b; overflow:auto; } #sosTalk.show{ display:flex; }
+  #sosTalk > *{ flex-shrink:0; max-width:520px; } .tk-top{ width:100%; display:flex; justify-content:space-between; align-items:center; font-size:20px; }
+  #sosMmStand #sosTalk button{ background:#fff; color:#33241b; border:2px solid #8d6e63; padding:8px 13px; font-size:16px; } #sosMmStand #sosTalk .tk-sos{ background:#a31515; color:#fff; border-color:#a31515; }
+  #sosTalkMe{ width:100%; box-sizing:border-box; min-height:84px; max-height:176px; overflow:auto; background:#fff; border:3px solid #8d6e63; border-radius:18px; padding:10px 14px; font-size:19px; font-weight:700; line-height:1.5; text-align:left; }
+  #sosAvBig{ position:relative; width:min(76vw,320px); flex:1 1 150px !important; min-height:130px; max-height:340px; } #sosAvBig svg{ position:absolute; inset:0; } #sosTalkYou{ min-height:24px; font-size:16px; font-weight:700; color:#4e342e; }
+  #sosMmStand #sosTalk #sosTalkMic{ width:100%; font-size:19px; padding:11px; background:#5d4037; color:#fff; border:0; } #sosMmStand #sosTalk #sosTalkMic.on{ background:#14561a; }
+  .tk-chips{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; } #sosTalk form{ display:flex; gap:6px; width:100%; } #sosTalk input{ flex:1; min-width:0; font-size:16px; padding:8px 10px; border:2px solid #8d6e63; border-radius:12px; background:#fff; color:#33241b; }
+  #sosTalkPets, #sosPetPick{ display:flex; gap:6px; justify-content:center; } #sosMmStand #sosTalkPets button, #sosPetPick button{ width:50px; height:54px; padding:3px; border:2px solid transparent; border-radius:12px; background:transparent; } #sosPetPick button{ width:60px; height:92px; color:inherit; font:700 12px sans-serif; } #sosPetPick svg{ height:66px; }
+  #sosMmStand #sosTalkPets .on, #sosPetPick .on{ border-color:#e65100; background:#ffe0b2; color:#33241b; } #sosTalkPets .av-mouth, #sosPetPick .av-mouth{ transform:scaleY(0); } #sosTalkPets svg, #sosPetPick svg{ display:block; width:100%; } #sosTalkPets svg{ height:100%; } #sosTalkPets g, #sosPetPick g{ animation:none !important; transform-box:view-box; }
+  #sosTalkAgree{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:60px 18px 18px; box-sizing:border-box; background:rgba(51,36,27,.85); max-width:none !important; } #sosTalkAgree > div{ background:#fff; border-radius:18px; padding:18px; max-width:420px; font-size:17px; line-height:1.6; } #sosTalkAgree button{ display:block; width:100%; margin-top:10px; } #sosTalkAgree p{ text-align:left; margin:8px 0; }
   /* 体調ボタンが出ている間は、5つとも1画面に収まるよう詰める */
   #sosMmStand.cond #sosMmBody{ gap:7px; } #sosMmStand.cond #sosMmClock{ font-size:34px; } #sosMmStand.cond #sosMmVideo{ width:130px; height:98px; object-fit:cover; }
   #sosMmStand.cond #sosMmMsg{ font-size:14px; } #sosMmStand.cond #sosMmCondT{ font-size:18px; margin-bottom:6px; } #sosMmStand.cond #sosMmCond > button{ padding:9px; margin-bottom:7px; }
   #sosMmStand.cond .mm-row button{ padding:8px 12px; font-size:14px; } #sosMmStand.cond #sosMmWho button{ padding:6px 10px; margin-bottom:6px; font-size:15px; }
-  #sosMmStand #sosMmSos{ width:190px; height:190px; border-radius:50%; border:6px solid #ff8a80; background:#b71c1c; color:#fff; font-size:38px; line-height:1.3; padding:0; } #sosMmSos span{ font-size:14px; }
+  #sosMmStand #sosMmSos{ width:170px; height:170px; border-radius:50%; border:6px solid #ff8a80; background:#b71c1c; color:#fff; font-size:38px; line-height:1.3; padding:0; } #sosMmSos span{ font-size:14px; }
   #sosMmStand .mm-dlg .mm-miss{ background:#fff; color:#37474f; border:2px solid #90a4ae; font-size:17px; padding:12px; }
-  #sosMmVideo{ width:min(60vw,200px); border-radius:14px; transform:scaleX(-1); opacity:.6; } #sosMmStand.active #sosMmVideo{ opacity:1; }
+  #sosMmVideo{ width:min(48vw,160px); border-radius:14px; transform:scaleX(-1); opacity:.6; } #sosMmStand.active #sosMmVideo{ opacity:1; }
   #sosMmStand button, #sosMmStand .mm-119{ font-family:inherit; font-weight:800; border-radius:14px; padding:14px 16px; font-size:16px; border:2px solid #455a64; background:#111; color:#b0bec5; }
   #sosMmStand .mm-row{ display:flex; gap:10px; }
   #sosMmStand .mm-dlg{ position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:60px 20px 20px; box-sizing:border-box; background:#fff; color:#111820; font-size:24px; font-weight:700; line-height:1.6; overflow:auto; }
@@ -672,6 +700,7 @@
         <tr><td>位置情報（GPS）</td><td>現在地の表示・家族への通知</td><td>画面に表示するために使います。住所に変換するときに限り、緯度・経度を下記3の地図サービスに送ります。「別のスマホに知らせる」の「現在地の地図リンクも送る」をオンにした場合は、助けを呼んだとき・転倒したとき・通知テストのときに、緯度・経度を下記3の通知サービスで家族のスマホに送ります。運営者は受け取らず、保存もしません。</td></tr>
         <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知は、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
         <tr><td>マイク</td><td>防犯モード（音の検知）</td><td>ガラスが割れるような音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
+        <tr><td>マイク（音声）・会話の言葉</td><td>見守りモードのおしゃべり</td><td>「マイクで話す」を選んだ場合に限り、おしゃべり中の音声を<b>ブラウザの音声認識</b>で文字にします。Chromeでは音声がGoogleのサーバーに送られ、同社の方針に従って扱われます。返事は端末内の会話データから作ります。好きなもの・行った場所・やりたいことの言葉だけを端末内に保存し、設定からいつでも消せます。会話の全文や録音は保存しません。体調やつらい気持ちの言葉が出て、本人が「はい」を押すか2分間返事がない場合は、そのことを通知サービス（ntfy）で家族に知らせます。</td></tr>
         <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
         <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。映像は見守り中つねに端末内で判定します。呼び名・確認した時刻・選んだ体調・緊急の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
         <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
@@ -823,6 +852,7 @@
       <details><summary>🔐 防犯モード</summary>
         <p>窓やドアの近くの、普段動かない場所に置いて開始します。ガラスが割れる音・振動・人や動き（カメラ）を検知すると、警告音声とサイレンで威嚇します。検知方法（音と振動／音だけ／振動だけ／カメラ）、感度、開始までの時間、警報までの時間を選べます。4桁の解除コードを設定すると、停止や警報の停止にコードが必要になります。マイクの音・カメラの映像は端末内で判定するだけで、録音・録画・送信はしません（自動録画をONにした場合は、端末内に録画します）。</p><p><b>📲 別のスマホに知らせる：</b>オンにしてQRコードを受け取る側のスマホで読み取り、無料アプリ「ntfy」に登録すると、作動・警報・停止を通知します。「警報まで」を10秒・30秒にしている場合は、警報が鳴った時点で通知します。すぐに知らせたいときは「即時」を選んでください。使う前に必ず「通知テスト」をしてください。</p></details>
       <details><summary>👪 見守りモード</summary>
+        <p><b>💬 おしゃべり：</b>見守り画面のカメラの上のボタンを押すと、選んだ動物（犬・猫・うさぎ・くま・ペンギン）と話せます。「なぞなぞ」「クイズ」「じゃんけん」「体操」「占い」と言うと遊べます。「おわり」と言うか、話さないまましばらくすると見守り画面に戻ります。人やAIサービスが答えているのではなく、用意した会話データから返事を作っています。</p>
         <p>顔を3人まで登録し、選んだ時刻（朝・昼・夜のうち1つ以上）の前後30分に顔を映すと、声をかけて家族のスマホに通知します。5つの体調ボタンはどれを押しても通知し、「悪い」では119番のボタンも出ます。それ以外の時間は赤い緊急ボタンが出ます。1日体調ボタンを押さないときも通知します。見守り中はカメラが常に動きます。時間帯の中で確認できた場合は翌日の同じ時間帯の終わりまで、それ以外は24時間、顔を確認できないと家族に通知します。つらそうに見える表情のときは体調を尋ね、「はい」を押すか2分間返事がないと通知します。<b>表情の判定は目安で、医療機器ではありません。</b>見守り用スマホにSIMが無いと119番はできません。使うには、「📲 別のスマホに知らせる」の設定が必要です。</p></details>
       <details><summary>🎥 自動録画・📂 記録の一覧（⚙️設定）</summary>
         <p>検知した瞬間からカメラで自動録画できます。録画の開始・終了は音・通知・振動でお知らせします（盗撮防止のため、音は消せません）。録画は端末内に保存され、自動で送信されません。写真アプリへの保存・共有・削除は「記録の一覧」から行います。</p></details>
@@ -1141,6 +1171,16 @@
       <button class="sos-btn blue" type="button" id="sosMmOpen" style="display:none" onclick="sosMmShow()">🕰 見守り画面を表示</button>
       <div class="sos-row"><button class="sos-btn gray" type="button" onclick="sosMmPreview()">▶ 声かけを試聴</button><button class="sos-btn gray" type="button" onclick="sosMmTestAsk()">🧪 体調の質問を試す</button></div>
       <button class="sos-btn gray" type="button" onclick="sosMmTestCond()">🧪 体調ボタンを試す（「テスト」と通知します）</button>
+    </div>
+    <div class="sos-sec">
+      <h3>④ おしゃべりの相手</h3>
+      <div id="sosPetPick"></div>
+      <label class="sos-toggle"><input type="checkbox" id="sosTalkUseMic" onchange="sosTalkMicSet(this.checked)"> マイクで話す（おしゃべり中だけ）</label>
+      <div class="sos-note">見守り画面の「💬 おしゃべり」から話せます。聞き取りにはブラウザの音声認識を使い、Chromeでは<b>音声がGoogleのサーバーに送られます</b>（通信が必要です）。返事はこのスマホの中の会話データから作ります。話した内容から好きなもの・行った場所・やりたいことの言葉だけを、このスマホの中に覚えます。<br>※「苦しい」「助けて」などの言葉には、体調を尋ねて家族への通知をすすめます。聞き取れないこともあるため、<b>緊急のときは必ず赤いボタン</b>を押してください。</div>
+      <button class="sos-tool" type="button" onclick="sosTalkForgetAll()">🗑 おしゃべりで覚えたことを消す</button>
+      <div class="sos-status" id="sosPetSt"></div>
+    </div>
+    <div class="sos-sec">
       <div class="sos-note">※「体調の質問を試す」で「はい」を押すか、2分間答えないと、<b>実際に家族へ通知</b>します。<br>※充電しながら、顔が映る高さ・明るい場所に置き、画面を開いたままにしてください。見守り中はカメラが常に動きます（映像は保存・送信しません）。本体が熱くなるときは、ケースを外して風通しのよい場所に置いてください。<br>※防犯モードとは同時に使えません。よく似た家族は見分けられないことがあります。旅行などで留守にするときは停止してください。</div>
     </div>
   </div>
@@ -2187,6 +2227,7 @@
 <div id="sosMmStand" role="region" aria-label="見守り画面">
   <div id="sosMmBody">
   <div id="sosMmClock">--:--</div>
+  <button type="button" id="sosTalkGo" onclick="sosTalkOpen()">💬 おしゃべり</button>
   <video id="sosMmVideo" playsinline muted></video>
   <div id="sosMmMsg" aria-live="polite"></div>
   <div id="sosMmCond" style="display:none">
@@ -2200,9 +2241,21 @@
   <button type="button" id="sosMmSos" onclick="sosMmSosPress()">緊急<br><span>押すと家族に通知</span></button>
   <div id="sosMmNet" aria-live="polite"></div>
   <div class="mm-row"><button type="button" onclick="sosMmNow()">🙂 今すぐ顔を確認</button><button type="button" onclick="sosMmHide()">⚙️ 設定へ</button></div>
+  <div id="sosAvStage" aria-hidden="true"><div id="sosAvMini" class="av"></div></div>
+  </div>
+  <div id="sosTalk" role="dialog" aria-label="おしゃべり">
+    <div class="tk-top"><button type="button" class="tk-sos" onclick="sosMmSosPress()">🚨 緊急</button><b id="sosTalkName"></b><button type="button" onclick="sosTalkClose()">✕ おわる</button></div>
+    <div id="sosTalkMe" aria-live="polite"></div>
+    <div id="sosAvBig" class="av"></div>
+    <div id="sosTalkYou"></div>
+    <button type="button" id="sosTalkMic" onclick="sosTalkMicTap()">🎤 押して話す</button>
+    <div class="tk-chips"><button type="button" onclick="sosTalkTap('はい')">はい</button><button type="button" onclick="sosTalkTap('いいえ')">いいえ</button><button type="button" onclick="sosTalkTap('別の話をして')">別の話</button><button type="button" onclick="sosTalkTap('なぞなぞ')">なぞなぞ</button><button type="button" onclick="sosTalkTap('クイズ')">クイズ</button><button type="button" onclick="sosTalkTap('体操')">体操</button><button type="button" onclick="sosTalkTap('占い')">占い</button></div>
+    <form onsubmit="return sosTalkSend()"><input type="text" id="sosTalkText" maxlength="80" autocomplete="off" placeholder="文字でも話せます" aria-label="話すことを入力"><button type="submit">送る</button></form>
+    <div id="sosTalkPets"></div>
+    <div id="sosTalkAgree"><div><b>マイクで話しますか？</b><p>聞き取りにはブラウザの音声認識を使います。Chromeでは、<b>おしゃべり中の音声がGoogleのサーバーに送られます</b>。住所・暗証番号・口座番号などは話さないでください。返事はこのスマホの中で作ります。</p><button type="button" onclick="sosTalkAgreeSet(1)">🎤 マイクで話す</button><button type="button" class="tk-sub" onclick="sosTalkAgreeSet(2)">文字とボタンだけで話す</button></div></div>
   </div>
   <div class="mm-dlg" id="sosMmAsk" role="alertdialog"><p id="sosMmAskT"></p><button type="button" class="mm-yes" onclick="sosMmYes()">はい</button><button type="button" class="mm-no" onclick="sosMmNo()">いいえ</button></div>
-  <div class="mm-dlg" id="sosMmHelp" role="alertdialog"><p id="sosMmSent"></p><p><b>具合がよほど悪い場合は、救急車を呼んでください。</b></p><a class="mm-119" href="tel:119">📞 119番（救急車）</a><small>このスマホで電話できないときは、ほかの電話から119番してください。</small><button type="button" class="mm-no" onclick="sosMmHelpClose()">閉じる</button><button type="button" class="mm-miss" onclick="sosMmMistake()">間違えて押しました</button></div>
+  <div class="mm-dlg" id="sosMmHelp" role="alertdialog"><p id="sosMmSent"></p><p id="sosMmHot" style="display:none;font-size:18px">つらい気持ちは、よりそいホットラインでも聞いてもらえます（24時間・無料）。<br><a href="tel:0120279338" style="color:#01497c">📞 0120-279-338</a><br><small>岩手・宮城・福島からは 0120-279-226</small></p><p><b>具合がよほど悪い場合は、救急車を呼んでください。</b></p><a class="mm-119" href="tel:119">📞 119番（救急車）</a><small>このスマホで電話できないときは、ほかの電話から119番してください。</small><button type="button" class="mm-no" onclick="sosMmHelpClose()">閉じる</button><button type="button" class="mm-miss" id="sosMmMiss" onclick="sosMmMistake()">間違えて押しました</button></div>
 </div>
 <div id="sosKioskBadge">🔒 キオスクモード</div>
 <button type="button" id="sosKioskExit" onclick="sosKioskToggle()">🔓 キオスク解除</button>
@@ -3554,7 +3607,7 @@
       return m.api.detectAllFaces(m.cv, opt).then(function (d) {
         if (!d.length) return [];
         return m.api.detectAllFaces(m.cv, opt).withFaceLandmarks().withFaceExpressions().withFaceDescriptors().then(function (r) {
-          return r.map(function (x) { var e = x.expressions; return { w: x.detection.box.width / m.cv.width, d: Array.prototype.slice.call(x.descriptor), bad: Math.min(1, e.sad + e.fearful + e.disgusted + e.angry) }; });
+          return r.map(function (x) { var e = x.expressions; return { w: x.detection.box.width / m.cv.width, d: Array.prototype.slice.call(x.descriptor), bad: Math.min(1, e.sad + e.fearful + e.disgusted + e.angry), hap: e.happy }; });
         });
       });
     });
@@ -3619,7 +3672,7 @@
       b.onclick = function () {
         if (S.on) { st('⚠️ 見守りモードを停止してから削除してください。'); return; }
         if (!window.confirm(call(p) + 'の顔の登録を削除しますか？')) return;
-        S.people = S.people.filter(function (x) { return x !== p; }); keep(); render(); st('削除しました。');
+        S.people = S.people.filter(function (x) { return x !== p; }); keep(); if (window.sosTalkForget) window.sosTalkForget(p.id); render(); st('削除しました。');
       };
       r.appendChild(t); r.appendChild(b); l.appendChild(r);
     });
@@ -3657,6 +3710,7 @@
   window.sosMmToggle = function () {
     if (S.on) {
       if (!window.confirm('見守りモードを停止しますか？（停止したことを家族に知らせます）')) return;
+      if (window.sosTalkClose) window.sosTalkClose();
       S.on = false; clearInterval(tick); clearTimeout(ansTimer); stopCam(); busy = false; testUntil = 0; show(false); dlg('');
       try { if (tts) tts.cancel(); } catch (e) {}
       if (wake) { try { wake.release(); } catch (e) {} wake = null; }
@@ -3765,10 +3819,12 @@
         var p = f.w >= 0.08 && who(f.d); if (!p) return;
         seen = true; if (now - pickAt > 20000) pick = p.id;   // 映っている人の体調ボタンにする（手で選んだ直後は変えない）
         var h = hits[p.id]; if (!h || now - h.t > 20000) h = hits[p.id] = { b: [] };
-        h.t = now; h.b.push(f.bad);
+        h.t = now; h.b.push(f.bad); face = { id: p.id, name: call(p), hap: f.hap, t: now };
       });
       // 発熱を抑えるため、定時以外はゆっくり調べる
       gap = w.length || seen ? 700 : 2500;
+      // おしゃべり中は声をかけず、無事の時刻だけを更新する
+      if (talking) { gap = 5000; S.people.forEach(function (p) { var h = hits[p.id]; if (h && h.t === now) passing(p, -1); }); return; }
       for (var i = 0; i < S.people.length; i++) {
         var p = S.people[i], h = hits[p.id], want = w.indexOf(p) >= 0;
         if (!h || h.b.length < (want ? 4 : 6)) continue;
@@ -3780,7 +3836,7 @@
     }).catch(function () { if (my === gen) { stopCam(); camRetry = Date.now() + 30000; msg('⚠️ 顔認識AIを使えません。30秒後に再試行します。'); } })
       .then(function () {
         if (my !== gen) return;
-        var t = Date.now(); (function wait() { if (my !== gen) return; if (Date.now() - t >= (waiting(Date.now()).length ? 700 : gap)) loop(my); else setTimeout(wait, 300); })();
+        var t = Date.now(); (function wait() { if (my !== gen) return; if (Date.now() - t >= (waiting(Date.now()).length && !talking ? 700 : gap)) loop(my); else setTimeout(wait, 300); })();
       });
   }
   // 定時以外に映ったとき：声はかけず、無事の時刻だけを更新（予約の延長は通知サービスの回数を抑えるため2時間おき）
@@ -3803,27 +3859,39 @@
 
   // ---------- 体調の質問・119番 ----------
   function free() { if ($('sosMmAsk').style.display !== 'flex' && $('sosMmHelp').style.display !== 'flex') busy = false; }
-  function dlg(id) { ['sosMmAsk', 'sosMmHelp'].forEach(function (x) { $(x).style.display = x === id ? 'flex' : 'none'; }); }
+  // ---------- おしゃべりとの連携 ----------
+  var talking = false, face = null;
+  window.sosMmTalking = function (v) { talking = v; hits = {}; gap = 700; };
+  window.sosMmTalkDue = function () { return unanswered(Date.now()).length > 0; };
+  window.sosMmFace = function () { if (face && Date.now() - face.t < 60000) return face; return S.people.length === 1 ? { id: S.people[0].id, name: call(S.people[0]), hap: 0 } : null; };
+  // 会話の中で、助けが必要そうな言葉が出たとき（kind：body=体調／heart=つらい気持ち）
+  window.sosMmTalkAsk = function (kind, head) { ask(nowWho(), head, kind); };
+  function dlg(id) {
+    if (id && window.sosTalkClose) window.sosTalkClose();
+    ['sosMmAsk', 'sosMmHelp'].forEach(function (x) { $(x).style.display = x === id ? 'flex' : 'none'; }); }
   var asked = null;
-  function ask(p, head) {
-    asked = p; busy = true; show(true); dlg('sosMmAsk'); $('sosMmAskT').textContent = ASK; speak((head || '') + ASK);
+  var askKind = '', HEART = 'ご家族に、「話を聞いてほしい」と知らせてもいいですか？';
+  function ask(p, head, kind) {
+    var q = kind === 'heart' ? HEART : ASK;
+    asked = p; askKind = kind || ''; busy = true; show(true); dlg('sosMmAsk'); $('sosMmAskT').textContent = (kind === 'heart' ? head : '') + q; speak((head || '') + q);
     clearTimeout(ansTimer);
     ansTimer = setTimeout(function () {
-      window.sosNtfySay('mmhelp', call(p) + 'から返事がありません', hm(Date.now()) + '　つらそうに見える表情だったため体調を尋ねましたが、' + ANSWER_SEC / 60 + '分間返事がありません。電話などで様子を確かめてください。', 4, 'question');
+      window.sosNtfySay('mmhelp', (p ? call(p) : '見守り中の方') + 'から返事がありません', hm(Date.now()) + (kind === 'heart' ? '　おしゃべりの中で、とてもつらい気持ちを話していました。「話を聞いてほしい」と知らせるか尋ねましたが、' : kind ? '　おしゃべりの中で、体のつらさを話していたため体調を尋ねましたが、' : '　つらそうに見える表情だったため体調を尋ねましたが、') + ANSWER_SEC / 60 + '分間返事がありません。電話などで様子を確かめてください。', 4, 'question');
       dlg(''); busy = false;
     }, ANSWER_SEC * 1000);
   }
   function help(p, title, body, tag) {
-    clearTimeout(ansTimer); busy = true; show(true); dlg('sosMmHelp'); asked = null; helpWho = p;
+    clearTimeout(ansTimer); busy = true; show(true); dlg('sosMmHelp'); asked = null; helpWho = p; $('sosMmHot').style.display = tag === 'people_hugging' ? '' : 'none'; $('sosMmMiss').style.display = '';
     $('sosMmSent').textContent = '家族に通知を送っています…';
     window.sosNtfySay('mmhelp', title, body, 5, tag, function (ok) { $('sosMmSent').textContent = ok ? '✅ 家族に通知を送りました' : '⚠️ まだ送れていません。送り直しています…'; });
-    speak('通知を送ります。' + HELP);
+    speak(tag === 'people_hugging' ? '知らせます。一人で抱えないでくださいね。よりそいホットラインでも、24時間、話を聞いてもらえます。今すぐ危ないと感じたら、119番に電話してください。' : '通知を送ります。' + HELP);
     ansTimer = setTimeout(window.sosMmHelpClose, 30 * 60000);   // 閉じ忘れても、次の確認を止めない
   }
   var helpWho = null;
   function nowWho() { var f = S.people.filter(function (p) { return Date.now() - p.last < 60000; }); return S.people.length === 1 ? S.people[0] : f.length === 1 ? f[0] : null; }
   window.sosMmYes = function () {   // 体調の質問に「はい」
     var p = asked, now = Date.now(), c = current(now);
+    if (askKind === 'heart') { help(p, (p ? call(p) : '見守り中の方') + 'が「話を聞いてほしい」と言っています', hm(now) + '　とてもつらい気持ちを話しています。できるだけ早く電話するか会いに行き、責めずに話を聞いてください。命の危険を感じたら119番・110番してください。', 'people_hugging'); return; }
     if (p && c) { p.ans = c.key; p.pdue = deadline(now); keep(); }
     help(p, (p ? call(p) : '見守り中の方') + 'が体調不良を知らせています', hm(now) + '　「体調が悪い」と本人が知らせました。すぐに電話などで確かめ、必要なら119番してください。', 'sos');
   };
@@ -3835,7 +3903,12 @@
     window.sosNtfySay('mmhelp', '先ほどの知らせは、押し間違いです' + (helpWho ? '（' + call(helpWho) + '）' : ''), hm(Date.now()) + '　「間違えて押しました」が押されました。念のため、連絡して確かめてください。', 4, 'information_source');
     window.sosMmHelpClose();
   };
-  window.sosMmNo = function () { clearTimeout(ansTimer); asked = null; dlg(''); speak('わかりました。無理をせず、ゆっくり過ごしてくださいね。', free); };
+  window.sosMmNo = function () { clearTimeout(ansTimer); asked = null; dlg('');
+    if (askKind === 'heart') {   // 知らせない場合も、相談先は必ず伝える
+      askKind = ''; busy = true; dlg('sosMmHelp'); $('sosMmHot').style.display = ''; $('sosMmMiss').style.display = 'none'; $('sosMmSent').textContent = 'わかりました。家族には知らせません。気が変わったら、いつでも緊急ボタンを押してください。';
+      speak('わかりました。でも、あなたのことが心配です。よりそいホットラインなら、24時間、無料で話を聞いてもらえます。'); ansTimer = setTimeout(window.sosMmHelpClose, 30 * 60000); return;
+    }
+    speak('わかりました。無理をせず、ゆっくり過ごしてくださいね。', free); };
   window.sosMmHelpClose = function () { clearTimeout(ansTimer); try { if (tts) tts.cancel(); } catch (e) {} dlg(''); busy = false; };
   window.sosMmTestAsk = function () { if (!S.on) { st('⚠️ 見守りモードを開始してから試してください。'); return; } ask(S.people[0]); };
   window.sosMmPreview = function () { if (!S.on) speak(greet(Date.now())); };
@@ -5163,5 +5236,6 @@
   .sos-light .t-gray{ background:linear-gradient(135deg,#3f525c,#263238); }
   .sos-light .sos-tile.t-install{ background:#fff; color:#8e0f0f; border-color:#a31515; }
 </style>
+<script src="talk.js"></script>
 </body>
 </html>
