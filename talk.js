@@ -541,7 +541,7 @@
     Object.keys(C).forEach(function (k) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-pet', k); b.setAttribute('aria-label', Brain.PET[k].me + 'の' + Brain.PET[k].name);
       b.innerHTML = svg(k) + (big ? '<span>' + Brain.PET[k].name + '</span>' : '');
-      b.onclick = function () { if (M.pet === k) return; M.pet = k; keep(); dress(); if (open) { brain.pet = Brain.PET[k]; say(brain.sayPlain('こんにちは。' + Brain.PET[k].me + 'の' + Brain.PET[k].name + 'です。' + (brain.lastQ || '何をお話ししましょうか？'))); } };
+      b.onclick = function () { if (M.pet === k) return; M.pet = k; keep(); dress(); warm(); if (open) { brain.pet = Brain.PET[k]; say(brain.sayPlain('こんにちは。' + Brain.PET[k].me + 'の' + Brain.PET[k].name + 'です。' + (brain.lastQ || '何をお話ししましょうか？'))); } };
       box.appendChild(b);
     });
   }
@@ -569,23 +569,70 @@
   function key(x) { var h = 0x811c9dc5; for (var i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
   function clip(pet, x) {
     var u = VBASE + pet + '/' + key(x) + '.mp3'; if (mem[u]) return mem[u];
-    var net = function (c) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('voice'); if (c) c.put(u, r.clone()).catch(function () {}); return r; }); };
+    var net = function (c) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status === 404 ? 'miss' : 'voice'); if (c) c.put(u, r.clone()).catch(function () {}); return r; }); };
     mem[u] = (window.caches ? caches.open('dwa-sos-voice-1').then(function (c) { return c.match(u).then(function (r) { return r || net(c); }); }, function () { return net(null); }) : net(null))
       .then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, ng) { ctx.decodeAudioData(b, ok, ng); }); });
     mem[u].catch(function () { delete mem[u]; }); return mem[u];
   }
   function useClips() { return !M.voice && VOICED.indexOf(M.pet) >= 0 && !!(window.AudioContext || window.webkitAudioContext); }
-  function stopClips() { var x = src; src = null; if (x) try { x.forEach(function (n) { n.onended = null; n.stop(); }); } catch (e) {} }
-  // list を順に再生。全部そろわなければ fail（スマホの声に切り替え）。alive() が false なら何もしない
-  function playClips(list, alive, done, fail) {
-    var ended = false, t = setTimeout(function () { if (!ended) { ended = true; if (alive()) fail(); } }, 5000);
-    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); } catch (e) { clearTimeout(t); fail(); return; }
-    Promise.all(list.map(function (x) { return clip(M.pet, x); })).then(function (bs) {
-      clearTimeout(t); if (ended || !alive()) return; ended = true; if (ctx.state !== 'running') { fail(); return; }
-      stopClips(); var at = ctx.currentTime + 0.05, ns = bs.map(function (b, i) { var n = ctx.createBufferSource(); n.buffer = b; n.connect(ctx.destination); n.start(at); at += b.duration + (/[、時月]$/.test(list[i]) ? 0.02 : 0.2); return n; });
-      src = ns; ns[ns.length - 1].onended = function () { if (src === ns) { src = null; done(); } };
-    }).catch(function () { clearTimeout(t); if (!ended) { ended = true; if (alive()) fail(); } });
+  function stopClips() { var x = src; src = null; if (x) { x.dead = true; try { x.n.forEach(function (n) { n.onended = null; n.stop(); }); } catch (e) {} } }
+  function resumeCtx(cb) {   // 止まっていた音声の出口を起こす（画面が暗くなった後など）
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { cb(false); return; }
+    if (ctx.state === 'running') { cb(true); return; }
+    var fin = false, f = function () { if (fin) return; fin = true; cb(ctx.state === 'running'); };
+    try { ctx.resume().then(f, f); } catch (e) { f(); } setTimeout(f, 1500);
   }
+  // list を順に再生。届いたものから流し、無い文・遅れた文は飛ばす（声が途中で変わらないように）
+  // 最初の1つも流せないとき（通信できない・音が出せない）だけ fail（スマホの声）
+  function playClips(list, alive, done, fail) {
+    var job = { n: [], dead: false }, k = 0, at = 0, ok = function () { return !job.dead && alive(); };
+    resumeCtx(function (run) {
+      if (!ok()) return; if (!run) { fail(); return; }
+      stopClips(); src = job;
+      var ps = list.map(function (x) { return clip(M.pet, x).then(null, function () { return null; }); });
+      (function step() {
+        if (!ok()) return;
+        if (k >= list.length) { finish(); return; }
+        var i = k++, late = false, tm = setTimeout(function () { late = true; if (!job.n.length) { job.dead = true; if (alive()) fail(); } else step(); }, job.n.length ? 9000 : 7000);
+        ps[i].then(function (b) {
+          clearTimeout(tm); if (late || !ok()) return;
+          if (b) {
+            if (at < ctx.currentTime + 0.03) at = ctx.currentTime + 0.05;
+            var n = ctx.createBufferSource(); n.buffer = b; n.connect(ctx.destination); n.start(at); job.n.push(n);
+            at += b.duration + (/[、時月]$/.test(list[i]) ? 0.02 : 0.2);
+          }
+          step();
+        });
+      })();
+      function finish() {
+        if (!job.n.length) { job.dead = true; if (alive()) fail(); return; }
+        var last = job.n[job.n.length - 1], left = at - ctx.currentTime;
+        var end = function () { if (src === job && !job.dead) { src = null; done(); } };
+        last.onended = end; setTimeout(end, Math.max(0, left) * 1000 + 600);
+      }
+    });
+  }
+  // 大事な文は先に読み込んでおく（体調の質問・助けを呼ぶ案内など）
+  var WARM = ['体の調子はいかがですか？もし体の調子が悪いようでしたら、通知しますがいかがですか？', 'ご家族に、「話を聞いてほしい」と知らせてもいいですか？', '通知を送ります。具合がよほど悪い場合は、救急車を呼んでください。',
+    '知らせます。一人で抱えないでくださいね。よりそいホットラインでも、24時間、話を聞いてもらえます。今すぐ危ないと感じたら、119番に電話してください。', 'それは心配です。',
+    'だいじょうぶですか？助けを呼ぶときは、赤いボタンを押してください。', 'わかりました。無理をせず、ゆっくり過ごしてくださいね。', 'わかりました。でも、あなたのことが心配です。よりそいホットラインなら、24時間、無料で話を聞いてもらえます。'];
+  function warm() {
+    if (!window.caches || VOICED.indexOf(M.pet) < 0) return; var b = new Brain({}, M.pet), l = [];
+    WARM.forEach(function (s) { b.sayPlain(s); l = l.concat(b.voice); });
+    caches.open('dwa-sos-voice-1').then(function (c) { l.forEach(function (x) { var u = VBASE + M.pet + '/' + key(x) + '.mp3'; c.match(u).then(function (r) { if (!r) fetch(u).then(function (r) { if (r.ok) c.put(u, r); }).catch(function () {}); }); }); }).catch(function () {});
+  }
+  setTimeout(warm, 4000);
+  // 画面に触れたら音声の出口を起こしておく（自動の声かけでも鳴るように）
+  ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (useClips()) resumeCtx(function () {}); }, true); });
+  // 見守りの声かけを、選んだ動物の声で話す。⟪画面¦声⟫ の印の「画面」側（呼び名など）は声では省く。扱えないときは false
+  window.sosPetSay = function (text, done) {
+    if (open || !useClips()) return false;
+    var b = new Brain({}, M.pet), plain = text.replace(/⟪([^¦]*)¦[^⟫]*⟫/g, '$1'), fin = false, end = function () { if (fin) return; fin = true; roam(); if (done) done(); };
+    b.sayPlain(text); try { if (tts) tts.cancel(); } catch (e) {}
+    clearTimeout(rt); mini.className = 'av talk';
+    playClips(b.voice, function () { return !open; }, end, function () { phoneSay(plain, end); });
+    return true;
+  };
   // 声：高さを変えすぎると機械っぽくなるため控えめにし、声の種類は設定で選べる
   function voices() { return (tts && tts.getVoices() || []).filter(function (x) { return /^ja/i.test(x.lang); }); }
   function pickVoice() {

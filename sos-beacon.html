@@ -3617,6 +3617,7 @@
   function hm(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
   function tellNo(t) { st('⚠️ ' + t); var e = $('sosMmStatus'); setTimeout(function () { try { e.scrollIntoView({ block: 'center' }); } catch (x) {} }, 100); try { navigator.vibrate && navigator.vibrate(200); } catch (x) {} }
   function call(p) { return p.name + 'さん'; }
+  function nm(p) { return '⟪' + call(p) + '、¦⟫'; }   // 呼び名は声では省く（先に作った音声に無いため）
 
   // ---------- 時間帯 ----------
   function windowsNear(now) {
@@ -3642,6 +3643,8 @@
   function speak(text, done) {
     var fin = false, end = function () { if (fin) return; fin = true; clearTimeout(spkGuard); if (done) done(); };
     clearTimeout(spkGuard);
+    if (window.sosPetSay && window.sosPetSay(text, end)) { spkGuard = setTimeout(end, text.length * 350 + 20000); return; }   // 選んだ動物の声（VOICEVOX）
+    text = text.replace(/⟪([^¦]*)¦[^⟫]*⟫/g, '$1');
     if (!tts) { spkGuard = setTimeout(end, 3000); return; }
     try {
       tts.cancel();
@@ -3938,7 +3941,7 @@
     var now = Date.now(); p.last = now;
     if (deadline(now) - p.due > 2 * 3600000) reserve(p, deadline(now));
     var hard = bad >= SENS[S.sens] && now - (p.asked || 0) > 3 * 3600000 && !unanswered(now).length;
-    if (hard) { p.asked = now; ask(p, call(p) + '、'); }
+    if (hard) { p.asked = now; ask(p, nm(p)); }
     keep(); render(); return hard;
   }
   function found(p, bad) {
@@ -3948,7 +3951,7 @@
     reserve(p, deadline(now)); keep(); render();
     window.sosNtfySay('mmseen' + p.id, call(p) + 'の顔を確認しました', hm(now) + (c ? '（' + WN[c.w] + 'の確認）' : '') + (hard ? '　つらそうに見える表情のため、声をかけています。' : ''), 3, 'white_check_mark');
     msg('✅ ' + call(p) + 'を確認しました');
-    if (hard) ask(p, call(p) + '、' + g.split('。')[0] + '。'); else speak(call(p) + '、' + g + (need ? '体調のボタンを押してください。' : ''), free);
+    if (hard) ask(p, nm(p) + g.split('。')[0] + '。'); else speak(nm(p) + g + (need ? '体調のボタンを押してください。' : ''), free);
   }
 
   // ---------- 体調の質問・119番 ----------
