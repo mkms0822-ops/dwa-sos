@@ -534,7 +534,7 @@
   }
   function dress() {
     $('sosAvBig').innerHTML = svg(M.pet); $('sosAvMini').innerHTML = svg(M.pet); $('sosTalkName').textContent = Brain.PET[M.pet].name;
-    $('sosTalkGo').textContent = '💬 ' + Brain.PET[M.pet].name + 'とおしゃべり';
+    $('sosTalkGo').textContent = '💬 ' + Brain.PET[M.pet].name + 'とおしゃべり'; if ($('sosWkTalk')) $('sosWkTalk').textContent = '💬 ' + Brain.PET[M.pet].name + 'とおしゃべりする';
     var l = document.querySelectorAll('[data-pet]'); for (var i = 0; i < l.length; i++) l[i].classList.toggle('on', l[i].getAttribute('data-pet') === M.pet);
   }
   function choices(box, big) {
@@ -626,10 +626,10 @@
     } catch (e) { end(); }
     }
   }
-  function rest(t) { hush(); pose(''); mic('🎤 押して話す', false); if (t) $('sosTalkYou').textContent = t; clearTimeout(idle); idle = setTimeout(function () { window.sosTalkClose(); }, 60000); }   // 話さないまま1分で見守り画面に戻る
+  function rest(t) { hush(); pose(''); mic('🎤 押して話す', false); if (t) $('sosTalkYou').textContent = t; clearTimeout(idle); idle = setTimeout(function () { if (!walk) { window.sosTalkClose(); return; } if (!(window.sosWkAskOpen && window.sosWkAskOpen())) say(brain.sayPlain(brain.pick('wchk', WCHK))); }, walk ? 45000 : 60000); }   // 話さないまま1分で見守り画面に戻る
   function listen() {
     if (!open) return; hush(); clearTimeout(idle);
-    if (window.sosMmTalkDue && window.sosMmTalkDue()) { say(brain.sayPlain('お話の途中ですが、体調を確認する時間です。ボタンを押してくださいね。'), window.sosTalkClose); return; }
+    if (!walk && window.sosMmTalkDue && window.sosMmTalkDue()) { say(brain.sayPlain('お話の途中ですが、体調を確認する時間です。ボタンを押してくださいね。'), window.sosTalkClose); return; }
     if (M.ok !== 1 || !SR) { rest(M.ok === 1 ? '※このブラウザは音声の聞き取りに対応していません。文字か下のボタンで話せます。' : ''); return; }
     var r = rec = new SR(), got = '', done = false; r.lang = 'ja-JP'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
     r.onstart = function () { if (rec === r) { mic('👂 聞いています', true); pose('hear'); } };
@@ -652,29 +652,68 @@
   }
   function hear(t) {
     if (!open || !String(t).trim()) return; hush(); silent = 0; stopClips(); $('sosTalkYou').textContent = '🗣 ' + t; pose('nod');
-    var f = window.sosMmFace ? window.sosMmFace() : null, a = brain.reply(t, who, f); keep();
-    if (a.safety === 'body' || a.safety === 'heart') { var k = a.safety; gen++; window.sosTalkClose(); window.sosMmTalkAsk(k, a.t); return; }
+    var nt = String(t).replace(/[\s、。！？!?]/g, '');
+    if (walk && DANGER.test(nt) && !/(怖い|こわい)(話|夢|映画|ドラマ|もの)/.test(nt)) { danger('walk', ''); return; }
+    var f = !walk && window.sosMmFace ? window.sosMmFace() : null, a = brain.reply(t, who, f); keep();
+    if (a.safety === 'body' || a.safety === 'heart') { var k = a.safety; if (walk) { danger(k, a.t, brain.voice); return; } gen++; window.sosTalkClose(); window.sosMmTalkAsk(k, a.t); return; }
+    if (walk && !a.soft && !a.bye && ++wkTurn % 4 === 0) { var av = brain.voice, tt = brain.sayPlain(brain.pick('wtip', WTIP)); brain.voice = brain.voice.concat(av); a.t = tt + a.t; }   // ときどき、帰り道のひとこと
     var my = ++gen; setTimeout(function () { if (open && my === gen) say(a.t, a.bye ? window.sosTalkClose : null); }, 350);   // ひと呼吸おいて返事
   }
 
+
+  // ---------- おしゃべりしながら帰る（夜道） ----------
+  var walk = false, wkTurn = 0;
+  var WOPEN = ['いっしょに帰りましょう。わたしが、そばにいますよ。#今日は、どんな一日でしたか？',
+    'お帰りの道ですね。お話ししながら、いっしょに帰りましょう。#今日、何かいいことはありましたか？|わあ、よかったですね。どんなことですか？|そういう日もありますよね。帰ったら、ゆっくり休みましょう。',
+    'お疲れさまでした。お家まで、おしゃべりしながら行きましょう。#今、おなかはすいていますか？|帰ったら、何を食べたいですか？|そうですか。では、温かい飲み物で、ほっとしましょう。',
+    'さあ、お家に向かって出発です。#今日は、忙しかったですか？|それは、お疲れさまでした。よくがんばりましたね。|それはよかったです。のんびりできましたか？',
+    '帰り道も、わたしがいっしょです。楽しくお話ししましょう。#帰ったら、まず何をしますか？'];
+  var WTIP = ['足もとに気をつけてくださいね。', 'なるべく明るい道を通りましょうね。', '車や自転車にも気をつけてくださいね。', '周りの様子も、ときどき見てくださいね。',
+    '何かあったら、赤いボタンを押してくださいね。', '人通りの多い道を選びましょうね。', 'お家まで、もう少しがんばりましょうね。', '信号は、ちゃんと待ちましょうね。'];
+  var WCHK = ['まだ歩いていますか？わたしは、ここにいますよ。', 'だいじょうぶですか？何か、お話ししましょうか？', 'お家まで、いっしょですよ。何かあったら、赤いボタンを押してくださいね。',
+    '静かですね。何か、お話を聞かせてください。', 'ちゃんと、そばにいますよ。今日は、寒くないですか？', '歩きながらでいいので、お話ししましょう。好きな食べ物は何ですか？'];
+  var WASK = 'だいじょうぶですか？助けを呼ぶときは、赤いボタンを押してください。';
+  var DANGER = /(怖い|こわい|恐い|つけられ|ついてく|追いかけ|おいかけ|後ろに.{0,3}(誰|だれ|人|男|女)|誰か(いる|ついて)|変な人|へんな人|怪しい人|あやしい人|痴漢|ちかん|襲われ|おそわれ|触られ|さわられ|絡まれ|からまれ|危ない|あぶない|逃げ|にげ(て|たい|なきゃ)|助けて|たすけて|警察|けいさつ|110番)/;
+  function wopen() {
+    brain.mem.last = Date.now(); var a = brain.pick('wopen', WOPEN).split('#'), q = brain.ask(a[1]);
+    brain.topic = brain.domain(q); brain.lastSay = ''; return brain.sayPlain(brain.pick('hi', brain.pet.hi) + a[0] + q);
+  }
+  function danger(kind, head, hv) {   // 心配な言葉：会話を止め、助けを呼ぶボタンの画面を出す
+    gen++; hush(); stopClips(); try { if (tts) tts.cancel(); } catch (e) {} clearTimeout(guard); clearTimeout(idle);
+    var t = brain.sayPlain(WASK); brain.voice = (hv || []).concat(brain.voice);
+    if (window.sosWkAsk) window.sosWkAsk(kind, (head || '') + t);
+    say((head || '') + t, function () { hush(); pose(''); mic('🎤 押して話す', false); });
+  }
+  window.sosTalkResume = function () { if (open) say(brain.sayPlain('よかったです。では、お話の続きをしましょう。' + (brain.lastQ || '何をお話ししましょうか？'))); };
+  window.sosTalkSos = function () { if (walk && open) window.sosWkHelp(); else window.sosMmSosPress(); };
+  window.sosTalkSpeak = function (s) {   // 画面を開かずに、今の動物の声で話す（「着いた」など）
+    if (open) return; var b = new Brain({}, M.pet); b.sayPlain(s); stopClips(); try { if (tts) tts.cancel(); } catch (e) {}
+    clearTimeout(rt); mini.className = 'av talk'; var fin = function () { roam(); };
+    if (useClips()) playClips(b.voice, function () { return !open; }, fin, function () { phoneSay(s, fin); }); else phoneSay(s, fin);
+  };
+  function phoneSay(s, fin) {
+    if (!tts) { fin(); return; } var p = Brain.PET[M.pet], u = new SpeechSynthesisUtterance(s), v = pickVoice();
+    u.lang = 'ja-JP'; u.pitch = p.pitch; u.rate = p.rate; if (v) u.voice = v; u.onend = u.onerror = fin; phoneSay.u = u; try { tts.cancel(); tts.speak(u); } catch (e) { fin(); }
+  }
+
   // ---------- 開く・閉じる ----------
-  window.sosTalkOpen = function () {
-    if (open) return; var f = window.sosMmFace ? window.sosMmFace() : null;
+  window.sosTalkOpen = function (mode) {
+    if (open) return; walk = mode === 'walk'; wkTurn = 0; $('sosTalk').classList.toggle('walk', walk); var f = !walk && window.sosMmFace ? window.sosMmFace() : null;
     whoId = f && f.id ? 'p' + f.id : 'x'; who = f && f.name ? f.name : ''; M.mem[whoId] = M.mem[whoId] || {}; brain = new Brain(M.mem[whoId], M.pet);
-    open = true; silent = 0; $('sosTalk').classList.add('show'); $('sosTalkYou').textContent = ''; if (window.sosMmTalking) window.sosMmTalking(true);
+    open = true; silent = 0; $('sosTalk').classList.add('show'); $('sosTalkYou').textContent = ''; if (walk) { if (window.sosWkTalking) window.sosWkTalking(true); } else if (window.sosMmTalking) window.sosMmTalking(true);
     $('sosTalkAgree').style.display = M.ok ? 'none' : 'flex'; if (M.ok) start(f);
   };
-  function start(f) { say(brain.open(who, f)); keep(); }
+  function start(f) { say(walk ? wopen() : brain.open(who, f)); keep(); }
   window.sosTalkAgreeSet = function (v) { M.ok = v; keep(); $('sosTalkAgree').style.display = 'none'; showMic(); start(null); };
   window.sosTalkClose = function () {
     if (!open) return; open = false; gen++; stopClips(); hush(); clearTimeout(guard); clearTimeout(idle); try { if (tts) tts.cancel(); } catch (e) {}
-    $('sosTalk').classList.remove('show'); keep(); if (window.sosMmTalking) window.sosMmTalking(false); roam();
+    $('sosTalk').classList.remove('show'); keep(); if (walk) { if (window.sosWkTalking) window.sosWkTalking(false); } else if (window.sosMmTalking) window.sosMmTalking(false); roam();
   };
   window.sosTalkIsOpen = function () { return open; };
   window.sosTalkTap = function (t) { if ($('sosTalkAgree').style.display === 'flex') return; hear(t); };
   window.sosTalkMicTap = function () { if (M.ok !== 1) { $('sosTalkAgree').style.display = 'flex'; hush(); return; } gen++; stopClips(); try { if (tts) tts.cancel(); } catch (e) {} silent = 0; listen(); };
   window.sosTalkSend = function () { var i = $('sosTalkText'), t = i.value; i.value = ''; i.blur(); hear(t); return false; };
-  $('sosTalkText').addEventListener('focus', function () { if (!open) return; stopClips(); try { if (tts) tts.cancel(); } catch (e) {} hush(); clearTimeout(idle); gen++; pose('hear'); mic('⌨️ 文字で入力中', false); idle = setTimeout(function () { window.sosTalkClose(); }, 180000); });
+  $('sosTalkText').addEventListener('focus', function () { if (!open) return; stopClips(); try { if (tts) tts.cancel(); } catch (e) {} hush(); clearTimeout(idle); gen++; pose('hear'); mic('⌨️ 文字で入力中', false); if (!walk) idle = setTimeout(function () { window.sosTalkClose(); }, 180000); });
   window.sosTalkForget = function (id) { if (id) delete M.mem['p' + id]; else M.mem = {}; keep(); };
   window.sosTalkForgetAll = function () { if (window.confirm('おしゃべりで覚えたこと（好きなものなど）を、すべて消しますか？')) { window.sosTalkForget(); $('sosPetSt').textContent = '✅ 消しました。'; } };
   function showMic() { $('sosTalkUseMic').checked = M.ok === 1; }

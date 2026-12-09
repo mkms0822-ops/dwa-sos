@@ -173,7 +173,7 @@
   #sosMmCond{ width:100%; } #sosMmCondT{ font-size:20px; font-weight:800; color:#fff; margin-bottom:8px; }
   #sosMmStand #sosMmCond > button{ display:block; width:100%; margin:0 0 8px; padding:12px; font-size:20px; color:#fff; border:2px solid #cfd8dc; }
   #sosMmWho{ display:flex; gap:8px; justify-content:center; } #sosMmStand #sosMmWho button{ padding:8px 12px; margin-bottom:8px; } #sosMmStand #sosMmWho .on{ background:#fff; color:#111; }
-  #sosMmStand #sosTalkGo{ background:#ffd54f; color:#3e2723; border:0; font-size:19px; padding:12px 22px; border-radius:26px; }
+  .tk-host #sosTalkGo{ background:#ffd54f; color:#3e2723; border:0; font-size:19px; padding:12px 22px; border-radius:26px; }
   #sosMmStand.cond #sosTalkGo, #sosMmStand.cond #sosAvStage{ display:none; }
   #sosAvStage{ width:100%; height:92px; overflow:hidden; } .av svg{ display:block; width:100%; height:100%; overflow:visible; } #sosAvMini{ width:72px; height:90px; }
   #sosAvMini svg{ transform:scaleX(var(--dir,1)); }
@@ -193,14 +193,28 @@
   .av.sleep .av-eye{ animation:none; transform:scaleY(.08); } .av.sleep .av-head{ transform:translateY(8px) rotate(5deg); }
   #sosTalk{ position:fixed; inset:0; display:none; flex-direction:column; align-items:center; gap:8px; padding:56px 14px 12px; box-sizing:border-box; background:#fff6e3; color:#33241b; overflow:auto; } #sosTalk.show{ display:flex; }
   #sosTalk > *{ flex-shrink:0; max-width:520px; } .tk-top{ width:100%; display:flex; justify-content:space-between; align-items:center; font-size:20px; }
-  #sosMmStand #sosTalk button{ background:#fff; color:#33241b; border:2px solid #8d6e63; padding:8px 13px; font-size:16px; } #sosMmStand #sosTalk .tk-sos{ background:#a31515; color:#fff; border-color:#a31515; }
+  .tk-host #sosTalk button{ background:#fff; color:#33241b; border:2px solid #8d6e63; padding:8px 13px; font-size:16px; } .tk-host #sosTalk .tk-sos{ background:#a31515; color:#fff; border-color:#a31515; }
   #sosTalkMe{ width:100%; box-sizing:border-box; min-height:84px; max-height:176px; overflow:auto; background:#fff; border:3px solid #8d6e63; border-radius:18px; padding:10px 14px; font-size:19px; font-weight:700; line-height:1.5; text-align:left; }
   #sosAvBig{ position:relative; width:min(76vw,320px); flex:1 1 150px !important; min-height:130px; max-height:340px; } #sosAvBig svg{ position:absolute; inset:0; } #sosTalkYou{ min-height:24px; font-size:16px; font-weight:700; color:#4e342e; }
-  #sosMmStand #sosTalk #sosTalkMic{ width:100%; font-size:19px; padding:11px; background:#5d4037; color:#fff; border:0; } #sosMmStand #sosTalk #sosTalkMic.on{ background:#14561a; }
+  .tk-host #sosTalk #sosTalkMic{ width:100%; font-size:19px; padding:11px; background:#5d4037; color:#fff; border:0; } .tk-host #sosTalk #sosTalkMic.on{ background:#14561a; }
   .tk-chips{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; } #sosTalk form{ display:flex; gap:6px; width:100%; } #sosTalk input{ flex:1; min-width:0; font-size:16px; padding:8px 10px; border:2px solid #8d6e63; border-radius:12px; background:#fff; color:#33241b; }
-  #sosTalkPets, #sosPetPick{ display:flex; gap:6px; justify-content:center; } #sosMmStand #sosTalkPets button, #sosPetPick button{ width:50px; height:54px; padding:3px; border:2px solid transparent; border-radius:12px; background:transparent; } #sosPetPick button{ width:60px; height:92px; color:inherit; font:700 12px sans-serif; } #sosPetPick svg{ height:66px; }
-  #sosMmStand #sosTalkPets .on, #sosPetPick .on{ border-color:#e65100; background:#ffe0b2; color:#33241b; } #sosTalkPets .av-mouth, #sosPetPick .av-mouth{ transform:scaleY(0); } #sosTalkPets svg, #sosPetPick svg{ display:block; width:100%; } #sosTalkPets svg{ height:100%; } #sosTalkPets g, #sosPetPick g{ animation:none !important; transform-box:view-box; }
+  #sosTalkPets, #sosPetPick{ display:flex; gap:6px; justify-content:center; } .tk-host #sosTalkPets button, #sosPetPick button{ width:50px; height:54px; padding:3px; border:2px solid transparent; border-radius:12px; background:transparent; } #sosPetPick button{ width:60px; height:92px; color:inherit; font:700 12px sans-serif; } #sosPetPick svg{ height:66px; }
+  .tk-host #sosTalkPets .on, #sosPetPick .on{ border-color:#e65100; background:#ffe0b2; color:#33241b; } #sosTalkPets .av-mouth, #sosPetPick .av-mouth{ transform:scaleY(0); } #sosTalkPets svg, #sosPetPick svg{ display:block; width:100%; } #sosTalkPets svg{ height:100%; } #sosTalkPets g, #sosPetPick g{ animation:none !important; transform-box:view-box; }
   #sosTalkAgree{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:60px 18px 18px; box-sizing:border-box; background:rgba(51,36,27,.85); max-width:none !important; } #sosTalkAgree > div{ background:#fff; border-radius:18px; padding:18px; max-width:420px; font-size:17px; line-height:1.6; } #sosTalkAgree button{ display:block; width:100%; margin-top:10px; } #sosTalkAgree p{ text-align:left; margin:8px 0; }
+  /* おしゃべりしながら帰る（夜道） */
+  #sosWkStand{ position:fixed; inset:0; z-index:99985; display:none; flex-direction:column; padding:56px 18px 14px; box-sizing:border-box; background:#000; color:#fff; text-align:center; overflow:auto; }
+  #sosWkStand.show{ display:flex; } #sosWkBody{ margin:auto; width:100%; max-width:460px; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  #sosWkClock{ font-size:40px; font-weight:700; line-height:1; } #sosWkMsg{ font-size:18px; font-weight:700; line-height:1.5; } #sosWkNet{ font-size:14px; color:#cfd8dc; min-height:1em; }
+  #sosWkStand button, #sosWkStand .wk-tel{ font-family:inherit; font-weight:800; border-radius:14px; padding:14px 16px; font-size:17px; border:2px solid #607d8b; background:#111; color:#eceff1; text-decoration:none; }
+  #sosWkStand #sosWkTalk{ background:#ffd54f; color:#3e2723; border:0; font-size:19px; padding:12px 22px; border-radius:26px; }
+  #sosWkStand #sosWkSos{ width:210px; height:210px; border-radius:50%; border:7px solid #ff8a80; background:#b71c1c; color:#fff; font-size:34px; line-height:1.25; padding:0; } #sosWkSos span{ display:block; font-size:14px; margin-top:4px; }
+  #sosWkStand .mm-row{ display:flex; gap:10px; }
+  #sosWkStand .mm-dlg{ position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:60px 20px 20px; box-sizing:border-box; background:#fff; color:#111820; font-size:22px; font-weight:700; line-height:1.6; overflow:auto; z-index:2; }
+  #sosWkStand .mm-dlg p{ margin:0; max-width:560px; } #sosWkStand .mm-dlg .mm-row{ width:100%; max-width:420px; } #sosWkStand .mm-dlg .wk-tel{ flex:1; background:#0d4f9e; color:#fff; border:0; font-size:22px; }
+  #sosWkStand .mm-dlg .wk-help{ width:100%; max-width:420px; font-size:30px; padding:22px; background:#c62828; color:#fff; border:0; animation:mm119 1.2s ease-in-out infinite; }
+  #sosWkStand .mm-dlg .mm-no{ width:100%; max-width:420px; font-size:22px; padding:16px; background:#3f525c; color:#fff; border:0; }
+  #sosTalk .tk-help{ display:none; } #sosTalk.walk .tk-help{ display:block; width:100%; font-size:24px !important; padding:13px !important; background:#c62828 !important; color:#fff !important; border:0 !important; border-radius:16px; }
+  #sosTalk.walk .tk-sos, #sosTalk.walk .tk-ex{ visibility:hidden; } #sosTalk.walk .tk-ex{ display:none; }
   /* 体調ボタンが出ている間は、5つとも1画面に収まるよう詰める */
   #sosMmStand.cond #sosMmBody{ gap:7px; } #sosMmStand.cond #sosMmClock{ font-size:34px; } #sosMmStand.cond #sosMmVideo{ width:130px; height:98px; object-fit:cover; }
   #sosMmStand.cond #sosMmMsg{ font-size:14px; } #sosMmStand.cond #sosMmCondT{ font-size:18px; margin-bottom:6px; } #sosMmStand.cond #sosMmCond > button{ padding:9px; margin-bottom:7px; }
@@ -712,7 +726,7 @@
       <h4>3. 外部サービスへの送信</h4>
       <ul>
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
-        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -840,7 +854,7 @@
         <p>危険度は、警察庁の全国の犯罪統計から計算した<b>目安</b>です。お住まいの地域の実際の危険や、安全を示すものではありません。「普通」の時間でも犯罪は起きます。危険を感じたら、すぐに110番へ通報してください。</p>
         <p>初めて開くときは通信が必要です。別ページを開いている間は、このアプリの転倒検知・地震検知・防犯モードなどの<b>監視が止まることがあります</b>。見終わったらSOSビーコンの画面に戻り、監視中か確認してください。</p></details>
       <details><summary>🌙 夜道モード／🚫 痴漢撃退</summary>
-        <p>「別のスマホに知らせる」がオンなら、「今から夜道を歩くよ」「無事に着いたよ」「助けを呼ぶ」「痴漢です」を押したときと、警報を止めたときに家族へ通知します。「現在地の地図リンクも送る」をオンにすると、「助けを呼ぶ」「痴漢です」と転倒検知のときに、現在地も続けて送ります（最大25秒ほどかかり、屋内・地下ではずれたり取得できないことがあります）。</p>
+        <p>「🗣 おしゃべりしながら帰る」では、選んだ動物と声でおしゃべりしながら帰れます。おしゃべり中も上の大きな「📢 助けを呼ぶ」を押せ、おしゃべりを終えると「助けを呼ぶ」の大きなボタンだけが出ます。「怖い」「助けて」などの言葉には助けを呼ぶ画面を出し、1分間どのボタンも押さないと家族に通知します。「🏠 着いた」で到着を知らせます。</p><p>「別のスマホに知らせる」がオンなら、「今から夜道を歩くよ」「無事に着いたよ」「助けを呼ぶ」「痴漢です」を押したときと、警報を止めたときに家族へ通知します。「現在地の地図リンクも送る」をオンにすると、「助けを呼ぶ」「痴漢です」と転倒検知のときに、現在地も続けて送ります（最大25秒ほどかかり、屋内・地下ではずれたり取得できないことがあります）。</p>
         <p>ボタンを押すと、音声（「誰か助けてください」「痴漢です。助けてください。」など）とサイレンを、止めるまで繰り返します。サイレンや画面の点滅はオフにもできます。「流す音声」に文章を入力すると、その文章を読み上げます（モードごとに100文字まで・端末の中に保存）。事前に「▶ 試聴」で確かめてください。身の安全を最優先にし、無理に近づかないでください。</p></details>
       <details><summary>📍 現在地を表示／📞 119・110に通報</summary>
         <p>現在地（住所・緯度経度）を大きく表示し、110番や119番で場所を伝えるときに使えます。住所への変換時のみ、地図サービスに緯度・経度を送ります。通報できる状況では、直接電話で通報してください。<b>本アプリは自動で通報しません。</b></p></details>
@@ -889,6 +903,8 @@
       </div>
       <button class="sos-btn blue" type="button" id="sosWalkBtn" onclick="sosWalk()">🚶 今から夜道を歩くよ（家族に知らせる）</button>
       <div class="sos-status" id="sosWalkSt" aria-live="polite"></div>
+      <button class="sos-btn" type="button" id="sosWkGo" onclick="sosWkStart()" style="background:#ffd54f;color:#3e2723;border:0">🗣 おしゃべりしながら帰る</button>
+      <div class="sos-note">見守りモードの動物（④で選んだ子）が、声でおしゃべりしながら家までいっしょに帰ります。話しながら歩くと、ひとりで歩いているように見えにくくなります。おしゃべり中も、大きな<b>「📢 助けを呼ぶ」</b>をすぐ押せます。「怖い」「助けて」などと話すと、助けを呼ぶ画面を出します（聞き取れないこともあるため、危ないときはボタンを押してください）。</div>
       <label class="sos-toggle"><input type="checkbox" id="sosPaSiren-night" checked> サイレンも鳴らす</label>
       <label class="sos-toggle"><input type="checkbox" id="sosPaFlash-night" checked> 画面を点滅させる</label>
       <button class="sos-btn sos-big red" type="button" onclick="sosPaStart('night')">📢 助けを呼ぶ（開始）</button>
@@ -2227,7 +2243,7 @@
 })();
 </script>
 
-<div id="sosMmStand" role="region" aria-label="見守り画面">
+<div id="sosMmStand" class="tk-host" role="region" aria-label="見守り画面">
   <div id="sosMmBody">
   <div id="sosMmClock">--:--</div>
   <button type="button" id="sosTalkGo" onclick="sosTalkOpen()">💬 おしゃべり</button>
@@ -2247,12 +2263,13 @@
   <div id="sosAvStage" aria-hidden="true"><div id="sosAvMini" class="av"></div></div>
   </div>
   <div id="sosTalk" role="dialog" aria-label="おしゃべり">
-    <div class="tk-top"><button type="button" class="tk-sos" onclick="sosMmSosPress()">🚨 緊急</button><b id="sosTalkName"></b><button type="button" onclick="sosTalkClose()">✕ おわる</button></div>
+    <div class="tk-top"><button type="button" class="tk-sos" onclick="sosTalkSos()">🚨 緊急</button><b id="sosTalkName"></b><button type="button" onclick="sosTalkClose()">✕ おわる</button></div>
+    <button type="button" class="tk-help" onclick="sosTalkSos()">📢 助けを呼ぶ</button>
     <div id="sosTalkMe" aria-live="polite"></div>
     <div id="sosAvBig" class="av"></div>
     <div id="sosTalkYou"></div>
     <button type="button" id="sosTalkMic" onclick="sosTalkMicTap()">🎤 押して話す</button>
-    <div class="tk-chips"><button type="button" onclick="sosTalkTap('はい')">はい</button><button type="button" onclick="sosTalkTap('いいえ')">いいえ</button><button type="button" onclick="sosTalkTap('別の話をして')">別の話</button><button type="button" onclick="sosTalkTap('なぞなぞ')">なぞなぞ</button><button type="button" onclick="sosTalkTap('クイズ')">クイズ</button><button type="button" onclick="sosTalkTap('体操')">体操</button><button type="button" onclick="sosTalkTap('占い')">占い</button></div>
+    <div class="tk-chips"><button type="button" onclick="sosTalkTap('はい')">はい</button><button type="button" onclick="sosTalkTap('いいえ')">いいえ</button><button type="button" onclick="sosTalkTap('別の話をして')">別の話</button><button type="button" onclick="sosTalkTap('なぞなぞ')">なぞなぞ</button><button type="button" onclick="sosTalkTap('クイズ')">クイズ</button><button type="button" class="tk-ex" onclick="sosTalkTap('体操')">体操</button><button type="button" onclick="sosTalkTap('占い')">占い</button></div>
     <form onsubmit="return sosTalkSend()"><input type="text" id="sosTalkText" maxlength="80" autocomplete="off" placeholder="文字でも話せます" aria-label="話すことを入力"><button type="submit">送る</button></form>
     <div id="sosTalkPets"></div>
     <div id="sosTalkAgree"><div><b>マイクで話しますか？</b><p>聞き取りにはブラウザの音声認識を使います。Chromeでは、<b>おしゃべり中の音声がGoogleのサーバーに送られます</b>。住所・暗証番号・口座番号などは話さないでください。返事はこのスマホの中で作ります。</p><button type="button" onclick="sosTalkAgreeSet(1)">🎤 マイクで話す</button><button type="button" class="tk-sub" onclick="sosTalkAgreeSet(2)">文字とボタンだけで話す</button></div></div>
@@ -2260,6 +2277,80 @@
   <div class="mm-dlg" id="sosMmAsk" role="alertdialog"><p id="sosMmAskT"></p><button type="button" class="mm-yes" onclick="sosMmYes()">はい</button><button type="button" class="mm-no" onclick="sosMmNo()">いいえ</button></div>
   <div class="mm-dlg" id="sosMmHelp" role="alertdialog"><p id="sosMmSent"></p><p id="sosMmHot" style="display:none;font-size:18px">つらい気持ちは、よりそいホットラインでも聞いてもらえます（24時間・無料）。<br><a href="tel:0120279338" style="color:#01497c">📞 0120-279-338</a><br><small>岩手・宮城・福島からは 0120-279-226</small></p><p><b>具合がよほど悪い場合は、救急車を呼んでください。</b></p><a class="mm-119" href="tel:119">📞 119番（救急車）</a><small>このスマホで電話できないときは、ほかの電話から119番してください。</small><button type="button" class="mm-no" onclick="sosMmHelpClose()">閉じる</button><button type="button" class="mm-miss" id="sosMmMiss" onclick="sosMmMistake()">間違えて押しました</button></div>
 </div>
+<div id="sosWkStand" class="tk-host" role="region" aria-label="おしゃべりしながら帰る">
+  <div id="sosWkBody">
+  <div id="sosWkClock">--:--</div>
+  <div id="sosWkMsg">🌙 おしゃべりしながら帰っています</div>
+  <button type="button" id="sosWkTalk" onclick="sosTalkOpen('walk')">💬 おしゃべりする</button>
+  <button type="button" id="sosWkSos" onclick="sosWkHelp()">📢<br>助けを呼ぶ<span>大きな声とサイレン</span></button>
+  <div id="sosWkNet" aria-live="polite"></div>
+  <div class="mm-row"><button type="button" onclick="sosWkEnd(1)">🏠 着いた</button><button type="button" onclick="sosWkEnd(0)">◀ やめる</button></div>
+  </div>
+  <div class="mm-dlg" id="sosWkAsk" role="alertdialog"><p id="sosWkAskT"></p><button type="button" class="wk-help" onclick="sosWkHelp()">📢 助けを呼ぶ</button><div class="mm-row"><a class="wk-tel" href="tel:110">📞 110番</a><a class="wk-tel" href="tel:119">📞 119番</a></div><p id="sosWkHot" style="display:none;font-size:17px">つらい気持ちは、よりそいホットラインでも聞いてもらえます（24時間・無料）。<br><a href="tel:0120279338" style="color:#01497c">📞 0120-279-338</a></p><small id="sosWkAskN" style="font-size:15px"></small><button type="button" class="mm-no" onclick="sosWkOk()">大丈夫です（おしゃべりに戻る）</button></div>
+</div>
+<script>
+/* ============================================================
+   おしゃべりしながら帰る（夜道モード）
+   ・おしゃべり画面（見守りと同じ）を夜道でも使う。上に大きな「助けを呼ぶ」
+   ・おしゃべりしていないときは、大きな「助けを呼ぶ」だけを出す
+   ・「怖い」「助けて」などの言葉で、助けを呼ぶ画面を出す。1分答えがなければ家族に通知
+   ============================================================ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var on = false, wake = null, clk = null, askT = null;
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function host(w) {   // おしゃべり画面とうろうろするアバターを、使う画面へ移す
+    var tk = $('sosTalk'), av = $('sosAvStage');
+    if (w) { $('sosWkStand').insertBefore(tk, $('sosWkAsk')); $('sosWkBody').appendChild(av); }
+    else { $('sosMmStand').insertBefore(tk, $('sosMmAsk')); $('sosMmBody').appendChild(av); }
+  }
+  function tick() { var d = new Date(); $('sosWkClock').textContent = d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function lock() { try { if (on && navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {} }
+  function net(t) { $('sosWkNet').textContent = t; }
+  window.sosWkStart = function () {
+    if (window.sosTalkIsOpen && window.sosTalkIsOpen()) window.sosTalkClose();
+    on = true; host(true); $('sosWkStand').classList.add('show'); tick(); clearInterval(clk); clk = setInterval(tick, 10000); lock(); net('');
+    if (window.sosNtfyIsOn && window.sosNtfyIsOn()) { if (load('dwa_sos_walk') !== '1') window.sosWalk('sosWkNet'); else net('家族には「歩き始め」を知らせ済みです'); }
+    else net('※家族への通知はオフです（夜道モードの画面で設定できます）');
+    if (window.sosTalkOpen) window.sosTalkOpen('walk');
+    try { if (window.dwaTrack) window.dwaTrack('button', 'SOSおしゃべり帰宅開始'); } catch (e) {}
+  };
+  window.sosWkTalking = function (v) { $('sosWkStand').classList.toggle('talking', v); if (!v) $('sosWkMsg').textContent = '🌙 おしゃべりしながら帰っています'; };
+  function close() {
+    on = false; clearInterval(clk); clearTimeout(askT); $('sosWkAsk').style.display = 'none';
+    if (window.sosTalkIsOpen && window.sosTalkIsOpen()) window.sosTalkClose();
+    $('sosWkStand').classList.remove('show'); host(false);
+    if (wake) { try { wake.release(); } catch (e) {} wake = null; }
+  }
+  window.sosWkEnd = function (arrived) {
+    close();
+    if (arrived) {
+      if (window.sosNtfyIsOn && window.sosNtfyIsOn() && load('dwa_sos_walk') === '1') window.sosWalk();
+      if (window.sosTalkSpeak) window.sosTalkSpeak('お家に着きましたか？お疲れさまでした。いっしょに帰れて、うれしかったです。');
+    }
+  };
+  window.sosWkHelp = function () {   // 大きな声とサイレン（夜道モードの「助けを呼ぶ」と同じ）
+    clearTimeout(askT); $('sosWkAsk').style.display = 'none';
+    if (window.sosTalkIsOpen && window.sosTalkIsOpen()) window.sosTalkClose();
+    window.sosPaStart('night');
+  };
+  window.sosWkAsk = function (kind, text) {
+    $('sosWkAskT').textContent = text; $('sosWkHot').style.display = kind === 'heart' ? 'block' : 'none';
+    var ntfy = window.sosNtfyIsOn && window.sosNtfyIsOn();
+    $('sosWkAskN').textContent = ntfy ? '1分間どのボタンも押さないと、家族に知らせます。' : '';
+    $('sosWkAsk').style.display = 'flex'; clearTimeout(askT);
+    try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) {}
+    if (ntfy) askT = setTimeout(function () {
+      $('sosWkAskN').textContent = '家族に知らせています…';
+      window.sosNtfyLine('pa', '帰り道のおしゃべりで、心配な言葉がありました', 'おしゃべりしながら夜道を帰る途中で、「怖い」「助けて」などの言葉があり、1分間応答がありません。すぐに連絡し、危険が考えられるときは110番してください。', 5, 'warning', window.sosNtfyText('sosWkAskN'));
+      if (window.sosNtfyLoc) window.sosNtfyLoc('pa', '帰り道のおしゃべりの');
+    }, 60000);
+  };
+  window.sosWkAskOpen = function () { return $('sosWkAsk').style.display === 'flex'; };
+  window.sosWkOk = function () { clearTimeout(askT); $('sosWkAsk').style.display = 'none'; if (window.sosTalkResume) window.sosTalkResume(); };
+  document.addEventListener('visibilitychange', lock);
+})();
+</script>
 <div id="sosKioskBadge">🔒 キオスクモード</div>
 <button type="button" id="sosKioskExit" onclick="sosKioskToggle()">🔓 キオスク解除</button>
 <div id="sosKioskToast" role="status"></div>
@@ -4218,11 +4309,12 @@
   window.sosPaIsOn = function () { return on; };
   // 今から夜道を歩くよ → 無事に着いたよ
   function walkShow() { $('sosWalkBtn').textContent = load('dwa_sos_walk') === '1' ? '🏠 無事に着いたよ（家族に知らせる）' : '🚶 今から夜道を歩くよ（家族に知らせる）'; }
-  window.sosWalk = function () {
+  window.sosWalk = function (stId) {
+    var sid = typeof stId === 'string' ? stId : 'sosWalkSt';
     if (!window.sosNtfyIsOn || !window.sosNtfyIsOn()) { $('sosWalkSt').textContent = '⚠️ 先に、下の「📲 別のスマホに知らせる」をオンにしてください。'; return; }
     var back = load('dwa_sos_walk') === '1'; save('dwa_sos_walk', back ? '0' : '1'); walkShow();
-    if (back) window.sosNtfyLine('pa', '無事に着きました', '夜道を歩き終えたと、本人が知らせました。', 3, 'house', window.sosNtfyText('sosWalkSt'));
-    else window.sosNtfyLine('pa', '今から夜道を歩きます', '着いたら「無事に着きました」と知らせます。しばらく届かないときは、連絡してみてください。', 4, 'walking', window.sosNtfyText('sosWalkSt'));
+    if (back) window.sosNtfyLine('pa', '無事に着きました', '夜道を歩き終えたと、本人が知らせました。', 3, 'house', window.sosNtfyText(sid));
+    else window.sosNtfyLine('pa', '今から夜道を歩きます', (sid === 'sosWkNet' ? 'おしゃべりしながら帰っています。' : '') + '着いたら「無事に着きました」と知らせます。しばらく届かないときは、連絡してみてください。', 4, 'walking', window.sosNtfyText(sid));
   };
   walkShow();
   // 共通の「■ 停止」でも止まるように
