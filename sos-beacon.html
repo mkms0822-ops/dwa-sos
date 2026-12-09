@@ -871,7 +871,7 @@
       <details><summary>🎥 自動録画・📂 記録の一覧（⚙️設定）</summary>
         <p>検知した瞬間からカメラで自動録画できます。録画の開始・終了は音・通知・振動でお知らせします（盗撮防止のため、音は消せません）。録画は端末内に保存され、自動で送信されません。写真アプリへの保存・共有・削除は「記録の一覧」から行います。</p></details>
       <details><summary>📵 電話対応ガイダンス</summary>
-        <p>詐欺・オレオレ・勧誘の電話に、音声で断る・警告する機能です。通話相手へ直接音を送るものではなく、端末のスピーカーの音を送話口に拾わせて使います。聞こえ方は機種により異なります。迷ったらまず切り、お金や暗証番号の話が出たら家族か警察（#9110）に相談してください。</p></details>
+        <p>詐欺・オレオレ・勧誘の電話に、音声で断る・警告する機能です。通話相手へ直接音を送るものではなく、端末のスピーカーの音を送話口に拾わせて使います。聞こえ方は機種により異なります。迷ったらまず切り、お金や暗証番号の話が出たら家族か警察（#9110）に相談してください。「+」から始まる国際電話の詐欺を防ぐため、固定電話の国際電話を無料で止められる「国際電話不取扱受付センター」への申込みボタン（Web・電話）もあります。</p></details>
       <details><summary>⌚ 24時間見守り（スマートウォッチ）</summary>
         <p>本アプリの転倒検知は画面を開いている間だけ動くため、常時の見守りにはスマートウォッチの転倒検出機能も検討してください。</p></details>
 
@@ -1288,6 +1288,13 @@
     <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">📵 電話対応ガイダンス</span></div>
     <button class="sos-btn orange" type="button" onclick="sosPhCallOpen()" style="font-size:19px;padding:18px">📞 通話中モード（スマホ通話で使う）</button>
     <div class="sos-ph-rule">迷ったら、まず切る。お金・カード・暗証番号の話が出たら、必ず家族か警察に相談してください。</div>
+    <div class="sos-sec">
+      <div class="sos-ph-step">🌐 国際電話の詐欺を防ぐ</div>
+      <div class="sos-note" style="margin-top:0">「+1」「+44」など<b>「+」から始まる番号</b>は海外からの電話です。心当たりがなければ出ない・かけ直さないでください。海外と電話しない方は、<b>家の固定電話の国際電話を無料で止められます</b>。</div>
+      <a class="sos-btn blue" href="https://www.kokusai-teishi.com/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:8px">🌐 国際電話不取扱受付センター（申込み・説明）</a>
+      <a class="sos-btn green" href="tel:0120210364" style="display:block;text-align:center;text-decoration:none;margin-top:8px">📞 0120-210-364（無料）に電話で申し込む</a>
+      <div class="sos-note">対象は、03・06などで始まる固定電話（ひかり電話を含む）です。携帯電話（070・080・090）や050の電話は対象外です。携帯電話は、機種の設定や携帯電話会社のサービスで国際電話を拒否してください。電話の受付：オペレーターは平日9時〜17時、自動音声は24時間。再開は電話でのみ受け付けます。</div>
+    </div>
     <div class="sos-sec">
       <div class="sos-ph-step">① どんな電話ですか？</div>
       <div class="sos-ph-cats" id="sosPhCats"></div>
