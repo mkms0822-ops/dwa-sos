@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "net.bousai0111.sos",
+        "sha256_cert_fingerprints": ["12:4C:8D:48:B0:CA:0F:90:85:EA:E9:CF:FE:81:0D:64:79:15:6C:07:96:63:EA:ED:1E:9A:2F:27:90:C7:33:14"]
+      }
+    }]
