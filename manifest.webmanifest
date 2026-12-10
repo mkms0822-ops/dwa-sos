@@ -5,7 +5,7 @@
   "description": "電波が無くても使える緊急SOSビーコン。SOS信号の点滅と大音量アラーム・サイレンで居場所を知らせます。",
   "lang": "ja",
   "start_url": "./sos-beacon.html",
-  "scope": "./",
+  "scope": "./sos-beacon.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0a0c10",

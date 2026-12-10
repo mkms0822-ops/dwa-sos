@@ -4138,14 +4138,16 @@
   }
   // 機能ごとのホーム画面アイコン：app/〜/ の入口ページで追加する
   window.sosAppAdd = function (k) {
-    var path = new URL('app/' + k + '/', window.__sosMode ? document.baseURI : (location.origin + location.pathname).replace(/\/sos$/, '/sos/')).pathname, sa = false;
+    // 本体アプリの範囲（sos-beacon.html）と重ならない app/〜/ に置く。bousai0111.info は防災情報センター本体のアプリと範囲が重なるため bousai0111.net で追加する
+    var ext = /(^|\.)bousai0111\.info$/.test(location.hostname);
+    var url = ext ? 'https://bousai0111.net/app/' + k + '/' : new URL('app/' + k + '/', window.__sosMode ? document.baseURI : location.origin + location.pathname).href, sa = false;
     try { sa = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
     if (sa && /Android/i.test(navigator.userAgent)) {   // アプリの中からは追加できないので、Chromeで開く
-      var u = location.origin + path + '?add=1';
+      var u = url + '?add=1';
       location.href = 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
       return;
     }
-    location.href = path + '?add=1';
+    location.href = url + '?add=1';
   };
   window.sosGo = function (p) {
     p = PAGES.indexOf(p) >= 0 ? p : 'home';
