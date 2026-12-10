@@ -5474,6 +5474,7 @@
   <p>詐欺・勧誘の電話を音声で断る。<br>「電話対応」だけの専用アプリとして追加します。ほかの機能のアイコンとは別に、いくつでも追加できます。</p>
   <div class="box" id="sosAddApp" style="display:none"><b>いまは、SOSビーコンのアプリの中で開いています。</b>アプリの中からはホーム画面に追加できないため、ブラウザで開いてください。
     <a class="b" id="sosAddChrome" href="#">🌐 Chromeで開いて追加する</a>
+    <span id="sosAddLoop" style="display:block;margin-top:6px"><b>Chromeに切り替わらず、この画面に戻ってくるとき</b>：前に入れた赤い「SOS」アイコンが古い設定のまま残っています。ホーム画面の「SOS」アイコンを長押し →「アンインストール（削除）」してから、Chromeで <b>bousai0111.net</b> を開き直して入れ直してください（顔の登録や通知の設定は消えません。「データも削除」と聞かれたら、削除しない方を選んでください）。</span>
     <span id="sosAddIosApp"><b>iPhone</b>：下のボタンでアドレスをコピーし、<b>Safari</b>のアドレス欄に貼り付けて開いてから、共有ボタン（□に↑）→「ホーム画面に追加」を選んでください。<button class="b g" id="sosAddCopy" type="button">📋 アドレスをコピー</button></span></div>
   <button class="b" id="sosAddBtn" type="button" disabled>📲 ホーム画面に追加する</button>
   <div id="sosAddSt" aria-live="polite"></div>
@@ -5509,8 +5510,9 @@
     if (!dp) return; dp.prompt();
     dp.userChoice.then(function (c) { $('sosAddSt').textContent = c && c.outcome === 'accepted' ? '✅ 追加しています。ホーム画面を確認してください。' : '追加しませんでした。'; dp = null; $('sosAddBtn').disabled = true; });
   });
+  // Chromeで開いているのに追加できないとき（古い設定の本体アプリが範囲を持っている）
+  if (!ios && !sa) setTimeout(function () { if (!dp) { $('sosAddSt').innerHTML = '⚠️ Chromeが「すでに入っている」と判断しています。<br>前に入れた赤い「SOS」アイコンを一度削除（アンインストール）してから、このページを開き直してください。顔の登録や通知の設定は消えません。'; $('sosAddSt').style.color = '#ffd54f'; } }, 5000);
   window.addEventListener('appinstalled', function () { $('sosAddSt').textContent = '✅ ホーム画面に「電話対応」を追加しました。'; });
-  if (!ios && !sa) setTimeout(function () { if (!dp && !$('sosAddSt').textContent) $('sosAddSt').textContent = 'すでに追加済みか、このブラウザではボタンが使えません。下の手順で追加してください。'; }, 4000);
   $('sosAddClose').addEventListener('click', function () { $('sosAddOv').style.display = 'none'; try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} });
 })();
 </script>
