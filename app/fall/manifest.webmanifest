@@ -1,5 +1,5 @@
 {
-  "id": "/dwa-sos/app/fall/",
+  "id": "/app/fall/",
   "name": "SOSビーコン 転倒検知",
   "short_name": "転倒検知",
   "description": "転んで動けないときに警報で知らせる（SOSビーコン）",

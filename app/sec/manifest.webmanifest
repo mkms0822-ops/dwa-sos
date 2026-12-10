@@ -1,5 +1,5 @@
 {
-  "id": "/dwa-sos/app/sec/",
+  "id": "/app/sec/",
   "name": "SOSビーコン 防犯モード",
   "short_name": "防犯モード",
   "description": "動きや音で警報を鳴らす（SOSビーコン）",

@@ -1803,7 +1803,7 @@
   // サイト内の sos/ は本体アプリと範囲が重なりインストールできない端末があるため、単体アプリのURLを使う
   var onMainSite = /(^|\.)bousai0111\.info$/.test(location.hostname);
   function appUrl() {
-    return (onMainSite ? 'https://mkms0822-ops.github.io/dwa-sos/sos-beacon.html' : location.origin + location.pathname) + '?install=1&via=browser';
+    return (onMainSite ? 'https://bousai0111.net/sos-beacon.html' : location.origin + location.pathname) + '?install=1&via=browser';
   }
   window.sosOpenInBrowser = function () {
     var url = appUrl();
@@ -4697,7 +4697,7 @@
 <script>
 /* ===== 共有（LINEなど） ===== */
 (function () {
-  function shareUrl() { return 'https://mkms0822-ops.github.io/dwa-sos/sos-beacon.html'; }
+  function shareUrl() { return 'https://bousai0111.net/sos-beacon.html'; }
   var TITLE = '緊急SOSビーコン（防災情報センター）';
   var TEXT = TITLE + '：電波が無くても使える音・光ビーコン、地震検知、夜道モードなど。いざという時のために入れておいてください。';
   window.sosShareApp = function () {
@@ -4905,7 +4905,7 @@
   // インストールは本体の中ではできないため、単体アプリをブラウザで開く
   window.sosInstall = function () {
     try { if (typeof window.parent.sosGoInstallApp === 'function') { window.parent.sosGoInstallApp({}); return; } } catch (e) {}
-    window.open('https://mkms0822-ops.github.io/dwa-sos/sos-beacon.html?install=1', '_blank');
+    window.open('https://bousai0111.net/sos-beacon.html?install=1', '_blank');
   };
   // インストールのタイルは設定画面へ移らず、単体アプリを開くだけにする
   var tile = document.getElementById('sosInstallTile');

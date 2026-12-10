@@ -1,5 +1,5 @@
 {
-  "id": "/dwa-sos/app/phone/",
+  "id": "/app/phone/",
   "name": "SOSビーコン 電話対応",
   "short_name": "電話対応",
   "description": "詐欺・勧誘の電話を音声で断る（SOSビーコン）",

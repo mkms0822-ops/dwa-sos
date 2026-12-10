@@ -565,7 +565,7 @@
   var open = false, brain = null, who = '', whoId = '', rec = null, silent = 0, gen = 0, guard = null, idle = null, heardAt = 0;
   // ---------- VOICEVOXの声（先に作った音声をつないで再生。無いときはスマホの声） ----------
   var VOICED = 'dog,cat,rabbit,bear,penguin'.split(','), ctx = null, src = null, mem = {};
-  var VBASE = /(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://mkms0822-ops.github.io/dwa-sos/voice/' : new URL('voice/', location.href.split('#')[0]).href;
+  var VBASE = /(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/voice/' : new URL('voice/', location.href.split('#')[0]).href;
   function key(x) { var h = 0x811c9dc5; for (var i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
   function clip(pet, x) {
     var u = VBASE + pet + '/' + key(x) + '.mp3'; if (mem[u]) return mem[u];
