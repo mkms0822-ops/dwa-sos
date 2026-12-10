@@ -12,7 +12,9 @@
   "theme_color": "#b71c1c",
   "categories": [
     "utilities",
-    "lifestyle"
+    "lifestyle",
+    "navigation",
+    "personalization"
   ],
   "icons": [
     {
@@ -38,6 +40,130 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "dir": "ltr",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "screenshots": [
+    {
+      "src": "screenshots/narrow-home.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "使う機能を選ぶホーム画面"
+    },
+    {
+      "src": "screenshots/narrow-night.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "夜道モード：大きな声とサイレンで助けを呼ぶ"
+    },
+    {
+      "src": "screenshots/narrow-mimamori.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "見守りモード：顔と体調ボタンで毎日の無事を家族に知らせる"
+    },
+    {
+      "src": "screenshots/narrow-phone.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "電話対応ガイダンス：詐欺の電話を音声で断る"
+    },
+    {
+      "src": "screenshots/narrow-quake.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "地震検知：揺れを感じたら警報で知らせる"
+    },
+    {
+      "src": "screenshots/wide-home.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "使う機能を選ぶホーム画面"
+    },
+    {
+      "src": "screenshots/wide-night.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "夜道モード"
+    },
+    {
+      "src": "screenshots/wide-mimamori.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "見守りモード"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "夜道モード",
+      "short_name": "夜道",
+      "description": "大きな声とサイレンで助けを呼ぶ",
+      "url": "./sos-beacon.html#/night",
+      "icons": [
+        {
+          "src": "app/night/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "見守りモード",
+      "short_name": "見守り",
+      "description": "毎日の無事を家族に知らせる",
+      "url": "./sos-beacon.html#/mimamori",
+      "icons": [
+        {
+          "src": "app/mimamori/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "防犯モード",
+      "short_name": "防犯",
+      "description": "動きや音で警報を鳴らす",
+      "url": "./sos-beacon.html#/sec",
+      "icons": [
+        {
+          "src": "app/sec/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "電話対応ガイダンス",
+      "short_name": "電話",
+      "description": "詐欺の電話を音声で断る",
+      "url": "./sos-beacon.html#/phone",
+      "icons": [
+        {
+          "src": "app/phone/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
