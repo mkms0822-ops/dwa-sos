@@ -719,6 +719,7 @@
       <button class="sos-tile t-teal" type="button" onclick="sosGo('watch')"><span class="ti">⌚</span><b>24時間見守り</b><small>スマートウォッチの転倒検出</small></button>
       <button class="sos-tile t-gray" type="button" onclick="sosGo('settings')"><span class="ti">⚙️</span><b>設定</b><small>音量・文字サイズ・キオスク</small></button>
       <button class="sos-tile wide t-install" type="button" id="sosInstallTile" onclick="sosGo('settings'); sosInstall();"><span class="ti">📲</span><span><b>アプリとしてインストール</b><small>ホーム画面に赤い「SOS」アイコンを追加（電波が無くても起動）</small></span></button>
+      <button class="sos-tile wide t-install" type="button" onclick="sosAppAdd('hub')"><span class="ti">🧩</span><span><b>機能ごとにホーム画面に置く</b><small>夜道・痴漢撃退・SOSビーコンなど、使う機能だけのアイコンを一覧から追加</small></span></button>
     </div>
     <button class="sos-home-share" type="button" onclick="sosShareApp()">📤 このアプリを家族・友人に共有（LINEなど）</button>
     <div class="sos-home-vol">🔊 アラーム音量は最初から最大です。使う前に<b>本体の音量ボタンで「メディア音量」も最大</b>にしてください。</div>
@@ -1034,7 +1035,7 @@
   </div>
 
   <div class="sos-page" id="pg-chikan">
-    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🚫 痴漢撃退</span></div>
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🚫 痴漢撃退</span><button class="sos-pg-home" type="button" onclick="sosAppAdd('chikan')" title="この機能だけのアイコンをホーム画面に置く">📲 ホームに<br>置く</button></div>
     <div class="sos-sec">
       <h3>痴漢撃退モード（周りに知らせる）</h3>
       <div class="sos-note">
@@ -1068,7 +1069,7 @@
   </div>
 
   <div class="sos-page" id="pg-beacon">
-    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🆘 SOSビーコン</span></div>
+    <div class="sos-pagebar"><button class="sos-back" type="button" onclick="sosGo('home')">◀ ホーム</button><span class="sos-pagetitle">🆘 SOSビーコン</span><button class="sos-pg-home" type="button" onclick="sosAppAdd('beacon')" title="この機能だけのアイコンをホーム画面に置く">📲 ホームに<br>置く</button></div>
   <div class="sos-sec">
     <h3>音・光ビーコン（通信不要）</h3>
     <div class="sos-note">
@@ -4147,23 +4148,27 @@
   }
   // 機能ごとのホーム画面アイコン：app/〜/ の入口ページで追加する
   // 機能ごとの専用アプリ：追加用のアドレスと手順を表示する（アドレスをChrome/Safariで開いて追加するのが確実）
-  var APPN = { night: '夜道モード', mimamori: '見守りモード', sec: '防犯モード', quake: '地震検知', fall: '転倒検知', phone: '電話対応ガイダンス' };
+  var APPN = { night: '夜道モード', mimamori: '見守りモード', sec: '防犯モード', quake: '地震検知', fall: '転倒検知', phone: '電話対応ガイダンス', chikan: '痴漢撃退', beacon: 'SOSビーコン（単独鳴動）', hub: '機能別アプリの一覧' };
   window.sosAppAdd = function (k) {
-    var url = 'https://bousai0111.net/app/' + k + '/?add=1', ua = navigator.userAgent || '', sa = false;
+    var hub = k === 'hub', url = 'https://bousai0111.net/app/' + (hub ? '' : k + '/?add=1'), ua = navigator.userAgent || '', sa = false;
     var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/i.test(ua);
     try { sa = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
     var open = and ? 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end' : url;
     var br = ios ? 'Safari' : 'Chrome', d = document.getElementById('sosAppAddDlg');
+    // 一覧：ブラウザで bousai0111.net を開いているなら、そのまま移る
+    if (hub && !sa && location.hostname === 'bousai0111.net') { location.href = '/app/'; return; }
     if (!d) { d = document.createElement('div'); d.id = 'sosAppAddDlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'ホーム画面に置く'); document.body.appendChild(d); }
-    d.innerHTML = '<div class="aa-box"><h3>📲 「' + APPN[k] + '」をホーム画面に置く</h3>'
-      + '<p>「' + APPN[k] + '」だけの専用アプリとして追加します。下のアドレスを <b>' + br + '</b> で開いて追加してください。</p>'
+    d.innerHTML = '<div class="aa-box"><h3>📲 ' + (hub ? '機能ごとにホーム画面に置く' : '「' + APPN[k] + '」をホーム画面に置く') + '</h3>'
+      + (hub ? '<p>夜道・痴漢撃退・SOSビーコンなど、使う機能だけのアイコンを並べて追加できる一覧ページです。下のアドレスを <b>' + br + '</b> で開いてください。</p>'
+             : '<p>「' + APPN[k] + '」だけの専用アプリとして追加します。下のアドレスを <b>' + br + '</b> で開いて追加してください。</p>')
       + '<div class="aa-url">' + url + '</div>'
       + '<a class="sos-btn red aa-b" href="' + open + '"' + (sa || and ? '' : ' target="_blank" rel="noopener"') + '>▶ ' + br + 'で開く</a>'
       + '<button type="button" class="sos-btn gray aa-b" id="sosAppAddCopy">📋 アドレスをコピー</button>'
       + '<ol class="aa-steps">'
       + (ios ? '<li>上の「Safariで開く」を押す（開かないときは、アドレスをコピーして <b>Safari</b> のアドレス欄に貼り付けて開く）</li><li>画面下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」</li>'
-             : '<li>上の「Chromeで開く」を押す（開かないときは、アドレスをコピーして <b>Chrome</b> のアドレス欄に貼り付けて開く）</li><li>開いた画面の「<b>📲 ホーム画面に追加する</b>」を押す（押せないときは、右上の「︙」→「ホーム画面に追加」または「アプリをインストール」）</li>')
-      + '<li>ホーム画面にできた「' + APPN[k] + '」のアイコンから開く</li></ol>'
+             : '<li>上の「Chromeで開く」を押す（開かないときは、アドレスをコピーして <b>Chrome</b> のアドレス欄に貼り付けて開く）</li><li>' + (hub ? '一覧から置きたい機能を押す →「<b>📲 ホーム画面に追加する</b>」を押す' : '開いた画面の「<b>📲 ホーム画面に追加する</b>」を押す') + '（押せないときは、右上の「︙」→「ホーム画面に追加」または「アプリをインストール」）</li>')
+      + (hub ? '<li>追加したら「◀ 一覧に戻る」で、ほかの機能も続けて追加できます</li></ol>' : '<li>ホーム画面にできた「' + APPN[k] + '」のアイコンから開く</li></ol>')
+      + (hub ? '' : '<p class="aa-note">ほかの機能もまとめて置くなら <a href="#" onclick="sosAppAdd(\'hub\');return false" style="color:#90caf9">機能別アプリの一覧</a> が便利です。</p>')
       + '<p class="aa-note">うまく追加できない・すぐこの画面に戻ってしまうとき：前に入れた赤い「SOS」アイコンを長押し →「アンインストール（削除）」してから、もう一度やり直してください（顔の登録や通知の設定は消えません。「データも削除」と聞かれたら、削除しない方を選んでください）。</p>'
       + (/(^|\.)bousai0111\.info$/.test(location.hostname) ? '<p class="aa-note">※ 専用アプリは bousai0111.net で動きます。ここ（bousai0111.info）とは設定が別なので、専用アプリの中で設定してください。</p>' : '')
       + '<button type="button" class="sos-btn gray aa-b" onclick="document.getElementById(\'sosAppAddDlg\').classList.remove(\'show\')">閉じる</button></div>';

@@ -1,7 +1,7 @@
 /* SOSビーコン専用 Service Worker（対象は sos/ フォルダ内だけ。サイト本体の sw.js とは別物）
    電波が無くてもアプリを起動できるよう、必要なファイルを端末に保存しておく。
    sos-beacon.html などを更新したら CACHE_NAME の日付を変えると、利用者の端末も新しい版に入れ替わる。 */
-var CACHE_NAME = 'dwa-sos-2026-12-10i';
+var CACHE_NAME = 'dwa-sos-2026-12-10j';
 var FILES = [
   './sos-beacon.html',
   './sos-app.webmanifest',
@@ -49,7 +49,19 @@ var FILES = [
   './app/phone/icon-512.png',
   './app/phone/icon-maskable-192.png',
   './app/phone/icon-maskable-512.png',
-  './app/phone/apple-touch-icon.png'
+  './app/phone/apple-touch-icon.png',
+  './app/chikan/manifest.webmanifest',
+  './app/chikan/icon-192.png',
+  './app/chikan/icon-512.png',
+  './app/chikan/icon-maskable-192.png',
+  './app/chikan/icon-maskable-512.png',
+  './app/chikan/apple-touch-icon.png',
+  './app/beacon/manifest.webmanifest',
+  './app/beacon/icon-192.png',
+  './app/beacon/icon-512.png',
+  './app/beacon/icon-maskable-192.png',
+  './app/beacon/icon-maskable-512.png',
+  './app/beacon/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (e) {
@@ -72,7 +84,7 @@ self.addEventListener('fetch', function (e) {
   // ページ本体：通信できれば最新版（3秒で諦める）、ダメなら保存済みの版で即起動
   if (req.mode === 'navigate') {
     // app/〜/ の入口ページは別に保存（本体の保存を上書きしない）
-    var entry = /\/app\/[a-z]+\/(index\.html)?$/.test(url.pathname) ? url.pathname.replace(/index\.html$/, '') : '';
+    var entry = /\/app\/([a-z]+\/)?(index\.html)?$/.test(url.pathname) ? url.pathname.replace(/index\.html$/, '') : '';
     e.respondWith(new Promise(function (resolve) {
       var done = false;
       function fromCache() {
