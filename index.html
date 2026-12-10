@@ -1,6 +1,26 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>SOSビーコン</title>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>location.replace('sos-beacon.html' + location.search + location.hash);</script>
-<meta http-equiv="refresh" content="0;url=sos-beacon.html">
-</head><body><p><a href="sos-beacon.html">SOSビーコンを開く</a></p></body></html>
+<title>緊急SOSビーコン</title>
+<meta name="description" content="電波が無くても使える緊急SOSビーコン。SOS信号の点滅と大音量アラーム・サイレンで居場所を知らせます。">
+<meta name="theme-color" content="#b71c1c">
+<link rel="manifest" href="sos-app.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+// サービスワーカーの登録（Microsoft の PWA の手順どおり）
+if (typeof navigator.serviceWorker !== 'undefined') {
+    navigator.serviceWorker.register('sw.js')
+}
+</script>
+</head>
+<body>
+<p><a href="sos-beacon.html">SOSビーコンを開く</a></p>
+<script>
+// アプリ本体へ移る（登録を始めてから移る）
+setTimeout(function () { location.replace('sos-beacon.html' + location.search + location.hash); }, 300);
+</script>
+</body>
+</html>
