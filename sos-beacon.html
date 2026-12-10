@@ -4,6 +4,91 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b71c1c">
+<script>
+/* ============================================================
+   アドレスの引っ越し（mkms0822-ops.github.io/dwa-sos → bousai0111.net）
+   ・古いアドレス：転送が始まり、新しいアドレスが使える状態なら、設定を渡して移る
+     （新しいアドレスがまだ使えない間は、保存済みの画面でそのまま使える）
+   ・新しいアドレス：#/import/〜 で受け取った設定を保存する
+   ・顔の登録・見守り・通知の登録などの設定を渡す。録画の記録は渡せない（容量が大きいため）
+   ============================================================ */
+(function () {
+  var T = window.__sosMig || {};
+  var NEW = T.NEW || 'https://bousai0111.net/sos-beacon.html';
+  var isOld = T.old ? T.old() : (location.hostname === 'mkms0822-ops.github.io' && location.pathname.indexOf('/dwa-sos/') === 0);
+  function ls() { try { return window.localStorage; } catch (e) { return null; } }
+  var L = ls(); if (!L) return;
+  function pick() {
+    var o = {};
+    for (var i = 0; i < L.length; i++) { var k = L.key(i); if (/^dwa_sos_/.test(k) && !/^dwa_sos_(sec_camref_|moved|imported)/.test(k)) o[k] = L.getItem(k); }
+    return o;
+  }
+  function b64u(u8) { var s = '', i; for (i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function pack(o) {
+    var s = JSON.stringify(o), u = new TextEncoder().encode(s);
+    if (window.CompressionStream) return new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function (b) { return 'z' + b64u(new Uint8Array(b)); });
+    return Promise.resolve('j' + b64u(u));
+  }
+  function unpack(d) {
+    var u = unb64u(d.slice(1));
+    if (d[0] === 'z') return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(JSON.parse);
+    return Promise.resolve(JSON.parse(new TextDecoder().decode(u)));
+  }
+  function banner(html) {
+    var f = function () { var d = document.createElement('div'); d.id = 'sosMoveBar'; d.setAttribute('role', 'status');
+      d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483000;background:#0d47a1;color:#fff;border-radius:14px;padding:12px 14px;font:700 15px/1.6 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)';
+      d.innerHTML = html; document.body.appendChild(d); };
+    if (document.body) f(); else document.addEventListener('DOMContentLoaded', f);
+  }
+  var h = location.hash;
+  // ---------- 受け取り（新しいアドレス） ----------
+  if (h.indexOf('#/import/') === 0) {
+    var parts = h.slice(9).split('~'), route = parts[1] ? '#/' + decodeURIComponent(parts[1]) : '#/';
+    try { history.replaceState(null, '', location.pathname + '#/'); } catch (e) {}
+    unpack(parts[0]).then(function (o) {
+      var mine = Object.keys(pick()).filter(function (k) { return !/^dwa_sos_(theme|fs|walk)$/.test(k); });
+      if (mine.length && !confirm('この端末の新しいアドレスのSOSビーコンには、すでに設定があります。\n前のアドレスの設定（顔の登録・見守り・通知など）で上書きしますか？')) { location.replace(location.pathname + route); return; }
+      Object.keys(o).forEach(function (k) { try { L.setItem(k, o[k]); } catch (e) {} });
+      L.setItem('dwa_sos_imported', String(Date.now()));
+      location.replace(location.pathname + '?moved=1' + route);
+    }).catch(function () { location.replace(location.pathname + route); });
+    return;
+  }
+  if (/[?&]moved=1/.test(location.search)) {
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    banner('✅ SOSビーコンのアドレスが <b>bousai0111.net</b> に変わりました。設定（顔の登録・見守り・通知など）は引き継ぎました。<br>ホーム画面のアイコンは、古いものを削除して、この画面から追加し直してください。'
+      + '<button type="button" onclick="this.parentNode.remove()" style="display:block;margin-top:8px;width:100%;padding:10px;border:0;border-radius:10px;font:inherit;background:#fff;color:#0d47a1">OK</button>');
+    return;
+  }
+  // ---------- 送り出し（古いアドレス） ----------
+  if (!isOld) return;
+  var r0 = h && h.indexOf('#/') === 0 ? h.slice(2) : '';
+  function go() {
+    if (L.getItem('dwa_sos_moved')) { location.replace(NEW + (r0 ? '#/' + r0 : '')); return; }
+    pack(pick()).then(function (d) { L.setItem('dwa_sos_moved', String(Date.now())); location.replace(NEW + '#/import/' + d + (r0 ? '~' + encodeURIComponent(r0) : '')); });
+  }
+  function recCount() {
+    return new Promise(function (res) {
+      try { var r = indexedDB.open('dwa-sos'); r.onupgradeneeded = function () { try { r.transaction.abort(); } catch (e) {} res(0); };
+        r.onsuccess = function () { try { var c = r.result.transaction('recs').objectStore('recs').count(); c.onsuccess = function () { res(c.result || 0); r.result.close(); }; c.onerror = function () { res(0); }; } catch (e) { res(0); } };
+        r.onerror = function () { res(0); }; } catch (e) { res(0); }
+    });
+  }
+  fetch((T.check || 'mig-check') + '?x=' + Date.now(), { redirect: 'manual', cache: 'no-store' }).then(function (r) {
+    if (r.type !== 'opaqueredirect') return;                       // まだ切り替わっていない
+    return fetch(NEW + '?ping=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(function () {   // 新しいアドレスが使える
+      return recCount().then(function (n) {
+        if (!n || L.getItem('dwa_sos_moved')) { go(); return; }
+        window.sosMoveGo = go;
+        banner('📢 SOSビーコンのアドレスが <b>bousai0111.net</b> に変わりました。この端末には、録画の記録が ' + n + ' 件あります。記録は新しいアドレスへ移せないため、必要なものは「📂 記録の一覧」から保存してから移ってください。設定（顔の登録・見守り・通知など）は移ります。'
+          + '<button type="button" onclick="sosMoveGo()" style="display:block;margin-top:8px;width:100%;padding:10px;border:0;border-radius:10px;font:inherit;background:#fff;color:#0d47a1">新しいアドレスへ移る</button>'
+          + '<button type="button" onclick="this.parentNode.remove()" style="display:block;margin-top:6px;width:100%;padding:8px;border:1px solid #fff;border-radius:10px;font:inherit;background:transparent;color:#fff">先に記録を確認する</button>');
+      });
+    });
+  }).catch(function () {});
+})();
+</script>
 <style>
   /* ===== 転倒検知（自動アラーム） ===== */
   .sos-btn.green{ background:#2e7d32; }
