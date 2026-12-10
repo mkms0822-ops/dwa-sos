@@ -1,7 +1,7 @@
 /* SOSビーコン専用 Service Worker（対象は sos/ フォルダ内だけ。サイト本体の sw.js とは別物）
    電波が無くてもアプリを起動できるよう、必要なファイルを端末に保存しておく。
    sos-beacon.html などを更新したら CACHE_NAME の日付を変えると、利用者の端末も新しい版に入れ替わる。 */
-var CACHE_NAME = 'dwa-sos-2026-12-10e';
+var CACHE_NAME = 'dwa-sos-2026-12-10f';
 var FILES = [
   './sos-beacon.html',
   './sos-app.webmanifest',
@@ -13,43 +13,37 @@ var FILES = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
-  // 機能ごとのホーム画面アイコン（app/〜/）
-  './app/night/',
+  // 機能ごとの専用アプリ（app/〜/）のアイコン。ページ本体は開いたときに保存する
   './app/night/manifest.webmanifest',
   './app/night/icon-192.png',
   './app/night/icon-512.png',
   './app/night/icon-maskable-192.png',
   './app/night/icon-maskable-512.png',
   './app/night/apple-touch-icon.png',
-  './app/mimamori/',
   './app/mimamori/manifest.webmanifest',
   './app/mimamori/icon-192.png',
   './app/mimamori/icon-512.png',
   './app/mimamori/icon-maskable-192.png',
   './app/mimamori/icon-maskable-512.png',
   './app/mimamori/apple-touch-icon.png',
-  './app/sec/',
   './app/sec/manifest.webmanifest',
   './app/sec/icon-192.png',
   './app/sec/icon-512.png',
   './app/sec/icon-maskable-192.png',
   './app/sec/icon-maskable-512.png',
   './app/sec/apple-touch-icon.png',
-  './app/quake/',
   './app/quake/manifest.webmanifest',
   './app/quake/icon-192.png',
   './app/quake/icon-512.png',
   './app/quake/icon-maskable-192.png',
   './app/quake/icon-maskable-512.png',
   './app/quake/apple-touch-icon.png',
-  './app/fall/',
   './app/fall/manifest.webmanifest',
   './app/fall/icon-192.png',
   './app/fall/icon-512.png',
   './app/fall/icon-maskable-192.png',
   './app/fall/icon-maskable-512.png',
   './app/fall/apple-touch-icon.png',
-  './app/phone/',
   './app/phone/manifest.webmanifest',
   './app/phone/icon-192.png',
   './app/phone/icon-512.png',
