@@ -7,6 +7,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ad1457">
 <script>
+/* インストール確認（beforeinstallprompt）はページ下部のスクリプトより先に来ることがあるため、最初に受け取る */
+window.__sosBipFired = false;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  window.__sosDeferredPrompt = e;
+  window.__sosBipFired = true;
+});
+window.addEventListener('appinstalled', function () {
+  window.__sosDeferredPrompt = null;
+  window.__sosAppInstalled = true;
+});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  try {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
+      try { var _u = reg.update(); if (_u && _u.catch) _u.catch(function () {}); } catch (e) {}
+    }).catch(function () {});
+  } catch (e) {}
+}
+</script>
+<script>
 /* ============================================================
    アドレスの引っ越し（mkms0822-ops.github.io/dwa-sos → bousai0111.net）
    ・古いアドレス：転送が始まり、新しいアドレスが使える状態なら、設定を渡して移る
@@ -721,7 +741,7 @@
       <button class="sos-tile t-teal" type="button" onclick="sosGo('watch')"><span class="ti">⌚</span><b>24時間見守り</b><small>スマートウォッチの転倒検出</small></button>
       <button class="sos-tile t-gray" type="button" onclick="sosGo('settings')"><span class="ti">⚙️</span><b>設定</b><small>音量・文字サイズ・キオスク</small></button>
       <button class="sos-tile wide t-install" type="button" id="sosInstallTile" onclick="sosGo('settings'); sosInstall();"><span class="ti">📲</span><span><b>アプリとしてインストール</b><small>ホーム画面に赤い「SOS」アイコンを追加（電波が無くても起動）</small></span></button>
-      <button class="sos-tile wide t-install" type="button" onclick="sosOpenHub()"><span class="ti">🧩</span><span><b>機能ごとにホーム画面に置く</b><small>夜道・痴漢撃退・SOSビーコンなど、使う機能だけのアイコンを一覧から追加</small></span></button>
+      <button class="sos-tile wide t-install" type="button" onclick="sosOpenHub()"><span class="ti">🧩</span><span><b>機能ごとにホーム画面にショートカットを置く</b><small>夜道・痴漢撃退・SOSビーコンなど、使う機能だけのショートカットを一覧から置く</small></span></button>
     </div>
     <button class="sos-home-share" type="button" onclick="sosShareApp()">📤 このアプリを家族・友人に共有（LINEなど）</button>
     <div class="sos-home-vol">🔊 アラーム音量は最初から最大です。使う前に<b>本体の音量ボタンで「メディア音量」も最大</b>にしてください。</div>
@@ -977,8 +997,8 @@
         <p>検知した瞬間からカメラで自動録画できます。録画の開始・終了は音・通知・振動でお知らせします（盗撮防止のため、音は消せません）。録画は端末内に保存され、自動で送信されません。写真アプリへの保存・共有・削除は「記録の一覧」から行います。</p></details>
       <details><summary>📵 電話対応ガイダンス</summary>
         <p>詐欺・オレオレ・勧誘の電話に、音声で断る・警告する機能です。通話相手へ直接音を送るものではなく、端末のスピーカーの音を送話口に拾わせて使います。聞こえ方は機種により異なります。迷ったらまず切り、お金や暗証番号の話が出たら家族か警察（#9110）に相談してください。「+」から始まる国際電話の詐欺を防ぐため、固定電話の国際電話を無料で止められる「国際電話不取扱受付センター」への申込みボタン（Web・電話）もあります。</p></details>
-      <details><summary>📲 機能ごとにホーム画面に置く</summary>
-        <p>夜道モード・見守りモード・防犯モード・地震検知・転倒検知・電話対応ガイダンスの画面右上の「📲 ホームに置く」を押すと、その機能だけの専用アプリを追加するためのアドレスと手順が出ます。アドレスを Chrome（iPhoneは Safari）で開いて追加してください。6つとも別々に追加できます。アイコンを押すと、その画面がすぐ開きます。設定（顔の登録・通知など）は本体と共通です。</p></details>
+      <details><summary>📲 機能ごとにホーム画面にショートカットを置く</summary>
+        <p>ホームの「機能ごとにホーム画面にショートカットを置く」から機能を選ぶと、その機能のショートカットを置く画面が出ます。「📲 ホーム画面にショートカットを置く」を押してください。確認画面では「インストール」と表示されることがありますが、置かれるのはその機能のショートカットアイコンです。8つとも別々に置けます。アイコンを押すと、その機能がすぐ開きます。設定（顔の登録・通知など）は本体と共通です。Androidでは、本体の「SOS」アイコンを長押ししても各機能のショートカットが出ます。</p></details>
       <details><summary>⌚ 24時間見守り（スマートウォッチ）</summary>
         <p>本アプリの転倒検知は画面を開いている間だけ動くため、常時の見守りにはスマートウォッチの転倒検出機能も検討してください。</p></details>
 
@@ -1745,7 +1765,25 @@
 (function () {
   var btn = document.getElementById('sosInstallBtn');
   var help = document.getElementById('sosInstallHelp');
-  var deferred = null, waitTimer = 0;
+  var deferred = window.__sosDeferredPrompt || null, waitTimer = 0;
+  var MODE = window.__sosMode || '';
+  var MODE_NAMES = { night: '夜道モード', mimamori: '見守りモード', sec: '防犯モード', quake: '地震検知', fall: '転倒検知', phone: '電話対応ガイダンス', chikan: '痴漢撃退', beacon: 'SOSビーコン（単独鳴動）' };
+  function installName() { return MODE ? (MODE_NAMES[MODE] || document.title) : 'SOSビーコン'; }
+  function installPageUrl() {
+    return MODE ? 'https://bousai0111.net/app/' + MODE + '/?add=1&hub=1'
+                : 'https://bousai0111.net/sos-beacon.html?install=1';
+  }
+  function setAddStatus(html) {
+    var el = document.getElementById('sosAddStatus');
+    if (el) el.innerHTML = html;
+  }
+  function markInstalled() {
+    window.__sosInstalled = true;
+    if (MODE) { try { localStorage.setItem('dwa_sos_app_' + MODE, String(Date.now())); } catch (e) {} }
+    var b = document.getElementById('sosAddBtn');
+    if (b) b.style.display = 'none';
+    setAddStatus('✅ <b>ショートカットを置きました。</b><br>ホーム画面の「' + installName() + '」アイコンから開けます。続けてほかの機能も置けます。');
+  }
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/i.test(ua);
@@ -1774,7 +1812,7 @@
     return '<b>ボタンで開かないときは</b><br>'
       + (isAndroid ? '・右上の<b>︙メニュー</b>があれば →<b>「Chromeで開く」</b>（「ブラウザで開く」）を選ぶ<br>' : '')
       + '・または、下のリンクをコピーして' + browserName + 'のアドレス欄に貼り付ける'
-      + '<input type="text" readonly value="' + appUrl().split('&')[0] + '" onclick="this.select()" aria-label="SOSアプリのリンク" style="display:block;width:100%;margin:8px 0;padding:10px;font-size:13px;border-radius:8px;border:1px solid #607d8b">'
+      + '<input type="text" readonly value="' + installPageUrl().split('&')[0] + '" onclick="this.select()" aria-label="SOSアプリのリンク" style="display:block;width:100%;margin:8px 0;padding:10px;font-size:13px;border-radius:8px;border:1px solid #607d8b">'
       + '<button type="button" class="sos-btn gray" style="margin:0;font-size:14px;padding:11px" onclick="sosCopyInstallLink(this)">🔗 リンクをコピー</button>';
   }
   window.sosCopyInstallLink = function (b) {
@@ -1794,16 +1832,22 @@
     navigator.getInstalledRelatedApps().then(function (apps) {
       window.__sosInstalled = !!(apps && apps.length);
       if (window.__sosInstalled && isStandalone() && _isTop) btn.style.display = 'none';
+      if (window.__sosInstalled && MODE) {
+        var ab = document.getElementById('sosAddBtn');
+        if (ab) ab.style.display = 'none';
+        setAddStatus('✅ <b>この機能のショートカットは置いてあります。</b><br>ホーム画面の「' + installName() + '」アイコンから開けます。ほかの機能は一覧から置けます。');
+      }
     }).catch(function () {});
-  } else if (isStandalone() && !inOtherApp && _isTop && location.hostname === 'bousai0111.net' && params.get('install') !== '1') {
+  } else if (!MODE && isStandalone() && !inOtherApp && _isTop && location.hostname === 'bousai0111.net' && params.get('install') !== '1') {
     btn.style.display = 'none';
   }
 
+  if (MODE && btn) btn.textContent = '📲 ショートカットを置く';
   // オフラインでも起動できるよう、SOS専用のService Workerを登録（このフォルダ内だけが対象）
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
-        try { reg.update(); } catch (e) {}
+        try { var _u = reg.update(); if (_u && _u.catch) _u.catch(function () {}); } catch (e) {}
       }).catch(function () {});
     });
   }
@@ -1811,16 +1855,18 @@
   // Android / PC の Chrome・Edge：インストール確認を出せる状態になったら保持
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
-    deferred = e; window.__sosBipFired = true;
+    deferred = e; window.__sosDeferredPrompt = e; window.__sosBipFired = true;
+    setAddStatus('✅ <b>準備ができました。</b>下の「ホーム画面にショートカットを置く」を押してください。');
     btn.style.display = '';
     // 案内を表示して待っている間に準備ができたら、その場にボタンを出す
     var w = document.getElementById('sosInstWait');
     if (w) w.innerHTML = '✅ <b>準備ができました</b><button type="button" class="sos-btn red" style="margin:8px 0" onclick="sosInstall()">📲 インストールする</button>';
   });
   window.addEventListener('appinstalled', function () {
-    deferred = null;
+    deferred = null; window.__sosDeferredPrompt = null;
     btn.style.display = 'none';
-    showHelp('✅ <b>インストールしました。</b>ホーム画面の赤い「SOS」アイコンから、電波が無くても起動できます。', true);
+    markInstalled();
+    showHelp('✅ <b>インストールしました。</b>ホーム画面の「' + installName() + '」アイコンから、電波が無くても起動できます。', true);
   });
 
 
@@ -1834,7 +1880,7 @@
     return 'https://bousai0111.net/sos-beacon.html?install=1&via=browser';
   }
   window.sosOpenInBrowser = function () {
-    var url = appUrl();
+    var url = MODE ? installPageUrl() : appUrl();
     if (/Line\//i.test(ua0)) { location.href = url + '&openExternalBrowser=1'; return; }   // LINE：外部ブラウザで開く公式パラメータ
     if (!_isAndroid && !_isIOS) { window.open(url, '_blank'); return; }
     // インストール済みアプリの中では、別ウィンドウで開くとブラウザ側に出る（intentは無反応な端末がある）
@@ -1863,6 +1909,25 @@
     }, 1500);
   };
 
+
+  // 機能別アプリの追加画面をChromeで開く（アプリ内window.openが戻ってしまう端末向けにintent優先）
+  window.sosOpenAddInChrome = function () {
+    var url = installPageUrl();
+    setAddStatus('🌐 <b>Chromeでショートカット画面を開いています…</b><br>切り替わらないときは、下の「アドレスをコピー」してChromeに貼り付けてください。');
+    if (!_isAndroid) { window.open(url, '_blank'); return; }
+    var left = false;
+    var mark = function () { left = true; };
+    document.addEventListener('visibilitychange', mark);
+    window.addEventListener('pagehide', mark);
+    location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', mark);
+      window.removeEventListener('pagehide', mark);
+      if (!left && document.visibilityState === 'visible') {
+        try { window.open(url, '_blank') || (location.href = url); } catch (e) { location.href = url; }
+      }
+    }, 1500);
+  };
 
   // ---------- インストール診断：この端末でインストールできない理由をその場で調べて表示 ----------
   window.sosInstallDiag = function () {
@@ -1952,18 +2017,75 @@
     });
   };
 
-  window.sosInstall = function () {
+  function showManualInstallHelp() {
+    var name = installName();
+    if (isIOS) {
+      setAddStatus('📲 <b>iPhone・iPadでショートカットを置く方法</b><br>① Safariでこのページを開く<br>② 共有ボタン（□に↑）をタップ<br>③「<b>ホーム画面に追加</b>」→「追加」');
+      showHelp('📲 <b>iPhone・iPadでのインストール方法</b><br>'
+        + '① <b>Safari</b>でこのページを開く（LINEなどアプリ内の画面では不可。iOS 16.4以降はChromeでも可）<br>'
+        + '② 画面下（iPadは右上）の<b>共有ボタン</b>（□に↑のマーク）をタップ。見当たらなければ「…」メニューの中<br>'
+        + '③ <b>「ホーム画面に追加」</b>を選んで「追加」<br>'
+        + '→ ホーム画面に「' + name + '」アイコンができます。');
+    } else if (isAndroid) {
+      setAddStatus('⚠️ <b>ボタンから確認画面を出せませんでした。</b><br>Chrome右上の<b>︙メニュー →「ホーム画面に追加」→「インストール」</b>でショートカットを置けます。メニューが無い画面では、下の「Chromeで開く」を押してください。');
+      showHelp('📲 <b>Androidでのインストール方法</b><br>'
+        + '<div id="sosInstWait" style="margin:6px 0">' + (window.__sosBipFired
+          ? 'もう一度ボタンで入れるときは、ページを再読み込みしてください。'
+          : '⏳ Chromeがインストールの準備をしています。<b>画面を1回タップして30秒ほど</b>お待ちください。準備ができると、ここにボタンが出ます。') + '</div>'
+        + '<b>待たずに入れる手順（確実）</b><br>'
+        + '① <b>左上に「✕」がある画面</b>なら、先に右上の︙→<b>「Chromeで開く」</b>を選ぶ<br>'
+        + '② 右上の<b>︙メニュー</b>をタップ<br>'
+        + '③ <b>「アプリをインストール」</b>または<b>「ホーム画面に追加」</b>を選ぶ<br>'
+        + '　※「ホーム画面に追加」を選んだら、次の画面で<b>「インストール」</b>を選んでください<br>'
+        + '→ ホーム画面に「' + name + '」アイコンができます。');
+      clearTimeout(waitTimer);
+      waitTimer = setTimeout(function () {
+        var w = document.getElementById('sosInstWait');
+        if (w && !deferred && !window.__sosBipFired) w.innerHTML = '⚠️ <b>ボタンでのインストールは使えないようです。</b>すでにインストール済みでないか（ホーム画面・アプリ一覧）を確認し、無ければ下の手順で入れてください。';
+      }, 45000);
+    } else {
+      setAddStatus('📲 Chrome・Edgeではアドレスバー右端のインストールアイコン、またはメニューの「<b>アプリをインストール</b>」から追加できます。');
+      showHelp('📲 <b>インストール方法</b><br>'
+        + 'Chrome・Edgeではアドレスバー右端のインストールアイコン、またはメニューの<b>「アプリをインストール」</b>から追加できます。<br>'
+        + 'スマホでこのページを開くと、ホーム画面に追加できます。');
+    }
+  }
+
+  // Web Install API（対応Chromeのみ）：beforeinstallpromptが来なくてもボタンから直接出せる
+  function tryWebInstall() {
+    if (!navigator.install || isIOS) return false;
+    setAddStatus('⏳ <b>確認画面を出しています…</b>');
+    var p;
+    try { p = navigator.install(); } catch (e) { return false; }
+    Promise.resolve(p).then(function () {
+      btn.style.display = 'none';
+      markInstalled();
+      showHelp('✅ <b>インストールしました。</b>ホーム画面の「' + installName() + '」アイコンから起動できます。', true);
+    }, function (e) {
+      if (e && e.name === 'AbortError') {
+        setAddStatus('キャンセルしました。もう一度置くときは、下のボタンを押してください。');
+        showHelp('インストールをキャンセルしました。もう一度入れるときは、ボタンを押してください。');
+      } else {
+        showManualInstallHelp();
+      }
+    });
+    return true;
+  }
+
+  window.sosInstall = function (fromUser) {
     var isTop = true;
     try { isTop = window.self === window.top; } catch (e) { isTop = false; }
     if (!isTop) {
       // 防災情報センターアプリの中（埋め込み表示）ではインストールできないため、
       // ブラウザ側にインストール用ページを開く
       var w = null;
-      try { w = window.open(appUrl(), '_blank'); } catch (e) {}
+      try { w = window.open(MODE ? installPageUrl() : appUrl(), '_blank'); } catch (e) {}
       if (!w) showOpenBrowserHelp('今は「防災情報センター」アプリの中で開いています。');
       return;
     }
-    if (isStandalone() && location.hostname === 'bousai0111.net') {
+    // 本体アプリ自身として起動中なら追加済み。機能別ページ（MODE）は
+    // 本体アプリの中で開いている場合があるため、ここでは止めず追加を試みる
+    if (!MODE && isStandalone() && location.hostname === 'bousai0111.net') {
       var done = function (installed) {
         if (installed) showHelp('✅ <b>すでにインストール済みです。</b><br>ホーム画面の赤い「SOS」アイコンから起動できます。', true);
         else showOpenBrowserHelp('今は「防災情報センター」アプリの中で開いています。');
@@ -1980,54 +2102,105 @@
       return;
     }
     if (inAppBrowser) { showOpenBrowserHelp('今はLINEなどのアプリ内の画面で開いています。'); return; }
-    if (!isStandalone() && !/\/sos-beacon\.html$/.test(location.pathname) && !window.__sosMode) { location.href = appUrl(); return; }
+    if (!isStandalone() && !/\/sos-beacon\.html$/.test(location.pathname) && !MODE) { location.href = appUrl(); return; }
+
+    if (!deferred && window.__sosDeferredPrompt) deferred = window.__sosDeferredPrompt;
     if (deferred) {
-      var d = deferred; deferred = null;
-      var failed = function () { showHelp('⚠️ <b>インストール画面を出せませんでした。</b><br>ページを再読み込みして、もう一度押してください。<button type="button" class="sos-btn red" style="margin:8px 0" onclick="location.reload()">🔄 再読み込み</button>'); };
+      var d = deferred; deferred = null; window.__sosDeferredPrompt = null;
+      setAddStatus('⏳ <b>確認画面を出しています…</b>');
+      var failed = function () {
+        if (fromUser !== false && tryWebInstall()) return;
+        setAddStatus('⚠️ <b>確認画面を出せませんでした。</b><br>Chrome右上の<b>︙メニュー →「ホーム画面に追加」→「インストール」</b>でショートカットを置けます。');
+        showHelp('⚠️ <b>インストール画面を出せませんでした。</b><br>ページを再読み込みして、もう一度押してください。<button type="button" class="sos-btn red" style="margin:8px 0" onclick="location.reload()">🔄 再読み込み</button>');
+      };
       try { Promise.resolve(d.prompt()).catch(failed); } catch (e) { failed(); return; }
       if (d.userChoice) d.userChoice.then(function (r) {
         if (r && r.outcome === 'accepted') {
           btn.style.display = 'none';
-          showHelp('⏳ <b>インストールしています…</b><br>ホーム画面に赤い「SOS」アイコンができるまで、少しお待ちください。', true);
-        } else showHelp('インストールをキャンセルしました。もう一度入れるときは、ページを再読み込みしてください。<button type="button" class="sos-btn gray" style="margin:8px 0" onclick="location.reload()">🔄 再読み込み</button>');
+          markInstalled();
+          showHelp('⏳ <b>インストールしています…</b><br>ホーム画面に「' + installName() + '」アイコンができるまで、少しお待ちください。', true);
+        } else {
+          setAddStatus('キャンセルしました。もう一度置くときは、ページを再読み込みしてからボタンを押してください。');
+          showHelp('インストールをキャンセルしました。もう一度入れるときは、ページを再読み込みしてください。<button type="button" class="sos-btn gray" style="margin:8px 0" onclick="location.reload()">🔄 再読み込み</button>');
+        }
       }).catch(function () {});
       return;
     }
-    if (isIOS) {
-      showHelp('📲 <b>iPhone・iPadでのインストール方法</b><br>'
-        + '① <b>Safari</b>でこのページを開く（LINEなどアプリ内の画面では不可。iOS 16.4以降はChromeでも可）<br>'
-        + '② 画面下（iPadは右上）の<b>共有ボタン</b>（□に↑のマーク）をタップ。見当たらなければ「…」メニューの中<br>'
-        + '③ <b>「ホーム画面に追加」</b>を選んで「追加」<br>'
-        + '→ ホーム画面に赤い「SOS」アイコンができます。');
-    } else if (isAndroid) {
-      showHelp('📲 <b>Androidでのインストール方法</b><br>'
-        + '<div id="sosInstWait" style="margin:6px 0">' + (window.__sosBipFired
-          ? 'もう一度ボタンで入れるときは、ページを再読み込みしてください。'
-          : '⏳ Chromeがインストールの準備をしています。<b>画面を1回タップして30秒ほど</b>お待ちください。準備ができると、ここにボタンが出ます。') + '</div>'
-        + '<b>待たずに入れる手順</b><br>'
-        + '① <b>左上に「✕」がある画面</b>なら、先に右上の︙→<b>「Chromeで開く」</b>を選ぶ<br>'
-        + '② 右上の<b>︙メニュー</b>をタップ<br>'
-        + '③ <b>「アプリをインストール」</b>または<b>「ホーム画面に追加」</b>を選ぶ<br>'
-        + '　※「ホーム画面に追加」を選んだら、次の画面で<b>「インストール」</b>を選んでください<br>'
-        + '→ ホーム画面に赤い「SOS」アイコンができます。');
-      clearTimeout(waitTimer);
-      waitTimer = setTimeout(function () {
-        var w = document.getElementById('sosInstWait');
-        if (w && !deferred && !window.__sosBipFired) w.innerHTML = '⚠️ <b>ボタンでのインストールは使えないようです。</b>すでにインストール済みでないか（ホーム画面・アプリ一覧）を確認し、無ければ下の手順で入れてください。';
-      }, 45000);
-    } else {
-      showHelp('📲 <b>インストール方法</b><br>'
-        + 'Chrome・Edgeではアドレスバー右端のインストールアイコン、またはメニューの<b>「アプリをインストール」</b>から追加できます。<br>'
-        + 'スマホでこのページを開くと、ホーム画面に追加できます。');
+
+    // ボタンが押されたときだけ、Web Install APIで直接インストール画面を出す
+    if (fromUser !== false && tryWebInstall()) return;
+
+    // 機能別ページを本体アプリの中で開いていて、ここから直接追加できない場合は
+    // 追加画面をChromeで開く（機能のメイン画面に飛んで終わりにしない）
+    if (MODE && isStandalone() && fromUser !== false) {
+      window.sosOpenAddInChrome();
+      return;
     }
+    showManualInstallHelp();
   };
+
+  // ---------- 機能別アプリの追加画面（?add=1） ----------
+  // 一覧（app/）から来たら、機能のメイン画面ではなく必ずこの画面を出す
+  function showAddScreen() {
+    if (params.get('add') !== '1' || document.getElementById('sosAddScreen')) return;
+    var name = installName();
+    var icon = MODE ? 'app/' + MODE + '/icon-192.png' : 'icons/icon-192.png';
+    var d = document.createElement('div');
+    d.id = 'sosAddScreen';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-label', name + 'のショートカットをホーム画面に置く');
+    d.style.cssText = 'position:fixed;inset:0;z-index:99990;overflow:auto;background:#0a0c10;color:#fff;padding:28px 18px 40px;box-sizing:border-box;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+    d.innerHTML = '<div style="max-width:520px;margin:0 auto;text-align:center">'
+      + '<img src="' + icon + '" alt="" width="104" height="104" style="border-radius:24px">'
+      + '<h2 style="font-size:26px;margin:14px 0 4px">「' + name + '」のショートカットを<br>ホーム画面に置く</h2>'
+      + '<p style="opacity:.85;margin:0 0 18px">ショートカットアイコンになり、押すとこの機能がすぐ開きます。設定は本体と共通です。</p>'
+      + '<div id="sosAddStatus" aria-live="polite" style="background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;margin:0 0 16px;line-height:1.7;text-align:left">'
+      + (isIOS
+          ? '📲 画面下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」を選んでください。'
+          : isStandalone()
+            ? 'いまはSOSアプリの中で開いています。下のボタンを押すと、ショートカット画面をChromeで開きます。'
+            : '下の「<b>ホーム画面にショートカットを置く</b>」を押してください。確認画面では「インストール」と表示されることがありますが、置かれるのはこの機能のショートカットです。')
+      + '</div>'
+      + '<button type="button" id="sosAddBtn" onclick="sosInstall()" style="display:block;width:100%;padding:18px;border:0;border-radius:14px;background:#b71c1c;color:#fff;font:inherit;font-size:20px;font-weight:900;cursor:pointer">📲 ホーム画面にショートカットを置く</button>'
+      + (isAndroid ? '<button type="button" onclick="sosOpenAddInChrome()" style="display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#37474f;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer">🌐 Chromeで開く</button>' : '')
+      + '<button type="button" id="sosAddCopy" style="display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#37474f;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer">📋 アドレスをコピー</button>'
+      + '<button type="button" id="sosAddList" style="display:block;width:100%;margin-top:18px;padding:14px;border:2px solid #546e7a;border-radius:12px;background:transparent;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer">◀ 一覧に戻って、ほかの機能も置く</button>'
+      + '<button type="button" id="sosAddOpen" style="display:block;width:100%;margin-top:10px;padding:12px;border:0;background:transparent;color:#90caf9;font:inherit;font-size:15px;cursor:pointer">置かずに「' + name + '」画面を開く</button>'
+      + '</div>';
+    document.body.appendChild(d);
+    document.getElementById('sosAddList').addEventListener('click', function () {
+      location.href = location.hostname === 'bousai0111.net' ? '/app/' : 'https://bousai0111.net/app/';
+    });
+    document.getElementById('sosAddOpen').addEventListener('click', function () {
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+      d.remove();
+    });
+    document.getElementById('sosAddCopy').addEventListener('click', function () {
+      var b = this, url = installPageUrl();
+      var ok = function () { b.textContent = '✅ コピーしました（Chromeに貼り付けて開いてください）'; };
+      try { navigator.clipboard.writeText(url).then(ok, function () { prompt('このアドレスをコピーしてください', url); }); }
+      catch (e) { prompt('このアドレスをコピーしてください', url); }
+    });
+    if (window.__sosInstalled && MODE) {
+      var ab = document.getElementById('sosAddBtn');
+      if (ab) ab.style.display = 'none';
+      setAddStatus('✅ <b>この機能のショートカットは置いてあります。</b><br>ホーム画面の「' + name + '」アイコンから開けます。ほかの機能は一覧から置けます。');
+    } else if (deferred || window.__sosDeferredPrompt) {
+      setAddStatus('✅ <b>準備ができました。</b>下の「ホーム画面にショートカットを置く」を押してください。');
+    }
+  }
 
   // サイトの「アプリとして入れる」ボタンから来たとき（?install=1）は案内を自動表示
   try {
+    showAddScreen();
     if (inOtherApp || inAppBrowser) {
-      window.sosInstall();
+      window.sosInstall(false);
     } else if (params.get('install') === '1' && !isStandalone()) {
-      setTimeout(function () { if (!deferred) window.sosInstall(); }, 1500);
+      setTimeout(function () {
+        if (deferred || window.__sosDeferredPrompt) {
+          showHelp('✅ <b>準備ができました</b><button type="button" class="sos-btn red" style="margin:8px 0" onclick="sosInstall()">📲 インストールする</button>');
+        } else window.sosInstall(false);
+      }, 1500);
     }
   } catch (e) {}
 })();
@@ -4224,7 +4397,7 @@
     // 一覧：ブラウザで bousai0111.net を開いているなら、そのまま移る
     if (hub && !sa && location.hostname === 'bousai0111.net') { location.href = '/app/'; return; }
     if (!d) { d = document.createElement('div'); d.id = 'sosAppAddDlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'ホーム画面に置く'); document.body.appendChild(d); }
-    d.innerHTML = '<div class="aa-box"><h3>📲 ' + (hub ? '機能ごとにホーム画面に置く' : '「' + APPN[k] + '」をホーム画面に置く') + '</h3>'
+    d.innerHTML = '<div class="aa-box"><h3>📲 ' + (hub ? '機能ごとにホーム画面にショートカットを置く' : '「' + APPN[k] + '」のショートカットをホーム画面に置く') + '</h3>'
       + (hub ? '<p>夜道・痴漢撃退・SOSビーコンなど、使う機能だけのアイコンを並べて追加できる一覧ページです。下のアドレスを <b>' + br + '</b> で開いてください。</p>'
              : '<p>「' + APPN[k] + '」だけの専用アプリとして追加します。下のアドレスを <b>' + br + '</b> で開いて追加してください。</p>')
       + '<div class="aa-url">' + url + '</div>'
@@ -4232,7 +4405,7 @@
       + '<button type="button" class="sos-btn gray aa-b" id="sosAppAddCopy">📋 アドレスをコピー</button>'
       + '<ol class="aa-steps">'
       + (ios ? '<li>上の「Safariで開く」を押す（開かないときは、アドレスをコピーして <b>Safari</b> のアドレス欄に貼り付けて開く）</li><li>画面下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」</li>'
-             : '<li>上の「Chromeで開く」を押す（開かないときは、アドレスをコピーして <b>Chrome</b> のアドレス欄に貼り付けて開く）</li><li>' + (hub ? '一覧から置きたい機能を押す →「<b>📲 ホーム画面に追加する</b>」を押す' : '開いた画面の「<b>📲 ホーム画面に追加する</b>」を押す') + '（押せないときは、右上の「︙」→「ホーム画面に追加」または「アプリをインストール」）</li>')
+             : '<li>上の「Chromeで開く」を押す（開かないときは、アドレスをコピーして <b>Chrome</b> のアドレス欄に貼り付けて開く）</li><li>' + (hub ? '一覧から置きたい機能を押す →「<b>📲 ホーム画面にショートカットを置く</b>」を押す' : '開いた画面の「<b>📲 ホーム画面にショートカットを置く</b>」を押す') + '（押せないときは、右上の「︙」→「ホーム画面に追加」または「アプリをインストール」）</li>')
       + (hub ? '<li>追加したら「◀ 一覧に戻る」で、ほかの機能も続けて追加できます</li></ol>' : '<li>ホーム画面にできた「' + APPN[k] + '」のアイコンから開く</li></ol>')
       + (hub ? '' : '<p class="aa-note">ほかの機能もまとめて置くなら <a href="#" onclick="sosOpenHub();return false" style="color:#90caf9">機能別アプリの一覧</a> が便利です。</p>')
       + '<p class="aa-note">うまく追加できない・すぐこの画面に戻ってしまうとき：前に入れた赤い「SOS」アイコンを長押し →「アンインストール（削除）」してから、もう一度やり直してください（顔の登録や通知の設定は消えません。「データも削除」と聞かれたら、削除しない方を選んでください）。</p>'

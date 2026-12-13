@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>機能ごとにホーム画面に置く（SOSビーコン）</title>
-<meta name="description" content="SOSビーコンの機能（夜道モード・痴漢撃退・SOSビーコンなど）を、それぞれ専用アイコンとしてホーム画面に追加できます。">
+<title>機能ごとにホーム画面にショートカットを置く（SOSビーコン）</title>
+<meta name="description" content="SOSビーコンの機能（夜道モード・痴漢撃退・SOSビーコンなど）を、それぞれショートカットとしてホーム画面に置けます。">
 <meta name="theme-color" content="#0a0c10">
 <link rel="icon" href="../icons/favicon-32.png">
 <style>
@@ -32,10 +32,10 @@
 </head>
 <body>
 <main>
-  <h1>📲 機能ごとにホーム画面に置く</h1>
-  <p class="sub">置きたい機能を押してください。機能ごとに別のアイコンになり、いくつでも追加できます。設定（顔の登録・通知など）は全部で共通です。</p>
+  <h1>📲 機能ごとにホーム画面にショートカットを置く</h1>
+  <p class="sub">置きたい機能を押してください。機能ごとに別のショートカットアイコンになり、いくつでも置けます。設定（顔の登録・通知など）は全部で共通です。</p>
 
-  <div class="box warn" id="inApp" hidden><b>いまはアプリの中で開いています。</b>ここからは追加できないため、ブラウザで開いてください。
+  <div class="box warn" id="inApp" hidden><b>いまはSOSアプリの中で開いています。</b>機能を押すとショートカット画面が出ます。ボタンで置けないときは、下の「Chromeで開く」を使ってください。
     <a class="btn" id="openBr" href="#">🌐 Chromeで開く</a>
     <button class="btn g" id="copy" type="button">📋 アドレスをコピー（Safariに貼り付けて開く）</button></div>
   <div class="box warn" id="inLine" hidden>LINEなどのアプリ内で開いています。右上のメニューから「<b>ブラウザで開く</b>」（Androidは Chrome、iPhoneは Safari）を選んでから追加してください。</div>
@@ -43,10 +43,10 @@
   <div class="grid" id="grid"></div>
   <div id="st" aria-live="polite"></div>
 
-  <div class="box" id="howA"><b>Android（Chrome）</b>：機能を押す →「<b>📲 ホーム画面に追加する</b>」→「インストール」。終わったら「◀ 一覧に戻って…」で、続けてほかの機能も追加できます。</div>
+  <div class="box" id="howA"><b>Android（Chrome）</b>：機能を押す →「<b>📲 ホーム画面にショートカットを置く</b>」。確認画面では「インストール」と表示されることがありますが、置かれるのはその機能のショートカットです。ボタンで出ないときは、Chrome右上の︙→「ホーム画面に追加」→「インストール」でも置けます。終わったら「◀ 一覧に戻って…」で、続けてほかの機能も置けます。</div>
   <div class="box" id="howI"><b>iPhone・iPad（Safari）</b>：機能を押す → 画面下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」。終わったら「◀ 一覧に戻って…」を押してください。</div>
   <div class="box">うまく追加できない・すぐ元の画面に戻ってしまうとき：前に入れた赤い「SOS」アイコンを長押し →「アンインストール（削除）」してから、もう一度やり直してください（顔の登録や通知の設定は消えません。「データも削除」と聞かれたら、削除しない方を選んでください）。</div>
-  <p class="foot">✅ はこの端末で追加したことがある機能です（アイコンを削除しても残ることがあります）。<br><a href="../sos-beacon.html">◀ SOSビーコン本体に戻る</a></p>
+  <p class="foot">✅ はこの端末でショートカットを置いたことがある機能です（アイコンを削除しても残ることがあります）。<br>Androidでは、本体の「SOS」アイコンを長押しすると各機能のショートカットも出ます（長押ししたままホーム画面へドラッグするとアイコンとして置けます）。<br><a href="../sos-beacon.html">◀ SOSビーコン本体に戻る</a></p>
 </main>
 <script>
 (function () {
@@ -72,7 +72,7 @@
       var d = done(a[0]);
       h += '<button type="button" class="app' + (d ? ' done' : '') + '" data-k="' + a[0] + '" style="--c:' + a[3] + '">'
         + '<img src="' + a[0] + '/icon-192.png" alt="" width="72" height="72"><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small>'
-        + '<span class="go">' + (d ? '✅ 追加済み' : '📲 追加する') + '</span></button>';
+        + '<span class="go">' + (d ? '✅ 置いてあります' : '📲 ショートカットを置く') + '</span></button>';
     });
     h += '<a class="app wide" href="../sos-beacon.html?install=1" style="--c:#b71c1c;text-decoration:none"><img src="../icons/icon-192.png" alt="" width="56" height="56" style="width:56px;height:56px"><span class="t"><b>SOSビーコン（全部入り）</b><small>すべての機能が入った本体アプリ</small></span><span class="go">開く</span></a>';
     $('grid').innerHTML = h;
@@ -99,13 +99,13 @@
     var t = ev.target.closest('button.app'); if (!t) return;
     var k = t.getAttribute('data-k'), name = t.querySelector('b').textContent, url = base + k + '/', page = url + '?add=1&hub=1';
     // ブラウザが対応していれば、この画面からそのまま追加の確認を出す（Web Install API）
-    if (navigator.install && !sa) {
-      $('st').textContent = '「' + name + '」を追加しています…';
+    if (navigator.install) {   // アプリの中（standalone）でも、対応Chromeならここから直接追加できる
+      $('st').textContent = '「' + name + '」のショートカットを置いています…';
       Promise.resolve().then(function () { return navigator.install(url, url); }).then(function () {
         try { localStorage.setItem('dwa_sos_app_' + k, String(Date.now())); } catch (e) {}
-        $('st').textContent = '✅ 「' + name + '」を追加しました。続けてほかの機能も追加できます。'; draw();
+        $('st').textContent = '✅ 「' + name + '」のショートカットを置きました。続けてほかの機能も置けます。'; draw();
       }, function (e) {
-        if (e && e.name === 'AbortError') { $('st').textContent = '「' + name + '」は追加しませんでした。'; return; }
+        if (e && e.name === 'AbortError') { $('st').textContent = '「' + name + '」のショートカットは置きませんでした。'; return; }
         location.href = page;   // うまくいかなければ、その機能のページで追加する
       });
       return;
