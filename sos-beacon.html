@@ -1939,6 +1939,16 @@
   };
 
   window.sosInstall = function () {
+    var isTop = true;
+    try { isTop = window.self === window.top; } catch (e) { isTop = false; }
+    if (!isTop) {
+      // 防災情報センターアプリの中（埋め込み表示）ではインストールできないため、
+      // ブラウザ側にインストール用ページを開く
+      var w = null;
+      try { w = window.open(appUrl(), '_blank'); } catch (e) {}
+      if (!w) showOpenBrowserHelp('今は「防災情報センター」アプリの中で開いています。');
+      return;
+    }
     if (isStandalone() && location.hostname === 'bousai0111.net') {
       showHelp('✅ <b>すでにインストール済みです。</b><br>この画面がSOSアプリです。ホーム画面の赤い「SOS」アイコンから起動できます。', true);
       return;
