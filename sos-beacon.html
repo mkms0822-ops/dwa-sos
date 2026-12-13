@@ -6327,6 +6327,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   <div class="w-btns">
     <button type="button" class="w-stop" id="sosEqwStop">■ 音を止める</button>
     <button type="button" class="w-guide" id="sosEqwGuide">📖 揺れたときの行動を案内</button>
+    <a class="w-close" href="http://www.kmoni.bosai.go.jp/" target="_blank" rel="noopener" style="text-align:center">🌐 強震モニタで揺れを見る</a>
     <button type="button" class="w-close" id="sosEqwClose">✕ 閉じる</button>
   </div>
   <div class="w-src" id="sosEqwSrc">情報：気象庁（P2P地震情報 経由）。このアプリの通知は補助です。テレビ・ラジオ・スマホの緊急速報メールも確認してください。</div>
@@ -6361,6 +6362,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   sec.innerHTML = '<h3>📍 登録地点の地震速報で鳴らす</h3>'
     + '<div class="sos-note">登録した地域が対象の<b>緊急地震速報（警報）</b>が出たら<b>警報音とアナウンス</b>、その市区町村で<b>設定した震度以上</b>を観測した地震情報が出たら<b>知らせ音とアナウンス</b>でお知らせします。気象庁の発表を配信する「P2P地震情報」を<b>30秒ごと</b>に確認し、緊急地震速報はリアルタイム接続でも受け取ります。<br>'
     + '※<b>このアプリを開いている間だけ</b>動きます（画面を消したり別のアプリに切り替えると、確認が止まったり遅れたりします）。<br>※補助的なお知らせです。<b>スマホの緊急速報メール（エリアメール）・テレビ・ラジオ</b>を優先してください。緊急地震速報は揺れに間に合わないことがあります。<br>※登録した地点は、この端末の中だけに保存し、外部へは送りません。</div>'
+    + '<a class="sos-btn blue" id="sosKmoni" href="http://www.kmoni.bosai.go.jp/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">🌐 強震モニタを開く（防災科研・いまの揺れを地図で見る）</a>'
+    + '<div class="sos-note" style="margin-top:4px">全国の今の揺れと、緊急地震速報の予想が色で表示されます（防災科研のサイトが開きます。通信が必要です。1秒ごとに更新されるので、長く見るときは通信量に注意してください）。</div>'
     + '<b>登録した地点（3か所まで）</b><ul class="eqw-pts" id="sosEqwPts"></ul>'
     + '<div class="eqw-add" id="sosEqwAdd"><button class="sos-btn blue" type="button" id="sosEqwHere">📍 現在地の市区町村を登録</button>'
     + '<select id="sosEqwPref" aria-label="都道府県"><option value="">都道府県を選ぶ</option></select>'
