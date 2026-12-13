@@ -1783,7 +1783,11 @@
   };
 
   // SOSアプリとして起動中ならボタンを隠す（他アプリの中で開いている場合は残す）
-  if (isStandalone() && !inOtherApp) { btn.style.display = 'none'; }
+  // ボタンを隠すのはSOSアプリ自身として起動しているときだけ。
+  // DWAアプリの中の埋め込み表示でもstandalone判定になるため、その場合は隠さない
+  var _isTop = true;
+  try { _isTop = window.self === window.top; } catch (e) { _isTop = false; }
+  if (isStandalone() && !inOtherApp && _isTop && location.hostname === 'bousai0111.net') { btn.style.display = 'none'; }
 
   // オフラインでも起動できるよう、SOS専用のService Workerを登録（このフォルダ内だけが対象）
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
