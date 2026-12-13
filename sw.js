@@ -1,8 +1,9 @@
 /* SOSビーコン専用 Service Worker（対象は sos/ フォルダ内だけ。サイト本体の sw.js とは別物）
    電波が無くてもアプリを起動できるよう、必要なファイルを端末に保存しておく。
    sos-beacon.html などを更新したら CACHE_NAME の日付を変えると、利用者の端末も新しい版に入れ替わる。 */
-var CACHE_NAME = 'dwa-sos-2026-12-10j';
+var CACHE_NAME = 'dwa-sos-2026-12-13a';
 var FILES = [
+  './index.html',
   './sos-beacon.html',
   './sos-app.webmanifest',
   './qrcode.js',
@@ -85,17 +86,19 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') {
     // app/〜/ の入口ページは別に保存（本体の保存を上書きしない）
     var entry = /\/app\/([a-z]+\/)?(index\.html)?$/.test(url.pathname) ? url.pathname.replace(/index\.html$/, '') : '';
+    // ルート（転送ページ）と本体は別々に保存する（転送ページで本体の保存を上書きしない）
+    var pageKey = entry || (url.pathname === '/' || /\/index\.html$/.test(url.pathname) ? './index.html' : './sos-beacon.html');
     e.respondWith(new Promise(function (resolve) {
       var done = false;
       function fromCache() {
         if (done) return; done = true;
-        (entry ? caches.match(entry).then(function (r) { return r || caches.match('./sos-beacon.html'); }) : caches.match('./sos-beacon.html')).then(function (r) { resolve(r); });
+        caches.match(pageKey).then(function (r) { return r || caches.match('./sos-beacon.html'); }).then(function (r) { resolve(r); });
       }
       var timer = setTimeout(fromCache, 3000);
       fetch(req).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
-          caches.open(CACHE_NAME).then(function (c) { c.put(entry || './sos-beacon.html', copy); });
+          caches.open(CACHE_NAME).then(function (c) { c.put(pageKey, copy); });
           if (!done) { done = true; clearTimeout(timer); resolve(res); }
         } else { clearTimeout(timer); fromCache(); }
       }).catch(function () { clearTimeout(timer); fromCache(); });
