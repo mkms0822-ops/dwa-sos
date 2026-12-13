@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
 <base href="../../">
 <script>window.__sosMode = 'fall';</script>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#004d40">
 <script>
@@ -496,7 +496,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="app/fall/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<title>転倒検知（SOSビーコン）</title>
+<title>SOSビーコン 転倒検知</title>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5929722277624982"
      crossorigin="anonymous"></script>
 <style>
@@ -721,7 +721,7 @@
       <button class="sos-tile t-teal" type="button" onclick="sosGo('watch')"><span class="ti">⌚</span><b>24時間見守り</b><small>スマートウォッチの転倒検出</small></button>
       <button class="sos-tile t-gray" type="button" onclick="sosGo('settings')"><span class="ti">⚙️</span><b>設定</b><small>音量・文字サイズ・キオスク</small></button>
       <button class="sos-tile wide t-install" type="button" id="sosInstallTile" onclick="sosGo('settings'); sosInstall();"><span class="ti">📲</span><span><b>アプリとしてインストール</b><small>ホーム画面に赤い「SOS」アイコンを追加（電波が無くても起動）</small></span></button>
-      <button class="sos-tile wide t-install" type="button" onclick="sosAppAdd('hub')"><span class="ti">🧩</span><span><b>機能ごとにホーム画面に置く</b><small>夜道・痴漢撃退・SOSビーコンなど、使う機能だけのアイコンを一覧から追加</small></span></button>
+      <button class="sos-tile wide t-install" type="button" onclick="sosOpenHub()"><span class="ti">🧩</span><span><b>機能ごとにホーム画面に置く</b><small>夜道・痴漢撃退・SOSビーコンなど、使う機能だけのアイコンを一覧から追加</small></span></button>
     </div>
     <button class="sos-home-share" type="button" onclick="sosShareApp()">📤 このアプリを家族・友人に共有（LINEなど）</button>
     <div class="sos-home-vol">🔊 アラーム音量は最初から最大です。使う前に<b>本体の音量ボタンで「メディア音量」も最大</b>にしてください。</div>
@@ -1761,7 +1761,7 @@
   // LINE・Instagram・Facebook等のアプリ内ブラウザ（ここではインストール不可）
   var inAppBrowser = /; wv\)|Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK|YJApp|GSA\//i.test(ua);
   // 防災情報センター（DWA）アプリの中から開かれた：standaloneだがSOSアプリ自身ではない
-  var inOtherApp = isStandalone() && params.get('install') === '1';
+  var inOtherApp = isStandalone() && params.get('install') === '1' && location.hostname !== 'bousai0111.net';
   var browserName = isIOS ? 'Safari' : (isAndroid ? 'Chrome' : 'ブラウザ');
   function showOpenBrowserHelp(reason) {
     showHelp('⚠️ <b>' + reason + '</b><br>'
@@ -1785,7 +1785,19 @@
   };
 
   // SOSアプリとして起動中ならボタンを隠す（他アプリの中で開いている場合は残す）
-  if (isStandalone() && !inOtherApp) { btn.style.display = 'none'; }
+  // ボタンを隠すのはSOSアプリが本当にインストール済みのときだけ。
+  // DWAアプリの中（埋め込み・遷移先）でもstandalone判定になるため、判定だけで隠さない
+  var _isTop = true;
+  try { _isTop = window.self === window.top; } catch (e) { _isTop = false; }
+  window.__sosInstalled = null;
+  if (navigator.getInstalledRelatedApps) {
+    navigator.getInstalledRelatedApps().then(function (apps) {
+      window.__sosInstalled = !!(apps && apps.length);
+      if (window.__sosInstalled && isStandalone() && _isTop) btn.style.display = 'none';
+    }).catch(function () {});
+  } else if (isStandalone() && !inOtherApp && _isTop && location.hostname === 'bousai0111.net' && params.get('install') !== '1') {
+    btn.style.display = 'none';
+  }
 
   // オフラインでも起動できるよう、SOS専用のService Workerを登録（このフォルダ内だけが対象）
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -1819,27 +1831,36 @@
   // サイト内の sos/ は本体アプリと範囲が重なりインストールできない端末があるため、単体アプリのURLを使う
   var onMainSite = /(^|\.)bousai0111\.info$/.test(location.hostname);
   function appUrl() {
-    return (onMainSite ? 'https://bousai0111.net/sos-beacon.html' : location.origin + location.pathname) + '?install=1&via=browser';
+    return 'https://bousai0111.net/sos-beacon.html?install=1&via=browser';
   }
   window.sosOpenInBrowser = function () {
     var url = appUrl();
-    // 2秒たっても画面が切り替わらなければ、開けなかったと伝える
+    if (/Line\//i.test(ua0)) { location.href = url + '&openExternalBrowser=1'; return; }   // LINE：外部ブラウザで開く公式パラメータ
+    if (!_isAndroid && !_isIOS) { window.open(url, '_blank'); return; }
+    // インストール済みアプリの中では、別ウィンドウで開くとブラウザ側に出る（intentは無反応な端末がある）
+    if (isStandalone()) {
+      var w = null;
+      try { w = window.open(url, '_blank'); } catch (e) {}
+      if (w) return;
+    }
+    // 1段目：Chrome/Safariを明示指定して開く。反応がなければ通常のURLで開き直し、
+    // それでも切り替わらなければコピー手順を出す（端末によってintentが無反応な場合がある）
     var left = false;
     var mark = function () { left = true; };
-    document.addEventListener('visibilitychange', mark, { once: true });
-    window.addEventListener('pagehide', mark, { once: true });
+    document.addEventListener('visibilitychange', mark);
+    window.addEventListener('pagehide', mark);
+    location.href = _isAndroid
+      ? 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(url) + ';end'
+      : 'x-safari-' + url;
     setTimeout(function () {
-      document.removeEventListener('visibilitychange', mark);
-      window.removeEventListener('pagehide', mark);
-      if (!left) showHelp('⚠️ <b>' + browserName + 'を自動で開けませんでした。</b><br>' + manualOpenHtml());
-    }, 2000);
-    if (/Line\//i.test(ua0)) { location.href = url + '&openExternalBrowser=1'; return; }   // LINE：外部ブラウザで開く公式パラメータ
-    if (_isAndroid) {
-      location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
-      return;
-    }
-    if (_isIOS) { location.href = 'x-safari-' + url; return; }   // iOS 17以降：Safariで開く
-    window.open(url, '_blank');
+      if (left || document.visibilityState !== 'visible') return;
+      try { window.open(url, '_blank') || (location.href = url); } catch (e) { location.href = url; }
+      setTimeout(function () {
+        document.removeEventListener('visibilitychange', mark);
+        window.removeEventListener('pagehide', mark);
+        if (!left && document.visibilityState === 'visible') showHelp('⚠️ <b>' + browserName + 'を自動で開けませんでした。</b><br>' + manualOpenHtml());
+      }, 2500);
+    }, 1500);
   };
 
 
@@ -1932,6 +1953,26 @@
   };
 
   window.sosInstall = function () {
+    var isTop = true;
+    try { isTop = window.self === window.top; } catch (e) { isTop = false; }
+    if (!isTop) {
+      // 防災情報センターアプリの中（埋め込み表示）ではインストールできないため、
+      // ブラウザ側にインストール用ページを開く
+      var w = null;
+      try { w = window.open(appUrl(), '_blank'); } catch (e) {}
+      if (!w) showOpenBrowserHelp('今は「防災情報センター」アプリの中で開いています。');
+      return;
+    }
+    if (isStandalone() && location.hostname === 'bousai0111.net') {
+      var done = function (installed) {
+        if (installed) showHelp('✅ <b>すでにインストール済みです。</b><br>ホーム画面の赤い「SOS」アイコンから起動できます。', true);
+        else showOpenBrowserHelp('今は「防災情報センター」アプリの中で開いています。');
+      };
+      if (navigator.getInstalledRelatedApps) {
+        navigator.getInstalledRelatedApps().then(function (apps) { done(!!(apps && apps.length)); }).catch(function () { done(false); });
+      } else done(params.get('install') !== '1');
+      return;
+    }
     if (inOtherApp) {
       showOpenBrowserHelp(params.get('via') === 'browser'
         ? 'まだアプリの中の画面で開いています（' + browserName + 'に切り替わりませんでした）。すでに赤い「SOS」アイコンがある場合は、インストール済みです。'
@@ -1939,7 +1980,7 @@
       return;
     }
     if (inAppBrowser) { showOpenBrowserHelp('今はLINEなどのアプリ内の画面で開いています。'); return; }
-    if (onMainSite && !isStandalone()) { location.href = appUrl(); return; }
+    if (!isStandalone() && !/\/sos-beacon\.html$/.test(location.pathname) && !window.__sosMode) { location.href = appUrl(); return; }
     if (deferred) {
       var d = deferred; deferred = null;
       var failed = function () { showHelp('⚠️ <b>インストール画面を出せませんでした。</b><br>ページを再読み込みして、もう一度押してください。<button type="button" class="sos-btn red" style="margin:8px 0" onclick="location.reload()">🔄 再読み込み</button>'); };
@@ -4151,11 +4192,34 @@
   // 機能ごとのホーム画面アイコン：app/〜/ の入口ページで追加する
   // 機能ごとの専用アプリ：追加用のアドレスと手順を表示する（アドレスをChrome/Safariで開いて追加するのが確実）
   var APPN = { night: '夜道モード', mimamori: '見守りモード', sec: '防犯モード', quake: '地震検知', fall: '転倒検知', phone: '電話対応ガイダンス', chikan: '痴漢撃退', beacon: 'SOSビーコン（単独鳴動）', hub: '機能別アプリの一覧' };
+  // 「機能ごとにホーム画面に置く」：一覧ページをブラウザでそのまま開く
+  window.sosOpenHub = function () {
+    var url = 'https://bousai0111.net/app/', ua = navigator.userAgent || '', sa = false;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/i.test(ua);
+    try { sa = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
+    if (/Line\//i.test(ua)) { location.href = url + '?openExternalBrowser=1'; return; }
+    if (sa && and) {
+      // アプリの中では別ウィンドウで開くとブラウザ側に出る。開けなければintent、それも無反応なら通常URL
+      var w = null;
+      try { w = window.open(url, '_blank'); } catch (e) {}
+      if (w) return;
+      location.href = 'intent://bousai0111.net/app/#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      setTimeout(function () { if (document.visibilityState === 'visible') location.href = url; }, 1500);
+      return;
+    }
+    if (sa && ios) {
+      location.href = 'x-safari-' + url;
+      setTimeout(function () { if (document.visibilityState === 'visible') location.href = url; }, 1500);
+      return;
+    }
+    location.href = url;
+  };
   window.sosAppAdd = function (k) {
     var hub = k === 'hub', url = 'https://bousai0111.net/app/' + (hub ? '' : k + '/?add=1'), ua = navigator.userAgent || '', sa = false;
     var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/i.test(ua);
     try { sa = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
-    var open = and ? 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end' : url;
+    var inChrome = and && /Chrome\//.test(ua) && !/EdgA\/|SamsungBrowser|OPR\/|Line\//.test(ua) && !sa;
+    var open = and ? (inChrome || sa ? url : /Line\//.test(ua) ? url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1' : 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(url) + ';end') : (ios && !sa && !/Safari\//.test(ua.replace(/CriOS\/[\d.]+/, '')) ? 'x-safari-' + url : url);   // Chrome自身では通常リンク、LINEは外部ブラウザ用パラメータ、それ以外は明示コンポーネントのintentでChromeへ
     var br = ios ? 'Safari' : 'Chrome', d = document.getElementById('sosAppAddDlg');
     // 一覧：ブラウザで bousai0111.net を開いているなら、そのまま移る
     if (hub && !sa && location.hostname === 'bousai0111.net') { location.href = '/app/'; return; }
@@ -4164,17 +4228,21 @@
       + (hub ? '<p>夜道・痴漢撃退・SOSビーコンなど、使う機能だけのアイコンを並べて追加できる一覧ページです。下のアドレスを <b>' + br + '</b> で開いてください。</p>'
              : '<p>「' + APPN[k] + '」だけの専用アプリとして追加します。下のアドレスを <b>' + br + '</b> で開いて追加してください。</p>')
       + '<div class="aa-url">' + url + '</div>'
-      + '<a class="sos-btn red aa-b" href="' + open + '"' + (sa || and ? '' : ' target="_blank" rel="noopener"') + '>▶ ' + br + 'で開く</a>'
+      + '<a class="sos-btn red aa-b" id="sosAppAddOpen" href="' + open + '"' + (sa || !and ? ' target="_blank" rel="noopener"' : '') + '>▶ ' + br + 'で開く</a>'
       + '<button type="button" class="sos-btn gray aa-b" id="sosAppAddCopy">📋 アドレスをコピー</button>'
       + '<ol class="aa-steps">'
       + (ios ? '<li>上の「Safariで開く」を押す（開かないときは、アドレスをコピーして <b>Safari</b> のアドレス欄に貼り付けて開く）</li><li>画面下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」</li>'
              : '<li>上の「Chromeで開く」を押す（開かないときは、アドレスをコピーして <b>Chrome</b> のアドレス欄に貼り付けて開く）</li><li>' + (hub ? '一覧から置きたい機能を押す →「<b>📲 ホーム画面に追加する</b>」を押す' : '開いた画面の「<b>📲 ホーム画面に追加する</b>」を押す') + '（押せないときは、右上の「︙」→「ホーム画面に追加」または「アプリをインストール」）</li>')
       + (hub ? '<li>追加したら「◀ 一覧に戻る」で、ほかの機能も続けて追加できます</li></ol>' : '<li>ホーム画面にできた「' + APPN[k] + '」のアイコンから開く</li></ol>')
-      + (hub ? '' : '<p class="aa-note">ほかの機能もまとめて置くなら <a href="#" onclick="sosAppAdd(\'hub\');return false" style="color:#90caf9">機能別アプリの一覧</a> が便利です。</p>')
+      + (hub ? '' : '<p class="aa-note">ほかの機能もまとめて置くなら <a href="#" onclick="sosOpenHub();return false" style="color:#90caf9">機能別アプリの一覧</a> が便利です。</p>')
       + '<p class="aa-note">うまく追加できない・すぐこの画面に戻ってしまうとき：前に入れた赤い「SOS」アイコンを長押し →「アンインストール（削除）」してから、もう一度やり直してください（顔の登録や通知の設定は消えません。「データも削除」と聞かれたら、削除しない方を選んでください）。</p>'
       + (/(^|\.)bousai0111\.info$/.test(location.hostname) ? '<p class="aa-note">※ 専用アプリは bousai0111.net で動きます。ここ（bousai0111.info）とは設定が別なので、専用アプリの中で設定してください。</p>' : '')
       + '<button type="button" class="sos-btn gray aa-b" onclick="document.getElementById(\'sosAppAddDlg\').classList.remove(\'show\')">閉じる</button></div>';
     d.classList.add('show');
+    document.getElementById('sosAppAddOpen').addEventListener('click', function () {
+      if (open === url) return;
+      setTimeout(function () { if (document.visibilityState === 'visible') location.href = url; }, 1500);
+    });
     document.getElementById('sosAppAddCopy').addEventListener('click', function () {
       var b = this, ok = function () { b.textContent = '✅ コピーしました'; };
       try { navigator.clipboard.writeText(url).then(ok, function () { prompt('このアドレスをコピーしてください', url); }); } catch (e) { prompt('このアドレスをコピーしてください', url); }
@@ -5485,72 +5553,5 @@
   .sos-light .sos-tile.t-install{ background:#fff; color:#8e0f0f; border-color:#a31515; }
 </style>
 <script src="talk.js"></script>
-
-<div id="sosAddOv" role="dialog" aria-label="ホーム画面に追加" style="display:none">
-<style>
-  #sosAddOv{ position:fixed; inset:0; z-index:2147482000; overflow:auto; background:#0a0c10; color:#fff; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; }
-  #sosAddOv main{ max-width:480px; margin:0 auto; padding:24px 18px 40px; text-align:center; }
-  #sosAddOv img{ width:112px; height:112px; border-radius:24px; }
-  #sosAddOv h1{ font-size:22px; margin:12px 0 4px; } #sosAddOv p{ margin:8px 0; }
-  #sosAddOv .b{ display:block; width:100%; box-sizing:border-box; margin:12px 0; padding:16px; border:0; border-radius:14px; font:inherit; font-size:19px; font-weight:800; text-decoration:none; color:#fff; background:#004d40; cursor:pointer; }
-  #sosAddOv .b[disabled]{ opacity:.45; } #sosAddOv .g{ background:#37474f; font-size:16px; padding:12px; }
-  #sosAddOv .box{ text-align:left; background:#161b22; border:1px solid #30363d; border-radius:12px; padding:12px 14px; margin:14px 0; font-size:16px; }
-  #sosAddOv .box b{ color:#ffd54f; } #sosAddSt{ min-height:1.6em; font-weight:700; color:#a5d6a7; }
-</style>
-<main>
-  <img src="app/fall/icon-512.png" alt="">
-  <h1>「転倒検知」をホーム画面に置く</h1>
-  <p>転んで動けないときに警報で知らせる。<br>「転倒検知」だけの専用アプリとして追加します。ほかの機能のアイコンとは別に、いくつでも追加できます。</p>
-  <div class="box" id="sosAddApp" style="display:none"><b>いまは、SOSビーコンのアプリの中で開いています。</b>アプリの中からはホーム画面に追加できないため、ブラウザで開いてください。
-    <a class="b" id="sosAddChrome" href="#">🌐 Chromeで開いて追加する</a>
-    <span id="sosAddLoop" style="display:block;margin-top:6px"><b>Chromeに切り替わらず、この画面に戻ってくるとき</b>：前に入れた赤い「SOS」アイコンが古い設定のまま残っています。ホーム画面の「SOS」アイコンを長押し →「アンインストール（削除）」してから、Chromeで <b>bousai0111.net</b> を開き直して入れ直してください（顔の登録や通知の設定は消えません。「データも削除」と聞かれたら、削除しない方を選んでください）。</span>
-    <span id="sosAddIosApp"><b>iPhone</b>：下のボタンでアドレスをコピーし、<b>Safari</b>のアドレス欄に貼り付けて開いてから、共有ボタン（□に↑）→「ホーム画面に追加」を選んでください。<button class="b g" id="sosAddCopy" type="button">📋 アドレスをコピー</button></span></div>
-  <button class="b" id="sosAddBtn" type="button" disabled>📲 ホーム画面に追加する</button>
-  <div id="sosAddSt" aria-live="polite"></div>
-  <div class="box" id="sosAddAnd"><b>Android（Chrome）</b>：上のボタンが押せないときは、右上の「︙」→「<b>ホーム画面に追加</b>」または「<b>アプリをインストール</b>」を選んでください。</div>
-  <div class="box" id="sosAddIos"><b>iPhone・iPad（Safari）</b>：画面下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→ 右上の「追加」を押してください。</div>
-  <div class="box" id="sosAddInapp" style="display:none">LINEなどのアプリ内で開いています。右上のメニューから「<b>ブラウザで開く</b>」（Androidは Chrome、iPhoneは Safari）を選んでから追加してください。</div>
-  <a class="b g" id="sosAddHub" href="app/" style="display:none">◀ 一覧に戻って、ほかの機能も追加する</a>
-  <button class="b g" id="sosAddClose" type="button">▶ このまま「転倒検知」を使う</button>
-  <p style="font-size:14px;opacity:.8">本体のSOSビーコンと同じ設定（顔の登録・通知など）をそのまま使います。</p>
-</main>
-<script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); }, ua = navigator.userAgent, dp = null, sa = false;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; var b = $('sosAddBtn'); if (b) b.disabled = false; });
-  // 一覧ページで「追加済み」と出すための印（この端末の中だけ）
-  function mark() { try { localStorage.setItem('dwa_sos_app_fall', String(Date.now())); } catch (e) {} }
-  window.addEventListener('appinstalled', mark);
-  try { if (['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }) || navigator.standalone) mark(); } catch (e) {}
-  if (!/[?&]add=1/.test(location.search)) return;
-  try { sa = !!navigator.standalone || ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }); } catch (e) {}
-  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var self = location.origin + location.pathname + '?add=1';
-  $('sosAddOv').style.display = 'block';
-  $(ios ? 'sosAddAnd' : 'sosAddIos').style.display = 'none';
-  if (/bousai0111\.info/.test(document.referrer)) { var n = document.createElement('p'); n.style.cssText = 'font-size:15px;color:#ffd54f'; n.textContent = '※ この専用アプリは bousai0111.net で動きます。bousai0111.info/sos とは設定（顔の登録・通知など）が別なので、専用アプリの中で設定してください。'; $('sosAddBtn').parentNode.insertBefore(n, $('sosAddBtn')); }
-  if (/Line\/|FBAN|FBAV|Instagram|Twitter|YJApp/i.test(ua)) $('sosAddInapp').style.display = 'block';
-  if (ios) $('sosAddBtn').style.display = 'none';
-  if (/[?&]hub=1/.test(location.search) && !sa) $('sosAddHub').style.display = 'block';
-  if (sa) {   // 本体アプリの中から来た
-    $('sosAddApp').style.display = 'block'; $('sosAddBtn').style.display = 'none'; $('sosAddAnd').style.display = 'none'; $('sosAddIos').style.display = 'none';
-    if (ios) $('sosAddChrome').style.display = 'none'; else $('sosAddIosApp').style.display = 'none';
-    $('sosAddChrome').href = 'intent://' + self.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(self) + ';end';
-    $('sosAddCopy').addEventListener('click', function () {
-      var ok = function () { $('sosAddCopy').textContent = '✅ コピーしました（Safariに貼り付けてください）'; };
-      try { navigator.clipboard.writeText(self).then(ok, function () { prompt('このアドレスをコピーしてください', self); }); } catch (e) { prompt('このアドレスをコピーしてください', self); }
-    });
-  }
-  $('sosAddBtn').addEventListener('click', function () {
-    if (!dp) return; dp.prompt();
-    dp.userChoice.then(function (c) { $('sosAddSt').textContent = c && c.outcome === 'accepted' ? '✅ 追加しています。ホーム画面を確認してください。' : '追加しませんでした。'; dp = null; $('sosAddBtn').disabled = true; });
-  });
-  // Chromeで開いているのに追加できないとき（古い設定の本体アプリが範囲を持っている）
-  if (!ios && !sa) setTimeout(function () { if (!dp) { $('sosAddSt').innerHTML = '⚠️ Chromeが「すでに入っている」と判断しています。<br>前に入れた赤い「SOS」アイコンを一度削除（アンインストール）してから、このページを開き直してください。顔の登録や通知の設定は消えません。'; $('sosAddSt').style.color = '#ffd54f'; } }, 5000);
-  window.addEventListener('appinstalled', function () { $('sosAddSt').textContent = '✅ ホーム画面に「転倒検知」を追加しました。'; if (/[?&]hub=1/.test(location.search)) { var h = $('sosAddHub'); h.style.background = '#004d40'; h.style.fontSize = '19px'; } });
-  $('sosAddClose').addEventListener('click', function () { $('sosAddOv').style.display = 'none'; try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} });
-})();
-</script>
-</div>
 </body>
 </html>

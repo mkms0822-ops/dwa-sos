@@ -165,5 +165,11 @@
         }
       ]
     }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://bousai0111.net/sos-app.webmanifest"
+    }
   ]
 }

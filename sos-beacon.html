@@ -1783,11 +1783,19 @@
   };
 
   // SOSアプリとして起動中ならボタンを隠す（他アプリの中で開いている場合は残す）
-  // ボタンを隠すのはSOSアプリ自身として起動しているときだけ。
-  // DWAアプリの中の埋め込み表示でもstandalone判定になるため、その場合は隠さない
+  // ボタンを隠すのはSOSアプリが本当にインストール済みのときだけ。
+  // DWAアプリの中（埋め込み・遷移先）でもstandalone判定になるため、判定だけで隠さない
   var _isTop = true;
   try { _isTop = window.self === window.top; } catch (e) { _isTop = false; }
-  if (isStandalone() && !inOtherApp && _isTop && location.hostname === 'bousai0111.net') { btn.style.display = 'none'; }
+  window.__sosInstalled = null;
+  if (navigator.getInstalledRelatedApps) {
+    navigator.getInstalledRelatedApps().then(function (apps) {
+      window.__sosInstalled = !!(apps && apps.length);
+      if (window.__sosInstalled && isStandalone() && _isTop) btn.style.display = 'none';
+    }).catch(function () {});
+  } else if (isStandalone() && !inOtherApp && _isTop && location.hostname === 'bousai0111.net' && params.get('install') !== '1') {
+    btn.style.display = 'none';
+  }
 
   // オフラインでも起動できるよう、SOS専用のService Workerを登録（このフォルダ内だけが対象）
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -1954,7 +1962,13 @@
       return;
     }
     if (isStandalone() && location.hostname === 'bousai0111.net') {
-      showHelp('✅ <b>すでにインストール済みです。</b><br>この画面がSOSアプリです。ホーム画面の赤い「SOS」アイコンから起動できます。', true);
+      var done = function (installed) {
+        if (installed) showHelp('✅ <b>すでにインストール済みです。</b><br>ホーム画面の赤い「SOS」アイコンから起動できます。', true);
+        else showOpenBrowserHelp('今は「防災情報センター」アプリの中で開いています。');
+      };
+      if (navigator.getInstalledRelatedApps) {
+        navigator.getInstalledRelatedApps().then(function (apps) { done(!!(apps && apps.length)); }).catch(function () { done(false); });
+      } else done(params.get('install') !== '1');
       return;
     }
     if (inOtherApp) {
