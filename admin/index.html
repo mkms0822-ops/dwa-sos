@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SOSビーコン 管理ツール</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{ --bg:#0d1117; --card:#161b22; --line:#30363d; --tx:#e6edf3; --sub:#8b98a5; --ac:#2f81f7; --ok:#3fb950; --ng:#f85149; --warn:#d29922; }
+  *{ box-sizing:border-box; } body{ margin:0; background:var(--bg); color:var(--tx); font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  header{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 16px; background:#010409; border-bottom:1px solid var(--line); }
+  header h1{ font-size:17px; margin:0; } header .sp{ flex:1; } header small{ color:var(--sub); }
+  nav{ display:flex; gap:4px; flex-wrap:wrap; padding:8px 16px; border-bottom:1px solid var(--line); background:#010409; }
+  nav button{ padding:8px 14px; border-radius:8px; border:1px solid transparent; background:none; color:var(--sub); font:inherit; font-weight:700; cursor:pointer; }
+  nav button.on{ background:var(--card); color:var(--tx); border-color:var(--line); }
+  main{ max-width:1200px; margin:0 auto; padding:16px; } section[hidden]{ display:none; }
+  .grid{ display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+  .kpi{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; } .kpi b{ display:block; font-size:28px; line-height:1.2; font-variant-numeric:tabular-nums; } .kpi span{ color:var(--sub); font-size:13px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; } .card h2{ font-size:16px; margin:0 0 10px; }
+  .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .two{ display:grid; gap:12px; grid-template-columns:1fr 1fr; } @media (max-width:800px){ .two{ grid-template-columns:1fr; } }
+  input, select, textarea{ font:inherit; color:var(--tx); background:#010409; border:1px solid var(--line); border-radius:8px; padding:8px 10px; } textarea{ width:100%; min-height:160px; } input[type=text], input[type=password], input[type=url]{ min-width:260px; }
+  .b{ display:inline-block; text-decoration:none; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#21262d; color:var(--tx); font:inherit; font-weight:700; cursor:pointer; } .b.p{ background:var(--ac); border-color:var(--ac); color:#fff; } .b.r{ background:#5a1d1d; border-color:var(--ng); } .b:disabled{ opacity:.5; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; } th, td{ text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; } th{ color:var(--sub); font-weight:700; position:sticky; top:0; background:var(--card); } td.n{ text-align:right; font-variant-numeric:tabular-nums; }
+  .scroll{ max-height:480px; overflow:auto; } .bar{ height:8px; border-radius:4px; background:var(--ac); }
+  .tag{ display:inline-block; padding:0 8px; border-radius:99px; font-size:12px; font-weight:700; } .tag.ok{ background:#12361d; color:var(--ok); } .tag.ng{ background:#3d1515; color:#ff9a95; }
+  .msg{ min-height:1.4em; font-weight:700; } .msg.ok{ color:var(--ok); } .msg.ng{ color:var(--ng); } .sub{ color:var(--sub); font-size:13px; }
+  #login{ max-width:520px; margin:60px auto; } #login input{ width:100%; margin:4px 0 10px; }
+  canvas{ max-height:340px; }
+</style>
+</head>
+<body>
+<div id="login" class="card">
+  <h2>🔐 SOSビーコン 管理ツール</h2>
+  <p class="sub">GASの setup を実行したときに表示された「管理キー」を入れてください。</p>
+  <label>GASのURL（…/exec）</label><input id="lgUrl" type="url" value="https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec">
+  <label>管理キー</label><input id="lgKey" type="password" autocomplete="off">
+  <label class="row"><input type="checkbox" id="lgKeep"> この端末に記憶する（共用のパソコンでは使わない）</label>
+  <div class="row" style="margin-top:8px"><button class="b p" id="lgGo">ログイン</button></div>
+  <div class="msg" id="lgMsg"></div>
+</div>
+<div id="app" hidden>
+  <header><h1>📊 SOSビーコン 管理ツール</h1><small id="hdInfo"></small><span class="sp"></span>
+    <button class="b" id="reload">↻ 更新</button><a class="b" id="sheetLink" target="_blank" rel="noopener" style="text-decoration:none">📄 スプレッドシート</a><button class="b" id="logout">ログアウト</button></header>
+  <nav id="tabs"><button data-t="sum" class="on">概要</button><button data-t="use">利用状況</button><button data-t="subs">購読者</button><button data-t="send">配信</button><button data-t="auth">2段階認証</button><button data-t="raw">蓄積データ</button><button data-t="set">設定</button></nav>
+  <main>
+    <section id="t-sum">
+      <div class="grid" id="kpis"></div>
+      <div class="card"><h2>直近30日の利用（日別）</h2><canvas id="cSum"></canvas></div>
+      <div class="two"><div class="card"><h2>モード別（直近30日）</h2><div id="sumModes"></div></div><div class="card"><h2>端末</h2><canvas id="cPlat"></canvas></div></div>
+    </section>
+    <section id="t-use" hidden>
+      <div class="card row"><label>期間 <select id="days"><option value="7">7日</option><option value="30" selected>30日</option><option value="90">90日</option><option value="365">365日</option></select></label>
+        <label>表示 <select id="metric"><option value="n">利用回数</option><option value="dev">利用端末数（匿名・重複なし）</option></select></label>
+        <label>モード <select id="modeSel"><option value="">すべて（モード別に色分け）</option></select></label><button class="b" id="csvDay">⬇ 日別CSV</button><button class="b" id="csvMon">⬇ 月別CSV</button></div>
+      <div class="card"><h2>日別</h2><canvas id="cDay"></canvas></div>
+      <div class="card"><h2>月別</h2><canvas id="cMon"></canvas></div>
+      <div class="two"><div class="card"><h2>モード別の利用回数（期間内）</h2><div id="useModes"></div></div><div class="card"><h2>機能の操作（期間内）</h2><div class="scroll" id="useActs"></div></div></div>
+      <div class="two"><div class="card"><h2>入口（本体／機能別アプリ）</h2><canvas id="cVar"></canvas></div><div class="card"><h2>インストールして使っている割合</h2><canvas id="cInst"></canvas></div></div>
+    </section>
+    <section id="t-subs" hidden>
+      <div class="grid" id="subKpi"></div>
+      <div class="card"><div class="row"><input type="text" id="subQ" placeholder="メールアドレスで検索"><select id="subF"><option value="">すべて</option><option value="登録中">登録中</option><option value="停止">停止</option></select><button class="b" id="subCsv">⬇ CSV</button></div>
+        <div class="scroll" style="margin-top:8px"><table><thead><tr><th>メールアドレス</th><th>状態</th><th>内容</th><th>確認日時</th><th>最終送信</th><th>回数</th><th></th></tr></thead><tbody id="subRows"></tbody></table></div>
+        <p class="sub">登録は利用者本人がアプリで確認コードを入れて行います（同意の記録として申込・確認日時を保存）。停止した人には送りません。削除すると同意の記録も消えるため、通常は「停止」を使ってください。</p></div>
+    </section>
+    <section id="t-send" hidden>
+      <div class="card"><h2>📨 手動で配信</h2>
+        <div class="row"><label>送り先 <select id="bcPref"><option value="disaster">登録者全員（災害情報の人＋ニュース速報の人）</option><option value="all">「災害情報とニュース速報」の人だけ</option></select></label><span class="sub" id="bcCount"></span></div>
+        <p><input type="text" id="bcSubj" style="width:100%" placeholder="件名（例：【災害情報】〇〇県で大雨特別警報）"></p>
+        <textarea id="bcBody" placeholder="本文。末尾に、送信者・配信停止のリンクが自動で付きます。"></textarea>
+        <div class="row" style="margin-top:8px"><button class="b" id="bcTest">自分にテスト送信</button><button class="b p" id="bcGo">配信する</button><span class="msg" id="bcMsg"></span></div>
+        <p class="sub">Gmail（無料アカウント）のGASは、1日に送れるメールが約100通までです（今日の残り：<b id="quota">—</b>通）。</p></div>
+      <div class="card"><h2>🤖 自動配信</h2><p class="sub">10分ごとに、DWAニュースデスクの速報と、震度5弱以上の地震・津波警報を確認して送ります（設定タブで変更）。</p><div class="row"><button class="b" id="checkNow">いますぐ確認して送る</button><span class="msg" id="chkMsg"></span></div></div>
+      <div class="card"><h2>送信の記録（新しい順・100件）</h2><div class="scroll"><table><thead><tr><th>日時</th><th>種類</th><th>件名</th><th>送信数</th></tr></thead><tbody id="sentRows"></tbody></table></div></div>
+    </section>
+    <section id="t-auth" hidden>
+      <div class="card"><h2>🔐 2段階認証を登録している端末</h2><p class="sub">メールアドレスは一部を伏せて表示しています。削除すると、その端末は2段階認証の確認コードを受け取れなくなります（予備コードかパスワードの再設定が必要）。</p>
+        <div class="scroll"><table><thead><tr><th>端末</th><th>メール</th><th>登録</th><th>最終ログイン</th><th></th></tr></thead><tbody id="authRows"></tbody></table></div></div>
+    </section>
+    <section id="t-raw" hidden>
+      <div class="card row"><label>件数 <select id="rawN"><option>200</option><option>500</option><option>1000</option></select></label><button class="b" id="rawGo">表示</button><span class="sub" id="rawTotal"></span></div>
+      <div class="card"><div class="scroll" style="max-height:640px"><table><thead><tr><th>日時</th><th>端末（匿名）</th><th>モード</th><th>操作</th><th>入口</th><th>端末の種類</th><th>インストール</th></tr></thead><tbody id="rawRows"></tbody></table></div>
+        <p class="sub">メールアドレス・位置などは記録していません。「端末（匿名）」は毎月変わる番号の先頭8文字です。</p></div>
+    </section>
+    <section id="t-set" hidden>
+      <div class="card"><h2>⚙️ 配信の設定</h2>
+        <p><label><input type="checkbox" id="sNews"> DWAニュースデスクの速報を自動で配信する</label></p>
+        <p><label><input type="checkbox" id="sQuake"> 地震・津波の情報を自動で配信する</label>　<label>配信する震度 <select id="sQmin"><option value="45">震度5弱以上</option><option value="50">震度5強以上</option><option value="55">震度6弱以上</option></select></label></p>
+        <p><label>「ニュース速報も」の人へのまとめ送信の間隔（分） <input type="text" id="sGap" style="min-width:80px;width:90px"></label><br><span class="sub">災害の速報はすぐ送ります。それ以外は、この間隔でまとめて送ります（送信数の節約）。</span></p>
+        <p><label>送信者名 <input type="text" id="sName"></label></p>
+        <p><label>送信者の連絡先ページ（住所・問い合わせ先を載せたページのURL） <input type="url" id="sContact" style="width:100%"></label><br><span class="sub">特定電子メール法により、送信者の名称・住所・問い合わせ先をメールに表示（またはリンク）する必要があります。</span></p>
+        <div class="row"><button class="b p" id="sSave">保存</button><span class="msg" id="sMsg"></span></div></div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ML = { home: 'ホーム', beacon: 'SOSビーコン', night: '夜道', chikan: '痴漢撃退', call: '119・110通報', phone: '電話対応', quake: '地震検知', fall: '転倒検知', sec: '防犯', watch: '24時間見守り', settings: '設定', privacy: 'プライバシー', manual: '取扱説明書', notify: '通知の受け取り', mimamori: '見守り', notifyset: '通知の設定', near: '近くを探す', camera: 'カメラ', location: '現在地', app: 'アプリ起動', appadd: 'ホーム画面に追加', login: 'ログイン', news: '速報メール', other: 'その他' };
+  var AL = { view: '画面を開いた', start: '開始', alarm: '警報を鳴らした', walk: 'おしゃべりで帰る', talk: 'おしゃべり', help: '助けを呼ぶ', toggle: '検知の開始/停止', play: '音声を再生', play_custom: '自作の音声を再生', call_screen: '通話中画面', open: '開いた', show: '表示', send: '送信', kiosk: 'キオスク', install: 'インストール', installed: 'インストール完了', guide: '行動案内', ok: '成功', ng: '失敗', set: 'パスワード設定', remove: 'パスワード削除', reset: '再設定', tfa_on: '2段階認証オン', subscribe_all: '登録（ニュースも）', subscribe_disaster: '登録（災害）', unsubscribe: '停止' };
+  var COL = ['#2f81f7', '#f85149', '#3fb950', '#d29922', '#a371f7', '#db61a2', '#39c5cf', '#ff7b72', '#7ee787', '#e3b341', '#79c0ff', '#d2a8ff', '#ffa657', '#56d364', '#ff9bce', '#8b949e'];
+  Chart.defaults.color = '#8b98a5'; Chart.defaults.borderColor = '#30363d'; Chart.defaults.font.family = 'system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif';
+  var URL0 = '', KEY = '', S = null, charts = {};
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function api(op, x) {
+    var b = Object.assign({ a: 'admin', k: KEY, op: op }, x || {});
+    return fetch(URL0, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw o; return o; });
+  }
+  function msg(id, t, ok) { var e = $(id); e.textContent = t || ''; e.className = 'msg ' + (ok ? 'ok' : 'ng'); }
+  function lbl(m) { return ML[m] || m; }
+  function chart(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), cfg); }
+  function dayList(n) { var a = []; for (var i = n - 1; i >= 0; i--) { var d = new Date(Date.now() - i * 86400000 + 9 * 3600000); a.push(d.toISOString().slice(0, 10)); } return a; }
+  function monList(M) { return Object.keys(M).sort().slice(-24); }
+  function csv(name, rows) { var t = '﻿' + rows.map(function (r) { return r.map(function (x) { x = String(x == null ? '' : x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n'); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = name; a.click(); }
+
+  /* ---------- ログイン ---------- */
+  try { var sv = JSON.parse(localStorage.getItem('sos_admin') || sessionStorage.getItem('sos_admin') || 'null'); if (sv) { $('lgUrl').value = sv.u; $('lgKey').value = sv.k; $('lgKeep').checked = !!localStorage.getItem('sos_admin'); } } catch (e) {}
+  $('lgKey').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('lgGo').click(); });
+  $('lgGo').addEventListener('click', function () {
+    URL0 = $('lgUrl').value.trim(); KEY = $('lgKey').value.trim(); msg('lgMsg', '確認しています…', true);
+    api('stats', { days: 30 }).then(function (o) {
+      var v = JSON.stringify({ u: URL0, k: KEY }); try { if ($('lgKeep').checked) localStorage.setItem('sos_admin', v); else { sessionStorage.setItem('sos_admin', v); localStorage.removeItem('sos_admin'); } } catch (e) {}
+      $('login').hidden = true; $('app').hidden = false; S = o; drawAll();
+    }, function (e) { msg('lgMsg', e && e.err === 'key' ? '管理キーが違います。' : e && e.err === 'rate' ? '試行が多すぎます。10分ほど待ってください。' : '接続できません。URLを確認してください。'); });
+  });
+  $('logout').addEventListener('click', function () { try { localStorage.removeItem('sos_admin'); sessionStorage.removeItem('sos_admin'); } catch (e) {} location.reload(); });
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var t = b.getAttribute('data-t');
+    [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+    [].forEach.call(document.querySelectorAll('main > section'), function (s) { s.hidden = s.id !== 't-' + t; });
+    if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'use') drawUse();
+  });
+  $('reload').addEventListener('click', function () { api('stats', { days: +$('days').value || 30 }).then(function (o) { S = o; drawAll(); }); });
+
+  /* ---------- 概要 ---------- */
+  function sumModes(modes, el) {
+    var a = Object.keys(modes).map(function (k) { return [k, modes[k]]; }).sort(function (x, y) { return y[1] - x[1]; }), tot = a.reduce(function (s, x) { return s + x[1]; }, 0) || 1, mx = a.length ? a[0][1] : 1;
+    $(el).innerHTML = '<table><tr><th>モード</th><th>回数</th><th>割合</th><th style="width:40%"></th></tr>' + a.map(function (x) { return '<tr><td>' + esc(lbl(x[0])) + '</td><td class="n">' + x[1].toLocaleString() + '</td><td class="n">' + (x[1] / tot * 100).toFixed(1) + '%</td><td><div class="bar" style="width:' + (x[1] / mx * 100) + '%"></div></td></tr>'; }).join('') + '</table>';
+  }
+  function drawAll() {
+    var today = dayList(1)[0], mon = today.slice(0, 7), D = S.days || {}, M = S.months || {};
+    $('hdInfo').textContent = 'サーバー ' + S.v + '｜更新 ' + new Date().toLocaleTimeString('ja-JP');
+    $('sheetLink').href = S.sheet || '#'; $('quota').textContent = S.quota;
+    var k = [['今日の利用回数', (D[today] || {}).n || 0], ['今日の利用端末', (D[today] || {}).dev || 0], ['今月の利用回数', (M[mon] || {}).n || 0], ['今月の利用端末', (M[mon] || {}).dev || 0], ['累計の記録', S.total], ['速報メールの登録者', S.subs.active], ['2段階認証の端末', S.auth], ['今日のメール残り', S.quota]];
+    $('kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><b>' + Number(x[1]).toLocaleString() + '</b><span>' + x[0] + '</span></div>'; }).join('');
+    var dl = dayList(30);
+    chart('cSum', { type: 'bar', data: { labels: dl.map(function (d) { return d.slice(5); }), datasets: [{ type: 'line', label: '利用端末数', data: dl.map(function (d) { return (D[d] || {}).dev || 0; }), borderColor: '#d29922', backgroundColor: '#d29922', yAxisID: 'y1', tension: .3 }, { label: '利用回数', data: dl.map(function (d) { return (D[d] || {}).n || 0; }), backgroundColor: '#2f81f7' }] }, options: { responsive: true, scales: { y: { beginAtZero: true, title: { display: true, text: '回数' } }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '端末' } } } } });
+    sumModes(S.modes, 'sumModes');
+    var P = S.plat || {}; chart('cPlat', { type: 'doughnut', data: { labels: Object.keys(P).map(function (p) { return p === 'mobile' ? 'スマホ・タブレット' : p === 'pc' ? 'パソコン' : p; }), datasets: [{ data: Object.values(P), backgroundColor: COL }] } });
+    $('bcCount').textContent = '登録中：災害情報 ' + S.subs.disaster + '人／ニュース速報も ' + S.subs.all + '人';
+    var sel = $('modeSel'), cur = sel.value; sel.innerHTML = '<option value="">すべて（モード別に色分け）</option>' + Object.keys(S.modes).sort(function (a, b) { return S.modes[b] - S.modes[a]; }).map(function (m) { return '<option value="' + m + '">' + esc(lbl(m)) + '</option>'; }).join(''); sel.value = cur;
+    if (!$('t-use').hidden) drawUse();
+  }
+
+  /* ---------- 利用状況 ---------- */
+  function topModes(n) { return Object.keys(S.modes).sort(function (a, b) { return S.modes[b] - S.modes[a]; }).slice(0, n); }
+  function stackSets(labels, get, met, sel) {
+    if (met === 'dev') return [{ label: '利用端末数', data: labels.map(function (l) { return (get(l) || {}).dev || 0; }), backgroundColor: '#d29922' }];
+    if (sel) return [{ label: lbl(sel), data: labels.map(function (l) { return ((get(l) || {}).modes || {})[sel] || 0; }), backgroundColor: '#2f81f7' }];
+    var tm = topModes(10), ds = tm.map(function (m, i) { return { label: lbl(m), data: labels.map(function (l) { return ((get(l) || {}).modes || {})[m] || 0; }), backgroundColor: COL[i] }; });
+    ds.push({ label: 'その他', data: labels.map(function (l) { var g = get(l) || {}, s = g.n || 0; tm.forEach(function (m) { s -= (g.modes || {})[m] || 0; }); return Math.max(0, s); }), backgroundColor: '#484f58' });
+    return ds;
+  }
+  function drawUse() {
+    if (!S) return;
+    var n = +$('days').value, met = $('metric').value, sel = $('modeSel').value, dl = dayList(n), ml = monList(S.months);
+    var opt = { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }, plugins: { legend: { position: 'bottom' } } };
+    chart('cDay', { type: 'bar', data: { labels: dl.map(function (d) { return d.slice(5); }), datasets: stackSets(dl, function (d) { return S.days[d]; }, met, sel) }, options: opt });
+    chart('cMon', { type: 'bar', data: { labels: ml, datasets: stackSets(ml, function (m) { return S.months[m]; }, met, sel) }, options: opt });
+    sumModes(S.modes, 'useModes');
+    var a = Object.keys(S.acts).map(function (k) { var p = k.split('|'); return [p[0], p[1], S.acts[k]]; }).sort(function (x, y) { return y[2] - x[2]; });
+    $('useActs').innerHTML = '<table><tr><th>モード</th><th>操作</th><th>回数</th></tr>' + a.map(function (x) { return '<tr><td>' + esc(lbl(x[0])) + '</td><td>' + esc(AL[x[1]] || x[1]) + '</td><td class="n">' + x[2].toLocaleString() + '</td></tr>'; }).join('') + '</table>';
+    var V = S.variant || {}; chart('cVar', { type: 'doughnut', data: { labels: Object.keys(V).map(function (v) { return v === 'main' ? '本体' : '機能別アプリ：' + lbl(v.replace('app_', '')); }), datasets: [{ data: Object.values(V), backgroundColor: COL }] } });
+    var I = S.inst || {}; chart('cInst', { type: 'doughnut', data: { labels: ['インストールして使用', 'ブラウザで使用'], datasets: [{ data: [I[1] || 0, I[0] || 0], backgroundColor: ['#3fb950', '#484f58'] }] } });
+  }
+  ['days'].forEach(function (id) { $(id).addEventListener('change', function () { api('stats', { days: +$('days').value }).then(function (o) { S = o; drawAll(); drawUse(); }); }); });
+  ['metric', 'modeSel'].forEach(function (id) { $(id).addEventListener('change', drawUse); });
+  $('csvDay').addEventListener('click', function () { var ms = Object.keys(S.modes); csv('sos_daily.csv', [['日付', '利用回数', '利用端末数'].concat(ms.map(lbl))].concat(dayList(+$('days').value).map(function (d) { var g = S.days[d] || {}; return [d, g.n || 0, g.dev || 0].concat(ms.map(function (m) { return (g.modes || {})[m] || 0; })); }))); });
+  $('csvMon').addEventListener('click', function () { var ms = Object.keys(S.modes); csv('sos_monthly.csv', [['月', '利用回数', '利用端末数'].concat(ms.map(lbl))].concat(monList(S.months).map(function (m) { var g = S.months[m] || {}; return [m, g.n || 0, g.dev || 0].concat(ms.map(function (x) { return (g.modes || {})[x] || 0; })); }))); });
+
+  /* ---------- 購読者 ---------- */
+  var SUBS = [];
+  function loadSubs() { api('subs').then(function (o) { SUBS = o.rows; drawSubs(); }); }
+  function drawSubs() {
+    var q = $('subQ').value.trim().toLowerCase(), f = $('subF').value, act = SUBS.filter(function (s) { return s.st === '登録中'; });
+    $('subKpi').innerHTML = [['登録中', act.length], ['災害情報', act.filter(function (s) { return s.pref !== 'all'; }).length], ['ニュース速報も', act.filter(function (s) { return s.pref === 'all'; }).length], ['停止', SUBS.length - act.length]].map(function (x) { return '<div class="kpi"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
+    $('subRows').innerHTML = SUBS.filter(function (s) { return (!q || s.email.toLowerCase().indexOf(q) >= 0) && (!f || s.st === f); }).map(function (s) {
+      return '<tr><td>' + esc(s.email) + '</td><td><span class="tag ' + (s.st === '登録中' ? 'ok' : 'ng') + '">' + esc(s.st) + '</span></td><td>' + (s.pref === 'all' ? '災害＋ニュース' : '災害') + '</td><td>' + esc(s.ok) + '</td><td>' + esc(s.last) + '</td><td class="n">' + s.n + '</td><td class="row">'
+        + (s.st === '登録中' ? '<button class="b" data-sub="stop" data-id="' + esc(s.id) + '">停止</button>' : '<button class="b" data-sub="resume" data-id="' + esc(s.id) + '" title="本人から再開の依頼があったときだけ">再開</button>') + '<button class="b r" data-sub="delete" data-id="' + esc(s.id) + '">削除</button></td></tr>';
+    }).join('') || '<tr><td colspan="7" class="sub">登録はまだありません。</td></tr>';
+  }
+  ['subQ', 'subF'].forEach(function (id) { $(id).addEventListener('input', drawSubs); });
+  $('subRows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sub]'); if (!b) return; var w = b.getAttribute('data-sub');
+    if (w === 'delete' && !confirm('このメールアドレスを削除しますか？　同意の記録も消えます。（通常は「停止」を使ってください）')) return;
+    if (w === 'resume' && !confirm('本人から再開の依頼がありましたか？　同意のない再開は法律で禁止されています。')) return;
+    b.disabled = true; api('sub_' + w, { id: b.getAttribute('data-id') }).then(loadSubs, function () { b.disabled = false; alert('失敗しました'); });
+  });
+  $('subCsv').addEventListener('click', function () { csv('sos_subscribers.csv', [['メールアドレス', '状態', '内容', '申込', '確認', '停止', '最終送信', '回数']].concat(SUBS.map(function (s) { return [s.email, s.st, s.pref, s.at, s.ok, s.stop, s.last, s.n]; }))); });
+
+  /* ---------- 配信 ---------- */
+  function loadSent() { api('sent').then(function (o) { $('sentRows').innerHTML = o.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td class="n">' + r[3] + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="sub">まだありません。</td></tr>'; }); }
+  function bc(test) {
+    var s = $('bcSubj').value.trim(), b = $('bcBody').value.trim(); if (!s || !b) { msg('bcMsg', '件名と本文を入れてください。'); return; }
+    if (!test && !confirm('登録者に配信します。よろしいですか？\n\n件名：' + s)) return;
+    msg('bcMsg', '送っています…', true);
+    api('broadcast', { subject: s, body: b, pref: $('bcPref').value, test: !!test }).then(function (o) { msg('bcMsg', test ? '✅ ' + o.to + ' に送りました。' : '✅ ' + o.n + '通 送りました。', true); loadSent(); }, function (e) { msg('bcMsg', '失敗しました（' + (e.err || '') + '）'); });
+  }
+  $('bcTest').addEventListener('click', function () { bc(true); }); $('bcGo').addEventListener('click', function () { bc(false); });
+  $('checkNow').addEventListener('click', function () { msg('chkMsg', '確認しています…', true); api('check_now').then(function (o) { msg('chkMsg', 'ニュース：' + (o.news.sent || 0) + '通／地震・津波：' + (o.quake.sent || 0) + '通 送りました。', true); loadSent(); }, function (e) { msg('chkMsg', '失敗しました（' + (e.err || '') + '）'); }); });
+
+  /* ---------- 2段階認証 ---------- */
+  function loadAuth() { api('auth').then(function (o) { $('authRows').innerHTML = o.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '…</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td><button class="b r" data-dev="' + esc(r[4]) + '">削除</button></td></tr>'; }).join('') || '<tr><td colspan="5" class="sub">まだありません。</td></tr>'; }); }
+  $('authRows').addEventListener('click', function (e) { var b = e.target.closest('[data-dev]'); if (!b || !confirm('この端末の2段階認証の登録を削除しますか？')) return; api('auth_delete', { dev: b.getAttribute('data-dev') }).then(loadAuth); });
+
+  /* ---------- 蓄積データ ---------- */
+  function loadRaw() { api('events', { n: +$('rawN').value }).then(function (o) { $('rawTotal').textContent = '全' + o.total + '件中、新しい' + o.rows.length + '件'; $('rawRows').innerHTML = o.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(lbl(r[2])) + '</td><td>' + esc(AL[r[3]] || r[3]) + '</td><td>' + esc(r[4]) + '</td><td>' + esc(r[5]) + '</td><td>' + (r[6] ? '○' : '') + '</td></tr>'; }).join(''); }); }
+  $('rawGo').addEventListener('click', loadRaw);
+
+  /* ---------- 設定 ---------- */
+  function loadSet() { api('settings').then(function (o) { var s = o.set; $('sNews').checked = s.NEWS_ON === '1'; $('sQuake').checked = s.QUAKE_ON === '1'; $('sQmin').value = s.QUAKE_MIN; $('sGap').value = s.NEWS_MIN_GAP_MIN; $('sName').value = s.SENDER_NAME; $('sContact').value = s.CONTACT; }); }
+  $('sSave').addEventListener('click', function () { api('settings', { set: { NEWS_ON: $('sNews').checked ? '1' : '0', QUAKE_ON: $('sQuake').checked ? '1' : '0', QUAKE_MIN: $('sQmin').value, NEWS_MIN_GAP_MIN: String(Math.max(30, +$('sGap').value || 170)), SENDER_NAME: $('sName').value, CONTACT: $('sContact').value } }).then(function () { msg('sMsg', '✅ 保存しました。', true); }, function () { msg('sMsg', '保存できませんでした。'); }); });
+})();
+</script>
+</body>
+</html>

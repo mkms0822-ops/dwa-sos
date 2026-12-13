@@ -842,7 +842,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
         <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
         <tr><td>解除コード</td><td>防犯モード</td><td>入力した4桁のコードを<b>端末内</b>に保存します。ほかの用途には使いません。</td></tr>
-      </table>
+      <tr><td>利用状況（匿名）</td><td>アプリの改善（使われている機能の集計）</td><td>⚙設定の「利用状況の送信」がオンのとき（初期はオン）、<b>使った機能と回数・日時、端末の種類（スマホかパソコンか）、インストールして使っているか、毎月変わる匿名の番号</b>を、下記3の運営者のサーバーに送ります。メールアドレス・名前・位置・写真・音声などは含みません。オフにすると送りません。</td></tr>
+        <tr><td>パスワード</td><td>ログイン</td><td>設定した場合に限り、<b>端末内</b>に元に戻せない形（ハッシュ）で保存します。送信しません。</td></tr>
+        <tr><td>メールアドレス（2段階認証）</td><td>ログインの確認コード</td><td>2段階認証を有効にした場合に限り、運営者のサーバーに保存し、<b>確認コードの送信だけ</b>に使います。2段階認証をやめると削除します。</td></tr>
+        <tr><td>メールアドレス（速報メール）</td><td>DWAニュースデスクの速報メール</td><td>登録した場合に限り、運営者のサーバーに保存し、<b>災害情報・ニュース速報の送信だけ</b>に使います。停止したあとも、登録と停止の記録として日時とともに保存します（特定電子メール法に基づく記録）。</td></tr>
+        </table>
       <p>カメラ・マイク・位置情報・動きのセンサーは、端末やブラウザの許可画面で利用者が「許可」した場合にのみ使います。許可はいつでも、端末やブラウザの設定から取り消せます。</p>
 
       <h4>3. 外部サービスへの送信</h4>
@@ -850,20 +854,22 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
         <li><b>国土地理院</b>（避難場所のデータ・地名検索）：「📍 近くを探す」で避難場所を表示するとき、現在地の周辺の地図タイル（約30km四方）の番号を送ってデータを受け取ります。住所・地名で探すときは、入力した文字を送ります。受け取った避難場所のデータは、電波がないときのために端末の中に保存します。施設や道順のボタンを押すと、Googleマップなどに検索語と緯度・経度が送られます。</li>
         <li><b>P2P地震情報</b>（地震速報の受信）：地震検知の「登録地点の地震速報で鳴らす」で受信を開始すると、30秒ごとと常時接続で、全国の地震情報・緊急地震速報（警報）を受け取ります。登録した地点はこの端末の中だけで照合し、送りません。IPアドレスなどの接続記録が残る場合があります。「現在地の市区町村を登録」を押したときは、市区町村を調べるため緯度・経度（おおよその値）をOpenStreetMap Nominatimに送ります。</li>
+        <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）の集計、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
         <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
       </ul>
       <p><b>広告（Google AdSense）</b>：本アプリは、運営のために Google の広告配信サービス「Google AdSense」を利用しています。Google などの第三者配信事業者は、Cookie を使って、利用者がこのサイトや他のサイトを過去に訪れた情報にもとづいて広告を表示することがあります。広告のカスタマイズ（パーソナライズ広告）は、<a href="https://adssettings.google.com/" target="_blank" rel="noopener">Googleの広告設定</a>で無効にできます。また、<a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a> で第三者配信事業者の Cookie を無効にすることもできます。詳しくは <a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener">Googleの広告に関するポリシー</a> をご覧ください。顔の登録・おしゃべりの内容・位置・通知の設定など、上の表の情報を広告に使うことはありません。</p>
-      <p>上記のほか、本アプリは<b>アクセス解析のための情報収集を行いません</b>。</p>
+      <p><b>利用状況の送信（アクセス解析）</b>：アプリの改善のため、使った機能と回数などを匿名で集計しています（上記2の表）。⚙設定の「📊 利用状況の送信（匿名）」で、いつでもオフにできます。</p>
 
       <h4>4. 第三者への提供</h4>
-      <p>運営者は利用者の情報を受け取らないため、第三者へ提供することもありません。写真・動画・位置などを家族や警察などに送るかどうかは、利用者が「共有」「保存」などの操作で決めます。</p>
+      <p>運営者が受け取る情報（匿名の利用状況、2段階認証・速報メールに登録したメールアドレス）は、法令に基づく場合を除き、第三者へ提供しません。写真・動画・位置などを家族や警察などに送るかどうかは、利用者が「共有」「保存」などの操作で決めます。</p>
 
       <h4>5. 端末内の情報の削除</h4>
       <ul>
         <li>写真・動画：⚙設定 →「📂 記録の一覧」→「🗑」で1件ずつ削除できます。</li>
+        <li>メールアドレス：2段階認証は⚙設定の「ログインをやめる」で、速報メールは「配信を停止する」または届いたメールの停止リンクで、それぞれ停止できます。サーバーからの削除を希望する場合は、下記9の連絡先までご連絡ください。</li>
         <li>すべての設定と記録：ブラウザの設定で、このサイトのデータ（Cookieとサイトデータ）を削除するか、アプリをアンインストールすると消えます。</li>
       </ul>
 
@@ -886,7 +892,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <h4>9. お問い合わせ</h4>
       <p>本ポリシーに関するお問い合わせは、防災情報センター（<a href="https://bousai0111.info/" target="_blank" rel="noopener">https://bousai0111.info/</a>）に掲載の連絡先までお願いします。</p>
 
-      <p class="pp-date">制定：2026年12月3日／改定：2026年12月9日</p>
+      <p class="pp-date">制定：2026年12月3日／改定：2026年12月14日</p>
     </div>
   </div>
 
@@ -6695,6 +6701,387 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 })();
 </script>
 <!-- ===== /地震検知・転倒検知の注意 ===== -->
+
+<!-- ===== ログイン・2段階認証・速報メール・利用状況（GAS） ===== -->
+<style>
+  .sos-acct input[type=password], .sos-acct input[type=email], .sos-acct input[type=text], .sos-acct input[inputmode=numeric]{ width:100%; box-sizing:border-box; min-height:48px; margin:4px 0 8px; padding:10px 12px; border-radius:10px; border:1px solid #607d8b; background:#0d1117; color:#fff; font:inherit; font-size:17px; }
+  .sos-acct .ac-row{ display:flex; gap:8px; flex-wrap:wrap; } .sos-acct .ac-row > *{ flex:1 1 160px; }
+  .sos-acct .ac-st{ padding:9px 12px; border-radius:10px; background:#11202b; color:#b3e5fc; font-size:15px; margin:6px 0 10px; line-height:1.6; }
+  .sos-acct .ac-st.on{ background:#0f2a1f; color:#a5d6a7; } .sos-acct .ac-msg{ min-height:1.4em; font-size:14.5px; font-weight:700; margin:4px 0; }
+  .sos-acct .ac-msg.ng{ color:#ff8a80; } .sos-acct .ac-msg.ok{ color:#a5d6a7; }
+  .sos-acct .ac-box{ border:1px solid #37474f; border-radius:12px; padding:10px 12px; margin:8px 0; }
+  .sos-acct .ac-codes{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; font:700 17px/1.4 ui-monospace,Menlo,Consolas,monospace; } .sos-acct .ac-codes span{ background:#0d1117; border-radius:8px; padding:6px; text-align:center; letter-spacing:.08em; }
+  .sos-acct label.ac-r{ display:flex; gap:10px; align-items:flex-start; padding:9px 10px; border:1px solid #37474f; border-radius:10px; margin:6px 0; cursor:pointer; line-height:1.5; } .sos-acct label.ac-r input{ margin-top:4px; transform:scale(1.25); }
+  .sos-light .sos-acct input[type=password], .sos-light .sos-acct input[type=email], .sos-light .sos-acct input[type=text], .sos-light .sos-acct input[inputmode=numeric]{ background:#fff; color:#14211b; }
+  .sos-light .sos-acct .ac-st{ background:#e3f2fd; color:#0d3c78; } .sos-light .sos-acct .ac-st.on{ background:#e8f5e9; color:#1b5e20; } .sos-light .sos-acct .ac-codes span{ background:#eef3f7; }
+  #sosLoginOv{ position:fixed; inset:0; z-index:99990; display:none; overflow:auto; background:#0b0f14; color:#eef2f5; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #sosLoginOv.show{ display:block; } #sosLoginOv [hidden]{ display:none !important; } #sosLoginOv .lg-in{ max-width:460px; margin:0 auto; padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+  #sosLoginOv h2{ font-size:22px; margin:6px 0 4px; } #sosLoginOv p{ margin:0 0 10px; line-height:1.65; }
+  #sosLoginOv .lg-emg{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 16px; padding:10px; border-radius:14px; background:#2a0e10; border:2px solid #c62828; }
+  #sosLoginOv .lg-emg b{ grid-column:1/-1; color:#ff8a80; font-size:15px; }
+  #sosLoginOv .lg-emg a, #sosLoginOv .lg-emg button{ display:flex; align-items:center; justify-content:center; min-height:52px; border-radius:11px; border:0; background:#c62828; color:#fff; font:inherit; font-size:16px; font-weight:900; text-decoration:none; cursor:pointer; touch-action:manipulation; }
+  #sosLoginOv .lg-emg .t{ background:#b71c1c; font-size:20px; }
+  #sosLoginOv .lg-box{ background:#161b22; border:1px solid #30363d; border-radius:14px; padding:14px; }
+  #sosLoginOv input{ width:100%; box-sizing:border-box; min-height:52px; margin:4px 0 10px; padding:10px 12px; border-radius:10px; border:1px solid #607d8b; background:#0d1117; color:#fff; font:inherit; font-size:18px; }
+  #sosLoginOv .lg-b{ display:block; width:100%; min-height:52px; margin:6px 0 0; border-radius:12px; border:0; background:#1565c0; color:#fff; font:inherit; font-size:18px; font-weight:900; cursor:pointer; touch-action:manipulation; }
+  #sosLoginOv .lg-b.g{ background:#37474f; font-size:15px; min-height:46px; } #sosLoginOv .lg-b:disabled{ opacity:.55; }
+  #sosLoginOv .lg-msg{ min-height:1.5em; font-weight:700; margin:8px 0 0; } #sosLoginOv .lg-msg.ng{ color:#ff8a80; } #sosLoginOv .lg-msg.ok{ color:#a5d6a7; }
+</style>
+<div id="sosLoginOv" role="dialog" aria-modal="true" aria-label="ログイン"><div class="lg-in">
+  <div class="lg-emg"><b>🆘 緊急のときは、ログインせずに使えます</b>
+    <a class="t" href="tel:119">📞 119</a><a class="t" href="tel:110">📞 110</a>
+    <button type="button" data-emg="beacon">🆘 SOSビーコン</button><button type="button" data-emg="night">📢 防犯ブザー</button>
+    <button type="button" data-emg="chikan">🚫 痴漢撃退</button><button type="button" data-emg="go">▶ 緊急機能の画面へ</button></div>
+  <h2>🔐 ログイン</h2><p id="sosLgWhy">設定や記録を開くには、パスワードが必要です。</p>
+  <div class="lg-box" id="sosLgStep1">
+    <label for="sosLgPw">パスワード</label><input id="sosLgPw" type="password" autocomplete="current-password" enterkeyhint="go">
+    <button class="lg-b" type="button" id="sosLgGo">ログイン</button>
+    <button class="lg-b g" type="button" id="sosLgForgot">パスワードを忘れた</button>
+  </div>
+  <div class="lg-box" id="sosLgStep2" hidden>
+    <p id="sosLgSent">確認コードをメールで送りました。</p>
+    <label for="sosLgCode">確認コード（6桁）または予備コード</label><input id="sosLgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go">
+    <button class="lg-b" type="button" id="sosLgVerify">確認してログイン</button>
+    <button class="lg-b g" type="button" id="sosLgResend">コードをもう一度送る</button>
+  </div>
+  <div class="lg-box" id="sosLgReset" hidden>
+    <p>登録しているメールアドレスに届いた確認コードを入れて、新しいパスワードを決めてください。</p>
+    <label for="sosLgRCode">確認コード（6桁）</label><input id="sosLgRCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <label for="sosLgRPw">新しいパスワード（6文字以上）</label><input id="sosLgRPw" type="password" autocomplete="new-password">
+    <label for="sosLgRPw2">新しいパスワード（確認）</label><input id="sosLgRPw2" type="password" autocomplete="new-password">
+    <button class="lg-b" type="button" id="sosLgRGo">パスワードを再設定</button>
+  </div>
+  <div class="lg-msg" id="sosLgMsg" role="status"></div>
+  <button class="lg-b g" type="button" id="sosLgBack">◀ ホームに戻る</button>
+</div></div>
+<script>
+/* ============================================================
+   ・ログイン（パスワード）と、メールの確認コードによる2段階認証
+     - パスワードは端末内に「ハッシュ（元に戻せない形）」で保存。設定・記録・通知設定を開くときに必要
+     - 「アプリを開くときもログイン」をオンにすると、起動時にログイン画面（緊急機能はログインなしで使える）
+     - 2段階認証：登録メールに確認コード（GAS）。電波がないときは予備コード
+   ・DWAニュースデスクの速報メール（購読の登録・停止）
+   ・利用状況（匿名）の送信：使った機能と回数だけ。メールアドレス・位置・写真などは送らない
+   ============================================================ */
+(function () {
+  'use strict';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec';
+  var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
+  var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
+  function ld(k, d) { try { var v = localStorage.getItem('dwa_sos_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function sv(k, v) { try { if (v == null) localStorage.removeItem('dwa_sos_' + k); else localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function dev() { var d = ld('dev', ''); if (!/^[A-Za-z0-9_-]{22,64}$/.test(d)) { d = b64(rand(24)); sv('dev', d); } return d; }
+  function api(body, ms) {
+    if (!READY) return Promise.reject({ err: 'notready' });
+    if (navigator.onLine === false) return Promise.reject({ err: 'offline' });
+    var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, ms || 25000);
+    return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: c ? c.signal : undefined, redirect: 'follow' })
+      .then(function (r) { return r.json(); }).then(function (o) { clearTimeout(t); if (!o || !o.ok) throw o || {}; return o; }, function (e) { clearTimeout(t); throw (e && e.err) ? e : { err: 'net' }; });
+  }
+  var ERR = { offline: '電波がありません。電波のある所で、もう一度お試しください。', net: '通信できませんでした。少し待ってから、もう一度お試しください。', notready: 'この機能は準備中です。',
+    email: 'メールアドレスの形が正しくありません。', rate: '短い時間に何度も送ったため、しばらく送れません。1時間ほど待ってからお試しください。', quota: '今日はこれ以上メールを送れません。明日お試しください。',
+    expired: '確認コードの有効期限が切れました。もう一度送ってください。', wrong: '確認コードが違います。', too_many: '間違いが多いため、このコードは使えなくなりました。もう一度送ってください。',
+    not_registered: '2段階認証のメールアドレスが登録されていません。', server: 'サーバーでエラーが起きました。少し待ってからお試しください。' };
+  function emsg(e) { e = e || {}; return (ERR[e.err] || '送信できませんでした。') + (e.err === 'wrong' && e.left != null ? '（あと' + e.left + '回）' : ''); }
+  function say(el, t, ok) { el = typeof el === 'string' ? $(el) : el; if (!el) return; el.textContent = t || ''; el.className = el.className.replace(/\s*(ok|ng)\b/g, '') + (t ? (ok ? ' ok' : ' ng') : ''); }
+
+  /* ---------- パスワード（PBKDF2・端末内） ---------- */
+  var IT = 150000;
+  function derive(pw, salt, it) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: it }, k, 256);
+    }).then(function (b) { return b64(new Uint8Array(b)); });
+  }
+  function sha(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return b64(new Uint8Array(b)); }); }
+  function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function L() { return ld('lock', null); }
+  function setPw(pw) { var s = rand(16); return derive(pw, s, IT).then(function (h) { var o = L() || {}; o.s = b64(s); o.h = h; o.it = IT; sv('lock', o); }); }
+  function checkPw(pw) { var o = L(); if (!o) return Promise.resolve(false); return derive(pw, unb64(o.s), o.it || IT).then(function (h) { return h === o.h; }); }
+  function pwOk(pw) { return typeof pw === 'string' && pw.length >= 6 && pw.length <= 128; }
+  var IDLE = 15 * 60000;
+  function unlocked() { var o = L(); if (!o) return true; try { return +sessionStorage.getItem('dwa_sos_unl') > Date.now(); } catch (e) { return false; } }
+  function setUnlocked(v) { try { if (v) sessionStorage.setItem('dwa_sos_unl', String(Date.now() + IDLE)); else sessionStorage.removeItem('dwa_sos_unl'); } catch (e) {} }
+  ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, function () { if (L() && unlocked()) setUnlocked(true); }, { passive: true, capture: true }); });
+
+  /* ---------- ログイン画面 ---------- */
+  var ov = $('sosLoginOv'), after = null, why = '';
+  function showLogin(reason, cb) {
+    after = cb || null; why = reason || 'page';
+    $('sosLgWhy').textContent = why === 'app' ? 'このアプリはパスワードで守られています。ログインしてください。' : '設定や記録を開くには、パスワードが必要です。';
+    $('sosLgBack').hidden = why === 'app';
+    $('sosLgStep1').hidden = false; $('sosLgStep2').hidden = true; $('sosLgReset').hidden = true; $('sosLgPw').value = ''; $('sosLgCode').value = ''; say('sosLgMsg', '');
+    $('sosLgForgot').hidden = false;
+    ov.classList.add('show'); setTimeout(function () { try { $('sosLgPw').focus(); } catch (e) {} }, 60);
+  }
+  function hideLogin() { ov.classList.remove('show'); }
+  function done() { setUnlocked(true); hideLogin(); var f = after; after = null; track('login', 'ok'); if (f) f(); }
+  $('sosLgPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('sosLgGo').click(); });
+  $('sosLgCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('sosLgVerify').click(); });
+  $('sosLgGo').addEventListener('click', function () {
+    var b = this, pw = $('sosLgPw').value; if (!pw) { say('sosLgMsg', 'パスワードを入れてください。'); return; }
+    b.disabled = true; say('sosLgMsg', '確認しています…', true);
+    checkPw(pw).then(function (ok) {
+      b.disabled = false;
+      if (!ok) { say('sosLgMsg', 'パスワードが違います。'); track('login', 'ng'); return; }
+      var o = L(); if (!o.tfa) { done(); return; }
+      $('sosLgStep1').hidden = true; $('sosLgStep2').hidden = false; sendLoginCode();
+    }, function () { b.disabled = false; say('sosLgMsg', 'この端末ではパスワードを確認できません。'); });
+  });
+  function sendLoginCode() {
+    var o = L();
+    $('sosLgSent').textContent = '確認コードを ' + (o.mail || '登録メールアドレス') + ' に送っています…';
+    api({ a: 'otp_send', dev: dev(), purpose: 'login' }).then(function (r) { $('sosLgSent').textContent = '確認コード（6桁）を ' + r.to + ' に送りました。メールを確認して入力してください（10分以内）。'; say('sosLgMsg', ''); setTimeout(function () { try { $('sosLgCode').focus(); } catch (e) {} }, 60); },
+      function (e) { $('sosLgSent').textContent = (e.err === 'offline' ? '電波がないため、確認コードを送れません。' : emsg(e)) + '予備コード（2段階認証を有効にしたときに控えた8けたのコード）を入力してもログインできます。'; });
+  }
+  $('sosLgResend').addEventListener('click', sendLoginCode);
+  $('sosLgVerify').addEventListener('click', function () {
+    var b = this, c = $('sosLgCode').value.replace(/[\s-]/g, '');
+    if (/^[A-Za-z0-9]{8}$/.test(c) && !/^\d{6}$/.test(c)) {   // 予備コード
+      var o = L(); sha(c.toUpperCase()).then(function (h) { var i = (o.bk || []).indexOf(h); if (i < 0) { say('sosLgMsg', '予備コードが違うか、すでに使われています。'); return; } o.bk.splice(i, 1); sv('lock', o); done(); });
+      return;
+    }
+    if (!/^\d{6}$/.test(c)) { say('sosLgMsg', '6けたの確認コードを入れてください。'); return; }
+    b.disabled = true; say('sosLgMsg', '確認しています…', true);
+    api({ a: 'otp_verify', dev: dev(), purpose: 'login', code: c }).then(function () { b.disabled = false; done(); }, function (e) { b.disabled = false; say('sosLgMsg', emsg(e)); });
+  });
+  $('sosLgForgot').addEventListener('click', function () {
+    var o = L();
+    if (!o.tfa) { say('sosLgMsg', '2段階認証（メール）を登録していないため、メールでの再設定はできません。パスワードを消すには、ブラウザの設定でこのサイトのデータを削除してください（設定や記録もすべて消えます）。'); return; }
+    say('sosLgMsg', '確認コードを送っています…', true);
+    api({ a: 'otp_send', dev: dev(), purpose: 'reset' }).then(function (r) { $('sosLgStep1').hidden = true; $('sosLgStep2').hidden = true; $('sosLgReset').hidden = false; say('sosLgMsg', '確認コードを ' + r.to + ' に送りました。', true); }, function (e) { say('sosLgMsg', emsg(e)); });
+  });
+  $('sosLgRGo').addEventListener('click', function () {
+    var c = $('sosLgRCode').value.replace(/\D/g, ''), p1 = $('sosLgRPw').value, p2 = $('sosLgRPw2').value;
+    if (!/^\d{6}$/.test(c)) { say('sosLgMsg', '6けたの確認コードを入れてください。'); return; }
+    if (!pwOk(p1)) { say('sosLgMsg', 'パスワードは6文字以上にしてください。'); return; }
+    if (p1 !== p2) { say('sosLgMsg', '2つのパスワードが一致しません。'); return; }
+    api({ a: 'otp_verify', dev: dev(), purpose: 'reset', code: c }).then(function () { return setPw(p1); }).then(function () { say('sosLgMsg', '✅ パスワードを再設定しました。', true); track('login', 'reset'); setTimeout(done, 600); }, function (e) { say('sosLgMsg', emsg(e)); });
+  });
+  $('sosLgBack').addEventListener('click', function () { hideLogin(); after = null; if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); });
+  [].forEach.call(ov.querySelectorAll('[data-emg]'), function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-emg'); track('login', 'emergency_' + k);
+      if (k === 'night' || k === 'chikan') { try { window.sosPaStart(k); } catch (e) {} return; }   // 警報の画面はログイン画面より上に出る
+      try { sessionStorage.setItem('dwa_sos_emg', '1'); } catch (e) {}
+      hideLogin(); if (window.sosGo) window.sosGo(k === 'beacon' ? 'beacon' : 'home');
+      if (k === 'beacon') setTimeout(function () { try { window.sosBeaconStart(); } catch (e) {} }, 150);
+    });
+  });
+
+  /* ---------- 守る画面 ---------- */
+  var PROTECT = { settings: 1, notifyset: 1 };
+  function guard(id) {
+    if (!L() || unlocked()) return;
+    var k = id.replace(/^pg-/, ''); if (!PROTECT[k]) return;
+    showLogin('page', function () {});
+  }
+  [].forEach.call(document.querySelectorAll('.sos-page'), function (pg) {
+    if (!window.MutationObserver) return;
+    new MutationObserver(function () { if (pg.classList.contains('on')) guard(pg.id); }).observe(pg, { attributes: true, attributeFilter: ['class'] });
+  });
+  ['sosRecListOpen', 'sosCamList'].forEach(function (fn) {
+    var f = window[fn]; if (typeof f !== 'function') return;
+    window[fn] = function () { var a = arguments, me = this; if (L() && !unlocked()) { showLogin('page', function () { f.apply(me, a); }); return; } return f.apply(me, a); };
+  });
+  function bootLock() {
+    var o = L(); if (!o) return;
+    var on = document.querySelector('.sos-page.on'); if (on) guard(on.id);
+    var emg = false; try { emg = sessionStorage.getItem('dwa_sos_emg') === '1'; } catch (e) {}
+    if (o.app && !unlocked() && !emg) showLogin('app');
+  }
+
+  /* ---------- 設定の画面 ---------- */
+  var host = $('pg-settings'); if (!host) return;
+  function sec(id, html) { var d = document.createElement('div'); d.className = 'sos-sec sos-acct'; d.id = id; d.innerHTML = html; return d; }
+  var S1 = sec('sosAcctSec', '<h3>🔐 ログイン（パスワード）と2段階認証</h3><div id="sosAcctBody"></div>');
+  var S2 = sec('sosNewsSec', '<h3>📰 DWAニュースデスクの速報をメールで受け取る</h3><div id="sosNewsBody"></div>');
+  var S3 = sec('sosStatSec', '<h3>📊 利用状況の送信（匿名）</h3><div id="sosStatBody"></div>');
+  var at = $('sosInstallHelp'); at = at && at.parentNode === host ? at.nextSibling : null;
+  [S1, S2, S3].forEach(function (s) { host.insertBefore(s, at); });
+
+  var form = '';   // いま開いている入力欄
+  function drawAcct() {
+    var o = L(), h = '';
+    if (!o) {
+      h += '<div class="sos-note">パスワードを設定すると、<b>設定・記録（写真・動画）・通知の設定</b>を開くときにログインが必要になります。<b>SOSビーコン・防犯ブザー・痴漢撃退・119番などの緊急機能は、ログインしなくても使えます。</b>パスワードはこの端末の中に、元に戻せない形（ハッシュ）で保存し、どこにも送りません。</div>';
+      if (form === 'set') h += '<label>パスワード（6文字以上）</label><input type="password" id="sosAcP1" autocomplete="new-password"><label>パスワード（確認）</label><input type="password" id="sosAcP2" autocomplete="new-password"><div class="ac-row"><button class="sos-btn blue" type="button" data-ac="save">🔐 パスワードを設定</button><button class="sos-btn gray" type="button" data-ac="cancel">やめる</button></div>';
+      else h += '<button class="sos-btn blue" type="button" data-ac="set">🔐 パスワードを設定する</button>';
+    } else {
+      h += '<div class="ac-st on">✅ パスワードを設定しています。' + (o.tfa ? '<br>✅ 2段階認証：オン（' + esc(o.mail || '') + ' に確認コード）予備コード 残り' + (o.bk || []).length + '個' : '<br>2段階認証：オフ') + '</div>';
+      h += '<label class="ac-r"><input type="checkbox" id="sosAcApp"' + (o.app ? ' checked' : '') + '><span><b>アプリを開くときもログインする</b><br><small>起動時にログイン画面が出ます。緊急機能（SOSビーコン・防犯ブザー・痴漢撃退・119/110）は、ログイン画面からすぐ使えます。</small></span></label>';
+      if (form === 'chg') h += '<label>いまのパスワード</label><input type="password" id="sosAcP0" autocomplete="current-password"><label>新しいパスワード（6文字以上）</label><input type="password" id="sosAcP1" autocomplete="new-password"><label>新しいパスワード（確認）</label><input type="password" id="sosAcP2" autocomplete="new-password"><div class="ac-row"><button class="sos-btn blue" type="button" data-ac="chgsave">変更する</button><button class="sos-btn gray" type="button" data-ac="cancel">やめる</button></div>';
+      else if (form === 'del') h += '<div class="ac-box"><b>パスワードを削除して、ログインをやめます。</b>' + (o.tfa ? '2段階認証も解除されます（登録したメールアドレスはサーバーから削除します）。' : '') + '<label>いまのパスワード</label><input type="password" id="sosAcP0" autocomplete="current-password">' + (o.tfa ? '<button class="sos-btn gray" type="button" data-ac="offcode">✉️ 確認コードを送る</button><label>確認コード（6桁）</label><input inputmode="numeric" id="sosAcCode" maxlength="6" autocomplete="one-time-code">' : '') + '<div class="ac-row"><button class="sos-btn red" type="button" data-ac="delgo">削除する</button><button class="sos-btn gray" type="button" data-ac="cancel">やめる</button></div></div>';
+      else if (form === 'tfa') h += '<div class="ac-box"><b>2段階認証を有効にする</b><br>ログインのとき、パスワードのあとに、このメールアドレスへ届く確認コード（6桁）の入力が必要になります。メールアドレスは確認コードの送信だけに使います。<label>メールアドレス</label><input type="email" id="sosAcMail" autocomplete="email" inputmode="email"><button class="sos-btn blue" type="button" data-ac="tfasend">✉️ 確認コードを送る</button><label>確認コード（6桁）</label><input inputmode="numeric" id="sosAcCode" maxlength="6" autocomplete="one-time-code"><div class="ac-row"><button class="sos-btn blue" type="button" data-ac="tfago">確認して有効にする</button><button class="sos-btn gray" type="button" data-ac="cancel">やめる</button></div></div>';
+      else if (form === 'codes') h += '<div class="ac-box"><b>予備コード（電波がないときのログイン用）</b><br>電波がなくて確認コードを受け取れないときに、1つにつき1回だけ使えます。<b>紙に書くなどして、この端末とは別の所に控えてください。</b>この画面を閉じると、もう表示できません。<div class="ac-codes" id="sosAcCodes"></div><div class="ac-row"><button class="sos-btn gray" type="button" data-ac="copycodes">📋 コピー</button><button class="sos-btn blue" type="button" data-ac="cancel">控えました</button></div></div>';
+      else {
+        h += '<div class="ac-row"><button class="sos-btn gray" type="button" data-ac="lock">🔒 いますぐロック</button><button class="sos-btn gray" type="button" data-ac="chg">パスワードを変更</button></div>';
+        h += o.tfa ? '<div class="ac-row"><button class="sos-btn gray" type="button" data-ac="newcodes">予備コードを作り直す</button><button class="sos-btn gray" type="button" data-ac="del">ログインをやめる</button></div>'
+          : '<div class="ac-row"><button class="sos-btn blue" type="button" data-ac="tfa">✉️ 2段階認証（メール）を有効にする</button><button class="sos-btn gray" type="button" data-ac="del">ログインをやめる</button></div>';
+      }
+    }
+    h += '<div class="ac-msg" id="sosAcMsg" role="status"></div>';
+    if (!READY && o) h += '<div class="sos-note">※2段階認証は準備中です。</div>';
+    $('sosAcctBody').innerHTML = h;
+  }
+  var pendingCodes = [];
+  function newCodes() {
+    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', codes = [];
+    for (var i = 0; i < 8; i++) { var r = rand(8), c = ''; for (var j = 0; j < 8; j++) c += A[r[j] % A.length]; codes.push(c); }
+    return Promise.all(codes.map(sha)).then(function (hs) { var o = L(); o.bk = hs; sv('lock', o); pendingCodes = codes; form = 'codes'; drawAcct(); $('sosAcCodes').innerHTML = codes.map(function (c) { return '<span>' + c.slice(0, 4) + '-' + c.slice(4) + '</span>'; }).join(''); });
+  }
+  $('sosAcctBody').addEventListener('change', function (e) { if (e.target.id === 'sosAcApp') { var o = L(); o.app = e.target.checked ? 1 : 0; sv('lock', o); say('sosAcMsg', o.app ? '✅ 次にアプリを開くときから、ログイン画面が出ます。' : 'アプリを開くときのログインをやめました。', true); } });
+  $('sosAcctBody').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ac]'); if (!b) return;
+    var k = b.getAttribute('data-ac'), o = L(), m = 'sosAcMsg', v = function (id) { var x = $(id); return x ? x.value : ''; };
+    if (k === 'set' || k === 'chg' || k === 'del' || k === 'tfa') { form = k; drawAcct(); return; }
+    if (k === 'cancel') { form = ''; pendingCodes = []; drawAcct(); return; }
+    if (k === 'lock') { setUnlocked(false); if (window.sosHomeAll) window.sosHomeAll(); return; }
+    if (k === 'save') {
+      if (!pwOk(v('sosAcP1'))) { say(m, 'パスワードは6文字以上にしてください。'); return; }
+      if (v('sosAcP1') !== v('sosAcP2')) { say(m, '2つのパスワードが一致しません。'); return; }
+      b.disabled = true; setPw(v('sosAcP1')).then(function () { setUnlocked(true); form = ''; drawAcct(); say('sosAcMsg', '✅ パスワードを設定しました。2段階認証（メール）も設定すると、より安全です。', true); track('login', 'set'); });
+      return;
+    }
+    if (k === 'chgsave') {
+      if (!pwOk(v('sosAcP1'))) { say(m, '新しいパスワードは6文字以上にしてください。'); return; }
+      if (v('sosAcP1') !== v('sosAcP2')) { say(m, '2つのパスワードが一致しません。'); return; }
+      var np = v('sosAcP1');
+      checkPw(v('sosAcP0')).then(function (ok) { if (!ok) { say(m, 'いまのパスワードが違います。'); return; } return setPw(np).then(function () { form = ''; drawAcct(); say('sosAcMsg', '✅ パスワードを変更しました。', true); }); });
+      return;
+    }
+    if (k === 'offcode') { say(m, '送っています…', true); api({ a: 'otp_send', dev: dev(), purpose: 'off' }).then(function (r) { say(m, '確認コードを ' + r.to + ' に送りました。', true); }, function (er) { say(m, emsg(er)); }); return; }
+    if (k === 'delgo') {
+      checkPw(v('sosAcP0')).then(function (ok) {
+        if (!ok) { say(m, 'いまのパスワードが違います。'); return; }
+        var fin = function () { sv('lock', null); setUnlocked(false); form = ''; drawAcct(); say('sosAcMsg', 'パスワードを削除しました。ログインは不要になりました。', true); track('login', 'remove'); };
+        if (!o.tfa) { fin(); return; }
+        var c = v('sosAcCode').replace(/\D/g, ''); if (!/^\d{6}$/.test(c)) { say(m, '「確認コードを送る」を押して、届いた6けたのコードを入れてください。'); return; }
+        api({ a: 'otp_verify', dev: dev(), purpose: 'off', code: c }).then(fin, function (er) { say(m, emsg(er)); });
+      });
+      return;
+    }
+    if (k === 'tfasend') {
+      var em = v('sosAcMail').trim(); if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em)) { say(m, 'メールアドレスを正しく入れてください。'); return; }
+      b.disabled = true; say(m, '送っています…', true);
+      api({ a: 'otp_send', dev: dev(), purpose: 'reg', email: em }).then(function (r) { b.disabled = false; say(m, '確認コードを ' + r.to + ' に送りました。メールを確認して入力してください（10分以内）。', true); }, function (er) { b.disabled = false; say(m, emsg(er)); });
+      return;
+    }
+    if (k === 'tfago') {
+      var c2 = v('sosAcCode').replace(/\D/g, ''); if (!/^\d{6}$/.test(c2)) { say(m, '6けたの確認コードを入れてください。'); return; }
+      b.disabled = true;
+      api({ a: 'otp_verify', dev: dev(), purpose: 'reg', code: c2 }).then(function (r) { var o2 = L(); o2.tfa = 1; o2.mail = r.to; sv('lock', o2); track('login', 'tfa_on'); return newCodes(); }, function (er) { b.disabled = false; say(m, emsg(er)); });
+      return;
+    }
+    if (k === 'newcodes') { newCodes(); return; }
+    if (k === 'copycodes') { var t = pendingCodes.map(function (c) { return c.slice(0, 4) + '-' + c.slice(4); }).join('\n'); try { navigator.clipboard.writeText('SOSビーコン 予備コード\n' + t).then(function () { say(m, '✅ コピーしました。メモ帳などに貼って控えてください。', true); }); } catch (er) { prompt('予備コード', t); } return; }
+  });
+
+  /* ---------- 速報メール ---------- */
+  var nform = '';
+  function drawNews() {
+    var n = ld('news', null), h = '<div class="sos-note"><b>メールアドレスを登録すると、DWAニュースデスクから、随時、災害情報やニュース速報をメールでお届けします。</b><br>登録したメールアドレスは、<b>速報メールの送信以外には使いません</b>。いつでも停止できます（届いたメールの「配信の停止」のリンクからも停止できます）。</div>';
+    if (n && nform !== 'add') h += '<div class="ac-st on">✅ 登録しています：' + esc(n.mail) + '（' + (n.pref === 'all' ? '災害情報とニュース速報' : '災害情報') + '）</div>';
+    if (nform === 'stop') h += '<label>登録したメールアドレス</label><input type="email" id="sosNwStopMail" autocomplete="email" inputmode="email"><div class="ac-row"><button class="sos-btn red" type="button" data-nw="stopgo">配信を停止する</button><button class="sos-btn gray" type="button" data-nw="cancel">やめる</button></div>';
+    else if (!n || nform === 'add') {
+      h += '<b>受け取る内容</b><label class="ac-r"><input type="radio" name="sosNwPref" value="disaster" checked><span><b>災害情報</b><br><small>震度5弱以上の地震・津波警報・災害に関する速報</small></span></label>'
+        + '<label class="ac-r"><input type="radio" name="sosNwPref" value="all"><span><b>災害情報とニュース速報</b><br><small>上に加えて、ニュースデスクの速報（数時間ごとにまとめてお届け）</small></span></label>'
+        + '<label>メールアドレス</label><input type="email" id="sosNwMail" autocomplete="email" inputmode="email">'
+        + '<label class="ac-r"><input type="checkbox" id="sosNwAgree"><span>上の説明に同意して、速報メールを受け取ります。</span></label>'
+        + '<button class="sos-btn blue" type="button" data-nw="send">✉️ 確認コードを送る</button>'
+        + '<label>確認コード（6桁）</label><input inputmode="numeric" id="sosNwCode" maxlength="6" autocomplete="one-time-code">'
+        + '<div class="ac-row"><button class="sos-btn blue" type="button" data-nw="go">登録する</button>' + (n ? '<button class="sos-btn gray" type="button" data-nw="cancel">やめる</button>' : '') + '</div>';
+    } else h += '<div class="ac-row"><button class="sos-btn gray" type="button" data-nw="add">別のアドレス・内容で登録</button><button class="sos-btn gray" type="button" data-nw="stop">配信を停止する</button></div>';
+    if (!n && nform !== 'stop') h += '<button class="sos-btn gray" type="button" data-nw="stop" style="margin-top:6px">登録済みのアドレスへの配信を停止する</button>';
+    h += '<div class="ac-msg" id="sosNwMsg" role="status"></div>' + (READY ? '' : '<div class="sos-note">※速報メールは準備中です。</div>');
+    $('sosNewsBody').innerHTML = h;
+  }
+  var nwMail = '';
+  $('sosNewsBody').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nw]'); if (!b) return;
+    var k = b.getAttribute('data-nw'), m = 'sosNwMsg';
+    if (k === 'add' || k === 'stop') { nform = k; drawNews(); return; }
+    if (k === 'cancel') { nform = ''; drawNews(); return; }
+    if (k === 'send') {
+      var em = $('sosNwMail').value.trim(), pf = (document.querySelector('input[name=sosNwPref]:checked') || {}).value || 'disaster';
+      if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em)) { say(m, 'メールアドレスを正しく入れてください。'); return; }
+      if (!$('sosNwAgree').checked) { say(m, '説明を読んで「同意して…」にチェックを入れてください。'); return; }
+      b.disabled = true; say(m, '送っています…', true);
+      api({ a: 'sub', email: em, pref: pf, dev: dev() }).then(function () { nwMail = em; b.disabled = false; say(m, '確認コードを送りました。メールを確認して入力してください（30分以内）。届かないときは迷惑メールのフォルダも確認してください。', true); }, function (er) { b.disabled = false; say(m, emsg(er)); });
+      return;
+    }
+    if (k === 'go') {
+      var c = $('sosNwCode').value.replace(/\D/g, ''), em2 = $('sosNwMail').value.trim() || nwMail;
+      if (!/^\d{6}$/.test(c)) { say(m, '6けたの確認コードを入れてください。'); return; }
+      b.disabled = true;
+      api({ a: 'sub_verify', email: em2, code: c }).then(function (r) { var i = em2.indexOf('@'); sv('news', { mail: em2.charAt(0) + '***' + em2.slice(i), pref: r.pref }); nform = ''; drawNews(); say('sosNwMsg', '✅ 登録が完了しました。確認のメールも送りました。', true); track('news', 'subscribe_' + r.pref); }, function (er) { b.disabled = false; say(m, emsg(er)); });
+      return;
+    }
+    if (k === 'stopgo') {
+      var em3 = $('sosNwStopMail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em3)) { say(m, 'メールアドレスを正しく入れてください。'); return; }
+      b.disabled = true;
+      api({ a: 'unsub', email: em3 }).then(function () { sv('news', null); nform = ''; drawNews(); say('sosNwMsg', 'このアドレスへの配信を停止しました（登録されていた場合は、停止のお知らせメールが届きます）。', true); track('news', 'unsubscribe'); }, function (er) { b.disabled = false; say(m, emsg(er)); });
+    }
+  });
+
+  /* ---------- 利用状況（匿名） ---------- */
+  function statOn() { return READY && ld('stat', 1) !== 0; }
+  function drawStat() {
+    $('sosStatBody').innerHTML = '<label class="ac-r"><input type="checkbox" id="sosStatOn"' + (ld('stat', 1) !== 0 ? ' checked' : '') + '><span><b>利用状況（匿名）を送って、アプリの改善に協力する</b><br><small>送るのは、<b>使った機能と回数・日時、端末の種類（スマホかパソコンか）、インストールして使っているか、毎月変わる匿名の番号</b>だけです。メールアドレス・名前・電話番号・位置・写真・動画・音声・顔の情報は送りません。オフにすると、何も送りません。</small></span></label>';
+  }
+  $('sosStatBody').addEventListener('change', function (e) { if (e.target.id === 'sosStatOn') { sv('stat', e.target.checked ? 1 : 0); if (!e.target.checked) sv('evq', null); } });
+  function aid() { var m = new Date().toISOString().slice(0, 7), a = ld('aid', null); if (!a || a.m !== m) { a = { m: m, id: b64(rand(12)) }; sv('aid', a); } return a.id; }
+  var plat = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'mobile' : 'pc';
+  var standalone = false; try { standalone = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches; } catch (e) {}
+  var last = {};
+  function track(m, a) {
+    if (!statOn()) return;
+    var k = m + '|' + a, t = Date.now(); if (last[k] && t - last[k] < 3000) return; last[k] = t;
+    var q = ld('evq', []); q.push({ t: t, m: String(m).slice(0, 20), a: String(a).slice(0, 24) }); if (q.length > 300) q = q.slice(-300); sv('evq', q);
+  }
+  window.sosTrack = track;
+  function payload(q) { return JSON.stringify({ a: 'ev', d: aid(), v: MODE ? 'app_' + MODE : 'main', p: plat, s: standalone ? 1 : 0, ver: '2026-12-14', evs: q }); }
+  var sending = false;
+  function flush(beacon) {
+    if (!statOn() || sending || navigator.onLine === false) return;
+    var q = ld('evq', []); if (!q.length) return;
+    var part = q.slice(0, 60);
+    if (beacon && navigator.sendBeacon) { if (navigator.sendBeacon(GAS, new Blob([payload(part)], { type: 'text/plain;charset=UTF-8' }))) sv('evq', ld('evq', []).slice(part.length)); return; }
+    sending = true;
+    fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload(part), keepalive: true }).then(function (r) { return r.json(); }).then(function (o) {
+      sending = false; if (o && (o.ok || o.err === 'rate' || o.err === 'empty')) sv('evq', ld('evq', []).slice(part.length));
+    }, function () { sending = false; });
+  }
+  setInterval(function () { if (!document.hidden) flush(false); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(true); });
+  window.addEventListener('pagehide', function () { flush(true); });
+  // 画面（モード）を開いた回数
+  [].forEach.call(document.querySelectorAll('.sos-page'), function (pg) {
+    if (!window.MutationObserver) return;
+    new MutationObserver(function () { if (pg.classList.contains('on')) track(pg.id.replace(/^pg-/, ''), 'view'); }).observe(pg, { attributes: true, attributeFilter: ['class'] });
+  });
+  // 機能を使った回数（ボタンから呼ばれる関数を包む）
+  var W = [['sosBeaconStart', 'beacon', 'start'], ['sosPaStart', function (a) { return [a[0] === 'chikan' ? 'chikan' : 'night', 'alarm']; }], ['sosWkStart', 'night', 'walk'],
+    ['sosTalkOpen', function (a) { return [a[0] === 'walk' ? 'night' : 'mimamori', 'talk']; }], ['sosWkHelp', 'night', 'help'], ['sosTalkSos', 'night', 'help'], ['sosMmSosPress', 'mimamori', 'help'],
+    ['sosEqToggle', 'quake', 'toggle'], ['sosFallToggle', 'fall', 'toggle'], ['sosSecToggle', 'sec', 'toggle'], ['sosMmToggle', 'mimamori', 'toggle'],
+    ['sosPhPlaySel', 'phone', 'play'], ['sosPhPlayCustom', 'phone', 'play_custom'], ['sosPhCallOpen', 'phone', 'call_screen'],
+    ['sosCamOpen', 'camera', 'open'], ['sosLocShow', 'location', 'show'], ['sosNtfySend', 'notify', 'send'], ['sosKioskToggle', 'settings', 'kiosk'],
+    ['sosNearOpen', 'near', 'open'], ['sosManOpen', function (a) { return ['manual', 'open_' + (a[0] || 'home')]; }], ['sosInstall', 'app', 'install'], ['sosAppAdd', function (a) { return ['appadd', String(a[0] || '')]; }], ['sosEqGuide', 'quake', 'guide']];
+  W.forEach(function (w) {
+    var f = window[w[0]]; if (typeof f !== 'function') return;
+    window[w[0]] = function () { try { var r = typeof w[1] === 'function' ? w[1](arguments) : [w[1], w[2]]; track(r[0], r[1]); } catch (e) {} return f.apply(this, arguments); };
+  });
+  track('app', MODE ? 'open_' + MODE : 'open');
+  window.addEventListener('appinstalled', function () { track('app', 'installed'); });
+
+  drawAcct(); drawNews(); drawStat(); bootLock();
+  setTimeout(function () { flush(false); }, 8000);
+})();
+</script>
+<!-- ===== /ログイン・2段階認証・速報メール・利用状況 ===== -->
 
 </body>
 </html>
