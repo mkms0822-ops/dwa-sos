@@ -42,7 +42,7 @@
 <div id="app" hidden>
   <header><h1>📊 SOSビーコン 管理ツール</h1><small id="hdInfo"></small><span class="sp"></span>
     <button class="b" id="reload">↻ 更新</button><a class="b" id="sheetLink" target="_blank" rel="noopener" style="text-decoration:none">📄 スプレッドシート</a><button class="b" id="logout">ログアウト</button></header>
-  <nav id="tabs"><button data-t="sum" class="on">概要</button><button data-t="use">利用状況</button><button data-t="subs">購読者</button><button data-t="send">配信</button><button data-t="auth">2段階認証</button><button data-t="raw">蓄積データ</button><button data-t="set">設定</button></nav>
+  <nav id="tabs"><button data-t="sum" class="on">概要</button><button data-t="use">利用状況</button><button data-t="subs">購読者</button><button data-t="send">配信</button><button data-t="auth">2段階認証</button><button data-t="raw">蓄積データ</button><button data-t="ver">バージョン</button><button data-t="set">設定</button></nav>
   <main>
     <section id="t-sum">
       <div class="grid" id="kpis"></div>
@@ -82,6 +82,16 @@
       <div class="card row"><label>件数 <select id="rawN"><option>200</option><option>500</option><option>1000</option></select></label><button class="b" id="rawGo">表示</button><span class="sub" id="rawTotal"></span></div>
       <div class="card"><div class="scroll" style="max-height:640px"><table><thead><tr><th>日時</th><th>端末（匿名）</th><th>モード</th><th>操作</th><th>入口</th><th>端末の種類</th><th>インストール</th></tr></thead><tbody id="rawRows"></tbody></table></div>
         <p class="sub">メールアドレス・位置などは記録していません。「端末（匿名）」は毎月変わる番号の先頭8文字です。</p></div>
+    </section>
+    <section id="t-ver" hidden>
+      <div class="grid" id="verKpi"></div>
+      <div class="two">
+        <div class="card"><h2>利用者のバージョン（直近 <select id="verDays"><option value="7">7日</option><option value="30" selected>30日</option><option value="90">90日</option></select>・端末ごとに最後に使った版）</h2><canvas id="cVer"></canvas><div id="verUse" style="margin-top:8px"></div></div>
+        <div class="card"><h2>🆕 新しいバージョンを登録</h2><p class="sub">アプリを更新したら、ここに登録します（スプレッドシートの「version」シートに記録）。利用者のアプリは1日2回これを確認し、古ければ「バージョンアップ」を案内します。</p>
+          <p><input type="text" id="verV" placeholder="例：2026.12.14.3" style="min-width:200px"></p><textarea id="verN" placeholder="更新の内容（利用者のバージョン確認の画面に表示されます）" style="min-height:100px"></textarea>
+          <div class="row" style="margin-top:8px"><button class="b p" id="verGo">登録する</button><span class="msg" id="verMsg"></span></div></div>
+      </div>
+      <div class="card"><h2>バージョンの履歴</h2><div class="scroll"><table><thead><tr><th>公開日時</th><th>バージョン</th><th>内容</th></tr></thead><tbody id="verRows"></tbody></table></div></div>
     </section>
     <section id="t-set" hidden>
       <div class="card"><h2>⚙️ 配信の設定</h2>
@@ -130,7 +140,7 @@
     var b = e.target.closest('button'); if (!b) return; var t = b.getAttribute('data-t');
     [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
     [].forEach.call(document.querySelectorAll('main > section'), function (s) { s.hidden = s.id !== 't-' + t; });
-    if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'use') drawUse();
+    if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'ver') loadVer(); if (t === 'use') drawUse();
   });
   $('reload').addEventListener('click', function () { api('stats', { days: +$('days').value || 30 }).then(function (o) { S = o; drawAll(); }); });
 
@@ -218,6 +228,23 @@
   /* ---------- 蓄積データ ---------- */
   function loadRaw() { api('events', { n: +$('rawN').value }).then(function (o) { $('rawTotal').textContent = '全' + o.total + '件中、新しい' + o.rows.length + '件'; $('rawRows').innerHTML = o.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(lbl(r[2])) + '</td><td>' + esc(AL[r[3]] || r[3]) + '</td><td>' + esc(r[4]) + '</td><td>' + esc(r[5]) + '</td><td>' + (r[6] ? '○' : '') + '</td></tr>'; }).join(''); }); }
   $('rawGo').addEventListener('click', loadRaw);
+
+  /* ---------- バージョン ---------- */
+  function loadVer() {
+    api('versions', { days: +$('verDays').value }).then(function (o) {
+      var old = o.use.filter(function (u) { return u.st === '古い'; }).reduce(function (s, u) { return s + u.n; }, 0), cur = o.use.filter(function (u) { return u.st === '最新'; }).reduce(function (s, u) { return s + u.n; }, 0);
+      $('verKpi').innerHTML = [['最新のバージョン', o.latest || '未登録'], ['最新を使っている端末', cur], ['古い版の端末', old], ['対象の端末（匿名）', o.devices]].map(function (x) { return '<div class="kpi"><b>' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('');
+      $('verUse').innerHTML = '<table><tr><th>バージョン</th><th>状態</th><th>端末数</th></tr>' + o.use.map(function (u) { return '<tr><td>' + esc(u.v) + '</td><td><span class="tag ' + (u.st === '最新' ? 'ok' : 'ng') + '">' + esc(u.st) + '</span></td><td class="n">' + u.n + '</td></tr>'; }).join('') + '</table>';
+      chart('cVer', { type: 'bar', data: { labels: o.use.map(function (u) { return u.v; }), datasets: [{ label: '端末数', data: o.use.map(function (u) { return u.n; }), backgroundColor: o.use.map(function (u) { return u.st === '最新' ? '#3fb950' : u.st === '古い' ? '#f85149' : '#8b949e'; }) }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+      $('verRows').innerHTML = o.list.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td style="white-space:pre-wrap">' + esc(r[2]) + '</td></tr>'; }).join('') || '<tr><td colspan="3" class="sub">まだありません。</td></tr>';
+    }, function (e) { $('verKpi').innerHTML = '<div class="kpi"><b>—</b><span>読み込めません（GASのコードを新しい版に更新してください）</span></div>'; });
+  }
+  $('verDays').addEventListener('change', loadVer);
+  $('verGo').addEventListener('click', function () {
+    var v = $('verV').value.trim(); if (!/^\d{4}\.\d{1,2}\.\d{1,2}(\.\d+)?$/.test(v)) { msg('verMsg', '「2026.12.14.3」の形で入れてください。'); return; }
+    if (!confirm('バージョン ' + v + ' を最新として登録します。利用者のアプリに「バージョンアップ」が案内されます。')) return;
+    api('ver_set', { v: v, notes: $('verN').value }).then(function () { msg('verMsg', '✅ 登録しました。', true); $('verV').value = ''; $('verN').value = ''; loadVer(); }, function (e) { msg('verMsg', '登録できませんでした（' + (e.err || '') + '）'); });
+  });
 
   /* ---------- 設定 ---------- */
   function loadSet() { api('settings').then(function (o) { var s = o.set; $('sNews').checked = s.NEWS_ON === '1'; $('sQuake').checked = s.QUAKE_ON === '1'; $('sQmin').value = s.QUAKE_MIN; $('sGap').value = s.NEWS_MIN_GAP_MIN; $('sName').value = s.SENDER_NAME; $('sContact').value = s.CONTACT; }); }

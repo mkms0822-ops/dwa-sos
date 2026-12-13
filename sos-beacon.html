@@ -6765,7 +6765,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.2';
+  window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
   function ld(k, d) { try { var v = localStorage.getItem('dwa_sos_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -6897,11 +6898,12 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   /* ---------- 設定の画面 ---------- */
   var host = $('pg-settings'); if (!host) return;
   function sec(id, html) { var d = document.createElement('div'); d.className = 'sos-sec sos-acct'; d.id = id; d.innerHTML = html; return d; }
+  var S0 = sec('sosVerSec', '<h3>ℹ️ バージョン</h3><button class="sos-btn gray" type="button" id="sosVerBtn" aria-expanded="false">ℹ️ バージョン確認<span id="sosVerDot"></span></button><div id="sosVerBody" hidden></div>');
   var S1 = sec('sosAcctSec', '<h3>🔐 ログイン（パスワード）と2段階認証</h3><div id="sosAcctBody"></div>');
   var S2 = sec('sosNewsSec', '<h3>📰 DWAニュースデスクの速報をメールで受け取る</h3><div id="sosNewsBody"></div>');
   var S3 = sec('sosStatSec', '<h3>📊 利用状況の送信（匿名）</h3><div id="sosStatBody"></div>');
   var at = $('sosInstallHelp'); at = at && at.parentNode === host ? at.nextSibling : null;
-  [S1, S2, S3].forEach(function (s) { host.insertBefore(s, at); });
+  [S0, S1, S2, S3].forEach(function (s) { host.insertBefore(s, at); });
 
   var form = '';   // いま開いている入力欄
   function drawAcct() {
@@ -7043,7 +7045,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     var q = ld('evq', []); q.push({ t: t, m: String(m).slice(0, 20), a: String(a).slice(0, 24) }); if (q.length > 300) q = q.slice(-300); sv('evq', q);
   }
   window.sosTrack = track;
-  function payload(q) { return JSON.stringify({ a: 'ev', d: aid(), v: MODE ? 'app_' + MODE : 'main', p: plat, s: standalone ? 1 : 0, ver: '2026-12-14', evs: q }); }
+  function payload(q) { return JSON.stringify({ a: 'ev', d: aid(), v: MODE ? 'app_' + MODE : 'main', p: plat, s: standalone ? 1 : 0, ver: APP_VER, evs: q }); }
   var sending = false;
   function flush(beacon) {
     if (!statOn() || sending || navigator.onLine === false) return;
@@ -7077,7 +7079,53 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   track('app', MODE ? 'open_' + MODE : 'open');
   window.addEventListener('appinstalled', function () { track('app', 'installed'); });
 
-  drawAcct(); drawNews(); drawStat(); bootLock();
+  /* ---------- バージョン確認（スプレッドシートの最新版と比べる。1日2回、自動で確認） ---------- */
+  function vcmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
+  var HALF = 12 * 3600000;
+  function verCheck(force) {
+    var L0 = ld('ver', null);
+    if (!force && L0 && Date.now() - L0.at < HALF) return Promise.resolve(L0);
+    if (!READY || navigator.onLine === false) return Promise.reject({ err: navigator.onLine === false ? 'offline' : 'notready' });
+    return fetch(GAS + '?a=ver&t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
+      if (!o || !o.ok) throw { err: 'server' };
+      var x = { v: o.v || '', date: o.date || '', notes: o.notes || '', at: Date.now() }; sv('ver', x); return x;
+    }, function (e) { throw (e && e.err) ? e : { err: 'net' }; });
+  }
+  function verState() { var L0 = ld('ver', null); if (!L0 || !L0.v) return ''; return vcmp(APP_VER, L0.v) >= 0 ? 'ok' : 'old'; }
+  function drawVerDot() { var st = verState(); $('sosVerDot').textContent = st === 'old' ? '　⚠️ 新しいバージョンがあります' : ''; $('sosVerBtn').className = 'sos-btn ' + (st === 'old' ? 'red' : 'gray'); }
+  function drawVer(note) {
+    var L0 = ld('ver', null), st = verState(), h = '';
+    h += '<div class="ac-st ' + (st === 'ok' ? 'on' : '') + '" style="font-size:16px">このアプリのバージョン：<b>' + esc(APP_VER) + '</b><br>最新のバージョン：<b>' + esc(L0 && L0.v ? L0.v : '—') + '</b>' + (L0 && L0.date ? '（' + esc(L0.date) + ' 公開）' : '') + '</div>';
+    if (st === 'ok') h += '<div class="ac-msg ok">✅ 最新のバージョンです。</div>';
+    else if (st === 'old') h += '<div class="ac-msg ng">⚠️ お使いのバージョンは古くなっています。下の「⬆ バージョンアップ」を押して更新してください。</div>' + (L0.notes ? '<div class="sos-note"><b>新しいバージョンの内容</b><br>' + esc(L0.notes).replace(/\n/g, '<br>') + '</div>' : '');
+    else h += '<div class="ac-msg">最新のバージョンをまだ確認できていません。</div>';
+    h += '<div class="ac-row"><button class="sos-btn ' + (st === 'old' ? 'red' : 'gray') + '" type="button" id="sosVerUp">⬆ バージョンアップ</button><button class="sos-btn gray" type="button" id="sosVerNow">🔄 いますぐ確認</button></div>';
+    h += '<div class="ac-msg" id="sosVerMsg" role="status"></div><div class="sos-note">最新のバージョンは、1日2回、自動で確認します（最終確認：' + (L0 && L0.at ? new Date(L0.at).toLocaleString('ja-JP') : '—') + '）。バージョンアップしても、設定・記録・登録した内容は消えません。</div>';
+    $('sosVerBody').innerHTML = h; if (note) say('sosVerMsg', note[0], note[1]);
+    drawVerDot();
+  }
+  $('sosVerBtn').addEventListener('click', function () {
+    var open = $('sosVerBody').hidden; $('sosVerBody').hidden = !open; this.setAttribute('aria-expanded', open);
+    if (open) { drawVer(); verCheck(false).then(function () { drawVer(); }, function () {}); track('settings', 'version'); }
+  });
+  $('sosVerBody').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'sosVerNow') { say('sosVerMsg', '確認しています…', true); verCheck(true).then(function () { drawVer([verState() === 'old' ? '新しいバージョンがあります。' : '✅ 確認しました。最新のバージョンです。', verState() !== 'old']); }, function (er) { say('sosVerMsg', emsg(er)); }); return; }
+    if (b.id === 'sosVerUp') {
+      if (navigator.onLine === false) { say('sosVerMsg', ERR.offline); return; }
+      b.disabled = true; say('sosVerMsg', '新しいバージョンを読み込んでいます…', true); track('settings', 'version_up');
+      var keep = { 'dwa-sos-face-1': 1, 'dwa-sos-voice-1': 1, 'dwa-sos-hinan': 1 };   // 顔の認識・声・避難場所のデータは残す
+      var p1 = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : Promise.resolve();
+      var p2 = window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('dwa-sos-') === 0 && !keep[k]; }).map(function (k) { return caches.delete(k); })); }).catch(function () {}) : Promise.resolve();
+      try { sv('ver', Object.assign(ld('ver', {}), { at: 0 })); } catch (er) {}
+      Promise.all([p1, p2]).then(function () { setTimeout(function () { location.reload(); }, 400); });
+    }
+  });
+  function verAuto() { verCheck(false).then(function () { drawVerDot(); if (!$('sosVerBody').hidden) drawVer(); }, function () {}); }
+  setTimeout(verAuto, 5000); setInterval(verAuto, 3600000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) verAuto(); });
+
+  drawAcct(); drawNews(); drawStat(); drawVerDot(); bootLock();
   setTimeout(function () { flush(false); }, 8000);
 })();
 </script>
