@@ -1759,7 +1759,7 @@
   // LINE・Instagram・Facebook等のアプリ内ブラウザ（ここではインストール不可）
   var inAppBrowser = /; wv\)|Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK|YJApp|GSA\//i.test(ua);
   // 防災情報センター（DWA）アプリの中から開かれた：standaloneだがSOSアプリ自身ではない
-  var inOtherApp = isStandalone() && params.get('install') === '1';
+  var inOtherApp = isStandalone() && params.get('install') === '1' && location.hostname !== 'bousai0111.net';
   var browserName = isIOS ? 'Safari' : (isAndroid ? 'Chrome' : 'ブラウザ');
   function showOpenBrowserHelp(reason) {
     showHelp('⚠️ <b>' + reason + '</b><br>'
@@ -1823,6 +1823,12 @@
     var url = appUrl();
     if (/Line\//i.test(ua0)) { location.href = url + '&openExternalBrowser=1'; return; }   // LINE：外部ブラウザで開く公式パラメータ
     if (!_isAndroid && !_isIOS) { window.open(url, '_blank'); return; }
+    // インストール済みアプリの中では、別ウィンドウで開くとブラウザ側に出る（intentは無反応な端末がある）
+    if (isStandalone()) {
+      var w = null;
+      try { w = window.open(url, '_blank'); } catch (e) {}
+      if (w) return;
+    }
     // 1段目：Chrome/Safariを明示指定して開く。反応がなければ通常のURLで開き直し、
     // それでも切り替わらなければコピー手順を出す（端末によってintentが無反応な場合がある）
     var left = false;
@@ -1834,7 +1840,7 @@
       : 'x-safari-' + url;
     setTimeout(function () {
       if (left || document.visibilityState !== 'visible') return;
-      location.href = url;
+      try { window.open(url, '_blank') || (location.href = url); } catch (e) { location.href = url; }
       setTimeout(function () {
         document.removeEventListener('visibilitychange', mark);
         window.removeEventListener('pagehide', mark);
@@ -1933,6 +1939,10 @@
   };
 
   window.sosInstall = function () {
+    if (isStandalone() && location.hostname === 'bousai0111.net') {
+      showHelp('✅ <b>すでにインストール済みです。</b><br>この画面がSOSアプリです。ホーム画面の赤い「SOS」アイコンから起動できます。', true);
+      return;
+    }
     if (inOtherApp) {
       showOpenBrowserHelp(params.get('via') === 'browser'
         ? 'まだアプリの中の画面で開いています（' + browserName + 'に切り替わりませんでした）。すでに赤い「SOS」アイコンがある場合は、インストール済みです。'
@@ -4159,7 +4169,10 @@
     try { sa = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
     if (/Line\//i.test(ua)) { location.href = url + '?openExternalBrowser=1'; return; }
     if (sa && and) {
-      // アプリの中からでも、横取りされずChromeのタブで開く（無反応なら通常URLで開き直す）
+      // アプリの中では別ウィンドウで開くとブラウザ側に出る。開けなければintent、それも無反応なら通常URL
+      var w = null;
+      try { w = window.open(url, '_blank'); } catch (e) {}
+      if (w) return;
       location.href = 'intent://bousai0111.net/app/#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
       setTimeout(function () { if (document.visibilityState === 'visible') location.href = url; }, 1500);
       return;
@@ -4176,7 +4189,7 @@
     var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/i.test(ua);
     try { sa = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
     var inChrome = and && /Chrome\//.test(ua) && !/EdgA\/|SamsungBrowser|OPR\/|Line\//.test(ua) && !sa;
-    var open = and ? (inChrome ? url : /Line\//.test(ua) ? url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1' : 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(url) + ';end') : (ios && !sa && !/Safari\//.test(ua.replace(/CriOS\/[\d.]+/, '')) ? 'x-safari-' + url : url);   // Chrome自身では通常リンク、LINEは外部ブラウザ用パラメータ、それ以外は明示コンポーネントのintentでChromeへ
+    var open = and ? (inChrome || sa ? url : /Line\//.test(ua) ? url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1' : 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(url) + ';end') : (ios && !sa && !/Safari\//.test(ua.replace(/CriOS\/[\d.]+/, '')) ? 'x-safari-' + url : url);   // Chrome自身では通常リンク、LINEは外部ブラウザ用パラメータ、それ以外は明示コンポーネントのintentでChromeへ
     var br = ios ? 'Safari' : 'Chrome', d = document.getElementById('sosAppAddDlg');
     // 一覧：ブラウザで bousai0111.net を開いているなら、そのまま移る
     if (hub && !sa && location.hostname === 'bousai0111.net') { location.href = '/app/'; return; }
@@ -4185,7 +4198,7 @@
       + (hub ? '<p>夜道・痴漢撃退・SOSビーコンなど、使う機能だけのアイコンを並べて追加できる一覧ページです。下のアドレスを <b>' + br + '</b> で開いてください。</p>'
              : '<p>「' + APPN[k] + '」だけの専用アプリとして追加します。下のアドレスを <b>' + br + '</b> で開いて追加してください。</p>')
       + '<div class="aa-url">' + url + '</div>'
-      + '<a class="sos-btn red aa-b" id="sosAppAddOpen" href="' + open + '"' + (sa || and ? '' : ' target="_blank" rel="noopener"') + '>▶ ' + br + 'で開く</a>'
+      + '<a class="sos-btn red aa-b" id="sosAppAddOpen" href="' + open + '"' + (sa || !and ? ' target="_blank" rel="noopener"' : '') + '>▶ ' + br + 'で開く</a>'
       + '<button type="button" class="sos-btn gray aa-b" id="sosAppAddCopy">📋 アドレスをコピー</button>'
       + '<ol class="aa-steps">'
       + (ios ? '<li>上の「Safariで開く」を押す（開かないときは、アドレスをコピーして <b>Safari</b> のアドレス欄に貼り付けて開く）</li><li>画面下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」</li>'
