@@ -88,6 +88,9 @@
     var self = location.origin + location.pathname;
     if (ios) $('openBr').hidden = true;
     $('openBr').href = 'intent://' + self.replace(/^https?:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(self) + ';end';   // 明示コンポーネント指定：インストール済みアプリにURLを横取りされずChromeのタブで開く
+    $('openBr').addEventListener('click', function () {
+      setTimeout(function () { if (document.visibilityState === 'visible') location.href = self; }, 1500);   // intentが無反応な端末では通常URLで開き直す
+    });
     $('copy').addEventListener('click', function () {
       var b = this, ok = function () { b.textContent = '✅ コピーしました（Safariに貼り付けてください）'; };
       try { navigator.clipboard.writeText(self).then(ok, function () { prompt('このアドレスをコピーしてください', self); }); } catch (e) { prompt('このアドレスをコピーしてください', self); }
