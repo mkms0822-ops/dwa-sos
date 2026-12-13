@@ -991,9 +991,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <details><summary>📍 現在地を表示／📞 119・110に通報</summary>
         <p>現在地（住所・緯度経度）を大きく表示し、110番や119番で場所を伝えるときに使えます。住所への変換時のみ、地図サービスに緯度・経度を送ります。通報できる状況では、直接電話で通報してください。<b>本アプリは自動で通報しません。</b></p></details>
       <details><summary>🛡 転倒検知</summary>
+        <p><b>⚠️ スマートフォンでお使いください。</b>転倒検知・地震検知は、スマートフォンの<b>加速度センサー</b>（揺れや傾きを測る部品）を使います。加速度センサーが付いていないノートパソコン・デスクトップパソコンでは検知できません。スマートフォンでネット検索（またはアドレス欄に入力）して <b>https://bousai0111.net</b> を開き、アプリをインストール（ホーム画面に追加）してお使いください。</p>
         <p><b>転倒後のボタン：</b>警報中は、「本人です。大丈夫です」「私は本人ではありません。警報を停止します。」「私は救急隊員です。今から救急搬送します。」が出ます。通行人が警報を止めた後も画面は残り、救急隊員が押せます。「別のスマホに知らせる」がオンなら、検知した時点と、それぞれのボタンを押したときに家族へ通知します。ボタンを押した人が本当に救急隊員かどうかは確認できません。</p>
         <p>スマホを身につけた状態で、転倒のような激しい衝撃を検知すると、カウントダウンのあとサイレンと画面点滅を始めます。誤検知のときはカウントダウン中に「大丈夫」を押します。感度・カウントダウン・音声メッセージを選べます。<b>画面を開いている間だけ動きます。</b>iPhoneは開始時に「動きと方向」の許可が必要です。</p></details>
       <details><summary>🌐 地震検知</summary>
+        <p><b>⚠️ スマートフォンでお使いください。</b>転倒検知・地震検知は、スマートフォンの<b>加速度センサー</b>（揺れや傾きを測る部品）を使います。加速度センサーが付いていないノートパソコン・デスクトップパソコンでは検知できません。スマートフォンでネット検索（またはアドレス欄に入力）して <b>https://bousai0111.net</b> を開き、アプリをインストール（ホーム画面に追加）してお使いください。</p>
         <p>棚の上など普段動かない場所に置いて開始します。強い揺れを検知すると、音声と画面で「揺れている間」「おさまったあと」の行動を案内します。<b>緊急地震速報の代わりにはなりません。</b>推定震度は目安です。</p></details>
       <details><summary>🔐 防犯モード</summary>
         <p>窓やドアの近くの、普段動かない場所に置いて開始します。ガラスが割れる音・振動・人や動き（カメラ）を検知すると、警告音声とサイレンで威嚇します。検知方法（音と振動／音だけ／振動だけ／カメラ）、感度、開始までの時間、警報までの時間を選べます。4桁の解除コードを設定すると、停止や警報の停止にコードが必要になります。マイクの音・カメラの映像は端末内で判定するだけで、録音・録画・送信はしません（自動録画をONにした場合は、端末内に録画します）。</p><p><b>📲 別のスマホに知らせる：</b>オンにしてQRコードを受け取る側のスマホで読み取り、無料アプリ「ntfy」に登録すると、作動・警報・停止を通知します。「警報まで」を10秒・30秒にしている場合は、警報が鳴った時点で通知します。すぐに知らせたいときは「即時」を選んでください。使う前に必ず「通知テスト」をしてください。</p></details>
@@ -6627,6 +6629,72 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 })();
 </script>
 <!-- ===== /登録地点の地震速報 ===== -->
+
+<!-- ===== 地震検知・転倒検知の注意（加速度センサー） ===== -->
+<style>
+  .sos-sensnote{ margin:0 0 12px; padding:12px 14px; border-radius:12px; border:2px solid #ffb300; background:#2b2108; color:#ffe9b0; font-size:15px; line-height:1.7; }
+  .sos-sensnote b{ color:#ffd54f; } .sos-sensnote .sn-h{ display:block; font-size:16.5px; font-weight:900; margin-bottom:4px; color:#ffca28; }
+  .sos-sensnote .sn-url{ display:block; margin:8px 0; padding:9px 12px; border-radius:10px; background:#0d1117; color:#fff; font-size:18px; font-weight:800; text-align:center; letter-spacing:.02em; word-break:break-all; user-select:all; }
+  .sos-sensnote .sn-row{ display:flex; gap:8px; flex-wrap:wrap; } .sos-sensnote .sn-row button{ flex:1 1 150px; min-height:44px; border-radius:10px; border:1px solid #ffb300; background:#3a2f10; color:#ffe9b0; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+  .sos-sensnote .sn-qr{ display:none; margin:10px auto 0; width:180px; max-width:60vw; background:#fff; border-radius:10px; padding:6px; } .sos-sensnote .sn-qr svg{ display:block; width:100%; height:auto; }
+  .sos-sensnote .sn-qrt{ display:none; text-align:center; font-size:14px; margin-top:4px; } .sos-sensnote.pc .sn-qrt{ display:block; }
+  .sos-sensnote.pc{ border-color:#ff5252; background:#3a1719; color:#ffdede; } .sos-sensnote.pc .sn-h{ color:#ff8a80; } .sos-sensnote.pc .sn-qr{ display:block; }
+  .sos-light .sos-sensnote{ background:#fff8e1; color:#4e3b00; } .sos-light .sos-sensnote b, .sos-light .sos-sensnote .sn-h{ color:#8d5a00; }
+  .sos-light .sos-sensnote.pc{ background:#ffebee; color:#5d0b0b; } .sos-light .sos-sensnote .sn-row button{ background:#fff; color:#8d5a00; }
+</style>
+<script>
+/* ============================================================
+   地震検知・転倒検知の注意
+   ・どちらもスマホの加速度センサーで揺れ・衝撃を測るため、センサーのないパソコンでは検知できない
+   ・パソコンで開いているときは、スマホで bousai0111.net を開いてインストールするよう、QRコード付きで案内する
+   ============================================================ */
+(function () {
+  'use strict';
+  var URL0 = 'https://bousai0111.net', ua = navigator.userAgent || '';
+  var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var pc = !mobile && !(navigator.maxTouchPoints > 0);
+  var WHAT = { quake: ['地震検知', '揺れ'], fall: ['転倒検知', '転倒の衝撃'] };
+  var boxes = [];
+  Object.keys(WHAT).forEach(function (k) {
+    var pg = document.getElementById('pg-' + k); if (!pg) return;
+    var d = document.createElement('div'); d.className = 'sos-sensnote' + (pc ? ' pc' : ''); d.setAttribute('role', 'note');
+    d.innerHTML = '<span class="sn-h">⚠️ ' + WHAT[k][0] + 'をお使いになる前に</span>'
+      + '<span class="sn-pc"' + (pc ? '' : ' hidden') + '><b>いまお使いの端末（パソコン）では、' + WHAT[k][0] + 'は動きません。</b><br></span>'
+      + WHAT[k][0] + 'は、スマートフォンに入っている<b>加速度センサー</b>（揺れや傾きを測る部品）で' + WHAT[k][1] + 'を検知します。<b>加速度センサーが付いていないノートパソコン・デスクトップパソコンでは検知できません。</b><br>'
+      + 'お使いのときは、<b>スマートフォン</b>でネット検索（またはアドレス欄に入力）して下のアドレスを開き、<b>アプリをインストール（ホーム画面に追加）</b>してからお使いください。'
+      + '<span class="sn-url">' + URL0 + '</span>'
+      + '<div class="sn-row"><button type="button" class="sn-copy">📋 アドレスをコピー</button></div>'
+      + '<div class="sn-qr" aria-label="スマートフォンで読み取るQRコード"></div>'
+      + '<span class="sn-qrt"' + (pc ? '' : ' hidden') + '>スマートフォンのカメラで読み取ると開けます</span>';
+    d.querySelector('.sn-copy').addEventListener('click', function () {
+      var b = this, ok = function () { b.textContent = '✅ コピーしました'; setTimeout(function () { b.textContent = '📋 アドレスをコピー'; }, 2000); };
+      try { navigator.clipboard.writeText(URL0).then(ok, function () { prompt('このアドレスをコピーしてください', URL0); }); } catch (e) { prompt('このアドレスをコピーしてください', URL0); }
+    });
+    var aid = pg.querySelector(':scope > .sos-aid'), pb = pg.querySelector(':scope > .sos-pagebar'), at = aid || pb;
+    if (at) at.parentNode.insertBefore(d, at.nextSibling); else pg.insertBefore(d, pg.firstChild);
+    boxes.push(d);
+  });
+  function qr() {
+    function draw() {
+      try { var q = window.qrcode(0, 'M'); q.addData(URL0); q.make(); var svg = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); boxes.forEach(function (b) { b.querySelector('.sn-qr').innerHTML = svg; }); } catch (e) {}
+    }
+    if (window.qrcode) { draw(); return; }
+    var s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = draw; document.head.appendChild(s);
+  }
+  function asPc() {
+    boxes.forEach(function (b) { b.classList.add('pc'); b.querySelector('.sn-pc').hidden = false; b.querySelector('.sn-qrt').hidden = false; });
+    qr();
+  }
+  if (pc) asPc();
+  // タッチ画面のパソコンなど：開始ボタンを押しても センサーの値が届かなければ、パソコン向けの案内に切り替える
+  else if (!mobile) {
+    var got = false, h = function (e) { var a = e.accelerationIncludingGravity; if (a && a.x != null) got = true; };
+    window.addEventListener('devicemotion', h);
+    setTimeout(function () { window.removeEventListener('devicemotion', h); if (!got) asPc(); }, 4000);
+  }
+})();
+</script>
+<!-- ===== /地震検知・転倒検知の注意 ===== -->
 
 </body>
 </html>
