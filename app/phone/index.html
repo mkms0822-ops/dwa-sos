@@ -848,6 +848,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <tr><td>パスワード</td><td>ログイン</td><td>設定した場合に限り、<b>端末内</b>に元に戻せない形（ハッシュ）で保存します。送信しません。</td></tr>
         <tr><td>メールアドレス（2段階認証）</td><td>ログインの確認コード</td><td>2段階認証を有効にした場合に限り、運営者のサーバーに保存し、<b>確認コードの送信だけ</b>に使います。2段階認証をやめると削除します。</td></tr>
         <tr><td>メールアドレス（速報メール）</td><td>DWAニュースデスクの速報メール</td><td>登録した場合に限り、運営者のサーバーに保存し、<b>災害情報・ニュース速報の送信だけ</b>に使います。停止したあとも、登録と停止の記録として日時とともに保存します（特定電子メール法に基づく記録）。</td></tr>
+        <tr><td>アンケートの回答（年代・性別・職業・都道府県）</td><td>防災・防犯の活動に活かすための集計</td><td>初めて開いたときのアンケートに回答した場合に限り（任意）、回答と日時・端末の種類を、下記3の運営者のサーバーに送ります。<b>個人を特定する情報（名前・メールアドレス・住所など）や、利用状況の匿名の番号とは結び付けません</b>。</td></tr>
         </table>
       <p>カメラ・マイク・位置情報・動きのセンサーは、端末やブラウザの許可画面で利用者が「許可」した場合にのみ使います。許可はいつでも、端末やブラウザの設定から取り消せます。</p>
 
@@ -856,7 +857,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
         <li><b>国土地理院</b>（避難場所のデータ・地名検索）：「📍 近くを探す」で避難場所を表示するとき、現在地の周辺の地図タイル（約30km四方）の番号を送ってデータを受け取ります。住所・地名で探すときは、入力した文字を送ります。受け取った避難場所のデータは、電波がないときのために端末の中に保存します。施設や道順のボタンを押すと、Googleマップなどに検索語と緯度・経度が送られます。</li>
         <li><b>P2P地震情報</b>（地震速報の受信）：地震検知の「登録地点の地震速報で鳴らす」で受信を開始すると、30秒ごとと常時接続で、全国の地震情報・緊急地震速報（警報）を受け取ります。登録した地点はこの端末の中だけで照合し、送りません。IPアドレスなどの接続記録が残る場合があります。「現在地の市区町村を登録」を押したときは、市区町村を調べるため緯度・経度（おおよその値）をOpenStreetMap Nominatimに送ります。</li>
-        <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）の集計、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
+        <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
         <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
@@ -6703,7 +6704,28 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   #sosLoginOv .lg-b{ display:block; width:100%; min-height:52px; margin:6px 0 0; border-radius:12px; border:0; background:#1565c0; color:#fff; font:inherit; font-size:18px; font-weight:900; cursor:pointer; touch-action:manipulation; }
   #sosLoginOv .lg-b.g{ background:#37474f; font-size:15px; min-height:46px; } #sosLoginOv .lg-b:disabled{ opacity:.55; }
   #sosLoginOv .lg-msg{ min-height:1.5em; font-weight:700; margin:8px 0 0; } #sosLoginOv .lg-msg.ng{ color:#ff8a80; } #sosLoginOv .lg-msg.ok{ color:#a5d6a7; }
+  #sosSvOv{ position:fixed; inset:0; z-index:99985; display:none; overflow:auto; background:rgba(5,8,12,.985); color:#eef2f5; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #sosSvOv.show{ display:block; } #sosSvOv .sv-in{ max-width:560px; margin:0 auto; padding:calc(18px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+  #sosSvOv h2{ font-size:21px; margin:4px 0 8px; } #sosSvOv .sv-lead{ background:#11202b; border:1px solid #2b4a63; border-radius:12px; padding:12px 14px; line-height:1.7; font-size:15px; margin:0 0 14px; }
+  #sosSvOv fieldset{ border:0; margin:0 0 14px; padding:0; } #sosSvOv legend{ font-weight:900; font-size:16px; margin:0 0 6px; }
+  #sosSvOv .sv-ch{ display:flex; flex-wrap:wrap; gap:7px; } #sosSvOv .sv-ch button{ min-height:44px; padding:8px 13px; border-radius:22px; border:2px solid #37474f; background:#161b22; color:#eef2f5; font:inherit; font-size:15px; font-weight:700; cursor:pointer; touch-action:manipulation; }
+  #sosSvOv .sv-ch button[aria-pressed=true]{ background:#1565c0; border-color:#64b5f6; color:#fff; }
+  #sosSvOv select{ width:100%; min-height:48px; border-radius:10px; border:2px solid #37474f; background:#161b22; color:#eef2f5; font:inherit; font-size:16px; padding:8px 10px; }
+  #sosSvOv .sv-go{ display:block; width:100%; min-height:54px; margin:6px 0 0; border:0; border-radius:14px; background:#1565c0; color:#fff; font:inherit; font-size:18px; font-weight:900; cursor:pointer; }
+  #sosSvOv .sv-foot{ display:flex; justify-content:flex-end; margin-top:22px; } #sosSvOv .sv-skip{ border:0; background:none; color:#9aa7b2; font:inherit; font-size:13.5px; text-decoration:underline; padding:8px 4px; cursor:pointer; }
+  .sos-light #sosSvOv{ background:rgba(242,245,243,.97); color:#14211b; } .sos-light #sosSvOv .sv-lead{ background:#e3f2fd; border-color:#90caf9; }
+  .sos-light #sosSvOv .sv-ch button, .sos-light #sosSvOv select{ background:#fff; color:#14211b; border-color:#b0bec5; } .sos-light #sosSvOv .sv-skip{ color:#5b6770; }
 </style>
+<div id="sosSvOv" role="dialog" aria-modal="true" aria-labelledby="sosSvTtl"><div class="sv-in">
+  <h2 id="sosSvTtl">📝 アンケートにご協力をお願いします</h2>
+  <div class="sv-lead">SOSビーコンをご利用いただき、ありがとうございます。<br>いただいた回答は、<b>防災・防犯の活動に活かすためだけ</b>に使います（どんな方に使われているかを知り、必要な機能や情報を届けるため）。<br>回答は<b>任意</b>です。お名前・メールアドレス・住所など、<b>個人を特定する情報はお聞きしません</b>。答えにくい項目は「答えない」を選べます。</div>
+  <fieldset><legend>年代</legend><div class="sv-ch" data-sv="age"></div></fieldset>
+  <fieldset><legend>性別</legend><div class="sv-ch" data-sv="sex"></div></fieldset>
+  <fieldset><legend>職業</legend><div class="sv-ch" data-sv="job"></div></fieldset>
+  <fieldset><legend><label for="sosSvPref">お住まいの都道府県</label></legend><select id="sosSvPref"></select></fieldset>
+  <button class="sv-go" type="button" id="sosSvGo">回答して始める</button>
+  <div class="sv-foot"><button class="sv-skip" type="button" id="sosSvSkip">回答せずに進む</button></div>
+</div></div>
 <div id="sosLoginOv" role="dialog" aria-modal="true" aria-label="ログイン"><div class="lg-in">
   <div class="lg-emg"><b>🆘 緊急のときは、ログインせずに使えます</b>
     <a class="t" href="tel:119">📞 119</a><a class="t" href="tel:110">📞 110</a>
@@ -6742,7 +6764,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.2';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.3';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7009,7 +7031,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   /* ---------- 利用状況（匿名） ---------- */
   function statOn() { return READY && ld('stat', 1) !== 0; }
   function drawStat() {
-    $('sosStatBody').innerHTML = '<label class="ac-r"><input type="checkbox" id="sosStatOn"' + (ld('stat', 1) !== 0 ? ' checked' : '') + '><span><b>利用状況（匿名）を送って、アプリの改善に協力する</b><br><small>送るのは、<b>使った機能と回数・日時、端末の種類（スマホかパソコンか）、インストールして使っているか、毎月変わる匿名の番号</b>だけです。メールアドレス・名前・電話番号・位置・写真・動画・音声・顔の情報は送りません。オフにすると、何も送りません。</small></span></label>';
+    var svs = ld('sv', null), svh = '<div class="ac-row" style="margin-top:6px">' + (svs && svs.st === 'done' ? '<div class="ac-st on" style="margin:0">📝 アンケート：回答済み（ご協力ありがとうございました）</div>' : '<button class="sos-btn gray" type="button" onclick="sosSurveyOpen()">📝 アンケートに回答する（任意）</button>') + '</div>';
+    $('sosStatBody').innerHTML = svh + '<label class="ac-r"><input type="checkbox" id="sosStatOn"' + (ld('stat', 1) !== 0 ? ' checked' : '') + '><span><b>利用状況（匿名）を送って、アプリの改善に協力する</b><br><small>送るのは、<b>使った機能と回数・日時、端末の種類（スマホかパソコンか）、インストールして使っているか、毎月変わる匿名の番号</b>だけです。メールアドレス・名前・電話番号・位置・写真・動画・音声・顔の情報は送りません。オフにすると、何も送りません。</small></span></label>';
   }
   $('sosStatBody').addEventListener('change', function (e) { if (e.target.id === 'sosStatOn') { sv('stat', e.target.checked ? 1 : 0); if (!e.target.checked) sv('evq', null); } });
   function aid() { var m = new Date().toISOString().slice(0, 7), a = ld('aid', null); if (!a || a.m !== m) { a = { m: m, id: b64(rand(12)) }; sv('aid', a); } return a.id; }
@@ -7055,6 +7078,44 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   });
   track('app', MODE ? 'open_' + MODE : 'open');
   window.addEventListener('appinstalled', function () { track('app', 'installed'); });
+
+  /* ---------- 初回の属性アンケート（任意） ---------- */
+  var SVO = {
+    age: ['10代以下', '20代', '30代', '40代', '50代', '60代', '70代', '80代以上', '答えない'],
+    sex: ['男性', '女性', 'その他', '答えない'],
+    job: ['会社員', '公務員', '自営業・フリーランス', 'パート・アルバイト', '学生', '主婦・主夫', '無職・退職', 'その他', '答えない'],
+    pref: ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県', '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県', '鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県', '海外', '答えない']
+  };
+  var svOv = $('sosSvOv'), svAns = {};
+  [].forEach.call(svOv.querySelectorAll('[data-sv]'), function (box) {
+    var k = box.getAttribute('data-sv');
+    box.innerHTML = SVO[k].map(function (o) { return '<button type="button" aria-pressed="false" data-v="' + esc(o) + '">' + esc(o) + '</button>'; }).join('');
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; svAns[k] = b.getAttribute('data-v'); [].forEach.call(box.children, function (c) { c.setAttribute('aria-pressed', c === b); }); });
+  });
+  $('sosSvPref').innerHTML = '<option value="">選んでください</option>' + SVO.pref.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('');
+  function svSend() {
+    var q = ld('svq', null); if (!q || !READY || navigator.onLine === false) return;
+    fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: 'survey', ans: q.ans, t: q.t, p: plat, v: MODE ? 'app_' + MODE : 'main', ver: APP_VER }), keepalive: true })
+      .then(function (r) { return r.json(); }).then(function (o) { if (o && o.ok) sv('svq', null); }, function () {});
+  }
+  function svClose(st) { sv('sv', { st: st, at: Date.now() }); svOv.classList.remove('show'); drawStat(); }
+  $('sosSvGo').addEventListener('click', function () {
+    var a = { age: svAns.age || '答えない', sex: svAns.sex || '答えない', job: svAns.job || '答えない', pref: $('sosSvPref').value || '答えない' };
+    sv('svq', { ans: a, t: Date.now() }); svClose('done'); track('app', 'survey_done'); svSend();
+  });
+  $('sosSvSkip').addEventListener('click', function () { svClose('skip'); track('app', 'survey_skip'); });
+  window.sosSurveyOpen = function () { svOv.classList.add('show'); svOv.scrollTop = 0; };
+  // 初めて開いたとき：ホーム（機能別アプリはその機能の画面）が出ていて、警報やログイン画面が出ていないときだけ表示
+  function svBusy() {
+    if (ov.classList.contains('show')) return true;
+    var ids = ['sosPaOverlay', 'sosEqwOv', 'sosWkStand', 'sosNearP', 'sosManP'];
+    for (var i = 0; i < ids.length; i++) { var e = $(ids[i]); if (e && e.offsetParent !== null && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden') return true; }
+    var on = document.querySelector('.sos-page.on'); return !on || on.id !== (MODE ? 'pg-' + MODE : 'pg-home');
+  }
+  var svTry = 0;
+  function svAuto() { if (ld('sv', null)) return; if (svBusy()) { if (++svTry < 30) setTimeout(svAuto, 10000); return; } window.sosSurveyOpen(); }
+  setTimeout(svAuto, 2500);
+  setInterval(svSend, 60000); window.addEventListener('online', svSend); setTimeout(svSend, 6000);
 
   /* ---------- バージョン確認（スプレッドシートの最新版と比べる。1日2回、自動で確認） ---------- */
   function vcmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }

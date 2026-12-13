@@ -42,7 +42,7 @@
 <div id="app" hidden>
   <header><h1>📊 SOSビーコン 管理ツール</h1><small id="hdInfo"></small><span class="sp"></span>
     <button class="b" id="reload">↻ 更新</button><a class="b" id="sheetLink" target="_blank" rel="noopener" style="text-decoration:none">📄 スプレッドシート</a><button class="b" id="logout">ログアウト</button></header>
-  <nav id="tabs"><button data-t="sum" class="on">概要</button><button data-t="use">利用状況</button><button data-t="subs">購読者</button><button data-t="send">配信</button><button data-t="auth">2段階認証</button><button data-t="raw">蓄積データ</button><button data-t="ver">バージョン</button><button data-t="set">設定</button></nav>
+  <nav id="tabs"><button data-t="sum" class="on">概要</button><button data-t="use">利用状況</button><button data-t="subs">購読者</button><button data-t="send">配信</button><button data-t="auth">2段階認証</button><button data-t="raw">蓄積データ</button><button data-t="ver">バージョン</button><button data-t="sv">アンケート</button><button data-t="set">設定</button></nav>
   <main>
     <section id="t-sum">
       <div class="grid" id="kpis"></div>
@@ -93,6 +93,14 @@
       </div>
       <div class="card"><h2>バージョンの履歴</h2><div class="scroll"><table><thead><tr><th>公開日時</th><th>バージョン</th><th>内容</th></tr></thead><tbody id="verRows"></tbody></table></div></div>
     </section>
+    <section id="t-sv" hidden>
+      <div class="grid" id="svKpi"></div>
+      <div class="two"><div class="card"><h2>年代</h2><canvas id="cSvAge"></canvas></div><div class="card"><h2>性別</h2><canvas id="cSvSex"></canvas></div></div>
+      <div class="two"><div class="card"><h2>職業</h2><canvas id="cSvJob"></canvas></div><div class="card"><h2>月別の回答数</h2><canvas id="cSvMon"></canvas></div></div>
+      <div class="card"><h2>お住まいの都道府県</h2><canvas id="cSvPref" style="max-height:none"></canvas></div>
+      <div class="card"><div class="row"><h2 style="margin:0">回答（新しい順・300件）</h2><button class="b" id="svCsv">⬇ CSV</button></div><div class="scroll"><table><thead><tr><th>日時</th><th>年代</th><th>性別</th><th>職業</th><th>都道府県</th><th>端末</th><th>入口</th></tr></thead><tbody id="svRows"></tbody></table></div>
+        <p class="sub">回答は任意で、個人を特定する情報や利用状況の匿名の番号とは結び付けていません。</p></div>
+    </section>
     <section id="t-set" hidden>
       <div class="card"><h2>⚙️ 配信の設定</h2>
         <p><label><input type="checkbox" id="sNews"> DWAニュースデスクの速報を自動で配信する</label></p>
@@ -140,7 +148,7 @@
     var b = e.target.closest('button'); if (!b) return; var t = b.getAttribute('data-t');
     [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
     [].forEach.call(document.querySelectorAll('main > section'), function (s) { s.hidden = s.id !== 't-' + t; });
-    if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'ver') loadVer(); if (t === 'use') drawUse();
+    if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'ver') loadVer(); if (t === 'sv') loadSv(); if (t === 'use') drawUse();
   });
   $('reload').addEventListener('click', function () { api('stats', { days: +$('days').value || 30 }).then(function (o) { S = o; drawAll(); }); });
 
@@ -245,6 +253,25 @@
     if (!confirm('バージョン ' + v + ' を最新として登録します。利用者のアプリに「バージョンアップ」が案内されます。')) return;
     api('ver_set', { v: v, notes: $('verN').value }).then(function () { msg('verMsg', '✅ 登録しました。', true); $('verV').value = ''; $('verN').value = ''; loadVer(); }, function (e) { msg('verMsg', '登録できませんでした（' + (e.err || '') + '）'); });
   });
+
+  /* ---------- アンケート ---------- */
+  var SVD = null;
+  function loadSv() {
+    api('survey').then(function (o) {
+      SVD = o; var C = o.c, ans = function (k) { var t = 0; Object.keys(C[k]).forEach(function (x) { if (x !== '答えない') t += C[k][x]; }); return t; };
+      $('svKpi').innerHTML = [['回答数', o.n], ['年代を回答', ans('age')], ['性別を回答', ans('sex')], ['職業を回答', ans('job')], ['都道府県を回答', ans('pref')]].map(function (x) { return '<div class="kpi"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
+      function bar(id, k, horiz) {
+        var labels = o.order[k].filter(function (x) { return C[k][x]; }); if (horiz) labels.sort(function (a, b) { return (a === '答えない') - (b === '答えない') || C[k][b] - C[k][a]; });
+        if (horiz) $(id).style.height = Math.max(160, labels.length * 26 + 40) + 'px';
+        chart(id, { type: 'bar', data: { labels: labels, datasets: [{ label: '人数', data: labels.map(function (x) { return C[k][x]; }), backgroundColor: labels.map(function (x, i) { return x === '答えない' ? '#484f58' : COL[i % COL.length]; }) }] }, options: { indexAxis: horiz ? 'y' : 'x', maintainAspectRatio: !horiz, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { beginAtZero: true, ticks: { precision: 0, autoSkip: false } } } } });
+      }
+      bar('cSvAge', 'age'); bar('cSvJob', 'job', true); bar('cSvPref', 'pref', true);
+      var sx = o.order.sex.filter(function (x) { return C.sex[x]; }); chart('cSvSex', { type: 'doughnut', data: { labels: sx, datasets: [{ data: sx.map(function (x) { return C.sex[x]; }), backgroundColor: sx.map(function (x, i) { return x === '答えない' ? '#484f58' : COL[i]; }) }] } });
+      var ms = Object.keys(o.months).sort(); chart('cSvMon', { type: 'bar', data: { labels: ms, datasets: [{ label: '回答数', data: ms.map(function (m) { return o.months[m]; }), backgroundColor: '#2f81f7' }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+      $('svRows').innerHTML = o.rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') || '<tr><td colspan="7" class="sub">まだ回答はありません。</td></tr>';
+    }, function () { $('svKpi').innerHTML = '<div class="kpi"><b>—</b><span>読み込めません（GASのコードを新しい版に更新してください）</span></div>'; });
+  }
+  $('svCsv').addEventListener('click', function () { if (SVD) csv('sos_survey.csv', [['日時', '年代', '性別', '職業', '都道府県', '端末の種類', '入口']].concat(SVD.rows)); });
 
   /* ---------- 設定 ---------- */
   function loadSet() { api('settings').then(function (o) { var s = o.set; $('sNews').checked = s.NEWS_ON === '1'; $('sQuake').checked = s.QUAKE_ON === '1'; $('sQmin').value = s.QUAKE_MIN; $('sGap').value = s.NEWS_MIN_GAP_MIN; $('sName').value = s.SENDER_NAME; $('sContact').value = s.CONTACT; }); }
