@@ -159,9 +159,9 @@
   }
   function drawAll() {
     var today = dayList(1)[0], mon = today.slice(0, 7), D = S.days || {}, M = S.months || {};
-    $('hdInfo').textContent = 'サーバー ' + S.v + '｜更新 ' + new Date().toLocaleTimeString('ja-JP');
+    $('hdInfo').textContent = 'サーバー ' + S.v + '｜更新 ' + new Date().toLocaleTimeString('ja-JP') + (S.dup ? '｜重複として除いた記録 ' + S.dup + '件' : '');
     $('sheetLink').href = S.sheet || '#'; $('quota').textContent = S.quota;
-    var k = [['今日の利用回数', (D[today] || {}).n || 0], ['今日の利用端末', (D[today] || {}).dev || 0], ['今月の利用回数', (M[mon] || {}).n || 0], ['今月の利用端末', (M[mon] || {}).dev || 0], ['累計の記録', S.total], ['速報メールの登録者', S.subs.active], ['2段階認証の端末', S.auth], ['今日のメール残り', S.quota]];
+    var k = [['今日の利用回数', (D[today] || {}).n || 0], ['今日の利用端末', (D[today] || {}).dev || 0], ['今月の利用回数', (M[mon] || {}).n || 0], ['今月の利用端末', (M[mon] || {}).dev || 0], ['累計の記録（重複を除く）', S.total], ['速報メールの登録者', S.subs.active], ['2段階認証の端末', S.auth], ['今日のメール残り', S.quota]];
     $('kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><b>' + Number(x[1]).toLocaleString() + '</b><span>' + x[0] + '</span></div>'; }).join('');
     var dl = dayList(30);
     chart('cSum', { type: 'bar', data: { labels: dl.map(function (d) { return d.slice(5); }), datasets: [{ type: 'line', label: '利用端末数', data: dl.map(function (d) { return (D[d] || {}).dev || 0; }), borderColor: '#d29922', backgroundColor: '#d29922', yAxisID: 'y1', tension: .3 }, { label: '利用回数', data: dl.map(function (d) { return (D[d] || {}).n || 0; }), backgroundColor: '#2f81f7' }] }, options: { responsive: true, scales: { y: { beginAtZero: true, title: { display: true, text: '回数' } }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '端末' } } } } });

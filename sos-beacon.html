@@ -6787,7 +6787,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7062,9 +7062,14 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   var plat = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'mobile' : 'pc';
   var standalone = false; try { standalone = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches; } catch (e) {}
   var last = {};
+  // 同じ操作を何度も数えないための間隔。画面を開いた・起動は30分に1回、インストールのボタンは1日1回（再読み込み・バージョンアップでも数えない）
+  var GAP = { view: 1800000, open: 1800000, version: 1800000, install: 86400000, installed: 86400000 };
+  function gapOf(a) { return GAP[a] || (/^open_/.test(a) ? 1800000 : 0); }
   function track(m, a) {
     if (!statOn()) return;
     var k = m + '|' + a, t = Date.now(); if (last[k] && t - last[k] < 3000) return; last[k] = t;
+    var g = gapOf(a);
+    if (g) { var L2 = ld('evlast', {}); if (L2[k] && t - L2[k] < g) return; L2[k] = t; Object.keys(L2).forEach(function (x) { if (t - L2[x] > 86400000) delete L2[x]; }); sv('evlast', L2); }
     var q = ld('evq', []); q.push({ t: t, m: String(m).slice(0, 20), a: String(a).slice(0, 24) }); if (q.length > 300) q = q.slice(-300); sv('evq', q);
   }
   window.sosTrack = track;
