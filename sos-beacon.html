@@ -6788,7 +6788,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7197,6 +7197,286 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 })();
 </script>
 <!-- ===== /ログイン・2段階認証・速報メール・利用状況 ===== -->
+
+<!-- ===== いまの犯罪リスク（ページ内・グリッド表示） ===== -->
+<style>
+  #sosCrimeP .cr-now{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:0 0 8px; }
+  #sosCrimeP .cr-now b{ font-size:20px; } #sosCrimeP .cr-now span{ color:#a9b4bd; font-size:14px; }
+  #sosCrimeP .cr-when{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; } #sosCrimeP .cr-when::-webkit-scrollbar{ display:none; }
+  #sosCrimeP .cr-when button{ flex:none; min-height:42px; padding:7px 13px; border-radius:22px; border:2px solid #37474f; background:#161b22; color:#eef2f5; font:inherit; font-size:14.5px; font-weight:800; cursor:pointer; touch-action:manipulation; }
+  #sosCrimeP .cr-when button[aria-pressed=true]{ background:#eef2f5; color:#0d1117; border-color:#eef2f5; }
+  #sosCrimeP .cr-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  @media (min-width:640px){ #sosCrimeP .cr-grid{ grid-template-columns:repeat(4,1fr); } }
+  #sosCrimeP .cr-t{ position:relative; display:flex; flex-direction:column; gap:2px; min-height:132px; padding:10px 11px 9px; border-radius:16px; border:3px solid transparent; color:#fff; font:inherit; text-align:left; cursor:pointer; touch-action:manipulation; transition:transform .06s; box-shadow:0 3px 10px rgba(0,0,0,.35); }
+  #sosCrimeP .cr-t:active{ transform:scale(.97); } #sosCrimeP .cr-t:focus-visible{ outline:3px solid #ffd54f; outline-offset:2px; }
+  #sosCrimeP .cr-t .ic{ font-size:28px; line-height:1; } #sosCrimeP .cr-t .nm{ font-size:15px; font-weight:800; line-height:1.3; }
+  #sosCrimeP .cr-t .lv{ margin-top:auto; font-size:21px; font-weight:900; line-height:1.15; letter-spacing:.02em; }
+  #sosCrimeP .cr-t .lv i{ font-style:normal; display:inline-block; min-width:1.1em; }
+  #sosCrimeP .cr-t .top{ font-size:12.5px; font-weight:700; opacity:.95; line-height:1.35; }
+  #sosCrimeP .cr-t .bar{ display:flex; gap:2px; margin-top:5px; } #sosCrimeP .cr-t .bar span{ flex:1; height:5px; border-radius:2px; background:rgba(255,255,255,.28); } #sosCrimeP .cr-t .bar span.on{ background:#fff; }
+  #sosCrimeP .cr-t.sel{ border-color:#fff; }
+  .cr-l1{ background:#1b5e20; } .cr-l2{ background:#6b7d12; } .cr-l3{ background:#f9a825; color:#1a1300 !important; } .cr-l4{ background:#e65100; } .cr-l5{ background:#b71c1c; }
+  .cr-l3 .bar span{ background:rgba(0,0,0,.2) !important; } .cr-l3 .bar span.on{ background:#1a1300 !important; }
+  #sosCrimeP .cr-leg{ display:flex; flex-wrap:wrap; gap:6px 10px; margin:10px 0 0; font-size:12.5px; color:#a9b4bd; } #sosCrimeP .cr-leg span{ display:inline-flex; align-items:center; gap:4px; } #sosCrimeP .cr-leg i{ width:14px; height:14px; border-radius:4px; display:inline-block; }
+  #sosCrimeP .cr-det{ margin-top:14px; border-radius:16px; border:1px solid #30363d; background:#161b22; overflow:hidden; scroll-margin-top:8px; }
+  #sosCrimeP .cr-dh{ display:flex; align-items:center; gap:12px; padding:14px; color:#fff; } #sosCrimeP .cr-dh .ic{ font-size:38px; } #sosCrimeP .cr-dh b{ display:block; font-size:22px; line-height:1.25; } #sosCrimeP .cr-dh small{ display:block; font-size:14px; opacity:.95; line-height:1.5; }
+  #sosCrimeP .cr-db{ padding:12px 14px 14px; }
+  #sosCrimeP .cr-day{ display:grid; grid-template-columns:repeat(12,1fr); gap:3px; margin:4px 0 2px; } #sosCrimeP .cr-day span{ height:26px; border-radius:5px; position:relative; }
+  #sosCrimeP .cr-day span.now{ outline:3px solid #fff; outline-offset:1px; } #sosCrimeP .cr-dayx{ display:grid; grid-template-columns:repeat(12,1fr); font-size:10.5px; color:#8b98a5; text-align:center; margin-bottom:10px; }
+  #sosCrimeP .cr-th{ margin:6px 0 12px; } #sosCrimeP .cr-th div{ display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:center; margin:5px 0; font-size:14.5px; }
+  #sosCrimeP .cr-th .g{ height:10px; border-radius:5px; background:#30363d; overflow:hidden; } #sosCrimeP .cr-th .g i{ display:block; height:100%; background:#ff8a65; }
+  #sosCrimeP .cr-act{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 4px; } #sosCrimeP .cr-act button, #sosCrimeP .cr-act a{ min-height:48px; border-radius:12px; border:0; font:inherit; font-size:15px; font-weight:900; color:#fff; cursor:pointer; text-decoration:none; display:flex; align-items:center; justify-content:center; text-align:center; padding:6px; }
+  #sosCrimeP .ms{ margin:12px 0 0; padding:12px; border-radius:12px; background:#0d1117; border:1px solid #30363d; } #sosCrimeP .ms h3{ margin:0 0 6px; font-size:16.5px; } #sosCrimeP .ms .fact{ margin:0 0 6px; color:#ffcc80; font-size:14.5px; }
+  #sosCrimeP .ms ul, #sosCrimeP .ms ol{ margin:4px 0 0; padding-left:1.25em; } #sosCrimeP .ms li{ margin:4px 0; font-size:15px; } #sosCrimeP .ms .sub{ margin:10px 0 2px; font-weight:800; }
+  #sosCrimeP .ms.warn{ border-color:#b28704; background:#231d0a; } #sosCrimeP .goods{ display:flex; gap:10px; align-items:center; margin:12px 0 0; padding:12px; border-radius:12px; border:1px solid #30363d; color:#eef2f5; text-decoration:none; } #sosCrimeP .goods small{ display:block; color:#a9b4bd; }
+  .sos-light #sosCrimeP .cr-when button{ background:#fff; color:#14211b; border-color:#b0bec5; } .sos-light #sosCrimeP .cr-when button[aria-pressed=true]{ background:#14211b; color:#fff; }
+  .sos-light #sosCrimeP .cr-det, .sos-light #sosCrimeP .ms{ background:#fff; border-color:#cbd6d0; } .sos-light #sosCrimeP .ms .fact{ color:#8d4b00; } .sos-light #sosCrimeP .goods{ color:#14211b; }
+  .sos-aid .aid-crime{ background:#4a1d1d; color:#fff; border:2px solid #ff8a65; flex-basis:100% !important; }
+  .sos-aid.has-crime{ flex-wrap:wrap; }
+</style>
+<div class="sos-pnl" id="sosCrimeP" role="dialog" aria-label="いまの犯罪リスク">
+  <div class="pn-bar"><button type="button" data-cclose>◀ 戻る</button><b>🕒 いまの犯罪リスク</b><button type="button" data-chome>🏠 ホーム</button></div>
+  <div class="pn-body"><div class="pn-in">
+    <div class="cr-now"><b id="sosCrNow"></b><span id="sosCrBand"></span></div>
+    <div class="cr-when" id="sosCrWhen" role="group" aria-label="時間を選ぶ"></div>
+    <div class="cr-grid" id="sosCrGrid" role="list"></div>
+    <div class="cr-leg" id="sosCrLeg"></div>
+    <div class="cr-det" id="sosCrDet" hidden></div>
+    <div class="pn-foot">危険度は、警察庁「犯罪統計書 令和7年の犯罪」の、罪種ごとの発生時間帯・曜日・場所の件数から、その場所の1週間の平均と比べて5段階にしたものです（人に危害が及ぶおそれが大きい犯罪を重く数えています）。<b>全国の統計から見た「起きやすい時間」の目安</b>で、お住まいの地域の実際の危険を示すものではありません。「普通」の時間でも犯罪は起きます。<br>出典：<a href="https://www.npa.go.jp/toukei/soubunkan/R07/R07hanzaitoukei.htm" target="_blank" rel="noopener">警察庁「犯罪統計書 令和7年の犯罪」</a>／<a href="https://www.npa.go.jp/safetylife/seianki26/top.html" target="_blank" rel="noopener">警察庁「住まいる防犯110番」</a>。この画面は、DWA防災情報センター「いまの犯罪リスク」をアプリに組み込んだものです。電波がなくても使えます。</div>
+  </div></div>
+</div>
+<script>
+/* ============================================================
+   いまの犯罪リスク（Crime-risk-app の計算と対策の文章を、SOSの中にグリッドで表示）
+   ・8つの場所を色と記号で一覧表示。押すと、その場所の24時間の危険度・多い犯罪・対策
+   ・計算は端末の中だけ（通信なしで動く）
+   ============================================================ */
+(function () {
+  'use strict';
+  window.__SRC__ = window.__SRC__ || {"T":{"強盗":[113,133,81,51,51,94,92,80,87,121,103,113],"強盗傷人":[52,58,37,26,17,50,44,38,34,55,47,55],"放火":[65,48,40,34,38,37,42,49,50,55,51,55],"殺人":[75,40,43,50,56,65,59,57,79,80,85,80],"住居侵入":[732,628,318,259,396,484,470,458,456,516,604,591],"侵入盗":[650,594,303,280,316,382,277,251,200,290,256,290],"空き巣":[31,7,8,24,75,118,107,81,75,65,47,23],"忍込み":[113,131,49,6,1,1,0,0,0,2,19,31],"居空き":[7,1,6,13,31,45,26,26,15,29,15,8],"出店荒し":[141,199,90,66,65,33,24,23,15,14,30,59],"事務所荒し":[72,66,27,23,11,22,8,19,12,43,31,43],"自動車盗":[129,127,39,21,20,28,30,29,30,31,37,48],"ひったくり":[55,35,26,24,22,32,20,36,35,59,62,60],"すり":[54,51,68,54,93,86,69,77,120,99,62,58],"車上ねらい":[220,198,138,143,354,611,538,550,702,662,377,198]},"D":{"強盗":[222,190,177,187,184,169,224],"放火":[86,110,100,83,91,89,90],"侵入盗":[1685,1959,2005,1891,1962,2002,1657],"空き巣":[465,834,918,863,902,933,550],"忍込み":[218,202,199,219,213,229,220],"自動車盗":[169,160,206,189,196,212,166],"ひったくり":[72,58,81,57,78,56,75],"強盗傷人":[109,78,97,85,90,78,104],"殺人":[160,115,138,115,127,121,117],"居空き":[69,93,80,70,78,57,59],"すり":[265,188,184,185,169,224,280]},"P":{"強盗":[105,60,64,261,225,87,23,388,31,52,132],"強盗傷人":[43,25,28,125,60,42,14,225,17,24,81],"放火":[259,96,133,13,6,31,33,26,15,5,89],"殺人":[301,166,139,18,6,36,24,158,15,24,89],"侵入盗":[13744,1588,14633,2279,169,3294,6557,0,37,21,4911],"空き巣":[8214,1266,2095,10,0,3,7,0,0,0,89],"忍込み":[4224,133,264,3,0,3,0,0,0,0,157],"居空き":[537,49,89,1,0,0,1,0,0,0,7],"自動車盗":[1525,591,794,141,46,117,775,204,1780,9,404],"ひったくり":[0,9,3,13,7,16,4,386,2,18,21],"すり":[0,0,0,146,14,334,4,299,12,587,194]}};
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var SRC = window.__SRC__;
+/* ===== 罪種 ===== */
+var CR={
+ "空き巣":{w:1,ic:"🚪",t:"空き巣",d:"留守の家に入る盗み"},
+ "忍込み":{w:2,ic:"🌙",t:"忍込み",d:"寝ている間に入る盗み"},
+ "居空き":{w:2,ic:"🏡",t:"居空き",d:"家にいる間に入る盗み"},
+ "強盗":{w:5,ic:"⚠️",t:"強盗",d:"脅して金品を奪う"},
+ "放火":{w:3,ic:"🔥",t:"放火",d:"火をつける"},
+ "自動車盗":{w:1,ic:"🚗",t:"車の盗難",d:"車ごと盗む"},
+ "ひったくり":{w:2,ic:"👜",t:"ひったくり",d:"バッグを奪う"},
+ "すり":{w:1,ic:"👛",t:"すり",d:"財布などを抜き取る"},
+ "出店荒し":{w:1,ic:"🏬",t:"閉店後の侵入",d:"閉まった店に入る盗み",tp:"出店荒し",dp:"侵入盗",pk:"侵入盗"}
+};
+/* ===== 場所（統計の場所区分の番号） ===== */
+var PL=[
+ {id:"house",ic:"🏠",nm:"自宅（一戸建て）",g:0,c:["空き巣","忍込み","居空き","強盗","放火","自動車盗"]},
+ {id:"mansion",ic:"🏢",nm:"自宅（マンション）",g:1,c:["空き巣","忍込み","居空き","強盗","放火","自動車盗"]},
+ {id:"road",ic:"🚶",nm:"道路・夜道",g:7,c:["強盗","ひったくり"]},
+ {id:"parking",ic:"🅿️",nm:"駐車場・駐輪場",g:8,c:["自動車盗","強盗"]},
+ {id:"conv",ic:"🏪",nm:"コンビニ",g:4,c:["強盗"]},
+ {id:"shop",ic:"🛍️",nm:"お店・商業施設",g:3,c:["強盗","すり","出店荒し"]},
+ {id:"station",ic:"🚉",nm:"駅・電車",g:9,c:["すり","強盗"]},
+ {id:"park",ic:"🌳",nm:"公園・その他",g:10,c:["すり","強盗","ひったくり"]}
+];
+var LV=[null,
+ {t:"普通",s:"◎",m:"この場所の中では犯罪が比較的少ない時間です。リスクがないわけではありません。いつもの備えを続けましょう"},
+ {t:"少しリスクあり",s:"○",m:"犯罪が少し増える時間です。鍵と周りの様子に気を配りましょう"},
+ {t:"リスクあり",s:"△",m:"犯罪が多めの時間です。基本の対策を忘れずに"},
+ {t:"高い",s:"△",m:"犯罪が多い時間です。対策を確認しましょう"},
+ {t:"とても高い",s:"△",m:"1日で最も犯罪が多い時間帯です"}];
+var DOW=["日","月","火","水","木","金","土"];
+
+/* 罪種の時間（2時間ごと12区分）と曜日の割合 */
+function prof(arr){var s=arr.reduce(function(a,b){return a+b},0);return arr.map(function(v){return s?v/s:1/arr.length})}
+var TP={},DP={};
+Object.keys(CR).forEach(function(k){var c=CR[k];TP[k]=prof(SRC.T[c.tp||k]);DP[k]=prof(SRC.D[c.dp||k]).map(function(v){return v*7})});
+/* 場所ごとの期待値 E[d][b] と罪種別の内訳 */
+PL.forEach(function(p){
+  p.n={};p.tot=0;
+  p.c=p.c.filter(function(k){var v=SRC.P[CR[k].pk||k][p.g]||0;if(v<20)return false;p.n[k]=v;p.tot+=v;return true});
+  p.E=[];var sum=0;
+  for(var d=0;d<7;d++){p.E[d]=[];for(var b=0;b<12;b++){var e=0;p.c.forEach(function(k){e+=p.n[k]*CR[k].w*TP[k][b]*DP[k][d]});p.E[d][b]=e;sum+=e}}
+  p.mean=sum/84;
+});
+function level(p,d,b){var r=p.E[d][b]/p.mean;return r<0.55?1:r<0.85?2:r<1.2?3:r<1.6?4:5}
+function threats(p,d,b){var a=p.c.map(function(k){return {k:k,v:p.n[k]*CR[k].w*TP[k][b]*DP[k][d]}});var s=a.reduce(function(x,y){return x+y.v},0);a.forEach(function(x){x.p=s?x.v/s:0});return a.sort(function(x,y){return y.v-x.v})}
+function bandLabel(b){return (b*2)+"〜"+(b*2+2)+"時"}
+
+/* ===== 対策 ===== */
+var M={
+ house:{
+  "空き巣":{f:"一戸建ての侵入の41.5％は鍵のかけ忘れ、42.2％はガラス破りです（2025年）。",l:["<b>ゴミ出しや送迎など短い外出でも</b>、玄関・勝手口・窓を全部施錠","1階の窓に<b>補助錠＋防犯フィルム</b>（割られても開かない窓に）","センサーライトと、スマホに通知が届く防犯カメラ","郵便物や新聞をためない。長く留守にするときは配達を止める"]},
+  "忍込み":{f:"寝ている家への侵入は、時刻が分かるものの83％が0〜6時です。",l:["<b>寝る前に</b>「玄関→勝手口→窓→浴室・トイレ」と同じ順で施錠を確認","窓に<b>開閉アラーム</b>。寝ていても侵入に気づけます","携帯電話を枕元に。寝室に内鍵を付けて避難部屋に","物音がしても見に行かず、寝室に鍵をかけて110番"]},
+  "居空き":{f:"家にいる間の侵入は、時刻が分かるものの58％が8〜16時です。",l:["<b>家にいるときも玄関は施錠</b>","庭仕事や2階にいるときは、1階の窓と勝手口を閉める","来客はインターホン越しに確認してから"]},
+  "強盗":{f:"人がいる家への押し入りは、一戸建てでは44％が鍵のかかっていない所からです。",l:["夜や早朝の訪問者には<b>ドアを開けない</b>。インターホンとドアガードで対応","多額の現金や金塊を家に置かない","押し入られたら<b>避難部屋（パニックルーム）に逃げ込んで鍵をかけ</b>、110番。武器で立ち向かわない","一人暮らしの家族には、押すだけで通報できる装置を"]},
+  "放火":{f:"放火の37％は一戸建てで起きています。",l:["家の周りに燃えやすい物（段ボール、灯油缶）を置かない","ゴミは決められた日の朝に出す","玄関や車庫にセンサーライト"]},
+  "自動車盗":{f:"車の盗難の24％は一戸建ての敷地内です。",l:["ハンドルロックやタイヤロックで「時間がかかる車」に","スマートキーは電波を通さないケースに入れる","車庫を照らすセンサーライトとカメラ"]}
+ },
+ mansion:{
+  "空き巣":{f:"マンションの侵入の65％は玄関から。25％は合かぎが使われています。",l:["<b>玄関は短い外出でも必ず施錠</b>","合かぎをメーターボックスや郵便受けに隠さない","「上の階だから」とベランダの窓を開けたままにしない","入居時や鍵をなくしたら、管理会社にシリンダー交換を相談"]},
+  "忍込み":{f:"マンションでも、寝ている間の侵入はベランダの窓が狙われます。",l:["寝る前にベランダの窓と玄関の施錠を確認","ベランダの窓に補助錠","携帯電話を枕元に"]},
+  "居空き":{f:"家にいる間も、鍵のかかっていない玄関から入られます。",l:["在宅中も玄関を施錠し、ドアガードをかける","宅配や点検はインターホンで確認。予定にない訪問は開けない"]},
+  "強盗":{f:"マンションへの押し入り強盗の88％は玄関からです。",l:["<b>ドアガードをかけたまま</b>対応する","オートロックでも、後ろから一緒に入る人に注意","押し入られたら<b>避難部屋（パニックルーム）に逃げ込んで鍵をかけ</b>、110番。武器で立ち向かわない"]},
+  "放火":{f:"共用廊下や自転車置き場の燃えやすい物が狙われます。",l:["玄関前や廊下に物を置かない","不審な人や物を見たら管理会社と警察へ"]},
+  "自動車盗":{f:"マンションの駐車場でも車の盗難が起きています。",l:["ハンドルロックやタイヤロック","スマートキーは電波を通さないケースに"]}
+ },
+ road:{
+  "強盗":{f:"強盗の27％は道路上です。強盗の被害にあった13〜19歳は、4年で約2.9倍になりました。",l:["夜は<b>近道より明るい道</b>。人通りのある道を選ぶ","イヤホンやスマホに没頭しない","脅されたら<b>抵抗せずに渡して離れる</b>。明るい場所に移ってすぐ110番","塾や部活の帰りは友達と。防犯ブザーをすぐ引ける位置に"]},
+  "ひったくり":{f:"ひったくりの81％は道路上。時刻が分かるものの39％が18〜24時です。",l:["バッグは<b>車道と反対側</b>の手で持つ","自転車のかごにひったくり防止ネット","後ろから近づくバイク・自転車の音に注意","つかまれたら<b>手を離す</b>。転ぶほうが大けがになります"]}
+ },
+ parking:{
+  "自動車盗":{f:"車の盗難の28％は駐車場で起きています。",l:["ハンドルロックで盗むのに時間がかかる車に","スマートキーは電波を通さないケースに（リレーアタック対策）","夜は明るく、人目のある場所に停める","車内に貴重品や車検証以外の書類を置かない"]},
+  "強盗":{f:"駐車場では、車に乗り降りする瞬間が狙われます。",l:["乗る前に周りを確認し、乗ったらすぐドアをロック","夜の駐車場は一人で長居しない"]}
+ },
+ conv:{
+  "強盗":{f:"強盗の16％はコンビニです。強盗全体では午前2〜4時が最も多くなっています。",l:["<b>未明のATM利用は避ける</b>。お金は昼間に下ろす","店内で強盗に出会ったら、近づかずに離れて110番","（働く人）深夜は2人体制、レジの現金は少なく","（働く人）抵抗せず、防犯カメラに犯人が映る位置を保つ"]}
+ },
+ shop:{
+  "強盗":{f:"強盗の18％は店舗・商業施設です。",l:["（働く人）レジの現金を少なく、こまめに金庫へ","（働く人）開店・閉店の時間帯は2人以上で","抵抗せず、犯人が去ったらすぐ110番"]},
+  "すり":{f:"すりの9％は店舗・商業施設。混雑する時間が狙われます。",l:["バッグは<b>体の前</b>で、ファスナーを閉める","試着や会計の間、バッグを置きっぱなしにしない","財布とスマホは別々に持つ"]},
+  "出店荒し":{f:"閉店後の店への侵入は、時刻が分かるものの57％が0〜6時です。",l:["<b>売上金を店に残さない</b>。その日のうちに入金","シャッター・裏口に補助錠と開閉センサー","通知付きの防犯カメラで夜間を見守る"]}
+ },
+ station:{
+  "すり":{f:"すりの37％は駅や電車。最も多い場所です。",l:["満員電車ではバッグを<b>体の前</b>に抱える","後ろのポケットに財布を入れない","ホームや改札で人に押されたら、まず持ち物を確認"]},
+  "強盗":{f:"夜の駅前や駐輪場の行き帰りに注意が必要です。",l:["終電後の駅前で一人にならない","迎えを頼むか、明るい道を選んで帰る"]}
+ },
+ park:{
+  "すり":{f:"公園やイベント会場など人が集まる場所でも起きています。",l:["イベントや行列ではバッグを前に","ベンチにバッグを置いたまま離れない"]},
+  "強盗":{f:"強盗の9％は公園・公共施設などです。",l:["夜の公園を近道に使わない","若者のグループに囲まれたら言い返さず、離れてから110番"]},
+  "ひったくり":{f:"人通りの少ない場所で、後ろから狙われます。",l:["バッグは建物側の手で持つ","つかまれたら手を離す"]}
+ }
+};
+
+/* 自宅向けの常設ブロック */
+var HOMEBOX='<div class="ms box"><h3><span aria-hidden="true">🚪</span>強盗が押し入ってきたら：避難部屋（パニックルーム）へ</h3>'+
+'<p class="fact">命を守ることが最優先です。犯人と向き合わず、鍵のかかる部屋に逃げ込んで通報します。</p>'+
+'<p class="sub">家族で話し合って、前もって決めておく</p><ol>'+
+'<li><b>避難部屋をどこにするか</b>を家族全員で決める（寝室など、内側から鍵をかけられる部屋。できれば窓があり、外へ声が届く部屋）</li>'+
+'<li>「異変があったら、<b>この部屋に逃げ込む</b>」と約束する。合図の言葉（例：「避難！」）も決めておく</li>'+
+'<li>役割を決める：誰が110番するか、子どもや高齢の家族を誰が連れて行くか</li>'+
+'<li>避難部屋に、内鍵（補助錠）、ドアを押さえるドアストッパー、充電した携帯電話、防犯ブザー、懐中電灯を置く</li>'+
+'<li>年に一度は、夜に家族で逃げ込む練習をする</li></ol>'+
+'<p class="sub">押し入られたとき</p><ol>'+
+'<li>物音や異変に気づいたら、様子を見に行かず、<b>家族を連れて避難部屋へ</b></li>'+
+'<li><b>鍵をかけ</b>、ドアストッパーや家具でドアを押さえる</li>'+
+'<li><b>すぐ110番</b>。「強盗が入った」「住所」「家にいる人数と部屋」を伝え、話せなくても電話はつないだまま</li>'+
+'<li>防犯ブザーや大声で近所に知らせる。ドアの正面を避け、壁ぎわで身を低くする</li>'+
+'<li>警察官が到着して名乗るまで、部屋から出ない</li></ol>'+
+'<p class="sub">逃げ込めずに犯人と顔を合わせたら</p><ul><li>抵抗せず、要求に従う。お金や物は取り戻せますが、命は戻りません</li><li>犯人の人数・服装・言葉づかいを、できる範囲で覚える</li><li>犯人が去ったら、現場に触れずにすぐ110番</li></ul></div>'+
+'<div class="ms box warn"><h3><span aria-hidden="true">⚔️</span>武器で立ち向かうのは危険です</h3>'+
+'<p class="fact">2026年の事件では、トクリュウが疑われる押し入りの多くが4人以上で、刃物やバールを持っていました。2025年の強盗の35％で凶器が使われています。</p>'+
+'<p class="sub">応戦するリスク</p><ul>'+
+'<li><b>相手は複数で、武器に慣れている</b>：一人で立ち向かっても勝ち目は小さく、逆上させて大けがや命に関わる危険が高まります</li>'+
+'<li><b>奪われて自分や家族に使われる</b>：手にした刃物や棒が、取り上げられて凶器になります</li>'+
+'<li><b>暗い中での誤り</b>：家族を犯人と見間違えて傷つけるおそれがあります</li>'+
+'<li><b>法律の問題</b>：身を守る行為でも、やりすぎると過剰防衛として罪に問われることがあります。刃物や護身用品を正当な理由なく持ち歩くと、銃刀法や軽犯罪法に触れるおそれがあります</li></ul>'+
+'<p class="sub">どうすればよいか</p><ul>'+
+'<li><b>戦わず、逃げる・閉じこもる・通報する</b>。これがいちばん命を守れる方法です</li>'+
+'<li>追い詰められたときも、大声、防犯ブザー、物を投げるなどで<b>距離をとり、逃げ道を作る</b>ことを優先する</li>'+
+'<li>家に武器を用意するより、<b>避難部屋の鍵と、すぐ通報できる準備</b>にお金と時間を使う</li></ul></div>';
+var GOODS='<a class="goods" href="https://mkms0822-ops.github.io/bouhan-goods-amazon-link/" target="_blank" rel="noopener"><span class="gi" aria-hidden="true">🛒</span><span><b>防犯グッズでの対策はこちら</b><small>犯罪統計から選ぶ 防犯グッズ リンク集（別ページ）</small></span><span aria-hidden="true">→</span></a>';
+var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110番</b>","下見らしい車や人、不審な電話は<b>#9110</b>（警察相談専用電話）に相談","家にある現金・家族構成・留守の予定を、電話やSNSで知らせない","「点検」「工事のあいさつ」の訪問者が窓や家の中を気にしたら要注意","強盗に出会ったら、武器で立ち向かわず、逃げる・閉じこもる・通報するを優先","子どもと「闇バイト」について話しておく（「高額」「即日」「運ぶだけ」は犯罪の入口）"];
+
+
+  /* ---------- 表示 ---------- */
+  var P = $('sosCrimeP'), sel = '', when = 'now', timer = 0;
+  var WH = [['now', '🕒 いま', 0], ['h1', '1時間後', 1], ['h3', '3時間後', 3], ['h6', '6時間後', 6], ['n22', '🌆 今夜22時', 'abs22'], ['n3', '🌙 深夜3時', 'abs3'], ['m7', '🌅 明日の朝7時', 'abs7'], ['d11', '☀️ 昼11時', 'abs11']];
+  function at() {
+    var w = WH.filter(function (x) { return x[0] === when; })[0], d = new Date();
+    if (typeof w[2] === 'number') return new Date(d.getTime() + w[2] * 3600000);
+    var h = +w[2].slice(3), t = new Date(d); t.setHours(h, 0, 0, 0); if (t.getTime() < d.getTime() - 1800000) t.setDate(t.getDate() + 1); return t;
+  }
+  function band(t) { return Math.floor(t.getHours() / 2); }
+  function lvOf(p, t) { return level(p, t.getDay(), band(t)); }
+  var LBL = ['', '普通', '少しリスク', 'リスクあり', '高い', 'とても高い'];
+  $('sosCrWhen').innerHTML = WH.map(function (w) { return '<button type="button" data-w="' + w[0] + '" aria-pressed="' + (w[0] === when) + '">' + w[1] + '</button>'; }).join('');
+  $('sosCrLeg').innerHTML = [1, 2, 3, 4, 5].map(function (l) { return '<span><i class="cr-l' + l + '"></i>' + LV[l].s + ' ' + LV[l].t + '</span>'; }).join('');
+  $('sosCrWhen').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; when = b.getAttribute('data-w');
+    [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); }); draw();
+  });
+  function draw() {
+    var t = at(), d = t.getDay(), b = band(t);
+    $('sosCrNow').textContent = (when === 'now' ? 'いま ' : '') + (t.getMonth() + 1) + '月' + t.getDate() + '日（' + DOW[d] + '）' + t.getHours() + ':' + ('0' + t.getMinutes()).slice(-2);
+    $('sosCrBand').textContent = bandLabel(b) + 'の傾向';
+    $('sosCrGrid').innerHTML = PL.map(function (p) {
+      var l = level(p, d, b), th = threats(p, d, b)[0], bars = '';
+      for (var i = 1; i <= 5; i++) bars += '<span' + (i <= l ? ' class="on"' : '') + '></span>';
+      return '<button type="button" role="listitem" class="cr-t cr-l' + l + (p.id === sel ? ' sel' : '') + '" data-p="' + p.id + '" aria-label="' + esc(p.nm) + '：' + LV[l].t + '">'
+        + '<span class="ic" aria-hidden="true">' + p.ic + '</span><span class="nm">' + esc(p.nm) + '</span>'
+        + '<span class="lv"><i aria-hidden="true">' + LV[l].s + '</i>' + LBL[l] + '</span>'
+        + (th ? '<span class="top">多い：' + esc(CR[th.k].t) + '</span>' : '') + '<span class="bar" aria-hidden="true">' + bars + '</span></button>';
+    }).join('');
+    if (sel) detail(false);
+  }
+  $('sosCrGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-p]'); if (!b) return; sel = b.getAttribute('data-p');
+    [].forEach.call(this.children, function (c) { c.classList.toggle('sel', c === b); });
+    detail(true); try { if (window.sosTrack) window.sosTrack('crime', 'place_' + sel); } catch (er) {}
+  });
+  function detail(scroll) {
+    var p = PL.filter(function (x) { return x.id === sel; })[0]; if (!p) return;
+    var t = at(), d = t.getDay(), b = band(t), l = level(p, d, b), th = threats(p, d, b), mm = M[p.id] || {};
+    var h = '<div class="cr-dh cr-l' + l + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><small>' + esc(p.nm) + '・' + bandLabel(b) + '</small><b>' + LV[l].s + ' ' + LV[l].t + '</b><small>' + LV[l].m + '</small></span></div><div class="cr-db">';
+    h += '<b>この場所の24時間（' + DOW[d] + '曜日）</b><div class="cr-day">';
+    for (var i = 0; i < 12; i++) h += '<span class="cr-l' + level(p, d, i) + (i === b ? ' now' : '') + '" title="' + bandLabel(i) + '：' + LV[level(p, d, i)].t + '"></span>';
+    h += '</div><div class="cr-dayx">' + [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>';
+    h += '<b>この時間に多い犯罪</b><div class="cr-th">' + th.map(function (x) { return '<div><span>' + CR[x.k].ic + ' ' + esc(CR[x.k].t) + '</span><span class="g"><i style="width:' + Math.round(x.p * 100) + '%"></i></span><span>' + Math.round(x.p * 100) + '%</span></div>'; }).join('') + '</div>';
+    h += '<div class="cr-act"><button type="button" style="background:#b71c1c" onclick="sosPaStart(\'night\')">📢 防犯ブザー</button><a href="tel:110" style="background:#1565c0">📞 110番</a><button type="button" style="background:#00693e" data-cnear>📍 近くの交番</button><button type="button" style="background:#3b2a6b" data-cman>📕 防犯マニュアル</button></div>';
+    th.forEach(function (x) { var c = mm[x.k]; if (!c) return; h += '<div class="ms"><h3>' + CR[x.k].ic + ' ' + esc(CR[x.k].t) + 'の対策</h3><p class="fact">' + c.f + '</p><ul>' + c.l.map(function (li) { return '<li>' + li + '</li>'; }).join('') + '</ul></div>'; });
+    if (p.id === 'house' || p.id === 'mansion') h += HOMEBOX;
+    h += '<div class="ms"><h3>🛡 いつもの心がけ</h3><ul>' + ALWAYS.map(function (a) { return '<li>' + a + '</li>'; }).join('') + '</ul></div>' + GOODS + '</div>';
+    var D = $('sosCrDet'); D.className = 'cr-det'; D.innerHTML = h; D.hidden = false;
+    if (scroll) setTimeout(function () { D.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+  }
+  $('sosCrDet').addEventListener('click', function (e) {
+    if (e.target.closest('[data-cnear]')) { if (window.sosNearOpen) window.sosNearOpen(null, 'sosNear-tasuke'); }
+    else if (e.target.closest('[data-cman]')) { if (window.sosManOpen) window.sosManOpen('night'); }
+  });
+
+  /* ---------- 開く・閉じる（スマホの戻るボタンでも閉じる） ---------- */
+  var pushed = false;
+  window.sosCrimeOpen = function (ev) {
+    var top = !!(ev && ev.currentTarget && ev.currentTarget.closest && ev.currentTarget.closest('#sosPaOverlay'));
+    P.classList.toggle('top', top); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0;
+    draw(); clearInterval(timer); timer = setInterval(function () { if (when === 'now' && P.classList.contains('show')) draw(); }, 60000);
+    try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosCrimeP' }, '', location.href); pushed = true; } } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('crime', 'open'); } catch (er) {}
+  };
+  var ours = false;
+  function close(home) {
+    P.classList.remove('show'); clearInterval(timer);
+    if (pushed && history.state && history.state.sosPnl === 'sosCrimeP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
+    if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+  }
+  P.querySelector('[data-cclose]').addEventListener('click', function () { close(false); });
+  P.querySelector('[data-chome]').addEventListener('click', function () { close(true); });
+  window.addEventListener('popstate', function (e) {
+    if (ours) { ours = false; e.stopImmediatePropagation(); return; }
+    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); clearInterval(timer); pushed = false; e.stopImmediatePropagation(); }
+  }, true);
+
+  /* ---------- 入口 ---------- */
+  // ホームの「いまの犯罪リスク」タイル（別サイトへのリンク）をページ内で開く
+  [].forEach.call(document.querySelectorAll('#pg-home a.sos-tile'), function (a) {
+    if (!/Crime-risk-app/.test(a.getAttribute('href') || '')) return;
+    a.removeAttribute('target'); a.setAttribute('href', '#'); a.addEventListener('click', function (e) { e.preventDefault(); window.sosCrimeOpen(e); });
+  });
+  // 夜道・痴漢撃退・防犯モードの画面のボタン列、夜道の待機画面、警報中の画面
+  function add(bar) {
+    if (!bar || bar.querySelector('.aid-crime')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'aid-crime';
+    b.innerHTML = '<span class="aid-i" aria-hidden="true">🕒</span><span>いまの犯罪リスク（場所ごとの危険度）</span>';
+    b.addEventListener('click', function (e) { window.sosCrimeOpen(e); });
+    bar.appendChild(b); bar.classList.add('has-crime');
+  }
+  ['night', 'chikan', 'sec'].forEach(function (k) { var pg = $('pg-' + k); if (pg) add(pg.querySelector(':scope > .sos-aid')); });
+  var ws = $('sosWkStand'); if (ws) add(ws.querySelector('.sos-aid'));
+})();
+</script>
+<!-- ===== /いまの犯罪リスク ===== -->
 
 </body>
 </html>
