@@ -6,9 +6,10 @@
 <title>機能ごとにホーム画面にショートカットを置く（SOSビーコン）</title>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5929722277624982"
      crossorigin="anonymous"></script>
+<meta name="robots" content="noindex, follow">
 <meta name="description" content="SOSビーコンの機能（夜道モード・痴漢撃退・SOSビーコンなど）を、それぞれショートカットとしてホーム画面に置けます。">
 <meta name="theme-color" content="#0a0c10">
-<link rel="icon" href="../icons/favicon-32.png">
+<link rel="icon" href="/icons/favicon-32.png">
 <style>
   *{ box-sizing:border-box; }
   body{ margin:0; background:#0a0c10; color:#fff; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; }
@@ -45,10 +46,10 @@
   <div class="grid" id="grid"></div>
   <div id="st" aria-live="polite"></div>
 
-  <div class="box" id="howA"><b>Android（Chrome）</b>：機能を押す →「<b>📲 ホーム画面にショートカットを置く</b>」。確認画面では「インストール」と表示されることがありますが、置かれるのはその機能のショートカットです。ボタンで出ないときは、Chrome右上の︙→「ホーム画面に追加」→「インストール」でも置けます。終わったら「◀ 一覧に戻って…」で、続けてほかの機能も置けます。</div>
+  <div class="box" id="howA"><b>Android（Chrome）</b>：機能を押す →「<b>📲 ホーム画面にショートカットを置く</b>」。確認画面では「インストール」と表示されることがありますが、置かれるのはその機能のショートカットです。ボタンで出ないときは、Chrome右上の︙→「ホーム画面に追加」→「インストール」でも置けます。終わったら「◀ 一覧に戻って…」で、続けてほかの機能も置けます。2つ目以降も、機能ごとにChromeで開き直して置きます。</div>
   <div class="box" id="howI"><b>iPhone・iPad（Safari）</b>：機能を押す → 画面下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」。終わったら「◀ 一覧に戻って…」を押してください。</div>
   <div class="box">うまく追加できない・すぐ元の画面に戻ってしまうとき：前に入れた赤い「SOS」アイコンを長押し →「アンインストール（削除）」してから、もう一度やり直してください（顔の登録や通知の設定は消えません。「データも削除」と聞かれたら、削除しない方を選んでください）。</div>
-  <p class="foot">✅ はこの端末でショートカットを置いたことがある機能です（アイコンを削除しても残ることがあります）。<br>Androidでは、本体の「SOS」アイコンを長押しすると各機能のショートカットも出ます（長押ししたままホーム画面へドラッグするとアイコンとして置けます）。<br><a href="../sos-beacon.html">◀ SOSビーコン本体に戻る</a></p>
+  <p class="foot">✅ はこの端末でショートカットを置いたことがある機能です（アイコンを削除しても残ることがあります）。<br>Androidでは、本体の「SOS」アイコンを長押しすると各機能のショートカットも出ます（長押ししたままホーム画面へドラッグするとアイコンとして置けます）。<br><a href="/sos-beacon.html">◀ SOSビーコン本体に戻る</a>　<a href="/">SOSビーコンの紹介</a></p>
 </main>
 <script>
 (function () {
@@ -65,7 +66,7 @@
   var $ = function (id) { return document.getElementById(id); }, ua = navigator.userAgent || '', sa = false;
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   try { sa = !!navigator.standalone || ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }); } catch (e) {}
-  var base = location.origin + location.pathname.replace(/[^\/]*$/, '');   // …/app/
+  var base = location.origin + '/app/';   // 置き場所がずれてもアイコン・遷移先が壊れないよう絶対パス
   function done(k) { try { return !!localStorage.getItem('dwa_sos_app_' + k); } catch (e) { return false; } }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function draw() {
@@ -73,10 +74,10 @@
     APPS.forEach(function (a) {
       var d = done(a[0]);
       h += '<button type="button" class="app' + (d ? ' done' : '') + '" data-k="' + a[0] + '" style="--c:' + a[3] + '">'
-        + '<img src="' + a[0] + '/icon-192.png" alt="" width="72" height="72"><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small>'
+        + '<img src="/app/' + a[0] + '/icon-192.png" alt="" width="72" height="72"><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small>'
         + '<span class="go">' + (d ? '✅ 置いてあります' : '📲 ショートカットを置く') + '</span></button>';
     });
-    h += '<a class="app wide" href="../sos-beacon.html?install=1" style="--c:#b71c1c;text-decoration:none"><img src="../icons/icon-192.png" alt="" width="56" height="56" style="width:56px;height:56px"><span class="t"><b>SOSビーコン（全部入り）</b><small>すべての機能が入った本体アプリ</small></span><span class="go">開く</span></a>';
+    h += '<a class="app wide" href="/sos-beacon.html?install=1" style="--c:#b71c1c;text-decoration:none"><img src="/icons/icon-192.png" alt="" width="56" height="56" style="width:56px;height:56px"><span class="t"><b>SOSビーコン（全部入り）</b><small>すべての機能が入った本体アプリ</small></span><span class="go">開く</span></a>';
     $('grid').innerHTML = h;
   }
   draw();
@@ -100,16 +101,20 @@
   $('grid').addEventListener('click', function (ev) {
     var t = ev.target.closest('button.app'); if (!t) return;
     var k = t.getAttribute('data-k'), name = t.querySelector('b').textContent, url = base + k + '/', page = url + '?add=1&hub=1';
-    // ブラウザが対応していれば、この画面からそのまま追加の確認を出す（Web Install API）
-    if (navigator.install) {   // アプリの中（standalone）でも、対応Chromeならここから直接追加できる
-      $('st').textContent = '「' + name + '」のショートカットを置いています…';
-      Promise.resolve().then(function () { return navigator.install(url, url); }).then(function () {
-        try { localStorage.setItem('dwa_sos_app_' + k, String(Date.now())); } catch (e) {}
-        $('st').textContent = '✅ 「' + name + '」のショートカットを置きました。続けてほかの機能も置けます。'; draw();
-      }, function (e) {
-        if (e && e.name === 'AbortError') { $('st').textContent = '「' + name + '」のショートカットは置きませんでした。'; return; }
-        location.href = page;   // うまくいかなければ、その機能のページで追加する
-      });
+    if (sa && !ios) {
+      // 1つ目を置いたあと、そのアプリの中で一覧を開いていると、2つ目以降の
+      // 確認画面が出ない端末がある。機能ごとに必ずChrome側で開き直す。
+      $('st').textContent = '「' + name + '」のショートカット画面をChromeで開いています…';
+      var left = false;
+      var mark = function () { left = true; };
+      document.addEventListener('visibilitychange', mark);
+      window.addEventListener('pagehide', mark);
+      location.href = 'intent://' + page.replace(/^https?:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(page) + ';end';
+      setTimeout(function () {
+        document.removeEventListener('visibilitychange', mark);
+        window.removeEventListener('pagehide', mark);
+        if (!left && document.visibilityState === 'visible') location.href = page;
+      }, 1500);
       return;
     }
     location.href = page;
