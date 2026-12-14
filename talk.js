@@ -230,6 +230,21 @@
   };
   var ECHOQ = L('{x}について、もう少し教えてください。/{x}といえば、何を思い出しますか？/{x}は、昔からなじみがあるんですか？|長いお付き合いなんですね|最近のことなんですね。新しい出会いですね');
   var DEEP = L('それは、どうしてですか？/そのとき、どんな気持ちでしたか？/それから、どうなったんですか？/もう少しくわしく聞かせてください。/それは、いつごろの話ですか？/だれかと一緒でしたか？/一番心に残っているのは、どんなところですか？/ほかにも、似たようなことはありましたか？');
+  var DEEPP = L('そのとき、どんな気持ちでしたか？/それから、どうなったんですか？/それは、いつごろの話ですか？/もう少しくわしく聞かせてください。/一番心に残っているのは、どんなところですか？');
+  var DEEPN = L('それは、いつごろからですか？/そのことで、困っていることはありますか？|よかったら、くわしく聞かせてください|それなら、少し安心です/もう少しくわしく聞かせてください。');
+  var DEEPG = L('もう少しくわしく聞かせてください。/それで、どうなったんですか？/それは、どうしてですか？');
+  // 状態のひとこと：[言葉, 受け止め#質問, 話題, まじめ]
+  var ST = [
+    [/(お腹|おなか|腹)が?(すいた|空いた|ぺこぺこ|ペコペコ|へった|減った|すいて)/, 'おなかがすいたんですね#何か食べたいものはありますか？|いいですね。おいしく食べてくださいね|では、温かい飲みものと、何か少しつまみましょう', 'food'],
+    [/^(眠い|ねむい|眠たい|ねむたい)|眠くなっ|眠いな|眠いよ/, '眠いんですね。少し横になって、休んでもいいですよ#ゆうべは、よく眠れましたか？|それなら、少しお昼寝もいいですね|そうでしたか。今日は早めに休みましょう', 'sleep', 1],
+    [/^(暑い|あつい|蒸し暑い)|暑くて|暑すぎ|暑いね|暑いな|暑いよ/, '暑いですね。こまめにお水を飲んでくださいね#エアコンは使っていますか？|それなら安心です。冷えすぎにも気をつけてくださいね|がまんしすぎないで、使ってくださいね。熱中症が心配です', 'weather'],
+    [/^(寒い|さむい|冷える)|寒くて|寒すぎ|寒いね|寒いな|寒いよ|冷えるね|冷えるな/, '寒いですね#温かくしていますか？|よかったです。首もとを温めると、ぽかぽかしますよ|一枚はおって、温かいお茶を飲みましょう', 'weather'],
+    [/物忘れ|もの忘れ|忘れっぽ/, 'だれでも、忘れることはありますよ。メモやカレンダーに書いておくと安心です#困っていることはありますか？|よかったら、くわしく聞かせてください。ご家族や、かかりつけのお医者さんに話すのもいいですよ|それなら、少し安心です', 'health', 1],
+    [/(テレビ|番組).{0,4}(つまらな|おもしろくな|面白くな)/, 'そういう日もありますよね#昔の番組で、好きだったものは何ですか？', 'tv'],
+    [/(のど|喉)が?(かわいた|渇いた|カラカラ)/, 'のどがかわいたんですね。今、お水を一杯飲みましょう#飲めましたか？|よかったです。こまめに飲んでくださいね|そばに置いておくと、飲みやすいですよ', 'drink'],
+    [/^(雨|雨だ|雨が降っ|雨降って)|雨が降ってる|雨降り/, '雨なんですね。足もとがすべりやすいので、気をつけてくださいね#今日は、おうちで過ごしますか？|のんびりするのもいいですね|出かけるときは、かさを忘れずに', 'weather']
+  ];
+  var MENU = { w: L('湯豆腐/おでん/寄せ鍋/豚汁/クリームシチュー/ぶり大根/肉じゃが'), s: L('たけのこごはん/菜の花のおひたし/春キャベツの炒めもの/新じゃがの煮っころがし'), u: L('冷やしそうめん/冷やし中華/なすの煮びたし/冷ややっこ/ゴーヤーチャンプルー'), a: L('さんまの塩焼き/きのこごはん/さつまいもの煮もの/けんちん汁') };
   var BRIDGE = L('そういえば、/話は変わりますけど、/ところで、/ふと思ったんですが、/前から聞きたかったんですけど、/ちょっと気になっていたんですが、');
   var BRIDGES = BRIDGE.concat(['では、']);
   var OPEN = L('今日は、どんな一日ですか？/会いたかったです。何か、いいことはありましたか？/お話ししましょう。今、何をしていたんですか？/声をかけてくれて、うれしいです。今の気分はいかがですか？/待っていました。今日は何を食べましたか？/ちょうど、お話ししたいと思っていたんです。よく眠れましたか？/さあ、何でも聞かせてください。最近、笑ったことはありますか？');
@@ -282,9 +297,39 @@
     return out;
   }
   function end(s) { return /[。！？…]$/.test(s) ? s : s + '。'; }
+  // 自分の質問の種類：choice=AとBどちら／time=何時／when=いつ／count=何回など／name=名前／what=何・どんな／yn=はい・いいえ
+  function qopts(s) {
+    var m = /([^、。？！]{1,12}?)派ですか？([^、。？！]{1,12}?)派ですか/.exec(s) || /([^、。？！]{1,12}?)系？([^、。？！]{1,12}?)系？/.exec(s) || /([^、。？！]{1,12}?)と、?([^、。？！]{1,12}?)、?(?:今日は|では)?(?:どちら|どっち)/.exec(s) || /([^、。？！]{1,12}?)ですか？([^、。？！]{1,12}?)ですか？$/.exec(s);
+    if (!m) return null; var c = function (x) { x = x.split('、').pop(); var i = x.lastIndexOf('は'); if (i > 0 && i < x.length - 1 && !/ご$/.test(x.slice(0, i))) x = x.slice(i + 1); return x.replace(/^(朝に|夜に|今日の|食後の)/, ''); }; return [c(m[1]), c(m[2])];
+  }
+  function qkind(s) {
+    if (qopts(s)) return 'choice';
+    if (/何時/.test(s)) return 'time';
+    if (/名前/.test(s)) return 'name';
+    if (/いつ/.test(s)) return 'when';
+    if (/何回|何個|何本|何杯|いくつ|何人|何歳|何年|どのくらい|どれくらい|何日/.test(s)) return 'count';
+    if (/何|なに|どんな|どこ|どの|だれ|誰|どなた|どう(です|でし|やって|して)|なぜ|きっかけ|コツ|決め手/.test(s)) return 'what';
+    return 'yn';
+  }
+  // 相手の答えが、肯定(yes)・否定(no)・まだ(not)・ときどき(mid)のどれか
+  function pol(t, topic) {
+    if (/^(まだ|これから|今から|いまから)/.test(t)) return 'not';
+    if (/^(いいえ|ううん|いや|いえ|全然|ぜんぜん|あんまり|あまり|ちがう|違う|別に|特に(ない)?$)/.test(t) || /(ない|なかった|ません|ませんでした|てない|れない|れなかった|ず|ないかな|なくて)(よ|ね|な|です|わ|の|んだ|かな|けど|なあ)*$/.test(t) || /眠れな|寝れな|忘れ|だめ|ダメ|いまいち|イマイチ|微妙|悪い|わるい/.test(t) || topic === 'sleep' && /起き|目が覚め|寝不足/.test(t)) return 'no';
+    if (/^(たまに|ときどき|時々|まあまあ|ぼちぼち|半分|そこそこ)/.test(t)) return 'mid';
+    if (/^(はい|うん|ええ|もちろん|ぐっすり|ばっちり|よく|ちゃんと|毎日|いつも|ある|あります|いる|います|した|しました|食べた|飲んだ|見た|行った|大丈夫|元気|そう|おいしかった|楽しかった|よかった|好き)/.test(t) || /(た|てる|ている|ます|ました|ある|あります|いる|います|だよ|です)(よ|ね|わ|です|けど)*$/.test(t) && !/だった(よ|ね|わ)*$/.test(t)) return 'yes';
+    return '';
+  }
+  // 答えの言葉を、画面に出す形に整える（「6時かな」→「6時」）
+  function ansx(t) {
+    var x = t.replace(/^(えっと|ええと|うーん|うん|ええ|まあ|あのね|あの|そうだね|そうね|はい)+/, '').replace(/(ですね|ですよ|だよね|だよ|だね|かなあ|かな|です|でした|だった|よ|ね|な|わ|さ)+$/, '');
+    return x.length >= 1 && x.length <= 16 ? x : '';
+  }
+  function sim(a, b) { a = shown(a || ''); b = shown(b || ''); if (!a || !b) return 0; var n = 0, g = {}; for (var i = 0; i < a.length - 1; i++) g[a.substr(i, 2)] = 1; for (i = 0; i < b.length - 1; i++) if (g[b.substr(i, 2)]) n++; return n / Math.max(1, Math.min(a.length, b.length) - 1); }
+  function said(q, u) { if (!u) return false; for (var i = 0; i < u.length - 1; i++) { var g = u.substr(i, 2); if (/^[一-龠々]{2}$/.test(g) && q.indexOf(g) >= 0) return true; } return false; }
+  function noun(x) { return x && !/(た|だ|る|い|ない|ます|です|て|で)$/.test(x); }
   B.join = function () { return [].slice.call(arguments).filter(Boolean).map(end).join(''); };
   B.ask = function (raw, x, pr) {   // 質問を口に出し、はい／いいえの返事を覚えておく
-    var a = fill(raw, x || '', pr).split('|'); this.q = { t: a[0], y: a[1], n: a[2] }; this.lastQ = a[0]; return a[0];
+    var a = fill(raw, x || '', pr).split('|'), v = shown(a[0]); this.q = { t: a[0], y: a[1], n: a[2], k: qkind(v), o: qopts(v) }; this.lastQ = a[0]; this.told[raw] = this.told[v] = 1; return a[0];
   };
   function norm(t) { t = String(t || ''); try { t = t.normalize('NFKC'); } catch (e) {} return t.replace(/[\s、。！？!?,.「」・]/g, ''); }
   function word(t) { for (var i = 0; i < WORDS.length; i++) { var w = WORDS[i][0]; if (t.indexOf(w) < 0) continue; if (w.length === 1 ? new RegExp('(^|[^一-龠々])' + w + '([^一-龠々]|$)').test(t) : /^[ぁ-ん]{2,3}$/.test(w) ? new RegExp('(^|[一-龠々ァ-ヶー]|[一-龠々ァ-ヶーぁ-ん][のはがをとでも])' + w + '($|[をがはもとのだで])').test(t) : true) return { x: w, t: WORDS[i][1] }; } return null; }
@@ -300,7 +345,7 @@
   B.go = function (d) { if (d && d !== this.topic) { this.topic = d; this.depth = 0; } };
   B.nextQ = function () {   // 今の話題の、まだ聞いていない質問
     var d = D[this.topic]; if (!d) return '';
-    var self = this, left = d.q.filter(function (q) { return !self.told[q]; }); if (!left.length) return '';
+    var self = this, left = d.q.filter(function (q) { return !self.told[q] && sim(q.split('|')[0], self.lastQ) < 0.5 && !said(q.split('|')[0], self.lastU) && !(/どんな(方|人|性格)/.test(q) && /(人|方|子)(だった|です|でした|だよ|だね)?(よ|ね)*$/.test(self.lastU || '')); }); if (!left.length) return '';
     var q = left[rnd(left.length)]; this.told[q] = 1; return this.ask(q);
   };
   // 新しい話題：つながりのある話題、覚えていること、季節や時間の話題から選ぶ
@@ -333,8 +378,8 @@
   B.out = function (s) { s = s.replace(/。。/g, '。').replace(/？。/g, '？').replace(/！。/g, '！'); this.voice = spoken(s); return shown(s); };
   B.sayPlain = function (s) { return this.out(s); };
   B.flavor = function (s, soft) {   // 動物らしいひとこと（まじめな話では控える）
-    if (soft) return s; var r = Math.random();
-    if (r < 0.16) return this.pick('hi', this.pet.hi) + s; if (r < 0.34) return s + this.pick('end', this.pet.end); return s;
+    if (soft || this.curBad) return s; var r = Math.random();
+    if (r < 0.16 && this.curGood) return this.pick('hi', this.pet.hi) + s; if (r < 0.34) return s + this.pick('end', this.pet.end); return s;
   };
 
   // ---------- 安全 ----------
@@ -396,7 +441,7 @@
     if (/ごちそうさま/.test(t)) { this.go('food'); return { t: 'おそまつさまでした。' + this.ask('おなかいっぱいになりましたか？|それはよかったです。少し休みましょう|では、あとで何か少しつまみましょうか') }; }
     if (/ありがとう|ありがと|感謝/.test(t) && t.length < 14) return { t: this.pick('ty', L('どういたしまして。そう言ってもらえると、うれしいです。/こちらこそ、お話ししてくれてありがとうございます。/えへへ、照れますね。')) };
     if (/ごめん|すまん|すみません/.test(t) && t.length < 10) return { t: 'いえいえ、気にしないでくださいね。' };
-    if (/^(大好き|好きだよ|好きです|(あなた|君|きみ|お前)が?(大好き|好き))/.test(t)) return { t: this.pick('lv', L('わあ、うれしいです！わたしも大好きです。/どきっとしました。ありがとうございます。')) };
+    if (/^(大好き|好きだよ|好きです|(あなた|君|きみ|お前)が?(大好き|好き))/.test(t) && !(this.q && this.q.t && /好き|好み/.test(shown(this.q.t)) && !/あなた|君|きみ|お前/.test(t))) return { t: this.pick('lv', L('わあ、うれしいです！わたしも大好きです。/どきっとしました。ありがとうございます。')) };
     if (/かわいい|可愛い|えらいね|賢い|おりこう/.test(t) && t.length < 12 && !word(t)) return { t: this.pick('cu', L('ほめられました！もっとがんばります。/えへへ、しっぽがゆれてしまいます。/ありがとうございます。あなたも、すてきですよ。')) };
     if (/バカ|ばか|うるさい|黙れ|だまれ|あっち行/.test(t)) return { t: this.pick('ba', L('ごめんなさい。少し静かにしますね。/しゅん…。何か、いやなことがありましたか？')) };
     if (/(もう一度|もう一回|聞こえな|なんて言っ|何て言っ)/.test(t)) return { t: 'もう一度言いますね。' + (s.lastSay || 'お話ししましょう。'), keep: 1 };
@@ -407,7 +452,7 @@
   // 戻り値 { t:話す文, bye:終わる, safety:種類, soft:まじめな話 }
   B.reply = function (raw, name, face) { var r = this.think(raw, name, face); r.t = this.out(r.t); return r; };
   B.think = function (raw, name, face) {
-    var t = norm(raw), self = this, r; this.turn++; if (!t) return { t: this.quiet() };
+    var t = norm(raw), self = this, r; this.turn++; this.lastU = t; if (!t) return { t: this.quiet() };
     r = this.safety(t); if (r) { this.q = null; this.game = null; return { t: r.say, safety: r.kind, soft: 1 }; }
     if (this.game) { var e = !/おわり|終わり|やめ|別の話|おやすみ|さようなら|なぞなぞ|クイズ|じゃんけん|体操|占い/.test(t) && this.play(t); if (e) return this.done(e); this.game = null; }
     var q = this.q; r = this.command(t, name); if (r) { if (!r.keep && this.q === q) this.q = r.q === 'ex' ? { y: 1 } : null; if (r.bye || r.keep) return r; return this.done(r.t); }
@@ -417,7 +462,25 @@
     // はい・いいえ
     var yes = /^(はい|うん|ええ|そう(です|だよ|だね|ね|なの|そう)?|もちろん|そうそう|いいよ|いいね|ある(よ|ね)?|あります|した(よ)?|しました|好き(です|だよ)?|食べた(よ)?|大丈夫)+(です|よ|ね|だよ)*$/.test(t);
     var no = /^(いいえ|ううん|いや|いえ|ちがう|違う|違います|ない(です|よ|ね|な)?|ありません|してない|しない|あんまり|あまり|別に|特にない|特に|まだ|いない(よ|です)?|嫌い)+(です|よ|ね|かな|だよ)*$/.test(t);
-    var softNow = !!(D[this.topic] && D[this.topic].soft);
+    var softNow = !!(D[this.topic] && D[this.topic].soft), p = pol(t, this.topic), A;
+    this.curBad = /つら|辛い|痛|眠れな|寝れな|疲れ|悲し|さみし|寂し|不安|心配|しんど|だめ|ダメ|最悪|忘れ|こわ|怖|嫌|いや(だ|な)|困/.test(t); this.curGood = !this.curBad && /楽し|うれし|嬉し|よかった|良かった|おいし|美味し|最高|幸せ|面白|おもしろ|好き|元気/.test(t);
+    // 分からない・覚えていない
+    if (/^(わから|分から|わかん|知らな|しらな|覚えてな|おぼえてな|思い出せな|さあ$|うーん$|なんだろう)/.test(t) && t.length <= 14) { this.depth = 9; return this.done(this.pick('dk', L('大丈夫ですよ。/気にしないでくださいね。/いいんですよ。')) + (q ? 'むずかしいことを聞いてしまいましたね。' : '') + this.newTopic(), softNow); }
+    // まだ・これから
+    if (p === 'not' && t.length <= 14 && !this.isAsk(t, raw)) {
+      var fd = this.topic === 'food' || /食べ|ごはん|ご飯|お昼|朝食|夕食/.test(t + (q && q.t ? shown(q.t) : ''));
+      this.q = null; return this.done((/^まだ/.test(t) ? 'まだなんですね。' : 'これからなんですね。') + (fd ? this.ask(/^まだ/.test(t) ? 'おなかがすいたら、少しでも食べてくださいね。何を食べる予定ですか？' : '何を食べる予定ですか？') : this.tail('', softNow)), softNow);
+    }
+    // 状態のひとこと（お腹すいた・眠い・暑い など）
+    for (var si = 0; si < ST.length; si++) if (ST[si][0].test(t) && t.length <= 20) { var sa = ST[si][1].split('#'); this.go(ST[si][2]); this.depth = 1; return this.done(this.join(sa[0]) + this.ask(sa[1]), !!ST[si][3]); }
+    // こちらの質問への答え
+    if (q && q.t && t.length <= 24 && !this.isAsk(t, raw) && (A = this.answer(t, q, p, softNow))) return this.done(A, softNow || this.curBad);
+    // 数や回数だけの答え（週に2回くらい、3日前から）
+    if (t.length <= 14 && /^(毎日|毎週|毎月|週に?|月に?|年に?|日に?|一日に?|1日に?)?[0-9０-９一二三四五六七八九十半]+(回|日|時間?|分|年|歳|人|本|個|杯|度|週間|か月|ヶ月|カ月)/.test(t)) {
+      var nx = ansx(t); return this.done(this.tail(dual(nx + 'なんですね。', 'そうなんですね。'), softNow || this.curBad), softNow || this.curBad);
+    }
+    // 相手からの質問
+    if (this.isAsk(t, raw) && (A = this.asked(t))) return this.done(A);
     if (q && q.y && q.y !== 1 && !yes && !no && t.length <= 13 && !word(t)) {
       if (/(ない|なかった|ません|ませんでした|てない)(よ|ね|な|です|わ|の|んだ)*$/.test(t)) no = true;
       else if (/^(うん|はい|ええ)/.test(t) || /^(よく|ちゃんと|もう|たまに|いつも|少し|ちょっと|けっこう|毎日)?.{1,5}(た|てる|ます|ました|ある|いる)(よ|ね|わ|です)*$/.test(t) && !/^(昨日|先週|去年|今|[0-9])/.test(t)) yes = true;
@@ -435,7 +498,7 @@
     if (soft) { this.go(d); return this.done(this.tail(this.join(this.pick(d + 'r', D[d].r)), true), true); }
     // 文の形（〜に行った、〜が好き など）
     for (i = 0; i < P.length; i++) {
-      m = P[i][1].exec(t); if (!m) continue;
+      m = P[i][1].exec(t); if (!m) continue; if (p === 'no' && /^(go|eat|make|see|buy|like|come)$/.test(P[i][0])) continue;
       var wm = m[1] && word(m[1]); if (wm && wm.t === 'person' && !/^(come|like|hate)$/.test(P[i][0])) wm = null;
       x = m[1] ? ((wm || {}).x || tidy(m[1])) : ''; if (m[1] && !x && P[i][0] !== 'want') continue;
       var ww = x && word(x); this.go(P[i][4] || (ww && WD[ww.t]) || d || this.topic);
@@ -450,8 +513,8 @@
       x = m[3] ? (w && m[1].slice(-w.x.length) === w.x ? w.x : tidy(m[1])) : tidy(m[1].replace(/^.*?(仕事|職業|性格|父|母|主人|人)は/, '$1は|').split('|').pop());
       if (x) {
         this.go(d || (w && WD[w.t]) || this.topic); softNow = !!(D[this.topic] && D[this.topic].soft);
-        r = dual(x + (m[3] ? m[2] + m[3] : 'だった') + 'んですね。', this.pick('rv', L('そうだったんですね。/そうなんですね。/なるほど。'))) + (bad || softNow ? this.pick('soft', ACK.soft) + '。' : Math.random() < 0.6 ? this.pick('wow', L('すごいです。/いいですねえ。/目に浮かびます。/それは知りませんでした。')) : '');
-        return this.done(Math.random() < 0.5 && /(た|んだ)$/.test(m[3] || '') ? r + this.ask(this.pick('doq', L('それは、いつごろの話ですか？/そのとき、どんな気持ちでしたか？/それは、大変でしたか？|よくがんばりましたね|それなら、よかったです/だれかと一緒でしたか？|にぎやかで、いいですね|一人でも、ちゃんとできるのがすごいです'))) : this.tail(r, softNow), bad || softNow);
+        r = dual(x + (m[3] ? m[2] + m[3] : 'だった') + 'んですね。', this.pick('rv', L('そうだったんですね。/そうなんですね。/なるほど。'))) + (bad || softNow || this.curBad ? this.pick('soft', ACK.soft) + '。' : good && Math.random() < 0.7 ? this.pick('wow', L('すごいです。/いいですねえ。/目に浮かびます。')) : Math.random() < 0.5 ? this.pick('nwow', L('教えてくれて、うれしいです。/それは知りませんでした。/なるほど。')) : '');
+        return this.done(Math.random() < 0.5 && /(た|んだ)$/.test(m[3] || '') ? r + this.deep(t) : this.tail(r, softNow), bad || softNow);
       }
     }
     // 知っている言葉
@@ -465,21 +528,87 @@
     // それ以外：言葉をそのまま受け取って、今の話題を続ける
     if (bad) return this.done(this.tail(this.join(this.pick('bad', ACK.bad)), true), true);
     if (softNow) return this.done(this.tail(this.join(this.pick('soft', ACK.soft)), true), true);
-    this.long = t.length >= 8;
+    this.long = t.length >= 8 ? t : false;
     if (good) return this.done(this.tail(this.join(this.pick('good', ACK.good))));
     if (face && face.hap > 0.8 && Math.random() < 0.25) return this.done(this.tail('ふふ、楽しそうなお顔ですね。'));
     x = t.length <= 12 ? tidy(t) : '';
     if (x && !/(た|る|い|ん|よ|ね|な)$/.test(x)) { r = dual(shown(this.join(fill(this.pick('echo', ACK.echo), x))), this.pick('ev', L('なるほど。/ほう。/そうですか。/おっ、いいですね。/ふむふむ。'))); return this.done(this.depth < 4 && Math.random() < 0.45 ? r + this.ask(this.pick('eq', ECHOQ), x) : this.tail(r)); }
     return this.done(this.tail(this.join(this.pick(t.length < 4 ? 'short' : 'flat', t.length < 4 ? ACK.short : ACK.flat))));
   };
+  // こちらの質問への答え。拾えないときは '' を返し、ふつうの組み立てに任せる
+  B.answer = function (t, q, p, soft) {
+    var k = q.k, x = ansx(t), self = this, i, o, key, m;
+    var said = function (lab, pr) { return dual(lab + 'なんですね。', pr || 'そうなんですね。'); };
+    if (k === 'choice' && q.o) {
+      if (/どっちも|どちらも|両方|りょうほう/.test(t)) return this.tail(this.join(this.pick('both', L('どちらもいいですよね/選べないですよね/どちらも好きなんですね'))), soft);
+      if (/どっちでも|どちらでも|特に|気分次第|その日による|日による/.test(t)) return this.tail(this.join(this.pick('either', L('その日の気分で選ぶのも、いいですよね/こだわらないのも、いいですね'))), soft);
+      for (i = 0; i < 2; i++) {
+        o = q.o[i]; key = o.replace(/(の|派|系)$/, '');
+        if (key && (t.indexOf(key) >= 0 || key.length >= 3 && t.indexOf(key.slice(0, 2)) >= 0)) {
+          var lab = key + (/派ですか/.test(q.t) ? '派' : /系？/.test(q.t) ? '系' : /の$/.test(o) ? 'の' : '');
+          return this.tail(said(lab, this.pick('chv', L('そっちなんですね。/なるほど、そちらなんですね。'))) + this.pick('chr', L('わたしも、そっちが好きです。/いいですね。/分かります。')), soft);
+        }
+      }
+      return '';
+    }
+    if (k === 'time' && (m = /([0-9０-９一二三四五六七八九十]+)時(半|[0-9０-９]+分)?/.exec(t))) {
+      var h = parseInt(String(m[1]).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }), 10);
+      var note = /起き/.test(q.t) ? (h <= 5 ? '早起きですね。' : h >= 9 && h <= 12 ? 'ゆっくり休めましたね。' : '') : /寝/.test(q.t) ? (h >= 8 && h <= 10 ? '早寝ですね。' : h <= 3 || h >= 12 ? '遅くまで起きていたんですね。' : '') : '';
+      return this.tail(said(ansx(t)) + note, soft);
+    }
+    if (k === 'name' && noun(x) && x.length <= 10) { this.remember('name', x); return this.tail(dual(x + '、いい名前ですね。', 'いい名前ですね。') + '覚えておきます。', soft); }
+    if ((k === 'when' || k === 'count') && x && t.length <= 16) return this.tail(said(x), soft);
+    if (k === 'yn') {
+      if (p === 'yes' && !/^(はい|うん|ええ|もちろん|ぐっすり|ばっちり|よく|ちゃんと|毎日|いつも|ある|あります|いる|います|大丈夫|元気|そう|好き)/.test(t) && !/(ある|あります|いる|います)(よ|ね|わ|です|けど)*$/.test(t) && sim(q.t, t) === 0 && !/[一-龠]/.test((t.match(/[一-龠]/g) || []).filter(function (c) { return shown(q.t).indexOf(c) >= 0; }).join(''))) return '';
+      if (p === 'yes' || p === 'no') { var a = p === 'yes' ? q.y : q.n, pure = /^(はい|うん|ええ|いいえ|ううん|いや|いえ|そう|そうそう|もちろん|全然|ぜんぜん|あんまり|あまり)+(です|よ|ね|だよ|かな)*$/.test(t);
+        if (!(a && a !== 1) && p === 'no' && this.curBad) return this.tail(this.join(this.pick('nobad', L('それはつらいですね/そうでしたか。無理しないでくださいね/そうでしたか…'))), true);
+        if (!(a && a !== 1) && !pure && (t.length > 5 || word(t))) return '';
+        var ac = this.curBad && p === 'no' ? this.pick('nobad', L('それはつらいですね/そうでしたか。無理しないでくださいね/そうでしたか…')) : this.pick(soft ? 'soft' : p, ACK[soft ? 'soft' : p === 'yes' ? 'yes' : 'no']);
+        if (a && a !== 1) { if (/(ですか|ますか|でしたか|ましたか|したか|したんですか)$/.test(a)) { this.ask(a + '？'); return this.join(pure || this.curBad ? ac : '') + a + '？'; } return this.tail(this.join(pure || this.curBad ? ac : '', a), soft); }
+        return this.tail(this.join(ac), soft); }
+      if (p === 'mid') { var mb = q.n || q.y; return this.tail(this.join(dual(ansx(t).replace(/(忘れ|飲|食べ|行|見).*$/, '') + 'なんですね', 'ときどきなんですね')) + (mb && mb !== 1 && !/ですか$/.test(mb) ? end(mb) : ''), soft); }
+      // 「十八番はありますか？」→「川の流れのように」のような名前での答えは、はいとして受け止める
+      if (noun(x) && x.length <= 14 && q.y && q.y !== 1) { var hd = dual((/[のにをへ]/.test(x) || x.length > 7 ? '「' + x + '」' : x) + 'なんですね。', 'そうなんですね。'); if (/(ですか|ますか|でしたか|ましたか)$/.test(q.y)) { this.ask(q.y + '？'); return hd + q.y + '？'; } return this.tail(hd + end(q.y), soft); }
+      return '';
+    }
+    if (k !== 'yn' && p === 'no' && t.length <= 8) return this.pick('wno', L('そうなんですね。/わかりました。')) + this.newTopic('');
+    if (/(予定|つもり|行く|行きます|出かける|出かけます|行ってくる)(よ|です|だよ|なの|かな)*$/.test(t)) { var go = /行|出かけ/.test(t); this.depth = 9; return this.join(go ? '気をつけて行ってきてくださいね' : '楽しみですね') + this.newTopic(go ? 'そういえば、' : undefined); }
+    if (k === 'what') {
+      if (word(t) || /(を|に|へ|が|で)(食べ|作|見|買|行|来)/.test(t)) return '';   // 知っている言葉・文の形はふつうの組み立てに任せる
+      if (noun(x) && x.length <= 14) return this.tail(dual((/[のにをへ]/.test(x) && x.length > 6 ? '「' + x + '」' : x) + 'なんですね。', 'そうなんですね。') + (soft || this.curBad ? '' : this.pick('wa', L('いいですね。/なるほど。/教えてくれて、うれしいです。/覚えておきます。'))), soft);
+    }
+    return '';
+  };
+  // 相手からの質問か（音声には「？」が無いので、形で見分ける）
+  B.isAsk = function (t, raw) {
+    return /[?？]\s*$/.test(raw || '') || /^(それ|これ|あれ)?(は|って)?(何|なに|なん)$|^どういう(こと|意味)/.test(t) || /(雨|晴れ|雪|天気|気温).{0,6}(かな|かね|だろう|でしょう)$/.test(t) || /(何|なに|なん|どう|どこ|どれ|どっち|いつ|誰|だれ|なぜ|なんで|いくら|いくつ).{0,14}(の|か|かな|かね|だっけ|と思う|ですか|ますか|でしょう|しよう|しようか|食べよう|いい|いいの|いいかな)$/.test(t) && !/^(どうでも|何でも|なんでも)/.test(t) || /(ですか|ますか|でしょうか|知ってる|知ってますか|って何|ってなに|教えて|おすすめは)$/.test(t);
+  };
+  // 相手からの質問に答える。答えられないときは、聞かれたことを受け止めてから正直に言う
+  B.asked = function (t) {
+    var mo = new Date().getMonth() + 1, x;
+    if (/何(して|やって)(た|る|い)|なにして(た|る)/.test(t)) return 'あなたが声をかけてくれるのを、待っていました。' + this.ask('あなたは、何をしていたんですか？');
+    if (/(どうしたら|どうすれば|どうしよう).{0,4}(いい|よい)?|どう思う|どう思います/.test(t)) return this.pick('adv', L('迷っているんですね。/困っているんですね。')) + this.ask('よかったら、どんなことか聞かせてください。一緒に考えましょう。');
+    if (/(晩|夕|昼|朝)?(ごはん|ご飯|飯|献立|メニュー|料理|夕飯|食事).{0,6}(何|なに|おすすめ|オススメ)|(何|なに)(を)?食べよう|おすすめの?(料理|ごはん|ご飯|メニュー|食べ)/.test(t)) {
+      var ml = mo >= 11 || mo <= 2 ? MENU.w : mo <= 5 ? MENU.s : mo <= 8 ? MENU.u : MENU.a; x = this.pick('menu' + mo, ml); this.go('food');
+      return '今の季節なら、' + x + 'はいかがですか？' + this.ask('食べたい気分になりましたか？|いいですね。作るときは、火の元に気をつけてくださいね|では、冷蔵庫にあるもので考えるのもいいですね。何がありますか');
+    }
+    if (/(雨|晴れ|雪|天気|気温|寒く|暑く).{0,6}(かな|かね|だろう|でしょう|降る|なる|どう)/.test(t)) { this.go('weather'); return 'わたしは天気を調べられないんです。テレビやスマホの天気予報を見てみてくださいね。' + this.ask('出かける予定があるんですか？|それなら、かさを持っていくと安心ですね|では、おうちでのんびりできますね'); }
+    if (/^(それ|これ|あれ)?(は|って)?(何|なに|なん|どういう(こと|意味))|^どういう(こと|意味)|^(え|えっ|ん)$/.test(t)) return this.lastQ ? 'ごめんなさい、分かりにくかったですね。もう一度聞きますね。' + this.ask(this.lastQ) : 'ごめんなさい、分かりにくかったですね。' + this.newTopic('');
+    if (/^(なんで|なぜ|どうして)(聞く|きく|そんな)/.test(t)) return 'あなたのことを、もっと知りたかったんです。' + this.newTopic('では、');
+    return '';
+  };
   // 受け止めたあとに続けるもの：質問だけ／自分の話＋質問／自分の話だけ（毎回質問しない）
   B.tail = function (r, soft) {
     var d = D[this.topic], x = Math.random(), s = '', q;
     if (this.depth >= (soft ? 7 : 5) || (!d && this.depth >= 3)) return r + this.newTopic();
-    if (d && x < 0.42) { var self = this, l = d.s.filter(function (y) { return !self.told[y]; }); if (l.length) { s = l[rnd(l.length)]; this.told[s] = 1; s = end(s); } }
+    if (d && x < 0.42) { var self = this, l = d.s.filter(function (y) { return !self.told[y] && !((soft || self.curBad) && /わたし/.test(y)); }); if (l.length) { s = l[rnd(l.length)]; this.told[s] = 1; s = end(s); } }
     if (s && x < 0.12 && this.run < 1) { this.run++; this.q = null; return r + s; }
-    this.run = 0; q = this.long && (!d || x > 0.8) ? this.ask(this.pick('deep', DEEP)) : this.nextQ(); this.long = false;
+    this.run = 0; q = this.long && (!d || x > 0.8) ? this.deep(this.long) : this.nextQ(); this.long = false;
     return q ? r + s + q : r + s + this.newTopic();
+  };
+  B.deep = function (t) {
+    var self = this, l = /(た|だった)(よ|ね|の|んだ|わ)*$/.test(t) && !/(ない|なかった)/.test(t) ? DEEPP : /(て|ない|なくて|ている|てる)(よ|ね|の|わ|さ)*$/.test(t) ? DEEPN : DEEPG;
+    l = l.filter(function (y) { return !self.told[y]; }); return l.length ? this.ask(l[rnd(l.length)]) : this.nextQ();
   };
   B.done = function (s, soft) { s = s.replace(/。。/g, '。').replace(/？。/g, '？').replace(/！。/g, '！'); this.lastSay = s; return { t: this.flavor(s, soft), soft: soft }; };
 
