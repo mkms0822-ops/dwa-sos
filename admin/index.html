@@ -51,8 +51,12 @@
     </section>
     <section id="t-use" hidden>
       <div class="card row"><label>期間 <select id="days"><option value="7">7日</option><option value="30" selected>30日</option><option value="90">90日</option><option value="365">365日</option></select></label>
-        <label>表示 <select id="metric"><option value="n">利用回数</option><option value="dev">利用端末数（匿名・重複なし）</option></select></label>
+        <label>表示 <select id="metric"><option value="n">利用回数</option><option value="est">利用端末数（推定・同じ機種をまとめる）</option><option value="dev">匿名IDの数</option></select></label>
         <label>モード <select id="modeSel"><option value="">すべて（モード別に色分け）</option></select></label><button class="b" id="csvDay">⬇ 日別CSV</button><button class="b" id="csvMon">⬇ 月別CSV</button></div>
+      <div class="card"><h2>端末の内訳（1日）</h2>
+        <div class="row"><label>日付 <input type="date" id="devDay"></label><button class="b p" id="devGo">表示</button><span class="msg" id="devSum"></span></div>
+        <p class="sub">匿名IDは、再インストール・サイト（bousai0111.net／.info）・ブラウザとアプリの違いで別になります。OS・機種（分かるとき）・画面の大きさが同じIDは同じ「端末」番号にまとめ、これを推定の端末数にしています（同じ機種の別の人もまとまるため下限になります。IDの数を上限として「4〜7台」のように幅で示します）。12月14日までの記録には端末の種類が無いため、IDごとに数えます。</p>
+        <div class="scroll"><table><thead><tr><th>端末</th><th>ID</th><th>時間</th><th>回数</th><th>入口</th><th>サイト</th><th>OS</th><th>機種</th><th>ブラウザ</th><th>画面</th><th>使い方</th><th>版</th><th>主な操作</th></tr></thead><tbody id="devRows"></tbody></table></div></div>
       <div class="card"><h2>日別</h2><canvas id="cDay"></canvas></div>
       <div class="card"><h2>月別</h2><canvas id="cMon"></canvas></div>
       <div class="two"><div class="card"><h2>モード別の利用回数（期間内）</h2><div id="useModes"></div></div><div class="card"><h2>機能の操作（期間内）</h2><div class="scroll" id="useActs"></div></div></div>
@@ -80,7 +84,7 @@
     </section>
     <section id="t-raw" hidden>
       <div class="card row"><label>件数 <select id="rawN"><option>200</option><option>500</option><option>1000</option></select></label><button class="b" id="rawGo">表示</button><span class="sub" id="rawTotal"></span></div>
-      <div class="card"><div class="scroll" style="max-height:640px"><table><thead><tr><th>日時</th><th>端末（匿名）</th><th>モード</th><th>操作</th><th>入口</th><th>端末の種類</th><th>インストール</th></tr></thead><tbody id="rawRows"></tbody></table></div>
+      <div class="card"><div class="scroll" style="max-height:640px"><table><thead><tr><th>日時</th><th>端末（匿名）</th><th>モード</th><th>操作</th><th>入口</th><th>端末の種類</th><th>インストール</th><th>端末の詳細</th><th>サイト</th></tr></thead><tbody id="rawRows"></tbody></table></div>
         <p class="sub">メールアドレス・位置などは記録していません。「端末（匿名）」は毎月変わる番号の先頭8文字です。</p></div>
     </section>
     <section id="t-ver" hidden>
@@ -121,6 +125,9 @@
         <p><label>送信者名 <input type="text" id="sName"></label></p>
         <p><label>送信者の連絡先ページ（住所・問い合わせ先を載せたページのURL） <input type="url" id="sContact" style="width:100%"></label><br><span class="sub">特定電子メール法により、送信者の名称・住所・問い合わせ先をメールに表示（またはリンク）する必要があります。</span></p>
         <div class="row"><button class="b p" id="sSave">保存</button><span class="msg" id="sMsg"></span></div></div>
+      <div class="card"><h2>📊 自分の端末を集計から外す</h2>
+        <p><label><input type="checkbox" id="meOn"> この端末（このブラウザ）での利用を、利用状況の集計から外す</label></p>
+        <p class="sub">管理画面と同じ bousai0111.net で開いたSOSビーコン（Androidではインストールしたアプリも）に効きます。bousai0111.info/sos や iPhoneのホーム画面のアプリでは、そのアプリで <b>…/sos/?sosme=1</b> の形で一度開くと外せます（?sosme=0 で元に戻ります）。外した記録は消さずに残し、数にだけ入れません。</p></div>
     </section>
   </main>
 </div>
@@ -128,8 +135,8 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var ML = { home: 'ホーム', beacon: 'SOSビーコン', night: '夜道', chikan: '痴漢撃退', call: '119・110通報', phone: '電話対応', quake: '地震検知', fall: '転倒検知', sec: '防犯', watch: '24時間見守り', settings: '設定', privacy: 'プライバシー', manual: '取扱説明書', notify: '通知の受け取り', mimamori: '見守り', notifyset: '通知の設定', near: '近くを探す', camera: 'カメラ', location: '現在地', app: 'アプリ起動', appadd: 'ホーム画面に追加', login: 'ログイン', news: '速報メール', other: 'その他' };
-  var AL = { view: '画面を開いた', start: '開始', alarm: '警報を鳴らした', walk: 'おしゃべりで帰る', talk: 'おしゃべり', help: '助けを呼ぶ', toggle: '検知の開始/停止', play: '音声を再生', play_custom: '自作の音声を再生', call_screen: '通話中画面', open: '開いた', show: '表示', send: '送信', kiosk: 'キオスク', install: 'インストール', installed: 'インストール完了', guide: '行動案内', ok: '成功', ng: '失敗', set: 'パスワード設定', remove: 'パスワード削除', reset: '再設定', tfa_on: '2段階認証オン', subscribe_all: '登録（ニュースも）', subscribe_disaster: '登録（災害）', unsubscribe: '停止' };
+  var ML = { lp: '紹介ページ（/）', review: '口コミページ', home: 'ホーム', beacon: 'SOSビーコン', night: '夜道', chikan: '痴漢撃退', call: '119・110通報', phone: '電話対応', quake: '地震検知', fall: '転倒検知', sec: '防犯', watch: '24時間見守り', settings: '設定', privacy: 'プライバシー', manual: '取扱説明書', notify: '通知の受け取り', mimamori: '見守り', notifyset: '通知の設定', near: '近くを探す', camera: 'カメラ', location: '現在地', app: 'アプリ起動', appadd: 'ホーム画面に追加', login: 'ログイン', news: '速報メール', other: 'その他' };
+  var AL = { view_ext: '外のサイトから来て開いた', view: '画面を開いた', start: '開始', alarm: '警報を鳴らした', walk: 'おしゃべりで帰る', talk: 'おしゃべり', help: '助けを呼ぶ', toggle: '検知の開始/停止', play: '音声を再生', play_custom: '自作の音声を再生', call_screen: '通話中画面', open: '開いた', show: '表示', send: '送信', kiosk: 'キオスク', install: 'インストール', installed: 'インストール完了', guide: '行動案内', ok: '成功', ng: '失敗', set: 'パスワード設定', remove: 'パスワード削除', reset: '再設定', tfa_on: '2段階認証オン', subscribe_all: '登録（ニュースも）', subscribe_disaster: '登録（災害）', unsubscribe: '停止' };
   var COL = ['#2f81f7', '#f85149', '#3fb950', '#d29922', '#a371f7', '#db61a2', '#39c5cf', '#ff7b72', '#7ee787', '#e3b341', '#79c0ff', '#d2a8ff', '#ffa657', '#56d364', '#ff9bce', '#8b949e'];
   Chart.defaults.color = '#8b98a5'; Chart.defaults.borderColor = '#30363d'; Chart.defaults.font.family = 'system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif';
   var URL0 = '', KEY = '', S = null, charts = {};
@@ -160,7 +167,7 @@
     var b = e.target.closest('button'); if (!b) return; var t = b.getAttribute('data-t');
     [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
     [].forEach.call(document.querySelectorAll('main > section'), function (s) { s.hidden = s.id !== 't-' + t; });
-    if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'ver') loadVer(); if (t === 'sv') loadSv(); if (t === 'rv') loadRv(); if (t === 'use') drawUse();
+    if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'ver') loadVer(); if (t === 'sv') loadSv(); if (t === 'rv') loadRv(); if (t === 'use') { drawUse(); if (!$('devRows').children.length) loadDev(); }
   });
   $('reload').addEventListener('click', function () { api('stats', { days: +$('days').value || 30 }).then(function (o) { S = o; drawAll(); }); });
 
@@ -173,10 +180,10 @@
     var today = dayList(1)[0], mon = today.slice(0, 7), D = S.days || {}, M = S.months || {};
     $('hdInfo').textContent = 'サーバー ' + S.v + '｜更新 ' + new Date().toLocaleTimeString('ja-JP') + (S.dup ? '｜重複として除いた記録 ' + S.dup + '件' : '');
     $('sheetLink').href = S.sheet || '#'; $('quota').textContent = S.quota;
-    var k = [['今日の利用回数', (D[today] || {}).n || 0], ['今日の利用端末', (D[today] || {}).dev || 0], ['今月の利用回数', (M[mon] || {}).n || 0], ['今月の利用端末', (M[mon] || {}).dev || 0], ['累計の記録（重複を除く）', S.total], ['速報メールの登録者', S.subs.active], ['2段階認証の端末', S.auth], ['今日のメール残り', S.quota]];
-    $('kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><b>' + Number(x[1]).toLocaleString() + '</b><span>' + x[0] + '</span></div>'; }).join('');
+    var k = [['今日の利用回数', (D[today] || {}).n || 0], ['今日の利用端末（推定）', rng(D[today])], ['今月の利用回数', (M[mon] || {}).n || 0], ['今月の利用端末（推定）', rng(M[mon])], ['今日の匿名ID（参考）', (D[today] || {}).dev || 0], ['累計の記録（重複を除く）', S.total], ['速報メールの登録者', S.subs.active], ['2段階認証の端末', S.auth], ['今日のメール残り', S.quota]];
+    $('kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><b>' + (typeof x[1] === 'number' ? x[1].toLocaleString() : x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('');
     var dl = dayList(30);
-    chart('cSum', { type: 'bar', data: { labels: dl.map(function (d) { return d.slice(5); }), datasets: [{ type: 'line', label: '利用端末数', data: dl.map(function (d) { return (D[d] || {}).dev || 0; }), borderColor: '#d29922', backgroundColor: '#d29922', yAxisID: 'y1', tension: .3 }, { label: '利用回数', data: dl.map(function (d) { return (D[d] || {}).n || 0; }), backgroundColor: '#2f81f7' }] }, options: { responsive: true, scales: { y: { beginAtZero: true, title: { display: true, text: '回数' } }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '端末' } } } } });
+    chart('cSum', { type: 'bar', data: { labels: dl.map(function (d) { return d.slice(5); }), datasets: [{ type: 'line', label: '利用端末数（推定）', data: dl.map(function (d) { return est(D[d]); }), borderColor: '#d29922', backgroundColor: '#d29922', yAxisID: 'y1', tension: .3 }, { label: '利用回数', data: dl.map(function (d) { return (D[d] || {}).n || 0; }), backgroundColor: '#2f81f7' }] }, options: { responsive: true, scales: { y: { beginAtZero: true, title: { display: true, text: '回数' } }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '端末' } } } } });
     sumModes(S.modes, 'sumModes');
     var P = S.plat || {}; chart('cPlat', { type: 'doughnut', data: { labels: Object.keys(P).map(function (p) { return p === 'mobile' ? 'スマホ・タブレット' : p === 'pc' ? 'パソコン' : p; }), datasets: [{ data: Object.values(P), backgroundColor: COL }] } });
     $('bcCount').textContent = '登録中：災害情報 ' + S.subs.disaster + '人／ニュース速報も ' + S.subs.all + '人';
@@ -185,9 +192,23 @@
   }
 
   /* ---------- 利用状況 ---------- */
+  function est(g) { g = g || {}; return g.est != null ? g.est : g.dev || 0; }
+  function rng(g) { var a = est(g), b = (g || {}).dev || 0; return a === b ? a : a + '〜' + b; }
+  // 端末の内訳（1日）
+  function loadDev() {
+    var d = $('devDay').value || dayList(1)[0]; $('devDay').value = d; $('devSum').textContent = '読み込み中…';
+    api('devices', { day: d }).then(function (o) {
+      $('devSum').textContent = '利用端末は推定 ' + (o.est === o.ids ? o.est : o.est + '〜' + o.ids) + '台（匿名ID ' + o.ids + '件・同じ型の端末をまとめると ' + o.est + '台）' + (o.me ? '（自分の端末として外したID ' + o.me + '件を除く）' : '');
+      $('devRows').innerHTML = o.rows.map(function (r) { return '<tr' + (r.me ? ' style="opacity:.5"' : '') + '><td class="n">' + r.g + (r.me ? '（自分）' : '') + '</td><td>' + esc(r.id) + '</td><td>' + esc(r.from + '〜' + r.to) + '</td><td class="n">' + r.n + '</td><td>' + esc(r.v) + '</td><td>' + esc(r.h) + '</td><td>' + esc(r.os) + '</td><td>' + esc(r.md || '') + '</td><td>' + esc(r.br) + '</td><td>' + esc(r.sc) + '</td><td>' + esc(r.s) + '</td><td>' + esc(r.ver) + '</td><td>' + esc(r.a.split('、').map(function (x) { var p = x.split(':'); return lbl(p[0]) + '・' + (AL[(p[1] || '').replace(/ .*/, '')] || p[1]); }).join('、')) + '</td></tr>'; }).join('') || '<tr><td colspan="13" class="sub">この日の記録はありません。</td></tr>';
+    }, function () { $('devSum').textContent = '読み込めませんでした（サーバーのGASを新しくしてください）'; });
+  }
+  $('devGo').addEventListener('click', loadDev);
+  $('meOn').checked = (function () { try { return !!JSON.parse(localStorage.getItem('dwa_sos_me') || '0'); } catch (e) { return false; } })();
+  $('meOn').addEventListener('change', function () { try { if (this.checked) localStorage.setItem('dwa_sos_me', '1'); else localStorage.removeItem('dwa_sos_me'); } catch (e) {} });
   function topModes(n) { return Object.keys(S.modes).sort(function (a, b) { return S.modes[b] - S.modes[a]; }).slice(0, n); }
   function stackSets(labels, get, met, sel) {
-    if (met === 'dev') return [{ label: '利用端末数', data: labels.map(function (l) { return (get(l) || {}).dev || 0; }), backgroundColor: '#d29922' }];
+    if (met === 'dev') return [{ label: '匿名IDの数', data: labels.map(function (l) { return (get(l) || {}).dev || 0; }), backgroundColor: '#8b949e' }];
+    if (met === 'est') return [{ label: '利用端末数（推定）', data: labels.map(function (l) { return est(get(l)); }), backgroundColor: '#d29922' }];
     if (sel) return [{ label: lbl(sel), data: labels.map(function (l) { return ((get(l) || {}).modes || {})[sel] || 0; }), backgroundColor: '#2f81f7' }];
     var tm = topModes(10), ds = tm.map(function (m, i) { return { label: lbl(m), data: labels.map(function (l) { return ((get(l) || {}).modes || {})[m] || 0; }), backgroundColor: COL[i] }; });
     ds.push({ label: 'その他', data: labels.map(function (l) { var g = get(l) || {}, s = g.n || 0; tm.forEach(function (m) { s -= (g.modes || {})[m] || 0; }); return Math.max(0, s); }), backgroundColor: '#484f58' });
@@ -207,8 +228,8 @@
   }
   ['days'].forEach(function (id) { $(id).addEventListener('change', function () { api('stats', { days: +$('days').value }).then(function (o) { S = o; drawAll(); drawUse(); }); }); });
   ['metric', 'modeSel'].forEach(function (id) { $(id).addEventListener('change', drawUse); });
-  $('csvDay').addEventListener('click', function () { var ms = Object.keys(S.modes); csv('sos_daily.csv', [['日付', '利用回数', '利用端末数'].concat(ms.map(lbl))].concat(dayList(+$('days').value).map(function (d) { var g = S.days[d] || {}; return [d, g.n || 0, g.dev || 0].concat(ms.map(function (m) { return (g.modes || {})[m] || 0; })); }))); });
-  $('csvMon').addEventListener('click', function () { var ms = Object.keys(S.modes); csv('sos_monthly.csv', [['月', '利用回数', '利用端末数'].concat(ms.map(lbl))].concat(monList(S.months).map(function (m) { var g = S.months[m] || {}; return [m, g.n || 0, g.dev || 0].concat(ms.map(function (x) { return (g.modes || {})[x] || 0; })); }))); });
+  $('csvDay').addEventListener('click', function () { var ms = Object.keys(S.modes); csv('sos_daily.csv', [['日付', '利用回数', '利用端末数（推定）', '匿名IDの数'].concat(ms.map(lbl))].concat(dayList(+$('days').value).map(function (d) { var g = S.days[d] || {}; return [d, g.n || 0, est(g), g.dev || 0].concat(ms.map(function (m) { return (g.modes || {})[m] || 0; })); }))); });
+  $('csvMon').addEventListener('click', function () { var ms = Object.keys(S.modes); csv('sos_monthly.csv', [['月', '利用回数', '利用端末数（推定）', '匿名IDの数'].concat(ms.map(lbl))].concat(monList(S.months).map(function (m) { var g = S.months[m] || {}; return [m, g.n || 0, est(g), g.dev || 0].concat(ms.map(function (x) { return (g.modes || {})[x] || 0; })); }))); });
 
   /* ---------- 購読者 ---------- */
   var SUBS = [];
@@ -246,7 +267,7 @@
   $('authRows').addEventListener('click', function (e) { var b = e.target.closest('[data-dev]'); if (!b || !confirm('この端末の2段階認証の登録を削除しますか？')) return; api('auth_delete', { dev: b.getAttribute('data-dev') }).then(loadAuth); });
 
   /* ---------- 蓄積データ ---------- */
-  function loadRaw() { api('events', { n: +$('rawN').value }).then(function (o) { $('rawTotal').textContent = '全' + o.total + '件中、新しい' + o.rows.length + '件'; $('rawRows').innerHTML = o.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(lbl(r[2])) + '</td><td>' + esc(AL[r[3]] || r[3]) + '</td><td>' + esc(r[4]) + '</td><td>' + esc(r[5]) + '</td><td>' + (r[6] ? '○' : '') + '</td></tr>'; }).join(''); }); }
+  function loadRaw() { api('events', { n: +$('rawN').value }).then(function (o) { $('rawTotal').textContent = '全' + o.total + '件中、新しい' + o.rows.length + '件'; $('rawRows').innerHTML = o.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(lbl(r[2])) + '</td><td>' + esc(AL[r[3]] || r[3]) + '</td><td>' + esc(r[4]) + '</td><td>' + esc(r[5]) + '</td><td>' + (r[6] ? '○' : '') + '</td><td>' + esc(r[7] || '') + '</td><td>' + esc(r[8] || '') + '</td></tr>'; }).join(''); }); }
   $('rawGo').addEventListener('click', loadRaw);
 
   /* ---------- バージョン ---------- */

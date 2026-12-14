@@ -843,7 +843,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
         <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
         <tr><td>解除コード</td><td>防犯モード</td><td>入力した4桁のコードを<b>端末内</b>に保存します。ほかの用途には使いません。</td></tr>
-      <tr><td>利用状況（匿名）</td><td>アプリの改善（使われている機能の集計）</td><td>⚙設定の「利用状況の送信」がオンのとき（初期はオン）、<b>使った機能と回数・日時、端末の種類（スマホかパソコンか）、インストールして使っているか、毎月変わる匿名の番号</b>を、下記3の運営者のサーバーに送ります。メールアドレス・名前・位置・写真・音声などは含みません。オフにすると送りません。</td></tr>
+      <tr><td>利用状況（匿名）</td><td>アプリの改善（使われている機能の集計）</td><td>⚙設定の「利用状況の送信」がオンのとき（初期はオン）、<b>使った機能と回数・日時、端末の種類（スマホかパソコンか、OS・ブラウザの種類、画面の大きさ）、開いたサイト（bousai0111.net か bousai0111.info か）、インストールして使っているか、毎月変わる匿名の番号</b>を、下記3の運営者のサーバーに送ります。紹介ページ（トップ）と口コミページでも、開いたことだけを同じ形で送ります。メールアドレス・名前・位置・写真・音声などは含みません。オフにすると送りません。</td></tr>
         <tr><td>パスワード</td><td>ログイン</td><td>設定した場合に限り、<b>端末内</b>に元に戻せない形（ハッシュ）で保存します。送信しません。</td></tr>
         <tr><td>メールアドレス（2段階認証）</td><td>ログインの確認コード</td><td>2段階認証を有効にした場合に限り、運営者のサーバーに保存し、<b>確認コードの送信だけ</b>に使います。2段階認証をやめると削除します。</td></tr>
         <tr><td>メールアドレス（速報メール）</td><td>DWAニュースデスクの速報メール</td><td>登録した場合に限り、運営者のサーバーに保存し、<b>災害情報・ニュース速報の送信だけ</b>に使います。停止したあとも、登録と停止の記録として日時とともに保存します（特定電子メール法に基づく記録）。</td></tr>
@@ -6789,7 +6789,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.7';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.8';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7054,10 +7054,23 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   });
 
   /* ---------- 利用状況（匿名） ---------- */
-  function statOn() { return READY && ld('stat', 1) !== 0; }
+  // 自動巡回（検索エンジン・審査・テスト用のブラウザ）は送らない
+  var BOT = /bot|crawl|spider|slurp|Mediapartners|AdsBot|Lighthouse|HeadlessChrome|PTST|Google-InspectionTool|facebookexternalhit|Bytespider|Yeti|Baiduspider|bingpreview/i.test(navigator.userAgent || '') || navigator.webdriver === true;
+  // 端末の種類（同じ端末のIDをまとめるため。個人を特定する情報ではありません）
+  var DI = (function () {
+    var u = navigator.userAgent || '', m, os = '?', br = '?', h = location.hostname;
+    if ((m = /Android (\d+)/.exec(u))) os = 'Android ' + m[1]; else if ((m = /(?:iPhone|iPad|iPod).*? OS (\d+)(?:_(\d+))?/.exec(u))) os = 'iOS ' + m[1] + (m[2] ? '.' + m[2] : ''); else if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) os = 'iPadOS'; else if (/Windows/.test(u)) os = 'Windows'; else if (/CrOS/.test(u)) os = 'ChromeOS'; else if (/Mac OS X/.test(u)) os = 'Mac'; else if (/Linux/.test(u)) os = 'Linux';
+    br = /EdgA?\/|Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung' : /; wv\)|Line\//.test(u) ? 'アプリ内' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : '?';
+    var w = Math.min(screen.width, screen.height), hh = Math.max(screen.width, screen.height), r = Math.round((window.devicePixelRatio || 1) * 100) / 100;
+    return { h: /bousai0111\.net$/.test(h) ? 'net' : /bousai0111\.info$/.test(h) ? 'info' : 'other', os: os, br: br, sc: w + 'x' + hh + '@' + r, md: '' };
+  })();
+  // Androidの機種名と本当のOSの版（Chromeでは文字列の版が「10」に固定されているため）
+  try { navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(function (x) { if (x.model) DI.md = String(x.model).slice(0, 24); if (/^Android/.test(DI.os) && x.platformVersion) DI.os = 'Android ' + String(x.platformVersion).split('.')[0]; }).catch(function () {}); } catch (e) {}
+  try { var mq = /[?&]sosme=([01])/.exec(location.search); if (mq) sv('me', mq[1] === '1' ? 1 : null); } catch (e) {}
+  function statOn() { return READY && !BOT && ld('stat', 1) !== 0; }
   function drawStat() {
     var svs = ld('sv', null), svh = '<div class="ac-row" style="margin-top:6px">' + (svs && svs.st === 'done' ? '<div class="ac-st on" style="margin:0">📝 アンケート：回答済み（ご協力ありがとうございました）</div>' : '<button class="sos-btn gray" type="button" onclick="sosSurveyOpen()">📝 アンケートに回答する（任意）</button>') + '</div>';
-    $('sosStatBody').innerHTML = svh + '<label class="ac-r"><input type="checkbox" id="sosStatOn"' + (ld('stat', 1) !== 0 ? ' checked' : '') + '><span><b>利用状況（匿名）を送って、アプリの改善に協力する</b><br><small>送るのは、<b>使った機能と回数・日時、端末の種類（スマホかパソコンか）、インストールして使っているか、毎月変わる匿名の番号</b>だけです。メールアドレス・名前・電話番号・位置・写真・動画・音声・顔の情報は送りません。オフにすると、何も送りません。</small></span></label>';
+    $('sosStatBody').innerHTML = svh + '<label class="ac-r"><input type="checkbox" id="sosStatOn"' + (ld('stat', 1) !== 0 ? ' checked' : '') + '><span><b>利用状況（匿名）を送って、アプリの改善に協力する</b><br><small>送るのは、<b>使った機能と回数・日時、端末の種類（スマホかパソコンか、OS・ブラウザの種類、画面の大きさ）、開いたサイト（bousai0111.net か bousai0111.info か）、インストールして使っているか、毎月変わる匿名の番号</b>だけです。メールアドレス・名前・電話番号・位置・写真・動画・音声・顔の情報は送りません。オフにすると、何も送りません。</small></span></label>';
   }
   $('sosStatBody').addEventListener('change', function (e) { if (e.target.id === 'sosStatOn') { sv('stat', e.target.checked ? 1 : 0); if (!e.target.checked) sv('evq', null); } });
   function aid() { var m = new Date().toISOString().slice(0, 7), a = ld('aid', null); if (!a || a.m !== m) { a = { m: m, id: b64(rand(12)) }; sv('aid', a); } return a.id; }
@@ -7075,7 +7088,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     var q = ld('evq', []); q.push({ t: t, m: String(m).slice(0, 20), a: String(a).slice(0, 24) }); if (q.length > 300) q = q.slice(-300); sv('evq', q);
   }
   window.sosTrack = track;
-  function payload(q) { return JSON.stringify({ a: 'ev', d: aid(), v: MODE ? 'app_' + MODE : 'main', p: plat, s: standalone ? 1 : 0, ver: APP_VER, evs: q }); }
+  function payload(q) { return JSON.stringify({ a: 'ev', d: aid(), v: MODE ? 'app_' + MODE : 'main', p: plat, s: standalone ? 1 : 0, ver: APP_VER, h: DI.h, os: DI.os, br: DI.br, sc: DI.sc, md: DI.md, me: ld('me', 0) ? 1 : 0, evs: q }); }
   var sending = false;
   function flush(beacon) {
     if (!statOn() || sending || navigator.onLine === false) return;

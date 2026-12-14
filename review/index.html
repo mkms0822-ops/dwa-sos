@@ -214,5 +214,36 @@
   load();
 })();
 </script>
+<!-- ===== 利用状況（匿名・ページを開いた回数） ===== -->
+<script>
+(function () {
+  'use strict';
+  // アプリと同じ匿名の番号（毎月変わる）で、このページを開いたことだけを送る。設定で「利用状況の送信」をオフにしていれば送らない
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', PAGE = 'review';
+  try {
+    if (window.top !== window.self || /[?&]inapp=1/.test(location.search)) return;   // アプリの中で開いたときは、アプリ側で数える
+    var u = navigator.userAgent || '';
+    if (/bot|crawl|spider|slurp|Mediapartners|AdsBot|Lighthouse|HeadlessChrome|PTST|Google-InspectionTool|facebookexternalhit|Bytespider|Yeti|Baiduspider|bingpreview/i.test(u) || navigator.webdriver === true) return;
+    var ld = function (k, d) { try { var v = localStorage.getItem('dwa_sos_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+    var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
+    if (ld('stat', 1) === 0) return;
+    var t = Date.now(), L = ld('evlast', {}), k = PAGE + '|view'; if (L[k] && t - L[k] < 1800000) return; L[k] = t; sv('evlast', L);
+    var m = new Date().toISOString().slice(0, 7), a = ld('aid', null);
+    if (!a || a.m !== m) { var r = new Uint8Array(12); crypto.getRandomValues(r); a = { m: m, id: btoa(String.fromCharCode.apply(null, r)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }; sv('aid', a); }
+    var mm, os = '?', h = location.hostname;
+    if ((mm = /Android (\d+)/.exec(u))) os = 'Android ' + mm[1]; else if ((mm = /(?:iPhone|iPad|iPod).*? OS (\d+)(?:_(\d+))?/.exec(u))) os = 'iOS ' + mm[1] + (mm[2] ? '.' + mm[2] : ''); else if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) os = 'iPadOS'; else if (/Windows/.test(u)) os = 'Windows'; else if (/CrOS/.test(u)) os = 'ChromeOS'; else if (/Mac OS X/.test(u)) os = 'Mac'; else if (/Linux/.test(u)) os = 'Linux';
+    var br = /EdgA?\/|Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung' : /; wv\)|Line\//.test(u) ? 'アプリ内' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : '?';
+    var w = Math.min(screen.width, screen.height), hh = Math.max(screen.width, screen.height), dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
+    var plat = /Android|iPhone|iPad|iPod|Mobile/i.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'mobile' : 'pc';
+    var md = '';
+    var body = function () { return JSON.stringify({ a: 'ev', d: a.id, v: PAGE, p: plat, s: 0, ver: '', h: /bousai0111\.net$/.test(h) ? 'net' : /bousai0111\.info$/.test(h) ? 'info' : 'other', os: os, br: br, sc: w + 'x' + hh + '@' + dpr, me: ld('me', 0) ? 1 : 0,
+      evs: [{ t: t, m: PAGE, a: 'view' + (document.referrer && document.referrer.indexOf(location.host) < 0 ? '_ext' : '') }], md: md }); };
+    try { navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(function (x) { if (x.model) md = String(x.model).slice(0, 24); if (/^Android/.test(os) && x.platformVersion) os = 'Android ' + String(x.platformVersion).split('.')[0]; }).catch(function () {}); } catch (e) {}
+    var go = function () { if (!(navigator.sendBeacon && navigator.sendBeacon(GAS, new Blob([body()], { type: 'text/plain;charset=UTF-8' })))) fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true, body: body() }).catch(function () {}); };
+    setTimeout(go, 1500);
+  } catch (e) {}
+})();
+</script>
+<!-- ===== /利用状況（匿名・ページを開いた回数） ===== -->
 </body>
 </html>
