@@ -849,6 +849,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <tr><td>メールアドレス（2段階認証）</td><td>ログインの確認コード</td><td>2段階認証を有効にした場合に限り、運営者のサーバーに保存し、<b>確認コードの送信だけ</b>に使います。2段階認証をやめると削除します。</td></tr>
         <tr><td>メールアドレス（速報メール）</td><td>DWAニュースデスクの速報メール</td><td>登録した場合に限り、運営者のサーバーに保存し、<b>災害情報・ニュース速報の送信だけ</b>に使います。停止したあとも、登録と停止の記録として日時とともに保存します（特定電子メール法に基づく記録）。</td></tr>
         <tr><td>アンケートの回答（年代・性別・職業・都道府県）</td><td>防災・防犯の活動に活かすための集計</td><td>初めて開いたときのアンケートに回答した場合に限り（任意）、回答と日時・端末の種類を、下記3の運営者のサーバーに送ります。<b>個人を特定する情報（名前・メールアドレス・住所など）や、利用状況の匿名の番号とは結び付けません</b>。</td></tr>
+        <tr><td>口コミ・プレゼント応募（ニックネーム・評価・口コミ・メールアドレス・パスワード）</td><td>口コミの掲載、プレゼントの抽選と当選のご連絡</td><td>口コミのページから投稿した場合に限り、運営者のサーバーに保存します。<b>ニックネーム・評価・口コミは公開</b>します。メールアドレスは確認コード・当選のお知らせ・パスワード再設定のメールにだけ使い、公開しません。パスワードは元に戻せない形（ハッシュ）で保存します。</td></tr>
         </table>
       <p>カメラ・マイク・位置情報・動きのセンサーは、端末やブラウザの許可画面で利用者が「許可」した場合にのみ使います。許可はいつでも、端末やブラウザの設定から取り消せます。</p>
 
@@ -857,7 +858,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
         <li><b>国土地理院</b>（避難場所のデータ・地名検索）：「📍 近くを探す」で避難場所を表示するとき、現在地の周辺の地図タイル（約30km四方）の番号を送ってデータを受け取ります。住所・地名で探すときは、入力した文字を送ります。受け取った避難場所のデータは、電波がないときのために端末の中に保存します。施設や道順のボタンを押すと、Googleマップなどに検索語と緯度・経度が送られます。</li>
         <li><b>P2P地震情報</b>（地震速報の受信）：地震検知の「登録地点の地震速報で鳴らす」で受信を開始すると、30秒ごとと常時接続で、全国の地震情報・緊急地震速報（警報）を受け取ります。登録した地点はこの端末の中だけで照合し、送りません。IPアドレスなどの接続記録が残る場合があります。「現在地の市区町村を登録」を押したときは、市区町村を調べるため緯度・経度（おおよその値）をOpenStreetMap Nominatimに送ります。</li>
-        <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
+        <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
         <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
@@ -6764,7 +6765,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7439,6 +7440,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   [].forEach.call(document.querySelectorAll('#pg-home a.sos-tile'), function (a) {
     if (!/Crime-risk-app/.test(a.getAttribute('href') || '')) return;
     a.removeAttribute('target'); a.setAttribute('href', '#'); a.addEventListener('click', function (e) { e.preventDefault(); window.sosCrimeOpen(e); });
+    var sm = a.querySelector('small'); if (sm) sm.textContent = sm.textContent.replace(/（別ページ）/, '');
   });
   // 夜道・痴漢撃退・防犯モードの画面のボタン列、夜道の待機画面、警報中の画面
   function add(bar) {
@@ -7453,6 +7455,58 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 })();
 </script>
 <!-- ===== /いまの犯罪リスク ===== -->
+
+<!-- ===== 口コミキャンペーン（ホームのバナーとページ内表示） ===== -->
+<style>
+  .sos-rvban{ display:block; width:100%; margin:0 0 12px; padding:0; border:0; border-radius:16px; overflow:hidden; background:#7f0000; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.35); touch-action:manipulation; transition:transform .06s; }
+  .sos-rvban:active{ transform:scale(.985); } .sos-rvban img{ display:block; width:100%; height:auto; aspect-ratio:1200/630; }
+  .sos-rvban span{ display:block; padding:8px 12px; background:#ffd54f; color:#3e2723; font-weight:900; font-size:15px; text-align:center; }
+  #sosRvP iframe{ flex:1; width:100%; border:0; background:#0b0f14; }
+  #sosRvP .rv-off{ padding:24px 16px; text-align:center; line-height:1.8; }
+</style>
+<div class="sos-pnl" id="sosRvP" role="dialog" aria-label="口コミキャンペーン">
+  <div class="pn-bar"><button type="button" data-rclose>◀ 戻る</button><b>⭐ 口コミ・プレゼント</b><button type="button" data-rhome>🏠 ホーム</button></div>
+  <div class="rv-off" id="sosRvOff" hidden>口コミのページは、通信が必要です。電波のある所で開いてください。</div>
+</div>
+<script>
+/* 口コミキャンペーン：ホームの一番上にバナー、押すとアプリの中で口コミのページ（/review/）を開く */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var BASE = /(^|\.)bousai0111\.net$/.test(location.hostname) || location.hostname === 'localhost' ? location.origin + '/review/' : 'https://bousai0111.net/review/';
+  var P = $('sosRvP'), fr = null, pushed = false, ours = false;
+  window.sosReviewOpen = function (hash) {
+    P.classList.add('show');
+    if (navigator.onLine === false) { $('sosRvOff').hidden = false; if (fr) fr.hidden = true; }
+    else {
+      $('sosRvOff').hidden = true;
+      if (!fr) { fr = document.createElement('iframe'); fr.title = '口コミ・プレゼント'; fr.setAttribute('allow', 'clipboard-write'); P.appendChild(fr); }
+      fr.hidden = false; fr.src = BASE + '?inapp=1' + (hash ? '#' + hash : '');
+    }
+    try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosRvP' }, '', location.href); pushed = true; } } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('review', 'open'); } catch (e) {}
+  };
+  function close(home) {
+    P.classList.remove('show');
+    if (pushed && history.state && history.state.sosPnl === 'sosRvP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
+    if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+  }
+  P.querySelector('[data-rclose]').addEventListener('click', function () { close(false); });
+  P.querySelector('[data-rhome]').addEventListener('click', function () { close(true); });
+  window.addEventListener('popstate', function (e) {
+    if (ours) { ours = false; e.stopImmediatePropagation(); return; }
+    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); pushed = false; e.stopImmediatePropagation(); }
+  }, true);
+  var home = $('pg-home'), first = home && home.querySelector('.sos-tiles');
+  if (first) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sos-rvban';
+    b.innerHTML = '<img src="' + BASE + 'review-banner.png" alt="口コミを書いてAmazonギフトをGETしよう！抽選で毎月2名様に1,000円分のAmazonギフトカードをプレゼント" width="1200" height="630" loading="lazy"><span>⭐ 口コミを書いて応募する／当選コードを確認 ›</span>';
+    b.addEventListener('click', function () { window.sosReviewOpen(''); });
+    first.parentNode.insertBefore(b, first);
+  }
+})();
+</script>
+<!-- ===== /口コミキャンペーン ===== -->
 
 </body>
 </html>

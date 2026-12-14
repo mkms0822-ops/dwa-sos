@@ -42,7 +42,7 @@
 <div id="app" hidden>
   <header><h1>📊 SOSビーコン 管理ツール</h1><small id="hdInfo"></small><span class="sp"></span>
     <button class="b" id="reload">↻ 更新</button><a class="b" id="sheetLink" target="_blank" rel="noopener" style="text-decoration:none">📄 スプレッドシート</a><button class="b" id="logout">ログアウト</button></header>
-  <nav id="tabs"><button data-t="sum" class="on">概要</button><button data-t="use">利用状況</button><button data-t="subs">購読者</button><button data-t="send">配信</button><button data-t="auth">2段階認証</button><button data-t="raw">蓄積データ</button><button data-t="ver">バージョン</button><button data-t="sv">アンケート</button><button data-t="set">設定</button></nav>
+  <nav id="tabs"><button data-t="sum" class="on">概要</button><button data-t="use">利用状況</button><button data-t="subs">購読者</button><button data-t="send">配信</button><button data-t="auth">2段階認証</button><button data-t="raw">蓄積データ</button><button data-t="ver">バージョン</button><button data-t="sv">アンケート</button><button data-t="rv">口コミ・抽選</button><button data-t="set">設定</button></nav>
   <main>
     <section id="t-sum">
       <div class="grid" id="kpis"></div>
@@ -101,6 +101,18 @@
       <div class="card"><div class="row"><h2 style="margin:0">回答（新しい順・300件）</h2><button class="b" id="svCsv">⬇ CSV</button></div><div class="scroll"><table><thead><tr><th>日時</th><th>年代</th><th>性別</th><th>職業</th><th>都道府県</th><th>端末</th><th>入口</th></tr></thead><tbody id="svRows"></tbody></table></div>
         <p class="sub">回答は任意で、個人を特定する情報や利用状況の匿名の番号とは結び付けていません。</p></div>
     </section>
+    <section id="t-rv" hidden>
+      <div class="grid" id="rvKpi"></div>
+      <div class="card"><h2>🎁 抽選（毎月2名）</h2>
+        <div class="row"><label>対象の月 <select id="rvMonth"></select></label><label>人数 <select id="rvN"><option>1</option><option selected>2</option><option>3</option></select></label><button class="b p" id="rvDraw">抽選する</button><span class="msg" id="rvDrawMsg"></span></div>
+        <p class="sub">その月に口コミを投稿した人（非表示にした口コミを除く・1人1回）から、評価に関係なく無作為に選びます。同じ月でもう一度押すと、まだ当選していない人から追加で選びます。</p>
+        <h2 style="margin-top:14px">当選者とギフトコード</h2>
+        <div class="scroll"><table><thead><tr><th>月</th><th>ニックネーム</th><th>メールアドレス</th><th>ギフトコード</th><th>当選メール</th><th>受け取り</th><th></th></tr></thead><tbody id="rvWin"></tbody></table></div>
+        <p class="sub">① Amazonで購入したギフトコード（Eメールタイプ）を「コードを入れる」で登録 → ② 「当選メールを送る」。メールにはコードを書かず、当選者は口コミのページでメールアドレスとパスワードを入れてコードを見ます。登録したコードは、この画面でも先頭4文字しか表示しません。</p></div>
+      <div class="card"><div class="row"><h2 style="margin:0">口コミ</h2><select id="rvF"><option value="">すべて</option><option value="公開">公開</option><option value="非表示">非表示</option></select><select id="rvS"><option value="0">すべての評価</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><button class="b" id="rvCsv">⬇ CSV</button></div>
+        <div class="scroll" style="margin-top:8px;max-height:640px"><table><thead><tr><th>日時</th><th>評価</th><th>ニックネーム</th><th>口コミ</th><th>メールアドレス</th><th>状態</th><th></th></tr></thead><tbody id="rvRows"></tbody></table></div>
+        <p class="sub">非表示にするのは、誹謗中傷・個人情報・宣伝など規約に反する投稿だけにしてください（評価の低い口コミを隠すと、ステルスマーケティング規制や景品表示法の問題になるおそれがあります）。</p></div>
+    </section>
     <section id="t-set" hidden>
       <div class="card"><h2>⚙️ 配信の設定</h2>
         <p><label><input type="checkbox" id="sNews"> DWAニュースデスクの速報を自動で配信する</label></p>
@@ -148,7 +160,7 @@
     var b = e.target.closest('button'); if (!b) return; var t = b.getAttribute('data-t');
     [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
     [].forEach.call(document.querySelectorAll('main > section'), function (s) { s.hidden = s.id !== 't-' + t; });
-    if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'ver') loadVer(); if (t === 'sv') loadSv(); if (t === 'use') drawUse();
+    if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'ver') loadVer(); if (t === 'sv') loadSv(); if (t === 'rv') loadRv(); if (t === 'use') drawUse();
   });
   $('reload').addEventListener('click', function () { api('stats', { days: +$('days').value || 30 }).then(function (o) { S = o; drawAll(); }); });
 
@@ -272,6 +284,47 @@
     }, function () { $('svKpi').innerHTML = '<div class="kpi"><b>—</b><span>読み込めません（GASのコードを新しい版に更新してください）</span></div>'; });
   }
   $('svCsv').addEventListener('click', function () { if (SVD) csv('sos_survey.csv', [['日時', '年代', '性別', '職業', '都道府県', '端末の種類', '入口']].concat(SVD.rows)); });
+
+  /* ---------- 口コミ・抽選 ---------- */
+  var RV = [], WIN = [];
+  function months() { var a = [], d = new Date(); for (var i = 0; i < 12; i++) { var x = new Date(d.getFullYear(), d.getMonth() - i, 1); a.push(x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2)); } return a; }
+  (function () { var m = months(); $('rvMonth').innerHTML = m.map(function (x, i) { return '<option' + (i === 1 ? ' selected' : '') + '>' + x + '</option>'; }).join(''); })();
+  function loadRv() {
+    Promise.all([api('rv_all'), api('rv_winners')]).then(function (r) {
+      RV = r[0].rows; WIN = r[1].rows;
+      var pub = RV.filter(function (x) { return x.st === '公開'; }), avg = pub.length ? pub.reduce(function (s, x) { return s + x.star; }, 0) / pub.length : 0, cm = months()[0], cnt = {};
+      RV.forEach(function (x) { if (x.month === cm) cnt[x.email.toLowerCase()] = 1; });
+      $('rvKpi').innerHTML = [['口コミ（公開）', pub.length], ['平均の評価', avg ? avg.toFixed(2) : '—'], ['今月の応募者', Object.keys(cnt).length], ['非表示', RV.length - pub.length], ['当選者（累計）', WIN.length], ['未受け取り', WIN.filter(function (w) { return w.sent && !w.got; }).length]].map(function (x) { return '<div class="kpi"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
+      drawRv(); drawWin();
+    }, function () { $('rvKpi').innerHTML = '<div class="kpi"><b>—</b><span>読み込めません（GASのコードを新しい版に更新してください）</span></div>'; });
+  }
+  function drawRv() {
+    var f = $('rvF').value, st = +$('rvS').value;
+    $('rvRows').innerHTML = RV.filter(function (x) { return (!f || x.st === f) && (!st || x.star === st); }).map(function (x) {
+      return '<tr><td>' + esc(x.at) + '</td><td>' + '★'.repeat(x.star) + '</td><td>' + esc(x.nick) + '</td><td style="max-width:420px;white-space:pre-wrap">' + esc(x.text) + '</td><td>' + esc(x.email) + '</td><td><span class="tag ' + (x.st === '公開' ? 'ok' : 'ng') + '">' + esc(x.st) + '</span></td><td><button class="b" data-rv="' + esc(x.id) + '" data-to="' + (x.st === '公開' ? '非表示' : '公開') + '">' + (x.st === '公開' ? '非表示にする' : '公開に戻す') + '</button></td></tr>';
+    }).join('') || '<tr><td colspan="7" class="sub">まだありません。</td></tr>';
+  }
+  function drawWin() {
+    $('rvWin').innerHTML = WIN.map(function (w) {
+      return '<tr><td>' + esc(w.month) + '</td><td>' + esc(w.nick) + '</td><td>' + esc(w.email) + '</td><td>' + (w.hasCode ? '<span class="tag ok">登録済み ' + esc(w.code) + '</span>' : '') + (w.sent ? '' : ' <button class="b" data-wc="1" data-m="' + esc(w.month) + '" data-e="' + esc(w.email) + '">' + (w.hasCode ? 'コードを変える' : 'コードを入れる') + '</button>') + '</td>'
+        + '<td>' + (w.sent ? esc(w.sent) : (w.hasCode ? '<button class="b p" data-wn="1" data-m="' + esc(w.month) + '" data-e="' + esc(w.email) + '">当選メールを送る</button>' : '<span class="sub">コードの登録後</span>')) + '</td><td>' + (w.got ? '<span class="tag ok">' + esc(w.got) + '</span>' : (w.sent ? '<span class="tag ng">まだ</span>' : '')) + '</td>'
+        + '<td>' + (w.sent ? '' : '<button class="b r" data-wd="1" data-m="' + esc(w.month) + '" data-e="' + esc(w.email) + '" title="辞退・連絡不能などで取り消す">取消</button>') + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="sub">まだ抽選していません。</td></tr>';
+  }
+  ['rvF', 'rvS'].forEach(function (id) { $(id).addEventListener('change', drawRv); });
+  $('rvRows').addEventListener('click', function (e) { var b = e.target.closest('[data-rv]'); if (!b) return; b.disabled = true; api('rv_state', { id: b.getAttribute('data-rv'), st: b.getAttribute('data-to') }).then(loadRv, function () { b.disabled = false; }); });
+  $('rvDraw').addEventListener('click', function () {
+    var m = $('rvMonth').value, n = +$('rvN').value; if (!confirm(m + ' の応募者から ' + n + '名を抽選します。よろしいですか？')) return;
+    msg('rvDrawMsg', '抽選しています…', true);
+    api('rv_draw', { month: m, n: n }).then(function (o) { msg('rvDrawMsg', o.picked.length ? '✅ ' + o.picked.map(function (p) { return p.nick; }).join('、') + ' さんが当選（応募者 ' + o.pool + '人）' : 'この月の抽選できる応募者がいません。', !!o.picked.length); loadRv(); }, function (e) { msg('rvDrawMsg', '抽選できませんでした（' + (e.err || '') + '）'); });
+  });
+  $('rvWin').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var m = b.getAttribute('data-m'), em = b.getAttribute('data-e');
+    if (b.hasAttribute('data-wc')) { var c = prompt(m + '　' + em + '\nAmazonギフトコード（1,000円分）を入れてください'); if (!c) return; api('rv_setcode', { month: m, email: em, code: c.trim() }).then(loadRv, function (er) { alert('登録できませんでした（' + (er.err || '') + '）'); }); }
+    else if (b.hasAttribute('data-wn')) { if (!confirm(em + ' に当選メールを送ります。よろしいですか？')) return; b.disabled = true; api('rv_notify', { month: m, email: em }).then(loadRv, function (er) { b.disabled = false; alert('送れませんでした（' + (er.err || '') + '）'); }); }
+    else if (b.hasAttribute('data-wd')) { if (!confirm(em + ' の当選を取り消しますか？')) return; api('rv_unwin', { month: m, email: em }).then(loadRv); }
+  });
+  $('rvCsv').addEventListener('click', function () { csv('sos_reviews.csv', [['日時', '月', '評価', 'ニックネーム', '口コミ', 'メールアドレス', '状態']].concat(RV.map(function (x) { return [x.at, x.month, x.star, x.nick, x.text, x.email, x.st]; }))); });
 
   /* ---------- 設定 ---------- */
   function loadSet() { api('settings').then(function (o) { var s = o.set; $('sNews').checked = s.NEWS_ON === '1'; $('sQuake').checked = s.QUAKE_ON === '1'; $('sQmin').value = s.QUAKE_MIN; $('sGap').value = s.NEWS_MIN_GAP_MIN; $('sName').value = s.SENDER_NAME; $('sContact').value = s.CONTACT; }); }
