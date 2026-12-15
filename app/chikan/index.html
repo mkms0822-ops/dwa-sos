@@ -858,7 +858,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
         <li><b>国土地理院</b>（避難場所のデータ・地名検索）：「📍 近くを探す」で避難場所を表示するとき、現在地の周辺の地図タイル（約30km四方）の番号を送ってデータを受け取ります。住所・地名で探すときは、入力した文字を送ります。受け取った避難場所のデータは、電波がないときのために端末の中に保存します。施設や道順のボタンを押すと、Googleマップなどに検索語と緯度・経度が送られます。</li>
         <li><b>P2P地震情報</b>（地震速報の受信）：地震検知の「登録地点の地震速報で鳴らす」で受信を開始すると、30秒ごとと常時接続で、全国の地震情報・緊急地震速報（警報）を受け取ります。登録した地点はこの端末の中だけで照合し、送りません。IPアドレスなどの接続記録が残る場合があります。「現在地の市区町村を登録」を押したときは、市区町村を調べるため緯度・経度（おおよその値）をOpenStreetMap Nominatimに送ります。</li>
-        <li><b>ドライブモード</b>（国土地理院・Valhalla・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（FOSSGIS e.V. が運営する Valhalla。つながらないときは OSRM）、制限速度の確認と近くの施設の検索（OpenStreetMap の Overpass API）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地は、お使いの端末の中にだけ保存します。</li>
+        <li><b>ドライブモード</b>（国土地理院・Valhalla・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（FOSSGIS e.V. が運営する Valhalla。つながらないときは OSRM）、地図の表示（国土地理院の地図。表示している範囲の地図の画像を受け取ります）、制限速度の確認と近くの施設の検索（OpenStreetMap の Overpass API）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地は、お使いの端末の中にだけ保存します。</li>
         <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
         <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
@@ -6766,7 +6766,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.7';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.8';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7582,6 +7582,18 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-poi-res .gsr{ display:block; padding:12px; border-radius:12px; background:#fff; color:#1a73e8; font-size:15.5px; font-weight:900; text-decoration:none; text-align:center; border:2px solid #1a73e8; }
   #sosDriveP .dv-rgn{ display:block; margin-top:6px; padding:10px; border-radius:10px; background:#2e7d32; color:#fff; font-weight:900; text-decoration:none; text-align:center; }
   .sos-light #sosDriveP .dv-poi-ch button, .sos-light #sosDriveP .dv-poi-res .it{ background:#fff; color:#14211b; border-color:#cbd6d0; }
+  #sosDriveP .dv-mapsec{ padding:10px; } #sosDriveP .dv-maph{ display:flex; align-items:center; justify-content:space-between; } #sosDriveP .dv-maph h3{ margin:0; }
+  #sosDriveP .dv-maph label{ display:flex; align-items:center; gap:6px; font-size:14.5px; } #sosDriveP .dv-maph input{ width:20px; height:20px; }
+  #sosDriveP #dvMapBox{ margin-top:8px; } #sosDriveP #dvMap{ height:min(42vh,320px); border-radius:12px; overflow:hidden; background:#1c2430; z-index:0; }
+  #sosDriveP.compact #dvMap{ height:180px; }
+  #sosDriveP .dv-maptools{ display:flex; gap:6px; margin-top:6px; } #sosDriveP .dv-maptools button{ flex:1; min-height:44px; border-radius:10px; border:0; background:#37474f; color:#fff; font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+  #sosDriveP .dv-maptools button.on{ background:#1565c0; }
+  #sosDriveP #dvMap.dark .leaflet-tile-pane{ filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.8); }
+  #sosDriveP .dv-me{ width:34px; height:34px; display:grid; place-items:center; } #sosDriveP .dv-me i{ display:block; width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-bottom:26px solid #1e88e5; filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
+  #sosDriveP .dv-me.dot i{ width:18px; height:18px; border:3px solid #fff; border-radius:50%; background:#1e88e5; filter:none; box-shadow:0 0 0 6px rgba(30,136,229,.25); }
+  #sosDriveP .dv-pin{ font-size:24px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  #sosDriveP .leaflet-popup-content{ font-size:14.5px; line-height:1.5; margin:10px 12px; } #sosDriveP .leaflet-popup-content button, #sosDriveP .leaflet-popup-content a.b{ display:block; width:100%; margin-top:6px; padding:8px; border-radius:8px; border:0; background:#1565c0; color:#fff; font:inherit; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; }
+  #sosDriveP .leaflet-popup-content a.b{ background:#2e7d32; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
   /* 運転中のおしゃべり画面（夜でもまぶしくない暗い画面） */
@@ -7646,6 +7658,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
     <button type="button" class="dv-voice" id="dvVoice" aria-pressed="false"><span class="vi">🎙</span><span><b>音声操作：<em>オフ</em></b><small>オンにすると、話しかけるだけでルート検索・リルート・読み上げができます</small></span><span class="sw" aria-hidden="true"></span></button>
     <div class="dv-vhear" id="dvVHear" hidden></div>
+    <div class="dv-sec dv-mapsec">
+      <div class="dv-maph"><h3>🗺 地図</h3><label><input type="checkbox" id="dvMapOn" checked> 表示する</label></div>
+      <div id="dvMapBox"><div id="dvMap" role="img" aria-label="現在地とルートの地図"></div>
+        <div class="dv-maptools"><button type="button" id="dvMapMe">📍 現在地</button><button type="button" id="dvMapAll">⤢ ルート全体</button><button type="button" id="dvMapDark">🌙 暗い地図</button></div></div>
+    </div>
     <button type="button" class="dv-talk" id="dvTalk">💬 おしゃべりモード<small>動物とおしゃべりしながら運転。気温・路面・事故などにも答えます</small></button>
     <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
 
@@ -7979,6 +7996,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     }); });
   }
   function showRoute() {
+    try { mapRoute(); } catch (e) {}
     var r = S.route; if (!r) { $('dvRoute').innerHTML = '目的地はまだありません。目的地がなくても、今いる場所の周りは見張れます。'; return; }
     area().then(function (a) {
       var seen = {}, names = []; r.pts.forEach(function (p) { if (!seen[p.m]) { seen[p.m] = 1; var n = muniName(a, p.m); if (n && names.indexOf(n) < 0) names.push(n); } });
@@ -8149,6 +8167,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (!S.wxAt || hav(S.wxAt, ll) > 3) { S.wxAt = ll; weather(); }
     speedLimit();
     try { navStep(ll, sp != null && sp >= 0 ? sp * 3.6 : null, p.coords.accuracy); } catch (e) {}
+    try { mapPos(ll, p.coords.heading); } catch (e) {}
   }
 
   /* ---------- 始める・止める ---------- */
@@ -8400,6 +8419,69 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   document.addEventListener('visibilitychange', function () { if (!document.hidden && V.on) { V.t = setTimeout(vListen, 500); } });
   S.voice = V;
 
+  /* ---------- かんたんな地図（国土地理院の地図・Leaflet。開いたときだけ読み込む） ---------- */
+  var MP = { m: null, Lf: null, me: null, line: null, dest: null, pois: null, follow: true, last: null, head: null };
+  var mopt = ld('drive_map', { on: true, dark: null });
+  function leaf() {
+    if (MP.Lf) return Promise.resolve(MP.Lf); if (leaf.p) return leaf.p;
+    leaf.p = new Promise(function (ok, ng) {
+      var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c);
+      var had = window.L, x = document.createElement('script'); x.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+      x.onload = function () { var Lf = window.L; try { if (had !== undefined) window.L = had; else delete window.L; } catch (e) {} MP.Lf = Lf; ok(Lf); };
+      x.onerror = function () { leaf.p = null; ng(new Error('leaflet')); }; document.head.appendChild(x);
+    });
+    return leaf.p;
+  }
+  function dark() { return mopt.dark == null ? (function (h) { return h >= 18 || h < 6; })(new Date().getHours()) : mopt.dark; }
+  function mapUi() { $('dvMapOn').checked = !!mopt.on; $('dvMapBox').hidden = !mopt.on; $('dvMap').classList.toggle('dark', dark()); $('dvMapDark').classList.toggle('on', dark()); $('dvMapMe').classList.toggle('on', MP.follow); }
+  function mapInit() {
+    if (!mopt.on || !P.classList.contains('show')) return;
+    if (MP.m) { setTimeout(function () { MP.m.invalidateSize(); }, 60); return; }
+    leaf().then(function (Lf) {
+      if (MP.m) return;
+      var c = S.pos ? [S.pos[1], S.pos[0]] : S.route && S.route.geo ? [S.route.geo[0][1], S.route.geo[0][0]] : [35.0116, 135.7681];
+      MP.m = Lf.map('dvMap', { zoomControl: true, attributionControl: true, tap: true }).setView(c, S.pos ? 15 : 11);
+      Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, minZoom: 5, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>' }).addTo(MP.m);
+      MP.m.on('dragstart', function () { MP.follow = false; mapUi(); });
+      mapRoute(); if (S.pos) mapPos(S.pos, null); mapUi();
+    }).catch(function () { $('dvMap').innerHTML = '<p class="dv-src" style="padding:14px">地図を読み込めませんでした（通信が必要です）。</p>'; });
+  }
+  function mapPos(ll, heading) {
+    if (!MP.m) return; var Lf = MP.Lf, prev = MP.last; MP.last = ll;
+    var h = heading != null && !isNaN(heading) ? heading : prev && hav(prev, ll) > 0.008 ? (Math.atan2((ll[0] - prev[0]) * Math.cos(ll[1] * Math.PI / 180), ll[1] - prev[1]) * 180 / Math.PI + 360) % 360 : MP.head;
+    MP.head = h;
+    var html = '<div class="dv-me' + (h == null ? ' dot' : '') + '" style="' + (h != null ? 'transform:rotate(' + Math.round(h) + 'deg)' : '') + '"><i></i></div>';
+    if (!MP.me) MP.me = Lf.marker([ll[1], ll[0]], { icon: Lf.divIcon({ className: '', html: html, iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 1000, keyboard: false }).addTo(MP.m);
+    else { MP.me.setLatLng([ll[1], ll[0]]); MP.me.setIcon(Lf.divIcon({ className: '', html: html, iconSize: [34, 34], iconAnchor: [17, 17] })); }
+    if (MP.follow) MP.m.panTo([ll[1], ll[0]], { animate: true });
+  }
+  function mapRoute() {
+    if (!MP.m) return; var Lf = MP.Lf, r = S.route;
+    if (MP.line) { MP.m.removeLayer(MP.line); MP.line = null; } if (MP.dest) { MP.m.removeLayer(MP.dest); MP.dest = null; }
+    if (!r || !r.geo) return;
+    MP.line = Lf.polyline(r.geo.map(function (c) { return [c[1], c[0]]; }), { color: '#1e88e5', weight: 7, opacity: .85 }).addTo(MP.m);
+    MP.dest = Lf.marker([+r.dest[1], +r.dest[0]], { icon: Lf.divIcon({ className: '', html: '<div class="dv-pin">🏁</div>', iconSize: [28, 28], iconAnchor: [6, 26] }) }).addTo(MP.m).bindPopup('<b>' + esc(r.name) + '</b>');
+    if (!S.pos || !MP.follow) MP.m.fitBounds(MP.line.getBounds(), { padding: [24, 24] });
+  }
+  function mapPois(kind, list) {
+    if (!MP.m) return; var Lf = MP.Lf; if (MP.pois) { MP.m.removeLayer(MP.pois); MP.pois = null; } if (!list || !list.length) return;
+    MP.pois = Lf.layerGroup(list.map(function (x) {
+      var mk = Lf.marker([x.ll[1], x.ll[0]], { icon: Lf.divIcon({ className: '', html: '<div class="dv-pin">' + (kind ? POI[kind][0] : '📍') + '</div>', iconSize: [28, 28], iconAnchor: [14, 24] }) });
+      var box = document.createElement('div'); box.innerHTML = '<b>' + esc(x.n) + '</b><br>約' + esc(kmTxt(x.km)) + '<button type="button">🚗 ここに寄る</button><a class="b" href="' + gNav(x.ll) + '" target="_blank" rel="noopener">🧭 Googleでナビ</a>';
+      box.querySelector('button').addEventListener('click', function () { MP.m.closePopup(); goPoi(x); });
+      return mk.bindPopup(box);
+    })).addTo(MP.m);
+    var b = Lf.latLngBounds(list.map(function (x) { return [x.ll[1], x.ll[0]]; })); if (S.pos) b.extend([S.pos[1], S.pos[0]]);
+    MP.follow = false; mapUi(); MP.m.fitBounds(b, { padding: [30, 30], maxZoom: 16 });
+  }
+  $('dvMapOn').addEventListener('change', function () { mopt.on = this.checked; sv('drive_map', mopt); mapUi(); if (mopt.on) mapInit(); });
+  $('dvMapMe').addEventListener('click', function () { MP.follow = true; mapUi(); if (MP.m && S.pos) MP.m.setView([S.pos[1], S.pos[0]], Math.max(15, MP.m.getZoom())); else if (!S.pos) getPos().then(function (ll) { if (MP.m) MP.m.setView([ll[1], ll[0]], 15); }).catch(function () {}); });
+  $('dvMapAll').addEventListener('click', function () { if (MP.m && MP.line) { MP.follow = false; mapUi(); MP.m.fitBounds(MP.line.getBounds(), { padding: [24, 24] }); } });
+  $('dvMapDark').addEventListener('click', function () { mopt.dark = !dark(); sv('drive_map', mopt); mapUi(); });
+  mapUi();
+  if (window.MutationObserver) new MutationObserver(function () { if (P.classList.contains('show')) mapInit(); }).observe(P, { attributes: true, attributeFilter: ['class'] });
+  if (P.classList.contains('show')) mapInit();
+
   /* ---------- 近くの施設（OpenStreetMap の Overpass API） ---------- */
   var FAM = 'ガスト|サイゼリヤ|ジョイフル|デニーズ|ココス|バーミヤン|ロイヤルホスト|ジョナサン|びっくりドンキー|夢庵|ビッグボーイ|藍屋|華屋与兵衛|和食さと|しゃぶ葉|ステーキ宮|ステーキガスト|ガスト|ジョリーパスタ|ロッテリア|コメダ|木曽路|かごの屋|ばんどう太郎|ヴィクトリアステーション|フライングガーデン|さわやか|ブロンコビリー|安楽亭|焼肉きんぐ|くら寿司|スシロー|はま寿司|かっぱ寿司|丸亀製麺|すき家|吉野家|松屋|なか卯|CoCo壱番屋|ココイチ';
   var POI = {
@@ -8464,6 +8546,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       function () { tell('ルートを調べられませんでした。'); });
   }
   function poiDraw(kind, r) {
+    try { mapPois(kind, r.list); } catch (e) {}
     var box = $('dvPoiRes'), gs = gSearchBtn(kind, r.me, r.q);
     if (!r.list.length) { box.innerHTML = '<p class="dv-src">近く（15km以内）に見つかりませんでした。</p>' + gs; return; }
     box.innerHTML = gs + r.list.map(function (x, i) {
