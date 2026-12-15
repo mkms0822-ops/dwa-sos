@@ -858,6 +858,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
         <li><b>国土地理院</b>（避難場所のデータ・地名検索）：「📍 近くを探す」で避難場所を表示するとき、現在地の周辺の地図タイル（約30km四方）の番号を送ってデータを受け取ります。住所・地名で探すときは、入力した文字を送ります。受け取った避難場所のデータは、電波がないときのために端末の中に保存します。施設や道順のボタンを押すと、Googleマップなどに検索語と緯度・経度が送られます。</li>
         <li><b>P2P地震情報</b>（地震速報の受信）：地震検知の「登録地点の地震速報で鳴らす」で受信を開始すると、30秒ごとと常時接続で、全国の地震情報・緊急地震速報（警報）を受け取ります。登録した地点はこの端末の中だけで照合し、送りません。IPアドレスなどの接続記録が残る場合があります。「現在地の市区町村を登録」を押したときは、市区町村を調べるため緯度・経度（おおよその値）をOpenStreetMap Nominatimに送ります。</li>
+        <li><b>ドライブモード</b>（国土地理院・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（OSRM）、制限速度の確認（OpenStreetMap の Overpass API）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地は、お使いの端末の中にだけ保存します。</li>
         <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
         <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
@@ -6765,7 +6766,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.15.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.15.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7544,6 +7545,542 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 })();
 </script>
 <!-- ===== /Windows ウィジェットからの呼び出し ===== -->
+
+<!-- ===== ドライブモード（ルート上の警報・地震・津波を音声で知らせる） ===== -->
+<style>
+  #sosDriveP .dv-st{ border-radius:16px; padding:14px 16px; margin:0 0 12px; color:#fff; background:#1b5e20; border:3px solid transparent; }
+  #sosDriveP .dv-st b{ display:block; font-size:24px; line-height:1.3; } #sosDriveP .dv-st span{ display:block; font-size:15.5px; margin-top:4px; line-height:1.5; }
+  #sosDriveP .dv-st.l0{ background:#263238; } #sosDriveP .dv-st.l2{ background:#6b7d12; } #sosDriveP .dv-st.l3{ background:#f9a825; color:#1a1300; } #sosDriveP .dv-st.l4{ background:#e65100; } #sosDriveP .dv-st.l5{ background:#b71c1c; border-color:#fff; animation:dvBlink 1s steps(2) infinite; }
+  @keyframes dvBlink{ 50%{ border-color:#ffeb3b; } }
+  #sosDriveP .dv-go{ width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:21px; font-weight:900; color:#fff; background:#1565c0; cursor:pointer; margin:0 0 12px; }
+  #sosDriveP .dv-go.on{ background:#455a64; }
+  #sosDriveP .dv-sec{ margin:0 0 14px; padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; }
+  #sosDriveP .dv-sec h3{ margin:0 0 8px; font-size:17px; }
+  #sosDriveP .dv-row{ display:flex; gap:8px; } #sosDriveP .dv-row input{ flex:1; min-width:0; min-height:48px; padding:8px 12px; border-radius:12px; border:2px solid #37474f; background:#0d1117; color:#eef2f5; font:inherit; font-size:16px; }
+  #sosDriveP .dv-btn{ min-height:48px; padding:8px 14px; border-radius:12px; border:0; background:#37474f; color:#fff; font:inherit; font-size:15.5px; font-weight:800; cursor:pointer; }
+  #sosDriveP .dv-btn.p{ background:#1565c0; } #sosDriveP .dv-btn.r{ background:#b71c1c; }
+  #sosDriveP .dv-res button{ display:block; width:100%; text-align:left; margin:6px 0 0; min-height:46px; padding:8px 12px; border-radius:10px; border:1px solid #37474f; background:#0d1117; color:#eef2f5; font:inherit; font-size:15px; cursor:pointer; }
+  #sosDriveP .dv-route{ font-size:15px; margin:8px 0 0; }
+  #sosDriveP .dv-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  @media (min-width:700px){ #sosDriveP .dv-grid{ grid-template-columns:repeat(4,1fr); } }
+  #sosDriveP .dv-c{ border-radius:12px; background:#0d1117; border:1px solid #30363d; padding:8px 10px; min-height:76px; }
+  #sosDriveP .dv-c small{ display:block; font-size:12.5px; color:#a9b4bd; } #sosDriveP .dv-c b{ display:block; font-size:22px; line-height:1.25; margin-top:2px; } #sosDriveP .dv-c i{ display:block; font-style:normal; font-size:12.5px; color:#a9b4bd; line-height:1.4; }
+  #sosDriveP .dv-c.w{ border-color:#f9a825; } #sosDriveP .dv-c.d{ border-color:#ff5252; background:#2a0f12; }
+  #sosDriveP .dv-sl{ display:inline-flex; align-items:center; justify-content:center; width:54px; height:54px; border-radius:50%; border:6px solid #e53935; background:#fff; color:#0d47a1; font-size:21px; font-weight:900; }
+  #sosDriveP .dv-hz div{ display:flex; gap:8px; align-items:flex-start; padding:8px 0; border-top:1px dashed #30363d; font-size:15px; } #sosDriveP .dv-hz div:first-child{ border-top:0; }
+  #sosDriveP .dv-hz .lv{ flex:none; min-width:58px; text-align:center; font-size:12.5px; font-weight:900; padding:3px 6px; border-radius:7px; color:#fff; }
+  #sosDriveP .lv5{ background:#b71c1c; } #sosDriveP .lv4{ background:#e65100; } #sosDriveP .lv3{ background:#f9a825; color:#1a1300 !important; } #sosDriveP .lv2{ background:#6b7d12; }
+  #sosDriveP .dv-q{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  @media (min-width:700px){ #sosDriveP .dv-q{ grid-template-columns:repeat(3,1fr); } }
+  #sosDriveP .dv-q a{ display:flex; flex-direction:column; justify-content:center; min-height:64px; padding:8px 10px; border-radius:12px; text-decoration:none; color:#fff; background:#263238; border:1px solid #455a64; font-size:13px; line-height:1.35; }
+  #sosDriveP .dv-q a b{ font-size:19px; } #sosDriveP .dv-q a.r{ background:#b71c1c; border-color:#ff8a80; } #sosDriveP .dv-q a.b{ background:#0d47a1; border-color:#64b5f6; } #sosDriveP .dv-q a.o{ background:#e65100; border-color:#ffab40; }
+  #sosDriveP details{ margin:8px 0 0; border-radius:12px; border:1px solid #30363d; background:#0d1117; }
+  #sosDriveP summary{ min-height:52px; display:flex; align-items:center; gap:8px; padding:8px 12px; cursor:pointer; font-size:16.5px; font-weight:800; list-style:none; }
+  #sosDriveP summary::-webkit-details-marker{ display:none; } #sosDriveP summary:after{ content:"＋"; margin-left:auto; color:#a9b4bd; } #sosDriveP details[open] summary:after{ content:"－"; }
+  #sosDriveP details > div{ padding:0 12px 12px; font-size:15.5px; } #sosDriveP details ol, #sosDriveP details ul{ margin:4px 0 6px; padding-left:1.3em; } #sosDriveP details li{ margin:5px 0; }
+  #sosDriveP .warnbox{ border-left:5px solid #ff5252; padding:6px 10px; background:#2a0f12; border-radius:6px; margin:6px 0; }
+  #sosDriveP .dv-opt label{ display:flex; align-items:center; gap:10px; min-height:44px; font-size:15.5px; } #sosDriveP .dv-opt input{ width:22px; height:22px; }
+  #sosDriveP .dv-src{ font-size:12.5px; color:#8b98a5; line-height:1.6; }
+  #sosDriveP.compact .dv-hide-c{ display:none; }
+  .sos-light #sosDriveP .dv-sec, .sos-light #sosDriveP .dv-c, .sos-light #sosDriveP details{ background:#fff; border-color:#cbd6d0; color:#14211b; }
+  .sos-light #sosDriveP .dv-row input{ background:#fff; color:#14211b; border-color:#90a4ae; } .sos-light #sosDriveP .dv-res button{ background:#fff; color:#14211b; }
+  .sos-light #sosDriveP .warnbox{ background:#fdecea; }
+  .t-drive{ background:linear-gradient(135deg,#1565c0,#0d2a5c); }
+</style>
+<div class="sos-pnl" id="sosDriveP" role="dialog" aria-label="ドライブモード">
+  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブモード</b><button type="button" data-dhome>🏠 ホーム</button></div>
+  <div class="pn-body"><div class="pn-in">
+    <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
+    <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
+
+    <div class="dv-sec">
+      <h3>🌡 いま走っている場所</h3>
+      <div class="dv-grid">
+        <div class="dv-c"><small>現在地</small><b id="dvPlace">−</b><i id="dvPlaceS"></i></div>
+        <div class="dv-c"><small>速度（GPS）</small><b id="dvSpd">−</b><i>目安です</i></div>
+        <div class="dv-c" id="dvSlC"><small>制限速度</small><b id="dvSl">−</b><i id="dvSlS">地図データから</i></div>
+        <div class="dv-c"><small>外の気温</small><b id="dvTemp">−</b><i id="dvTempS"></i></div>
+        <div class="dv-c" id="dvRoadC"><small>路面の危険度（推定）</small><b id="dvRoad">−</b><i id="dvRoadS"></i></div>
+        <div class="dv-c" id="dvSnowC"><small>積雪</small><b id="dvSnow">−</b><i id="dvSnowS"></i></div>
+        <div class="dv-c"><small>いまの雨</small><b id="dvRain">−</b><i id="dvRainS"></i></div>
+        <div class="dv-c" id="dvFcC"><small>予想雨量（この先3時間）</small><b id="dvFc">−</b><i id="dvFcS"></i></div>
+      </div>
+    </div>
+
+    <div class="dv-sec">
+      <h3>⚠️ ルート上の警報・地震・津波</h3>
+      <div class="dv-hz" id="dvHz"><div>まだ確認していません。</div></div>
+    </div>
+
+    <div class="dv-sec dv-hide-c">
+      <h3>📍 目的地とルート</h3>
+      <div class="dv-row"><input id="dvQ" type="search" enterkeyhint="search" placeholder="例：京都市役所、大阪府吹田市" aria-label="目的地の住所や地名"><button type="button" class="dv-btn p" id="dvSearch">検索</button></div>
+      <div class="dv-res" id="dvRes"></div>
+      <div class="dv-route" id="dvRoute">目的地はまだありません。目的地がなくても、今いる場所の周りは見張れます。</div>
+      <p class="dv-src" style="margin:6px 0 0">運転を始める前に設定してください。運転中の画面操作は法律で禁じられています。</p>
+    </div>
+
+    <div class="dv-sec">
+      <h3>📞 すぐに電話・情報</h3>
+      <div class="dv-q">
+        <a class="r" href="tel:110"><b>110</b>事件・事故（警察）</a>
+        <a class="r" href="tel:119"><b>119</b>火事・救急</a>
+        <a class="o" href="tel:%239910"><b>#9910</b>道路緊急ダイヤル（国土交通省）：落下物・穴・路肩の崩れなど</a>
+        <a class="b" href="tel:%237119"><b>#7119</b>救急車を呼ぶか迷ったら</a>
+        <a class="b" href="tel:%238139"><b>#8139</b>JAF ロードサービス（故障・ガス欠）</a>
+        <a class="b" href="tel:171"><b>171</b>災害用伝言ダイヤル</a>
+        <a href="https://www.jartic.or.jp/" target="_blank" rel="noopener"><b>🚦 渋滞・規制</b>日本道路交通情報センター（JARTIC）</a>
+        <a href="https://www.drivetraffic.jp/" target="_blank" rel="noopener"><b>🛣 高速道路</b>ドラとら（渋滞・通行止め）</a>
+        <a href="https://www.road-info-prvs.mlit.go.jp/roadinfo/pc/" target="_blank" rel="noopener"><b>⛔ 通行止め</b>国土交通省 道路情報提供システム</a>
+      </div>
+    </div>
+
+    <div class="dv-sec">
+      <h3>📖 運転中の緊急対応マニュアル</h3>
+      <details><summary>🌐 運転中に地震が起きたら</summary><div>
+        <ol>
+          <li>急ブレーキをかけず、<b>ハザードランプをつけて、ゆっくり減速</b>します。</li>
+          <li>周りの車に注意して、<b>道路の左側に止め、エンジンを切ります</b>。交差点・橋・トンネル・高架の上や下は避けます。</li>
+          <li>揺れがおさまるまで車の中で待ち、ラジオやこのアプリで情報を確かめます。</li>
+          <li>車を置いて逃げるときは、<b>キーを付けたまま（またはキーを車内の分かる所に置き）、ドアはロックしない</b>でおきます。緊急車両が動かせるようにするためです。連絡先のメモを残し、車検証などの貴重品を持って、歩いて逃げます。</li>
+          <li>津波のおそれがある所では、すぐに高い所へ逃げます。車での避難は渋滞で動けなくなるおそれがあるため、地域で決められた方法に従ってください。</li>
+        </ol></div></details>
+      <details><summary>🌊 道路が冠水している・車が水につかったら</summary><div>
+        <div class="warnbox"><b>冠水した道には入らない</b>のがいちばんの対策です。アンダーパス（線路や道路の下をくぐる道）や低い道は、短い時間で深くなります。</div>
+        <ol>
+          <li>水の深さが分からないときは、引き返して別の道を通ります。</li>
+          <li>車が水につかり始めたら、<b>すぐにシートベルトを外し、窓から外に出ます</b>。電気が止まると窓が開かなくなるので、早めに開けます。</li>
+          <li>水がドアの高さまで来ると、外からの水の力でドアが開きにくくなります。窓も開かないときは、<b>脱出用ハンマーで横の窓ガラス</b>を割ります（前のガラスは割れにくい）。</li>
+          <li>ハンマーがなく、ドアも開かないときは、車の中に水が入って内と外の水位が近くなるのを待つと、ドアが開きやすくなります。あわてず、顔を水から出して待ちます。</li>
+          <li>水につかった車は、水が引いても<b>エンジンをかけない</b>でください。感電や火災のおそれがあります。販売店やJAFに相談します。</li>
+        </ol></div></details>
+      <details><summary>🔧 車が止まった・故障したら（一般道）</summary><div>
+        <ol>
+          <li>ハザードランプをつけ、できるだけ道路の左端や安全な場所に寄せて止めます。</li>
+          <li>夜や見通しの悪い所では、<b>発炎筒や停止表示器材（三角表示板）</b>で後ろの車に知らせます。</li>
+          <li>車の外に出るときは、後ろからの車に注意し、ガードレールの外など安全な所で待ちます。</li>
+          <li>ロードサービス（JAF <b>#8139</b> または加入している保険会社）に連絡します。道路に穴や落下物があるときは <b>#9910</b>（道路緊急ダイヤル）へ。</li>
+        </ol></div></details>
+      <details><summary>🛣 高速道路で止まってしまったら</summary><div>
+        <div class="warnbox">高速道路では、止まった車への追突が大きな事故につながります。<b>車の中や前後に残らない</b>でください。</div>
+        <ol>
+          <li>ハザードランプをつけ、路肩や非常駐車帯に止めます。</li>
+          <li>後ろに<b>発炎筒と停止表示器材</b>を置きます。高速道路では停止表示器材の表示が法律で決められています。</li>
+          <li>同乗者と一緒に、<b>ガードレールの外</b>などの安全な場所に逃げます。</li>
+          <li>非常電話（約1kmごと）か、<b>#9910</b>・110番で連絡します。ロードサービスも呼びます。</li>
+        </ol></div></details>
+      <details><summary>🚑 事故を起こした・事故に出会ったら</summary><div>
+        <ol>
+          <li>すぐに車を止め、ハザードランプ・発炎筒などで<b>後続の事故を防ぎます</b>。</li>
+          <li>けが人がいたら <b>119番</b>。動かすと危険なときは、二次事故の心配がない限りその場で声をかけ続けます。</li>
+          <li>事故を起こしたときは、<b>110番で警察に知らせる</b>ことが法律で決められています。小さな事故でも連絡します。</li>
+          <li>相手の名前・連絡先・車のナンバー・保険会社を確かめ、保険会社に連絡します。現場の写真も役立ちます。</li>
+        </ol></div></details>
+      <details><summary>❄️ 雪で動けなくなったら</summary><div>
+        <div class="warnbox">マフラー（排気管）が雪でふさがると、排気ガスが車内に入り、<b>一酸化炭素中毒</b>になるおそれがあります。</div>
+        <ol>
+          <li>エンジンをかけたまま待つときは、<b>マフラーの周りの雪をこまめに取り除き</b>、ときどき窓を開けて換気します。</li>
+          <li>燃料を節約し、毛布や上着で体を温めます。</li>
+          <li><b>#9910</b>（道路緊急ダイヤル）や110番に、場所と状況を知らせます。このアプリの「現在地を表示」で住所を確かめられます。</li>
+        </ol></div></details>
+      <details><summary>🔥 車から煙や火が出たら</summary><div>
+        <ol>
+          <li>安全な場所に止めて、エンジンを切ります。</li>
+          <li>全員がすぐに車から離れます。荷物は取りに戻りません。</li>
+          <li>119番に知らせます。ボンネットは開けないでください（火が大きくなるおそれがあります）。</li>
+        </ol></div></details>
+      <details><summary>⛰ 大雨で土砂災害のおそれがあるとき</summary><div>
+        <ol>
+          <li>山や崖ぞいの道、川ぞいの道は避けます。レベル4（危険警報）・レベル5（特別警報）が出ている地域には入らないでください。</li>
+          <li>道路に石や土が落ちている、崖から水が出ているなどは、崩れる前ぶれのことがあります。引き返します。</li>
+          <li>避難するときは、市町村の避難情報に従ってください。</li>
+        </ol></div></details>
+    </div>
+
+    <div class="dv-sec dv-opt dv-hide-c">
+      <h3>⚙️ 知らせ方</h3>
+      <label><input type="checkbox" id="dvOptSound" checked> 警報音と音声で知らせる</label>
+      <label><input type="checkbox" id="dvOptL3" checked> 警報（レベル3）も音声で知らせる</label>
+      <label><input type="checkbox" id="dvOptL2"> 注意報も音声で知らせる</label>
+      <button type="button" class="dv-btn" id="dvTest">🔊 音と声のテスト</button>
+    </div>
+
+    <div class="dv-sec dv-hide-c">
+      <h3>📱 カーナビと並べて使う（2画面）</h3>
+      <p style="margin:0 0 6px;font-size:15px">このアプリは、<b>画面に出ている間だけ</b>見張れます。カーナビと一緒に使うときは、画面を2つに分けて並べてください。</p>
+      <ul style="margin:0 0 6px;padding-left:1.3em;font-size:15px">
+        <li><b>Android</b>：ほぼすべての機種で使えます（Android 7.0以降）。</li>
+        <li><b>iPad</b>：使えます（iPadOS 26の「ウインドウ表示アプリ」など）。位置は <b>Wi-Fi＋Cellular モデル</b>だとGPSで正確に取れます（Wi-Fiモデルは大まかになります）。</li>
+        <li><b>iPhone</b>：<b>使えません</b>（2画面の機能がないため）。カーナビの代わりにこのアプリを前に出しておくか、同乗者のスマホで使ってください。</li>
+      </ul>
+      <details><summary>Google Pixel</summary><div><ol><li>画面の下から上にゆっくりスワイプして止め、「最近使ったアプリ」を出します。</li><li>カーナビの画面の上にある<b>アプリのアイコン</b>を押し、「<b>分割画面</b>」を選びます。</li><li>もう一方に、このアプリ（SOSビーコン）を選びます。</li></ol></div></details>
+      <details><summary>Samsung Galaxy</summary><div><ol><li>「最近使ったアプリ」を開きます。</li><li>カーナビのアイコンを押し、「<b>分割画面表示で開く</b>」を選びます。</li><li>もう一方に、このアプリを選びます。</li></ol><p style="margin:4px 0 0">「ポップアップ表示で開く」を選ぶと、小さな窓で重ねて表示することもできます。</p></div></details>
+      <details><summary>SHARP AQUOS ／ FCNT arrows ／ Motorola</summary><div><ol><li>「最近使ったアプリ」を開きます。</li><li>カーナビのアイコンを押し、「<b>分割画面</b>」を選びます。</li><li>もう一方に、このアプリを選びます。</li></ol></div></details>
+      <details><summary>Sony Xperia</summary><div><ol><li>「最近使ったアプリ」を開きます。</li><li>画面下の「<b>マルチウィンドウ切替</b>」を押すか、カーナビのアイコンを押して「<b>分割画面</b>」を選びます。</li><li>上と下（または左右）に、カーナビとこのアプリを選びます。</li></ol></div></details>
+      <details><summary>OPPO ／ OnePlus</summary><div><ol><li><b>3本の指で画面を下から上へスワイプ</b>すると、画面が分かれます（設定で有効にしている場合）。</li><li>または「最近使ったアプリ」で、カーナビの右上の「︙」を押し、「<b>分割画面</b>」を選びます。</li><li>もう一方に、このアプリを選びます。</li></ol></div></details>
+      <details><summary>Xiaomi ／ Redmi</summary><div><ol><li>「最近使ったアプリ」を開きます。</li><li>カーナビの画面を<b>長押し</b>し、出てくる「<b>分割画面</b>」のアイコンを押します。</li><li>もう一方に、このアプリを選びます。</li></ol></div></details>
+      <details><summary>iPad（iPadOS 26）</summary><div><ol><li>「設定」→「マルチタスクとジェスチャ」で「<b>ウインドウ表示アプリ</b>」を選びます。</li><li>カーナビを開き、ウインドウの左上にある丸いボタンを<b>長押し</b>します。</li><li>「画面全体に配置」から、左半分（または右半分）の形を選びます。</li><li>空いた側に、このアプリを開きます。</li></ol></div></details>
+      <p class="dv-src" style="margin:8px 0 0">メニューの名前や出し方は、機種やOSの版によって少し違います。分かれた画面の境目を動かすと、大きさを変えられます。車の画面（Android Auto・CarPlay）には表示できません。</p>
+    </div>
+
+    <div class="pn-foot dv-src">
+      このモードは補助です。公的な警報・避難の情報、道路の標識、カーナビの案内を必ず優先してください。Jアラートや避難指示は、スマホの「緊急速報メール」で届きます。<br>
+      出典：警報・危険警報・特別警報・気温・積雪・雨量（観測）は<a href="https://www.jma.go.jp/" target="_blank" rel="noopener">気象庁</a>、地震・津波は<a href="https://www.p2pquake.net/" target="_blank" rel="noopener">P2P地震情報</a>（気象庁の情報の中継）、地名は<a href="https://www.gsi.go.jp/" target="_blank" rel="noopener">国土地理院</a>、ルートは<a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a>（© OpenStreetMap contributors）、制限速度は<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>、予想雨量は<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（CC BY 4.0）。路面の危険度は、気温・雨・雪から計算した目安です。制限速度は地図に登録がある道路だけ表示し、実際の標識が優先です。
+    </div>
+  </div></div>
+</div>
+<script>
+/* ============================================================
+   ドライブモード
+   ・目的地までのルートを出し、通る市区町村を割り出す
+   ・気象庁の警報（新しい形式 r8）を5分ごと、地震・津波を常時接続で確かめ、危険なら警報音と音声で知らせる
+   ・外の気温・積雪・雨（アメダス）、予想雨量、路面の危険度（推定）、制限速度（地図データ）を表示
+   ・画面に出ている間だけ動く（ブラウザの制限）
+   ============================================================ */
+(function () {
+  'use strict';
+  var P = document.getElementById('sosDriveP'); if (!P) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ld = function (k, d) { try { var v = localStorage.getItem('dwa_sos_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
+  var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+  var JMA = 'https://www.jma.go.jp/bosai/';
+  var PREF = ['', '北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県', '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県', '鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'];
+  // 気象庁の警報の番号（2026年5月29日からの新しい防災気象情報）
+  var KN = { '33': '大雨特別警報', '39': '土砂災害特別警報', '38': '高潮特別警報', '35': '暴風特別警報', '32': '暴風雪特別警報', '36': '大雪特別警報', '37': '波浪特別警報',
+    '43': '大雨危険警報', '49': '土砂災害危険警報', '48': '高潮危険警報',
+    '03': '大雨警報', '09': '土砂災害警報', '08': '高潮警報', '05': '暴風警報', '02': '暴風雪警報', '06': '大雪警報', '07': '波浪警報',
+    '10': '大雨注意報', '29': '土砂災害注意報', '19': '高潮注意報', '15': '強風注意報', '13': '風雪注意報', '12': '大雪注意報', '16': '波浪注意報', '14': '雷注意報', '17': '融雪注意報', '20': '濃霧注意報', '21': '乾燥注意報', '22': 'なだれ注意報', '23': '低温注意報', '24': '霜注意報', '25': '着氷注意報', '26': '着雪注意報' };
+  var LVNAME = { '33': 1, '39': 1, '38': 1, '43': 1, '49': 1, '48': 1, '03': 1, '09': 1, '08': 1, '10': 1, '29': 1, '19': 1 };   // 名前にレベルが付くもの
+  var QUIET = { '21': 1, '23': 1, '24': 1 };   // 運転に関係の薄いもの（表示だけ）
+  function lvOf(c) { c = String(c); return /^3/.test(c) ? 5 : /^4/.test(c) ? 4 : /^0/.test(c) ? 3 : 2; }
+  function nmOf(c) { var n = KN[c] || ('警報・注意報（' + c + '）'); return LVNAME[c] ? 'レベル' + lvOf(c) + ' ' + n : n; }
+  var SC = { 10: '1', 20: '2', 30: '3', 40: '4', 45: '5弱', 46: '5弱以上', 50: '5強', 55: '6弱', 60: '6強', 70: '7' };
+
+  /* ---------- 状態 ---------- */
+  var S = { on: false, pos: null, prev: null, route: ld('drive_route', null), here: null, hz: [], alerted: {}, wsx: null, timers: [], wake: null, area: null, c20: {}, slAt: null };
+  var opt = ld('drive_opt', { snd: true, l3: true, l2: false });
+  $('dvOptSound').checked = opt.snd; $('dvOptL3').checked = opt.l3; $('dvOptL2').checked = opt.l2;
+  ['dvOptSound', 'dvOptL3', 'dvOptL2'].forEach(function (id) { $(id).addEventListener('change', function () { opt = { snd: $('dvOptSound').checked, l3: $('dvOptL3').checked, l2: $('dvOptL2').checked }; sv('drive_opt', opt); }); });
+
+  /* ---------- 音と声 ---------- */
+  var AC = null;
+  function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+  function tone(lv) {
+    var a = ac(); if (!a) return 0; var t = a.currentTime + .05, g = a.createGain(), o = a.createOscillator(); o.type = 'square'; g.gain.value = 0; o.connect(g); g.connect(a.destination);
+    var dur = 0;
+    if (lv >= 5) { for (var i = 0; i < 8; i++) { o.frequency.setValueAtTime(i % 2 ? 960 : 1440, t + i * .35); g.gain.setValueAtTime(.32, t + i * .35); } dur = 2.9; }
+    else { [880, 660, 880].forEach(function (f, i) { o.frequency.setValueAtTime(f, t + i * .38); g.gain.setValueAtTime(.25, t + i * .38); g.gain.setValueAtTime(0, t + i * .38 + .3); }); dur = 1.2; }
+    g.gain.setValueAtTime(0, t + dur); o.start(t); o.stop(t + dur + .05); return dur;
+  }
+  function say(text, times) {
+    try {
+      if (!('speechSynthesis' in window)) return; var n = times || 1;
+      for (var i = 0; i < n; i++) { var u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 1; u.volume = 1; speechSynthesis.speak(u); }
+    } catch (e) {}
+  }
+  var Q = [], busy = false;
+  function alarm(lv, text, urgent) {
+    // 緊急地震速報は、ほかのアナウンスを止めて割り込む
+    if (urgent) { Q = []; busy = false; try { speechSynthesis.cancel(); } catch (e) {} }
+    Q.push([lv, text]); if (busy) return; next();
+    function next() {
+      var it = Q.shift(); if (!it) { busy = false; return; } busy = true;
+      try { if (navigator.vibrate) navigator.vibrate(it[0] >= 5 ? [600, 200, 600, 200, 600] : [300, 150, 300]); } catch (e) {}
+      var d = opt.snd ? tone(it[0]) : 0;
+      setTimeout(function () { if (opt.snd) say(it[1], it[0] >= 5 ? 2 : 1); setTimeout(next, 2500); }, d * 1000 + 200);
+    }
+  }
+  $('dvTest').addEventListener('click', function () { alarm(5, '音と声のテストです。危険な情報があると、このように知らせます。'); });
+
+  /* ---------- 地名・地域コード ---------- */
+  var muniCache = ld('drive_muni', {});
+  function muniAt(lat, lon) {
+    var k = lat.toFixed(2) + ',' + lon.toFixed(2); if (muniCache[k]) return Promise.resolve(muniCache[k]);
+    return J('https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=' + lat.toFixed(5) + '&lon=' + lon.toFixed(5)).then(function (o) {
+      var m = o && o.results && o.results.muniCd ? { c: String(o.results.muniCd).padStart(5, '0'), a: o.results.lv01Nm || '' } : null;
+      if (m) { muniCache[k] = m; var ks = Object.keys(muniCache); if (ks.length > 400) delete muniCache[ks[0]]; sv('drive_muni', muniCache); }
+      return m;
+    }).catch(function () { return null; });
+  }
+  function area() {
+    if (S.area) return Promise.resolve(S.area);
+    return J(JMA + 'common/const/area.json').then(function (a) { S.area = a; return a; });
+  }
+  // 市区町村コード（5桁）→ 気象庁の市町村等の区域（7桁）。政令市の区や、市を分けて発表する地域（横浜市北部など）にも対応
+  function c20Of(a, muni) {
+    var c = a.class20s, out = [], m = String(muni), city = m.slice(0, 3) + '00';
+    if (c[m + '00']) return [m + '00'];
+    [m, city].some(function (p) { out = Object.keys(c).filter(function (k) { return k.slice(0, 5) === p; }); return out.length; });
+    return out;
+  }
+  function officeOf(a, c20) { try { var p15 = a.class20s[c20].parent, p10 = a.class15s[p15].parent; return a.class10s[p10].parent; } catch (e) { return null; } }
+  function c20Name(a, c20) { try { return a.class20s[c20].name; } catch (e) { return c20; } }
+  function muniName(a, muni) { var cs = c20Of(a, muni); return cs.length ? c20Name(a, cs[0]).replace(/(北部|南部|東部|西部)$/, '') : ''; }
+
+  /* ---------- 目的地とルート ---------- */
+  function hav(a, b) { var R = 6371, t = Math.PI / 180, dl = (b[1] - a[1]) * t, dn = (b[0] - a[0]) * t, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
+  $('dvSearch').addEventListener('click', search);
+  $('dvQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') search(); });
+  function search() {
+    var q = $('dvQ').value.trim(); if (!q) return; $('dvRes').innerHTML = '<p class="dv-src">検索しています…</p>';
+    J('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q)).then(function (a) {
+      a = (a || []).slice(0, 6);
+      if (!a.length) { $('dvRes').innerHTML = '<p class="dv-src">見つかりませんでした。住所や市区町村名で入れてみてください。</p>'; return; }
+      $('dvRes').innerHTML = a.map(function (x, i) { return '<button type="button" data-i="' + i + '">📍 ' + esc(x.properties.title) + '</button>'; }).join('');
+      [].forEach.call($('dvRes').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { var x = a[+b.getAttribute('data-i')]; $('dvRes').innerHTML = ''; setDest(x.properties.title, x.geometry.coordinates); }); });
+    }).catch(function () { $('dvRes').innerHTML = '<p class="dv-src">検索できませんでした。電波の状態を確かめてください。</p>'; });
+  }
+  function getPos() {
+    if (S.pos) return Promise.resolve(S.pos);
+    return new Promise(function (ok, ng) { navigator.geolocation.getCurrentPosition(function (p) { ok([p.coords.longitude, p.coords.latitude]); }, ng, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }); });
+  }
+  function setDest(name, ll) {
+    $('dvRoute').textContent = 'ルートを調べています…';
+    getPos().then(function (from) {
+      return J('https://router.project-osrm.org/route/v1/driving/' + from[0].toFixed(5) + ',' + from[1].toFixed(5) + ';' + (+ll[0]).toFixed(5) + ',' + (+ll[1]).toFixed(5) + '?overview=full&geometries=geojson').then(function (o) {
+        var r = o.routes && o.routes[0]; if (!r) throw new Error('noroute');
+        // 約3kmごとに点を取り、その場所の市区町村を割り出す（最大80点）
+        var cs = r.geometry.coordinates, pts = [], acc = 0, step = Math.max(3, r.distance / 1000 / 80), last = cs[0];
+        pts.push({ ll: cs[0], km: 0 });
+        for (var i = 1; i < cs.length; i++) { acc += hav(cs[i - 1], cs[i]); if (acc - (pts[pts.length - 1].km) >= step) pts.push({ ll: cs[i], km: acc }); last = cs[i]; }
+        pts.push({ ll: last, km: acc });
+        return Promise.all(pts.map(function (p) { return muniAt(p.ll[1], p.ll[0]).then(function (m) { p.m = m && m.c; return p; }); })).then(function () {
+          S.route = { name: name, dest: ll, km: r.distance / 1000, min: r.duration / 60, pts: pts.filter(function (p) { return p.m; }).map(function (p) { return { m: p.m, km: Math.round(p.km), ll: [+p.ll[0].toFixed(4), +p.ll[1].toFixed(4)] }; }), at: Date.now() };
+          sv('drive_route', S.route); showRoute(); if (S.on) checkWarn();
+        });
+      });
+    }).catch(function (e) { $('dvRoute').textContent = e && e.code === 1 ? '位置情報の利用を許可してください（ルートを出すのに使います）。' : 'ルートを出せませんでした。電波の状態を確かめて、もう一度お試しください。'; });
+  }
+  function showRoute() {
+    var r = S.route; if (!r) { $('dvRoute').innerHTML = '目的地はまだありません。目的地がなくても、今いる場所の周りは見張れます。'; return; }
+    area().then(function (a) {
+      var seen = {}, names = []; r.pts.forEach(function (p) { if (!seen[p.m]) { seen[p.m] = 1; var n = muniName(a, p.m); if (n && names.indexOf(n) < 0) names.push(n); } });
+      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）<br><span class="dv-src">通る市区町村（' + names.length + '）：' + esc(names.slice(0, 30).join('・')) + (names.length > 30 ? ' ほか' : '') + '</span><br><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
+      $('dvClr').addEventListener('click', function () { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); });
+    }).catch(function () { $('dvRoute').textContent = '🏁 ' + r.name + '（約' + Math.round(r.km) + 'km）'; });
+  }
+  showRoute();
+
+  /* ---------- 警報（気象庁 r8） ---------- */
+  function targets(a) {
+    // 見張る区域：今いる場所と、ルート上の市区町村（先頭からの距離つき）
+    var T = {};
+    function add(muni, km, here) { c20Of(a, muni).forEach(function (c) { if (!T[c] || km < T[c].km) T[c] = { km: km, here: here }; }); }
+    if (S.here) add(S.here.c, 0, true);
+    if (S.route) { var off = 0; if (S.pos) { var best = 1e9; S.route.pts.forEach(function (p) { var d = hav(S.pos, p.ll); if (d < best) { best = d; off = p.km; } }); } S.route.pts.forEach(function (p) { if (p.km >= off - 2) add(p.m, Math.max(0, p.km - off), false); }); }
+    return T;
+  }
+  function checkWarn() {
+    return area().then(function (a) {
+      var T = targets(a), offs = {}; Object.keys(T).forEach(function (c) { var o = officeOf(a, c); if (o) offs[o] = 1; });
+      return Promise.all(Object.keys(offs).map(function (o) { return J(JMA + 'warning/data/r8/' + o + '.json').catch(function () { return null; }); })).then(function (rs) {
+        var act = {};
+        rs.forEach(function (reps) { (reps || []).forEach(function (rep) { ((rep.warning || {}).class20Items || []).forEach(function (it) { if (!T[it.areaCode]) return; (it.kinds || []).forEach(function (k) { if (!k.code) return; if (k.status === '発表' || k.status === '継続' || /から/.test(k.status || '')) act[it.areaCode + '|' + k.code] = 1; }); }); }); });
+        var hz = Object.keys(act).map(function (k) { var p = k.split('|'), t = T[p[0]]; return { t: 'w', key: 'w' + k, c20: p[0], code: p[1], lv: lvOf(p[1]), name: nmOf(p[1]), area: c20Name(a, p[0]), km: t.km, here: t.here }; });
+        S.hz = S.hz.filter(function (h) { return h.t !== 'w'; }).concat(hz); S.warnAt = new Date(); draw();
+        hz.forEach(function (h) {
+          if (S.alerted[h.key] || QUIET[h.code]) return; S.alerted[h.key] = Date.now();
+          if (h.lv >= 4 || (h.lv === 3 && opt.l3) || (h.lv === 2 && opt.l2)) {
+            var where = h.here ? '今いる' + h.area : (h.km > 1 ? '約' + Math.round(h.km) + 'キロ先の' : 'この先の') + h.area;
+            var t = where + 'に、' + h.name + 'が出ています。' + (h.lv >= 5 ? '命に危険がある状況です。安全な場所に止まり、ルートを変えるか、移動を見合わせてください。' : h.lv >= 4 ? '危険な状況です。この先に進むのは避け、ルートの変更を考えてください。' : '注意して運転してください。');
+            alarm(h.lv, t);
+          }
+        });
+        // 解除されたものは、また出たときに知らせる
+        Object.keys(S.alerted).forEach(function (k) { if (k.charAt(0) === 'w' && !act[k.slice(1)]) delete S.alerted[k]; });
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------- 地震・津波（P2P地震情報） ---------- */
+  function prefsWatched() {
+    var ps = {}; if (S.here) ps[PREF[+S.here.c.slice(0, 2)]] = 1;
+    if (S.route) S.route.pts.forEach(function (p) { ps[PREF[+p.m.slice(0, 2)]] = 1; }); return ps;
+  }
+  function onQuake(d) {
+    if (!d || !d.code) return; var ps = prefsWatched(), id = d._id || d.id || (d.code + (d.time || ''));
+    if (S.alerted['q' + id]) return;
+    if (d.code === 556 && !d.cancelled) {   // 緊急地震速報（警報）
+      var hit = (d.areas || []).some(function (x) { return ps[x.pref]; }); if (!hit) return; S.alerted['q' + id] = 1;
+      S.hz.push({ t: 'q', lv: 5, name: '緊急地震速報（警報）', area: (d.areas || []).map(function (x) { return x.pref; }).filter(function (v, i, s) { return s.indexOf(v) === i; }).slice(0, 4).join('・'), km: 0, at: Date.now() });
+      alarm(5, '緊急地震速報です。強い揺れに注意してください。ハザードランプをつけて、ゆっくり減速し、道路の左側に止まってください。', true); draw();
+    } else if (d.code === 551 && d.earthquake) {
+      var mx = 0, pf = ''; (d.points || []).forEach(function (p) { if (ps[p.pref] && p.scale > mx) { mx = p.scale; pf = p.pref; } });
+      if (mx < 40) return; S.alerted['q' + id] = 1; var lv = mx >= 50 ? 5 : mx >= 45 ? 4 : 3;
+      S.hz.push({ t: 'q', lv: lv, name: '震度' + (SC[mx] || '') + 'の地震', area: pf, km: 0, at: Date.now() });
+      if (lv >= 4 || opt.l3) alarm(lv, pf + 'で、震度' + (SC[mx] || '').replace('弱', 'じゃく').replace('強', 'きょう') + 'の地震がありました。道路の段差や落下物、信号の停止に注意してください。' + (lv >= 5 ? '安全な場所に止まって、情報を確かめてください。' : '')); draw();
+    } else if (d.code === 552) {   // 津波予報
+      if (d.cancelled) { S.hz = S.hz.filter(function (h) { return h.t !== 't'; }); draw(); return; }
+      var G = { MajorWarning: [5, '大津波警報'], Warning: [5, '津波警報'], Watch: [3, '津波注意報'] }, best = null;
+      (d.areas || []).forEach(function (x) { var g = G[x.grade]; if (!g) return; var hit = Object.keys(ps).some(function (p) { return p && (x.name.indexOf(p.replace(/[都府県]$/, '')) >= 0 || (p === '北海道' && /北海道|オホーツク/.test(x.name))); }); if (hit && (!best || g[0] > best.g[0])) best = { g: g, n: x.name }; });
+      if (!best) return; S.alerted['q' + id] = 1; S.hz = S.hz.filter(function (h) { return h.t !== 't'; });
+      S.hz.push({ t: 't', lv: best.g[0], name: best.g[1], area: best.n, km: 0, at: Date.now() });
+      alarm(best.g[0], best.n + 'に、' + best.g[1] + 'が出ています。海岸や川ぞいの道を避け、高い所へ避難してください。'); draw();
+    }
+  }
+  function quakeStart() {
+    try {
+      var w = new WebSocket('wss://api.p2pquake.net/v2/ws'); S.wsx = w;
+      w.onmessage = function (e) { try { onQuake(JSON.parse(e.data)); } catch (er) {} };
+      w.onclose = function () { if (S.on && S.wsx === w) setTimeout(function () { if (S.on) quakeStart(); }, 10000); };
+    } catch (e) {}
+  }
+  function quakePoll() { J('https://api.p2pquake.net/v2/history?codes=551&codes=552&codes=556&limit=10').then(function (a) { (a || []).reverse().forEach(function (d) { if (Date.now() - new Date(String(d.time || '').replace(/\//g, '-').replace(' ', 'T') + '+09:00').getTime() < 30 * 60000) onQuake(d); }); }).catch(function () {}); }
+
+  /* ---------- 気温・積雪・雨（アメダス）と予想雨量 ---------- */
+  var AMT = null, AMD = null, AMDt = 0;
+  function amedas() {
+    var p1 = AMT ? Promise.resolve(AMT) : J(JMA + 'amedas/const/amedastable.json').then(function (t) { AMT = t; return t; });
+    var p2 = Date.now() - AMDt < 9 * 60000 && AMD ? Promise.resolve(AMD) : fetch(JMA + 'amedas/data/latest_time.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (s) {
+      var k = s.slice(0, 4) + s.slice(5, 7) + s.slice(8, 10) + s.slice(11, 13) + s.slice(14, 16) + '00';
+      return J(JMA + 'amedas/data/map/' + k + '.json').then(function (d) { AMD = d; AMDt = Date.now(); AMD._t = s; return d; });
+    });
+    return Promise.all([p1, p2]);
+  }
+  function near(t, d, ll, key, maxKm) {
+    var best = null, bd = maxKm;
+    Object.keys(d).forEach(function (id) { var v = d[id], s = t[id]; if (!s || !v[key] || v[key][0] == null || v[key][1]) return; var x = hav(ll, [s.lon[0] + s.lon[1] / 60, s.lat[0] + s.lat[1] / 60]); if (x < bd) { bd = x; best = { id: id, s: s, v: v, km: x }; } });
+    return best;
+  }
+  function weather() {
+    if (!S.pos) return; var ll = S.pos;
+    amedas().then(function (r) {
+      var t = r[0], d = r[1], tp = near(t, d, ll, 'temp', 40), sn = near(t, d, ll, 'snow', 35), pr = near(t, d, ll, 'precipitation1h', 25);
+      var temp = tp ? tp.v.temp[0] : null;
+      $('dvTemp').textContent = temp == null ? '−' : temp.toFixed(1) + '℃'; $('dvTempS').textContent = tp ? tp.s.kjName + '（' + Math.round(tp.km) + 'km）' : '近くに観測点がありません';
+      var snow = sn ? sn.v.snow[0] : null, s1 = sn && sn.v.snow1h ? sn.v.snow1h[0] : 0;
+      $('dvSnow').textContent = snow == null ? '観測なし' : snow > 0 ? snow + 'cm' : '積雪なし'; $('dvSnowS').textContent = sn ? sn.s.kjName + '（' + Math.round(sn.km) + 'km）' + (s1 > 0 ? '・1時間に' + s1 + 'cm降っています' : '') : '近くに積雪の観測点がありません';
+      $('dvSnowC').className = 'dv-c' + (snow >= 20 ? ' d' : snow > 0 ? ' w' : '');
+      var rain = pr ? pr.v.precipitation1h[0] : null, r24 = pr && pr.v.precipitation24h ? pr.v.precipitation24h[0] : 0;
+      $('dvRain').textContent = rain == null ? '−' : rain > 0 ? rain + 'mm/時' : '降っていません'; $('dvRainS').textContent = pr ? '24時間で' + r24 + 'mm・' + pr.s.kjName : '';
+      road(temp, snow || 0, s1 || 0, rain || 0, r24 || 0, tp && tp.v.humidity ? tp.v.humidity[0] : null);
+    }).catch(function () { $('dvTempS').textContent = '観測データを取れませんでした'; });
+    J('https://api.open-meteo.com/v1/forecast?latitude=' + ll[1].toFixed(3) + '&longitude=' + ll[0].toFixed(3) + '&hourly=precipitation,snowfall&forecast_hours=4&timezone=Asia%2FTokyo').then(function (o) {
+      var h = o.hourly || {}, p = (h.precipitation || []).slice(1, 4), s = (h.snowfall || []).slice(1, 4);
+      var sum = p.reduce(function (a, b) { return a + (b || 0); }, 0), ss = s.reduce(function (a, b) { return a + (b || 0); }, 0), mx = Math.max.apply(null, p.concat([0]));
+      $('dvFc').textContent = sum >= 0.5 ? Math.round(sum * 10) / 10 + 'mm' : 'ほぼなし'; $('dvFcS').textContent = (mx >= 0.5 ? '1時間に最大' + Math.round(mx * 10) / 10 + 'mm' : '') + (ss >= 0.5 ? (mx >= 0.5 ? '・' : '') + '雪' + Math.round(ss) + 'cmの予想' : '');
+      $('dvFcC').className = 'dv-c' + (mx >= 30 ? ' d' : mx >= 10 ? ' w' : '');
+    }).catch(function () { $('dvFcS').textContent = '予想を取れませんでした'; });
+  }
+  // 路面の危険度（推定）：気温・雪・雨・湿度から
+  function road(temp, snow, s1, rain, r24, hum) {
+    var lv = 1, msg = '乾いた路面の見込みです', why = [];
+    if (temp != null && temp <= 0 && (r24 > 0 || snow > 0 || (hum != null && hum >= 85))) { lv = 4; msg = '凍結のおそれが高い'; why.push('気温0℃以下で、雨・雪・湿気あり'); }
+    else if (temp != null && temp <= 3 && (r24 > 0 || snow > 0 || (hum != null && hum >= 80))) { lv = 3; msg = '凍結のおそれあり'; why.push('橋の上・トンネルの出入口・日かげに注意'); }
+    if (s1 > 0 || snow >= 5) { lv = Math.max(lv, snow >= 20 || s1 >= 3 ? 4 : 3); why.push(s1 > 0 ? '雪が降っています' : '積雪' + snow + 'cm'); if (lv >= 3 && msg.indexOf('凍結') < 0) msg = '雪で滑りやすい'; }
+    if (rain >= 30) { lv = Math.max(lv, 4); msg = msg.indexOf('凍結') >= 0 ? msg : '激しい雨・冠水に注意'; why.push('1時間に' + rain + 'mmの雨'); }
+    else if (rain >= 10) { lv = Math.max(lv, 3); if (lv === 3 && msg.indexOf('凍結') < 0 && msg.indexOf('雪') < 0) msg = '強い雨・スリップに注意'; why.push('1時間に' + rain + 'mmの雨'); }
+    else if (rain > 0 && lv < 2) { lv = 2; msg = 'ぬれた路面'; }
+    if (temp == null && lv === 1) { msg = '−'; }
+    $('dvRoad').textContent = ['', '低い', 'やや注意', '注意', '危険'][lv] + (msg !== '−' ? '' : '');
+    $('dvRoadS').textContent = msg + (why.length ? '（' + why.join('・') + '）' : '');
+    $('dvRoadC').className = 'dv-c' + (lv >= 4 ? ' d' : lv >= 3 ? ' w' : '');
+    if (lv >= 4 && !S.alerted['road4']) { S.alerted['road4'] = 1; if (opt.l3) alarm(3, '路面に注意してください。' + msg + 'です。速度を落として運転してください。'); }
+    if (lv < 3) delete S.alerted['road4'];
+  }
+
+  /* ---------- 制限速度（OpenStreetMap） ---------- */
+  function speedLimit() {
+    if (!S.pos || (S.slAt && hav(S.slAt, S.pos) < 0.15)) return; S.slAt = S.pos;
+    var q = '[out:json][timeout:8];way(around:25,' + S.pos[1].toFixed(5) + ',' + S.pos[0].toFixed(5) + ')[highway][maxspeed];out tags 3;';
+    J('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q)).then(function (o) {
+      var w = (o.elements || [])[0], v = w && w.tags && w.tags.maxspeed, n = v && /^\d+/.exec(v);
+      if (n) { $('dvSl').innerHTML = '<span class="dv-sl">' + n[0] + '</span>'; $('dvSlS').textContent = (w.tags.name || w.tags.ref || '') + '（地図データ・目安）'; }
+      else { $('dvSl').textContent = '不明'; $('dvSlS').textContent = 'この道路は地図に登録がありません'; }
+    }).catch(function () { $('dvSl').textContent = '不明'; $('dvSlS').textContent = '確認できませんでした'; });
+  }
+
+  /* ---------- 表示 ---------- */
+  function draw() {
+    var hz = S.hz.slice().sort(function (a, b) { return b.lv - a.lv || a.km - b.km; }), top = hz[0];
+    $('dvHz').innerHTML = hz.length ? hz.map(function (h) {
+      return '<div><span class="lv lv' + h.lv + '">レベル' + h.lv + '相当</span><span><b>' + esc(h.name) + '</b><br>' + esc(h.here ? '今いる ' + h.area : h.t === 'w' ? (h.km > 1 ? '約' + Math.round(h.km) + 'km先 ' : 'この先 ') + h.area : h.area) + '</span></div>';
+    }).join('') : '<div>' + (S.on ? '✅ いまのところ、ルート上に警報・危険な地震・津波の情報はありません。' + (S.warnAt ? '（' + ('0' + S.warnAt.getHours()).slice(-2) + ':' + ('0' + S.warnAt.getMinutes()).slice(-2) + ' 確認）' : '') : 'まだ確認していません。') + '</div>';
+    var st = $('dvSt');
+    if (!S.on) { st.className = 'dv-st l0'; st.innerHTML = '<b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span>'; return; }
+    if (!top) { st.className = 'dv-st'; st.innerHTML = '<b>✅ 見張っています</b><span>' + (S.route ? esc(S.route.name) + 'までのルートと、' : '') + '今いる場所の周りを確認しています。危険があれば音と声で知らせます。</span>'; return; }
+    st.className = 'dv-st l' + top.lv;
+    st.innerHTML = '<b>' + (top.lv >= 5 ? '⛔ 危険' : top.lv >= 4 ? '⚠️ 警戒' : '⚠️ 注意') + '：' + esc(top.name) + '</b><span>' + esc(top.here ? '今いる ' + top.area : top.t === 'w' ? (top.km > 1 ? '約' + Math.round(top.km) + 'km先の ' : 'この先の ') + top.area : top.area) + (top.lv >= 5 ? '。安全な場所に止まってください。' : top.lv >= 4 ? '。ルートの変更を考えてください。' : '') + '</span>';
+  }
+
+  /* ---------- 位置 ---------- */
+  var geoId = null;
+  function onPos(p) {
+    var ll = [p.coords.longitude, p.coords.latitude]; S.prev = S.pos; S.pos = ll;
+    var sp = p.coords.speed; $('dvSpd').textContent = sp != null && sp >= 0 ? Math.round(sp * 3.6) + 'km/h' : '−';
+    if (!S.hereAt || hav(S.hereAt, ll) > 1) {
+      S.hereAt = ll;
+      muniAt(ll[1], ll[0]).then(function (m) {
+        if (!m) return; var ch = !S.here || S.here.c !== m.c; S.here = m;
+        area().then(function (a) { $('dvPlace').textContent = muniName(a, m.c) || PREF[+m.c.slice(0, 2)]; $('dvPlaceS').textContent = PREF[+m.c.slice(0, 2)] + ' ' + (m.a || ''); });
+        if (ch && S.on) checkWarn();
+      });
+    }
+    if (!S.wxAt || hav(S.wxAt, ll) > 3) { S.wxAt = ll; weather(); }
+    speedLimit();
+  }
+
+  /* ---------- 始める・止める ---------- */
+  function start() {
+    if (!navigator.geolocation) { alert('この端末では位置情報が使えません。'); return; }
+    ac(); try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
+    S.on = true; $('dvGo').textContent = '■ 見張りを止める'; $('dvGo').classList.add('on');
+    geoId = navigator.geolocation.watchPosition(onPos, function (e) { if (e.code === 1) { $('dvSt').className = 'dv-st l3'; $('dvSt').innerHTML = '<b>位置情報が使えません</b><span>位置情報の利用を「許可」してください。</span>'; } }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+    quakeStart(); quakePoll();
+    S.timers = [setInterval(checkWarn, 5 * 60000), setInterval(function () { S.wxAt = null; if (S.pos) onPos({ coords: { longitude: S.pos[0], latitude: S.pos[1], speed: null } }); }, 10 * 60000), setInterval(quakePoll, 60000)];
+    wake(); checkWarn(); draw();
+    say(S.route ? S.route.name + 'までのルートの見張りを始めます。' : '見張りを始めます。');
+    try { if (window.sosTrack) window.sosTrack('drive', 'start'); } catch (e) {}
+  }
+  function stop() {
+    S.on = false; $('dvGo').textContent = '▶ 見張りを始める'; $('dvGo').classList.remove('on');
+    if (geoId != null) navigator.geolocation.clearWatch(geoId); geoId = null;
+    S.timers.forEach(clearInterval); S.timers = []; var w = S.wsx; S.wsx = null; try { if (w) w.close(); } catch (e) {}
+    try { if (S.wake) S.wake.release(); } catch (e) {} S.wake = null; S.hz = []; S.alerted = {}; draw();
+  }
+  function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { S.wake = l; }).catch(function () {}); } catch (e) {} }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.on) { wake(); checkWarn(); quakePoll(); } });
+  $('dvGo').addEventListener('click', function () { if (S.on) stop(); else start(); });
+
+  // 半分の画面（2画面）のときは、運転中に要らない欄を隠す
+  function fit() { P.classList.toggle('compact', S.on && (window.innerHeight < 560 || window.innerWidth < 360)); }
+  window.addEventListener('resize', fit);
+
+  /* ---------- 開く・閉じる ---------- */
+  var pushed = false, ours = false;
+  window.sosDriveOpen = function (ev) {
+    var top = !!(ev && ev.currentTarget && ev.currentTarget.closest && ev.currentTarget.closest('#sosPaOverlay'));
+    P.classList.toggle('top', top); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; fit(); draw();
+    try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosDriveP' }, '', location.href); pushed = true; } } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('drive', 'open'); } catch (er) {}
+  };
+  function close(home) {
+    P.classList.remove('show');
+    if (pushed && history.state && history.state.sosPnl === 'sosDriveP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
+    if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+  }
+  P.querySelector('[data-dclose]').addEventListener('click', function () { close(false); });
+  P.querySelector('[data-dhome]').addEventListener('click', function () { close(true); });
+  window.addEventListener('popstate', function (e) {
+    if (ours) { ours = false; e.stopImmediatePropagation(); return; }
+    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); pushed = false; e.stopImmediatePropagation(); }
+  }, true);
+  // 見張り中にパネルを閉じても、見張りは続く（ホームのタイルに表示）
+  /* ---------- 入口：ホームのタイル ---------- */
+  var home = document.getElementById('pg-home'), tiles = home && home.querySelector('.sos-tiles');
+  if (tiles && !tiles.querySelector('.t-drive')) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sos-tile wide t-drive';
+    b.innerHTML = '<span class="sos-tile-badge dv-badge">● 見張り中</span><span class="ti">🚗</span><span><b>ドライブモード</b><small>この先のルートの特別警報・地震・津波を音声で。気温・路面・制限速度も</small></span>';
+    b.addEventListener('click', function (e) { window.sosDriveOpen(e); });
+    var after = tiles.querySelector('.t-pink'); if (after && after.nextSibling) tiles.insertBefore(b, after.nextSibling); else tiles.appendChild(b);
+  }
+  setInterval(function () { var bd = document.querySelector('.dv-badge'); if (bd) bd.classList.toggle('show', S.on); }, 2000);
+  window.__sosDrive = S; S.test = { onQuake: onQuake };   // 動作確認用
+})();
+</script>
+<!-- ===== /ドライブモード ===== -->
 
 </body>
 </html>
