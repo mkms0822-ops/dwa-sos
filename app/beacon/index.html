@@ -858,7 +858,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
         <li><b>国土地理院</b>（避難場所のデータ・地名検索）：「📍 近くを探す」で避難場所を表示するとき、現在地の周辺の地図タイル（約30km四方）の番号を送ってデータを受け取ります。住所・地名で探すときは、入力した文字を送ります。受け取った避難場所のデータは、電波がないときのために端末の中に保存します。施設や道順のボタンを押すと、Googleマップなどに検索語と緯度・経度が送られます。</li>
         <li><b>P2P地震情報</b>（地震速報の受信）：地震検知の「登録地点の地震速報で鳴らす」で受信を開始すると、30秒ごとと常時接続で、全国の地震情報・緊急地震速報（警報）を受け取ります。登録した地点はこの端末の中だけで照合し、送りません。IPアドレスなどの接続記録が残る場合があります。「現在地の市区町村を登録」を押したときは、市区町村を調べるため緯度・経度（おおよその値）をOpenStreetMap Nominatimに送ります。</li>
-        <li><b>ドライブモード</b>（国土地理院・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（OSRM）、制限速度の確認（OpenStreetMap の Overpass API）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地は、お使いの端末の中にだけ保存します。</li>
+        <li><b>ドライブモード</b>（国土地理院・Valhalla・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（FOSSGIS e.V. が運営する Valhalla。つながらないときは OSRM）、制限速度の確認（OpenStreetMap の Overpass API）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地は、お使いの端末の中にだけ保存します。</li>
         <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
         <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
@@ -6766,7 +6766,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7565,6 +7565,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-vhear{ margin:-2px 0 10px; padding:8px 12px; border-radius:12px; background:#0d1a12; border:1px solid #2e7d32; font-size:15px; line-height:1.5; color:#c8e6c9; }
   #sosDriveP .dv-next{ margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#0d2a4a; border:1px solid #1e88e5; font-size:18px; font-weight:900; line-height:1.4; }
   #sosDriveP .dv-next small{ display:block; font-size:13px; font-weight:600; color:#9fc3e6; }
+  #sosDriveP .dv-res .dv-rt{ display:grid; gap:8px; margin:8px 0 0; padding:10px; border-radius:14px; background:#0d1a2a; border:2px solid #1e88e5; }
+  #sosDriveP .dv-res .dv-rt > b{ font-size:17px; } #sosDriveP .dv-res .dv-rt button{ display:flex; align-items:center; gap:12px; min-height:58px; padding:8px 12px; border-radius:12px; border:2px solid #37474f; background:#161b22; color:#eef2f5; font:inherit; text-align:left; cursor:pointer; }
+  #sosDriveP .dv-res .dv-rt button > span:first-child{ font-size:26px; } #sosDriveP .dv-res .dv-rt button b{ display:block; font-size:17px; } #sosDriveP .dv-res .dv-rt small{ display:block; font-size:13px; color:#a9b4bd; }
+  #sosDriveP .dv-res .dv-rt button.last{ border-color:#64b5f6; } #sosDriveP .dv-res .dv-rt button.cx{ justify-content:center; min-height:46px; color:#a9b4bd; }
+  #sosDriveP .dv-rtag{ display:inline-block; margin:4px 0 2px; padding:2px 10px; border-radius:999px; background:#0d47a1; color:#fff; font-size:13.5px; font-weight:800; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
   /* 運転中のおしゃべり画面（夜でもまぶしくない暗い画面） */
@@ -7876,41 +7881,87 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       a = (a || []).slice(0, 6);
       if (!a.length) { $('dvRes').innerHTML = '<p class="dv-src">見つかりませんでした。住所や市区町村名で入れてみてください。</p>'; return; }
       $('dvRes').innerHTML = a.map(function (x, i) { return '<button type="button" data-i="' + i + '">📍 ' + esc(x.properties.title) + '</button>'; }).join('');
-      [].forEach.call($('dvRes').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { var x = a[+b.getAttribute('data-i')]; $('dvRes').innerHTML = ''; setDest(x.properties.title, x.geometry.coordinates); }); });
+      [].forEach.call($('dvRes').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { var x = a[+b.getAttribute('data-i')]; $('dvRes').innerHTML = ''; askType(x.properties.title, x.geometry.coordinates); }); });
     }).catch(function () { $('dvRes').innerHTML = '<p class="dv-src">検索できませんでした。電波の状態を確かめてください。</p>'; });
   }
   function getPos() {
     if (S.pos) return Promise.resolve(S.pos);
     return new Promise(function (ok, ng) { navigator.geolocation.getCurrentPosition(function (p) { ok([p.coords.longitude, p.coords.latitude]); }, ng, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }); });
   }
-  function setDest(name, ll) {
-    $('dvRoute').textContent = 'ルートを調べています…';
+  /* ルートの種類：高速道路・有料道路を使うか、下道の最短か（Valhalla で調べる。だめなときは OSRM の通常ルート） */
+  var RT = { fast: ['🚀', '高速道路あり', '高速道路・有料道路も使う（いちばん速いルート）'], notoll: ['💴', '有料道路なし', '有料道路を使わない'],
+             nohw: ['🛣', '高速道路なし', '高速道路を使わない'], local: ['🏘', '下道の最短ルート', '一般道だけで、いちばん短いルート'] };
+  var SP = { fast: '高速道路ありの', notoll: '有料道路なしの', nohw: '高速道路なしの', local: '下道の最短' };
+  function poly6(str) {   // Valhalla の道すじ（精度6の encoded polyline）を [経度, 緯度] の並びに
+    var i = 0, lat = 0, lon = 0, out = [];
+    while (i < str.length) {
+      for (var k = 0, v = [0, 0]; k < 2; k++) { var sh = 0, rs = 0, b; do { b = str.charCodeAt(i++) - 63; rs |= (b & 31) << sh; sh += 5; } while (b >= 32); v[k] = rs & 1 ? ~(rs >> 1) : rs >> 1; }
+      lat += v[0]; lon += v[1]; out.push([lon / 1e6, lat / 1e6]);
+    }
+    return out;
+  }
+  var VT = { 9: ['turn', 'slight right'], 10: ['turn', 'right'], 11: ['turn', 'sharp right'], 12: ['turn', 'uturn'], 13: ['turn', 'uturn'], 14: ['turn', 'sharp left'], 15: ['turn', 'left'], 16: ['turn', 'slight left'],
+    17: ['on ramp', 'straight'], 18: ['on ramp', 'right'], 19: ['on ramp', 'left'], 20: ['off ramp', 'right'], 21: ['off ramp', 'left'], 22: ['fork', 'straight'], 23: ['fork', 'right'], 24: ['fork', 'left'],
+    25: ['merge', ''], 37: ['merge', ''], 38: ['merge', ''], 26: ['roundabout', ''], 28: ['ferry', ''], 4: ['arrive', ''], 5: ['arrive', ''], 6: ['arrive', ''] };
+  function viaValhalla(from, to, mode) {
+    var co = mode === 'local' ? { use_highways: 0, use_tolls: 0, shortest: true } : mode === 'nohw' ? { use_highways: 0 } : mode === 'notoll' ? { use_tolls: 0 } : { use_highways: 1, use_tolls: 1 };
+    var q = { locations: [{ lat: +from[1].toFixed(5), lon: +from[0].toFixed(5) }, { lat: +(+to[1]).toFixed(5), lon: +(+to[0]).toFixed(5) }], costing: 'auto', costing_options: { auto: co }, units: 'kilometers' };
+    return J('https://valhalla1.openstreetmap.de/route?json=' + encodeURIComponent(JSON.stringify(q))).then(function (o) {
+      var lg = o && o.trip && o.trip.legs && o.trip.legs[0]; if (!lg) throw new Error('noroute');
+      var cs = poly6(lg.shape), st = [{ t: 'depart', m: '', ll: cs[0] }];
+      (lg.maneuvers || []).forEach(function (mv) {
+        var v = VT[mv.type]; if (!v) return; var at = cs[mv.begin_shape_index] || cs[cs.length - 1];
+        var jn = /\bat ([^\/.]*[぀-ヿ一-鿿][^\/.]*)/.exec(mv.instruction || ''), nm = (mv.street_names || []).filter(function (x) { return /[぀-ヿ一-鿿]/.test(x); });
+        st.push({ t: v[0], m: v[1], ll: [+at[0].toFixed(5), +at[1].toFixed(5)], n: nm[0] || '', ref: '', j: jn ? jn[1].trim() : '', ex: mv.roundabout_exit_count || 0 });
+      });
+      return { cs: cs, km: o.trip.summary.length, min: o.trip.summary.time / 60, steps: st };
+    });
+  }
+  function viaOsrm(from, to) {
+    return J('https://router.project-osrm.org/route/v1/driving/' + from[0].toFixed(5) + ',' + from[1].toFixed(5) + ';' + (+to[0]).toFixed(5) + ',' + (+to[1]).toFixed(5) + '?overview=full&geometries=geojson&steps=true').then(function (o) {
+      var r = o.routes && o.routes[0]; if (!r) throw new Error('noroute'); var st = [];
+      ((r.legs && r.legs[0] && r.legs[0].steps) || []).forEach(function (x) { var mv = x.maneuver || {}; st.push({ t: mv.type || '', m: mv.modifier || '', ll: [+mv.location[0].toFixed(5), +mv.location[1].toFixed(5)], n: x.name || '', ref: x.ref || '', ex: mv.exit || 0 }); });
+      return { cs: r.geometry.coordinates, km: r.distance / 1000, min: r.duration / 60, steps: st };
+    });
+  }
+  function setDest(name, ll, mode) {
+    mode = RT[mode] ? mode : (S.route && S.route.mode) || opt.rt || 'fast';
+    $('dvRoute').textContent = 'ルートを調べています…（' + RT[mode][1] + '）';
     getPos().then(function (from) {
-      return J('https://router.project-osrm.org/route/v1/driving/' + from[0].toFixed(5) + ',' + from[1].toFixed(5) + ';' + (+ll[0]).toFixed(5) + ',' + (+ll[1]).toFixed(5) + '?overview=full&geometries=geojson&steps=true').then(function (o) {
-        var r = o.routes && o.routes[0]; if (!r) throw new Error('noroute');
+      var fell = false;
+      return viaValhalla(from, ll, mode).catch(function () { fell = true; return viaOsrm(from, ll); }).then(function (r) {
         // 約3kmごとに点を取り、その場所の市区町村を割り出す（最大80点）
-        var cs = r.geometry.coordinates, pts = [], acc = 0, step = Math.max(3, r.distance / 1000 / 80), last = cs[0];
+        var cs = r.cs, pts = [], acc = 0, step = Math.max(3, r.km / 80), last = cs[0];
         pts.push({ ll: cs[0], km: 0 });
         for (var i = 1; i < cs.length; i++) { acc += hav(cs[i - 1], cs[i]); if (acc - (pts[pts.length - 1].km) >= step) pts.push({ ll: cs[i], km: acc }); last = cs[i]; }
         pts.push({ ll: last, km: acc });
         return Promise.all(pts.map(function (p) { return muniAt(p.ll[1], p.ll[0]).then(function (m) { p.m = m && m.c; return p; }); })).then(function () {
-          // 曲がる場所（案内用）と、道すじ（ルートを外れたかを調べる用・約20mごと）
-          var geo = [cs[0]], st = []; for (var g = 1; g < cs.length; g++) if (hav(geo[geo.length - 1], cs[g]) >= 0.02) geo.push(cs[g]);
+          // 道すじ（ルートを外れたかを調べる用・約20mごと）
+          var geo = [cs[0]]; for (var g = 1; g < cs.length; g++) if (hav(geo[geo.length - 1], cs[g]) >= 0.02) geo.push(cs[g]);
           if (geo[geo.length - 1] !== last) geo.push(last);
-          ((r.legs && r.legs[0] && r.legs[0].steps) || []).forEach(function (x) { var mv = x.maneuver || {}; st.push({ t: mv.type || '', m: mv.modifier || '', ll: [+mv.location[0].toFixed(5), +mv.location[1].toFixed(5)], n: x.name || '', ref: x.ref || '', ex: mv.exit || 0 }); });
-          S.route = { name: name, dest: ll, km: r.distance / 1000, min: r.duration / 60, pts: pts.filter(function (p) { return p.m; }).map(function (p) { return { m: p.m, km: Math.round(p.km), ll: [+p.ll[0].toFixed(4), +p.ll[1].toFixed(4)] }; }), at: Date.now(),
-            geo: geo.map(function (c) { return [+c[0].toFixed(5), +c[1].toFixed(5)]; }), steps: st };
+          S.route = { name: name, dest: ll, km: r.km, min: r.min, mode: mode, fell: fell && mode !== 'fast', pts: pts.filter(function (p) { return p.m; }).map(function (p) { return { m: p.m, km: Math.round(p.km), ll: [+p.ll[0].toFixed(4), +p.ll[1].toFixed(4)] }; }), at: Date.now(),
+            geo: geo.map(function (c) { return [+c[0].toFixed(5), +c[1].toFixed(5)]; }), steps: r.steps };
           S.nav = null;
           sv('drive_route', S.route); showRoute(); if (S.on) checkWarn();
         });
       });
     }).catch(function (e) { $('dvRoute').textContent = e && e.code === 1 ? '位置情報の利用を許可してください（ルートを出すのに使います）。' : 'ルートを出せませんでした。電波の状態を確かめて、もう一度お試しください。'; });
   }
+  // ルートの種類を聞く（画面）
+  function askType(name, ll) {
+    var last = opt.rt || 'fast';
+    $('dvRes').innerHTML = '<div class="dv-rt"><b>「' + esc(name) + '」まで、どのルートにしますか？</b>' + Object.keys(RT).map(function (k) {
+      return '<button type="button" data-rt="' + k + '"' + (k === last ? ' class="last"' : '') + '><span>' + RT[k][0] + '</span><span><b>' + RT[k][1] + '</b><small>' + RT[k][2] + (k === last ? '（前回）' : '') + '</small></span></button>';
+    }).join('') + '<button type="button" data-rt="" class="cx">やめる</button></div>';
+    [].forEach.call($('dvRes').querySelectorAll('[data-rt]'), function (b) { b.addEventListener('click', function () {
+      var k = b.getAttribute('data-rt'); $('dvRes').innerHTML = ''; if (!k) return; opt.rt = k; sv('drive_opt', opt); setDest(name, ll, k);
+    }); });
+  }
   function showRoute() {
     var r = S.route; if (!r) { $('dvRoute').innerHTML = '目的地はまだありません。目的地がなくても、今いる場所の周りは見張れます。'; return; }
     area().then(function (a) {
       var seen = {}, names = []; r.pts.forEach(function (p) { if (!seen[p.m]) { seen[p.m] = 1; var n = muniName(a, p.m); if (n && names.indexOf(n) < 0) names.push(n); } });
-      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）<br><span class="dv-src">通る市区町村（' + names.length + '）：' + esc(names.slice(0, 30).join('・')) + (names.length > 30 ? ' ほか' : '') + '</span><br><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
+      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）<br><span class="dv-rtag">' + (RT[r.mode] ? RT[r.mode][0] + ' ' + RT[r.mode][1] : '') + '</span>' + (r.fell ? '<span class="dv-src">（条件どおりのルートを調べられなかったため、通常のルートです）</span>' : '') + '<br><span class="dv-src">通る市区町村（' + names.length + '）：' + esc(names.slice(0, 30).join('・')) + (names.length > 30 ? ' ほか' : '') + '</span><br><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
       $('dvClr').addEventListener('click', function () { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); });
     }).catch(function () { $('dvRoute').textContent = '🏁 ' + r.name + '（約' + Math.round(r.km) + 'km）'; });
   }
@@ -8199,8 +8250,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (s.t === 'merge') return '合流します。周りの車に注意してください';
     if (s.t === 'roundabout' || s.t === 'rotary') return 'ロータリーです' + (s.ex ? '。' + s.ex + '番目の出口を出ます' : '') + to;
     if (m === 'Uターン') return 'Uターンです';
-    if (m === 'まっすぐ' || !m) return 'そのまま進みます' + to;
-    return m + '方向です' + to;
+    if (s.t === 'ferry') return 'フェリーに乗ります';
+    if (m === 'まっすぐ' || !m) return (s.j ? s.j + 'の交差点を、' : '') + 'まっすぐ進みます' + to;
+    return (s.j ? s.j + 'の交差点を、' : '') + m + '方向です' + to;
   }
   function phrase(s, d) { return (d > 0 ? '約' + distTxt(d) + '先、' : 'まもなく、') + act(s) + '。'; }
   function segD(p, a, b) {   // 点pと線分abの距離（m）
@@ -8246,7 +8298,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function reroute(auto) {
     if (!S.route) return false; var t0 = S.route.at, r = S.route;
     if (auto) tell('ルートを外れました。新しいルートを探します。');
-    setDest(r.name, r.dest);
+    setDest(r.name, r.dest, r.mode);
     afterRoute(t0, function () { tell(routeMsg('新しいルートです。')); }, function () { tell('ルートを探し直せませんでした。電波の良いところで、「リルート」と言ってください。'); });
     return true;
   }
@@ -8378,12 +8430,22 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       return r.name + 'までのルートは、全部で約' + Math.round(r.km) + 'キロ、約' + Math.round(r.min) + '分です。' + (rest != null ? '目的地までは、まっすぐの距離で、あと約' + Math.round(rest) + 'キロです。' : '');
     },
     all: function () { return A.place() + A.temp() + A.road() + A.hz(); },
-    help: function () { return '「今の気温は？」「路面は？」「雪は？」「雨は？」「制限速度は？」「ここはどこ？」「この先の警報は？」のように聞いてください。「見張りを始めて」「○○まで行きたい」「リルート」「次はどっち？」「音声案内を止めて」「110番」もできます。事故や故障のときは、「事故を起こした」「車が故障した」のように話しかけてください。'; }
+    help: function () { return '「今の気温は？」「路面は？」「雪は？」「雨は？」「制限速度は？」「ここはどこ？」「この先の警報は？」のように聞いてください。「見張りを始めて」「○○まで行きたい」「下道の最短に変えて」「リルート」「次はどっち？」「音声案内を止めて」「110番」もできます。事故や故障のときは、「事故を起こした」「車が故障した」のように話しかけてください。'; }
   };
   function readMan(i, head, tail) { return (head || '') + manText(i) + (tail || ''); }
-  function pickCand(x) {
-    var t0 = S.route && S.route.at; setDest(x.properties.title, x.geometry.coordinates);
-    afterRoute(t0, function () { if (!S.on) start(true); tell(routeMsg('ルートを設定しました。') + 'ルート上の警報も見張ります。' + (S.cand && S.cand.l.length > S.cand.i + 1 ? '別の場所なら、「違う」と言ってください。' : '')); },
+  var RTQ = 'どのルートにしますか？「高速あり」「有料なし」「高速なし」「下道最短」から選んでください。';
+  function rtOf(n) {
+    if (/下道|したみち|一般道|最短|さいたん|近い道|短い/.test(n)) return 'local';
+    if (/有料.{0,4}(なし|無し|使わない|避け|いらない|乗らない|ナシ)|有料なし/.test(n)) return 'notoll';
+    if (/高速.{0,4}(なし|無し|使わない|避け|いらない|乗らない|ナシ)|高速なし/.test(n)) return 'nohw';
+    if (/高速|有料|速い|早い|はやい|急ぎ|おまかせ|お任せ|どれでも|なんでも|何でも|普通|ふつう/.test(n)) return 'fast';
+    return '';
+  }
+  function pickCand(x, mode) {
+    if (!mode) { S.vq = { k: 'rt', x: x, at: Date.now() }; tell('「' + x.properties.title + '」が見つかりました。' + RTQ); return; }
+    opt.rt = mode; sv('drive_opt', opt);
+    var t0 = S.route && S.route.at; setDest(x.properties.title, x.geometry.coordinates, mode);
+    afterRoute(t0, function () { if (!S.on) start(true); tell(routeMsg(SP[mode] + 'ルートを設定しました。' + (S.route.fell ? 'ただし、条件どおりのルートは調べられなかったため、通常のルートです。' : '')) + 'ルート上の警報も見張ります。' + (S.cand && S.cand.l.length > S.cand.i + 1 ? '別の場所なら、「違う」と言ってください。' : '')); },
       function () { tell('ルートを調べられませんでした。電波の良いところで、もう一度言ってください。'); });
   }
   function voiceDest(q) {
@@ -8408,6 +8470,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       return { t: askCall(hurt ? '119' : '110', t + (hurt ? '' : '事故を起こしたときは、小さな事故でも110番で警察に知らせます。')) };
     }
     if (q && q.k === 'bd') { S.vq = null; var h2 = /高速/.test(n) || (YES.test(n) && !NO.test(n)); return { t: askCall(h2 ? '9910' : '8139', readMan(h2 ? 3 : 2, (h2 ? '高速道路で止まったときの対応を読みます。' : '車が止まったときの対応を読みます。'))) }; }
+    if (q && q.k === 'rt') {
+      var md = rtOf(n); if (md) { S.vq = null; pickCand(q.x, md); return { t: SP[md] + 'ルートを調べます。少し待ってくださいね。' }; }
+      if (NO.test(n) || /やめ|キャンセル/.test(n)) { S.vq = null; return { t: 'わかりました。目的地の設定をやめます。' }; }
+      q.at = Date.now(); return { t: 'すみません。' + RTQ };
+    }
     if (q && q.k === 'man') { S.vq = null; for (var i = 0; i < MAN.length; i++) if (MAN[i][1].test(n) || n.indexOf(MAN[i][0]) >= 0) return { t: readMan(i) }; }
     // ---- 止める・くり返す ----
     if (/^(止めて|とめて|ストップ|静かに|しずかに|黙って|だまって|もういい|わかった|分かった|了解)$/.test(n)) { S.vq = null; return { t: 'はい。' }; }
@@ -8438,6 +8505,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (/おしゃべり(しよう|したい|して|モード)|話し相手|雑談/.test(n) && !(window.sosTalkIsOpen && window.sosTalkIsOpen())) return { t: 'おしゃべりモードにします。', talk: true };
       // ---- ルート ----
       if (/リルート|再検索|探し直|検索し直|調べ直|ルート(を)?(変え|やり直|変更)|道を間違え|道をまちがえ|迷った|間違えた/.test(n)) { if (!S.route) return { t: '目的地がまだありません。「○○まで行きたい」と言ってください。' }; reroute(false); return { t: 'ルートを探し直します。少し待ってくださいね。' }; }
+      if (S.route && /(ルート|道)/.test(n) && rtOf(n) && /(変え|して|にする|切り替|に変更|で行)/.test(n)) { var md2 = rtOf(n); var t1 = S.route.at; setDest(S.route.name, S.route.dest, md2); opt.rt = md2; sv('drive_opt', opt); afterRoute(t1, function () { tell(routeMsg(SP[md2] + 'ルートにしました。')); }, function () { tell('ルートを調べられませんでした。'); }); return { t: SP[md2] + 'ルートに変えます。少し待ってくださいね。' }; }
       if (/(次|つぎ).{0,6}(曲が|案内|どっち|どこ)|どっちに曲が|次はどっち|次の道/.test(n)) {
         var R1 = S.route, N1 = S.nav; if (!R1 || !R1.steps) return { t: '目的地がまだありません。「○○まで行きたい」と言うと、ルートを調べて案内します。' };
         if (!S.on || !S.pos) return { t: '見張りを始めると、曲がる場所を案内します。「見張りを始めて」と言ってください。' };
@@ -8445,7 +8513,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       }
       if (/(音声案内|案内|ナビ|道案内).*(オフ|消|止め|やめ|いらない|切)/.test(n)) { opt.nav = false; sv('drive_opt', opt); optUi(); navUi(); return { t: 'ルートの音声案内を止めました。' }; }
       if (/(音声案内|案内|ナビ|道案内).*(オン|つけ|始め|開始|して|再開)/.test(n)) { opt.nav = true; sv('drive_opt', opt); optUi(); if (S.nav) S.nav.said = {}; return { t: 'ルートの音声案内をつけました。曲がる場所を声で知らせます。' }; }
-      if (/^(違う|ちがう|そこじゃない|別の(場所|候補)|次の候補)/.test(n) && S.cand && S.cand.l.length > S.cand.i + 1) { S.cand.i++; var c2 = S.cand.l[S.cand.i]; pickCand(c2); return { t: '「' + c2.properties.title + '」でルートを調べます。' }; }
+      if (/^(違う|ちがう|そこじゃない|別の(場所|候補)|次の候補)/.test(n) && S.cand && S.cand.l.length > S.cand.i + 1) { S.cand.i++; var c2 = S.cand.l[S.cand.i]; pickCand(c2, (S.route && S.route.mode) || opt.rt || 'fast'); return { t: '「' + c2.properties.title + '」でルートを調べます。' }; }
       // ---- 操作 ----
       if (/(見張り|監視|見守り|ドライブモード).*(始め|開始|スタート|オン|して)|^(スタート|出発|出発します|出発する)$/.test(n)) { if (S.on) return { t: 'もう見張っていますよ。' }; start(true); return { t: '見張りを始めました。' + (S.route ? S.route.name + 'までのルートも見張ります。' : '今いる場所の周りを見張ります。') + '危険があれば、音と声で知らせます。' }; }
       if (/(見張り|監視).*(止め|停止|終了|やめ|オフ)/.test(n)) { if (!S.on) return { t: '見張りは、もう止まっています。' }; stop(); return { t: '見張りを止めました。' }; }
