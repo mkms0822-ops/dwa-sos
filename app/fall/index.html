@@ -838,7 +838,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <tr><td>位置情報（GPS）</td><td>現在地の表示・家族への通知</td><td>画面に表示するために使います。住所に変換するときに限り、緯度・経度を下記3の地図サービスに送ります。「別のスマホに知らせる」の「現在地の地図リンクも送る」をオンにした場合は、助けを呼んだとき・転倒したとき・通知テストのときに、緯度・経度を下記3の通知サービスで家族のスマホに送ります。運営者は受け取らず、保存もしません。</td></tr>
         <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知は、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
         <tr><td>マイク</td><td>防犯モード（音の検知）・固定電話の見守り（着信音の聞き取り）</td><td>ガラスが割れるような音か、電話の着信音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
-        <tr><td>マイク（音声）・会話の言葉</td><td>見守りモードのおしゃべり</td><td>「マイクで話す」を選んだ場合に限り、おしゃべり中の音声を<b>ブラウザの音声認識</b>で文字にします。Chromeでは音声がGoogleのサーバーに送られ、同社の方針に従って扱われます。返事は端末内の会話データから作ります。好きなもの・行った場所・やりたいことの言葉だけを端末内に保存し、設定からいつでも消せます。会話の全文や録音は保存しません。体調やつらい気持ちの言葉が出て、本人が「はい」を押すか2分間返事がない場合は、そのことを通知サービス（ntfy）で家族に知らせます。</td></tr>
+        <tr><td>マイク（音声）・会話の言葉</td><td>見守りモード・夜道モード・ドライブモードのおしゃべり（ドライブモードの声での操作を含む）</td><td>「マイクで話す」を選んだ場合に限り、おしゃべり中の音声を<b>ブラウザの音声認識</b>で文字にします。Chromeでは音声がGoogleのサーバーに送られ、同社の方針に従って扱われます。返事は端末内の会話データから作ります。好きなもの・行った場所・やりたいことの言葉だけを端末内に保存し、設定からいつでも消せます。会話の全文や録音は保存しません。体調やつらい気持ちの言葉が出て、本人が「はい」を押すか2分間返事がない場合は、そのことを通知サービス（ntfy）で家族に知らせます。</td></tr>
         <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
         <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。映像は見守り中つねに端末内で判定します。呼び名・確認した時刻・選んだ体調・緊急の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
         <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
@@ -6766,7 +6766,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7554,6 +7554,29 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   @keyframes dvBlink{ 50%{ border-color:#ffeb3b; } }
   #sosDriveP .dv-go{ width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:21px; font-weight:900; color:#fff; background:#1565c0; cursor:pointer; margin:0 0 12px; }
   #sosDriveP .dv-go.on{ background:#455a64; }
+  #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
+  #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
+  /* 運転中のおしゃべり画面（夜でもまぶしくない暗い画面） */
+  #sosDvTalkHost{ position:fixed; inset:0; z-index:100005; display:none; background:#0b1118; } #sosDvTalkHost.show{ display:block; }
+  #sosTalk .tk-drive{ display:none; } #sosTalk.drive .tk-drive{ display:block; width:100%; max-width:520px; }
+  #sosTalk.drive{ background:#0b1118; color:#eef3f8; } #sosTalk.drive .tk-sos{ visibility:hidden; } #sosTalk.drive .tk-aid, #sosTalk.drive .tk-chips{ display:none; }
+  .tk-drive .tkd-ch{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:6px; } .tk-host #sosTalk .tk-drive .tkd-ch button{ padding:6px 10px; font-size:14px; border-radius:16px; }
+  .tk-host #sosTalk.drive button{ background:#16212d; color:#eef3f8; border-color:#3d5a73; }
+  .tk-host #sosTalk.drive #sosTalkMic{ background:#1565c0; color:#fff; border:0; } .tk-host #sosTalk.drive #sosTalkMic.on{ background:#2e7d32; }
+  #sosTalk.drive #sosTalkMe{ background:#121b25; color:#fff; border-color:#3d5a73; font-size:20px; } #sosTalk.drive #sosTalkYou{ color:#b6c8d9; }
+  #sosTalk.drive input{ background:#121b25 !important; color:#fff !important; border-color:#3d5a73 !important; }
+  #sosTalk.drive #sosAvBig{ max-height:200px; }
+  .tk-drive .tkd-g{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .tk-drive .tkd-g div{ background:#121b25; border:1px solid #2c4256; border-radius:12px; padding:6px 8px; text-align:left; font-size:12px; color:#9fb6c9; line-height:1.3; }
+  .tk-drive .tkd-g b{ display:block; font-size:17px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tk-drive .tkd-st{ margin:6px 0 0; padding:7px 10px; border-radius:12px; font-size:14.5px; font-weight:800; background:#1b5e20; color:#fff; text-align:left; }
+  .tk-drive .tkd-st.l0{ background:#263238; } .tk-drive .tkd-st.l3{ background:#f9a825; color:#1a1300; } .tk-drive .tkd-st.l4{ background:#e65100; } .tk-drive .tkd-st.l5{ background:#b71c1c; }
+  .tk-drive .tkd-tel{ display:flex; gap:6px; margin-top:6px; } .tk-drive .tkd-tel a{ flex:1; padding:8px 4px; border-radius:12px; text-align:center; font-weight:900; font-size:15px; text-decoration:none; color:#fff; background:#37474f; }
+  .tk-drive .tkd-tel a.r{ background:#c62828; } .tk-drive .tkd-tel a.b{ background:#1565c0; }
+  #dvCallOv{ position:fixed; inset:0; z-index:100020; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; background:rgba(0,0,0,.88); color:#fff; text-align:center; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #dvCallOv.show{ display:flex; } #dvCallOv p{ margin:0; font-size:20px; line-height:1.6; }
+  #dvCallOv a{ display:block; width:min(420px,100%); padding:22px; border-radius:18px; background:#c62828; color:#fff; font-size:28px; font-weight:900; text-decoration:none; }
+  #dvCallOv button{ width:min(420px,100%); min-height:56px; border-radius:14px; border:2px solid #90a4ae; background:transparent; color:#fff; font:inherit; font-size:18px; font-weight:800; }
   #sosDriveP .dv-sec{ margin:0 0 14px; padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; }
   #sosDriveP .dv-sec h3{ margin:0 0 8px; font-size:17px; }
   #sosDriveP .dv-row{ display:flex; gap:8px; } #sosDriveP .dv-row input{ flex:1; min-width:0; min-height:48px; padding:8px 12px; border-radius:12px; border:2px solid #37474f; background:#0d1117; color:#eef2f5; font:inherit; font-size:16px; }
@@ -7592,6 +7615,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="pn-body"><div class="pn-in">
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
     <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
+    <button type="button" class="dv-talk" id="dvTalk">🎙 声で話す・操作する（おしゃべり）<small>「今の気温は？」「路面は？」「事故を起こした」など、画面を見ずに話しかけられます</small></button>
     <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
 
     <div class="dv-sec">
@@ -7775,22 +7799,26 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     else { [880, 660, 880].forEach(function (f, i) { o.frequency.setValueAtTime(f, t + i * .38); g.gain.setValueAtTime(.25, t + i * .38); g.gain.setValueAtTime(0, t + i * .38 + .3); }); dur = 1.2; }
     g.gain.setValueAtTime(0, t + dur); o.start(t); o.stop(t + dur + .05); return dur;
   }
-  function say(text, times) {
+  function say(text, times, cb) {
+    var done = false, fin = function () { if (done) return; done = true; if (cb) cb(); };
     try {
-      if (!('speechSynthesis' in window)) return; var n = times || 1;
-      for (var i = 0; i < n; i++) { var u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 1; u.volume = 1; speechSynthesis.speak(u); }
-    } catch (e) {}
+      if (!('speechSynthesis' in window)) { fin(); return; } var n = times || 1;
+      for (var i = 0; i < n; i++) { var u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 1; u.volume = 1; if (i === n - 1) u.onend = u.onerror = fin; speechSynthesis.speak(u); }
+    } catch (e) { fin(); }
+    setTimeout(fin, text.length * 220 * (times || 1) + 4000);
   }
   var Q = [], busy = false;
   function alarm(lv, text, urgent) {
     // 緊急地震速報は、ほかのアナウンスを止めて割り込む
     if (urgent) { Q = []; busy = false; try { speechSynthesis.cancel(); } catch (e) {} }
-    Q.push([lv, text]); if (busy) return; next();
+    Q.push([lv, text]); if (busy) return;
+    // おしゃべり中は、お知らせの間だけ会話を止める
+    S.alarming = true; if (window.sosTalkInterrupt) window.sosTalkInterrupt(); next();
     function next() {
-      var it = Q.shift(); if (!it) { busy = false; return; } busy = true;
+      var it = Q.shift(); if (!it) { busy = false; S.alarming = false; if (window.sosTalkKick) window.sosTalkKick(); return; } busy = true;
       try { if (navigator.vibrate) navigator.vibrate(it[0] >= 5 ? [600, 200, 600, 200, 600] : [300, 150, 300]); } catch (e) {}
       var d = opt.snd ? tone(it[0]) : 0;
-      setTimeout(function () { if (opt.snd) say(it[1], it[0] >= 5 ? 2 : 1); setTimeout(next, 2500); }, d * 1000 + 200);
+      setTimeout(function () { if (opt.snd) say(it[1], it[0] >= 5 ? 2 : 1, function () { setTimeout(next, 600); }); else setTimeout(next, 1500); }, d * 1000 + 200);
     }
   }
   $('dvTest').addEventListener('click', function () { alarm(5, '音と声のテストです。危険な情報があると、このように知らせます。'); });
@@ -8024,7 +8052,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
 
   /* ---------- 始める・止める ---------- */
-  function start() {
+  function start(quiet) {
     if (!navigator.geolocation) { alert('この端末では位置情報が使えません。'); return; }
     ac(); try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
     S.on = true; $('dvGo').textContent = '■ 見張りを止める'; $('dvGo').classList.add('on');
@@ -8032,7 +8060,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     quakeStart(); quakePoll();
     S.timers = [setInterval(checkWarn, 5 * 60000), setInterval(function () { S.wxAt = null; if (S.pos) onPos({ coords: { longitude: S.pos[0], latitude: S.pos[1], speed: null } }); }, 10 * 60000), setInterval(quakePoll, 60000)];
     wake(); checkWarn(); draw();
-    say(S.route ? S.route.name + 'までのルートの見張りを始めます。' : '見張りを始めます。');
+    if (quiet !== true) say(S.route ? S.route.name + 'までのルートの見張りを始めます。' : '見張りを始めます。');
     try { if (window.sosTrack) window.sosTrack('drive', 'start'); } catch (e) {}
   }
   function stop() {
@@ -8093,6 +8121,184 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     };
     if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
   }
+  /* ============================================================
+     声で話す・操作する（おしゃべり）
+     ・話した言葉から「気温・路面・雪・雨・速度・場所・警報・地震」などの質問、「見張りを始めて」「○○まで行きたい」などの操作、
+       「事故を起こした」「煙が出た」などの緊急を聞き分け、答えやマニュアルを読み上げる
+     ・どれにも当たらないときは、いつものおしゃべり（talk.js）が答える
+     ============================================================ */
+  var host = document.createElement('div'); host.id = 'sosDvTalkHost'; host.className = 'tk-host'; document.body.appendChild(host);
+  var callOv = document.createElement('div'); callOv.id = 'dvCallOv'; callOv.setAttribute('role', 'alertdialog'); document.body.appendChild(callOv);
+  var tkHome = null, strip = null, stripT = null;
+  function stripDraw() {
+    if (!strip) return; var g = function (id) { var e = $(id); return e ? e.textContent : '−'; };
+    strip.querySelector('.tkd-g').innerHTML = '<div>気温<b>' + esc(g('dvTemp')) + '</b></div><div>路面<b>' + esc(g('dvRoad') || '−') + '</b></div><div>速度<b>' + esc(g('dvSpd')) + '</b></div>';
+    var st = $('dvSt'), b = st && st.querySelector('b'), e = strip.querySelector('.tkd-st');
+    e.className = 'tkd-st ' + (st ? (st.className.match(/l\d/) || [''])[0] : ''); e.textContent = b ? b.textContent : '';
+  }
+  window.sosDvTalking = function (v) {
+    var tk = document.getElementById('sosTalk'); if (!tk) return;
+    if (v) {
+      if (!tkHome) tkHome = [tk.parentNode, tk.nextSibling];
+      host.appendChild(tk); host.classList.add('show');
+      if (!strip) {
+        strip = document.createElement('div'); strip.className = 'tk-drive';
+        strip.innerHTML = '<div class="tkd-g"></div><div class="tkd-st"></div><div class="tkd-tel"><a class="r" href="tel:110">110</a><a class="r" href="tel:119">119</a><a class="b" href="tel:%239910">#9910</a><a href="tel:%238139">JAF</a></div>'
+          + '<div class="tkd-ch">' + ['今の気温は？', '路面の様子は？', 'この先の警報は？', '事故を起こした', '車が故障した', 'マニュアル'].map(function (x) { return '<button type="button" data-q="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+        [].forEach.call(strip.querySelectorAll('[data-q]'), function (b) { b.addEventListener('click', function () { if (window.sosTalkTap) window.sosTalkTap(b.getAttribute('data-q')); }); });
+        var top = tk.querySelector('.tk-top'); tk.insertBefore(strip, top ? top.nextSibling : tk.firstChild);
+      }
+      stripDraw(); clearInterval(stripT); stripT = setInterval(stripDraw, 3000);
+    } else {
+      clearInterval(stripT); host.classList.remove('show'); callOv.classList.remove('show');
+      if (tkHome && tkHome[0]) tkHome[0].insertBefore(tk, tkHome[1] && tkHome[1].parentNode === tkHome[0] ? tkHome[1] : null);
+    }
+  };
+  $('dvTalk').addEventListener('click', function () {
+    ac(); if (!S.on) start(true);
+    if (window.sosTalkOpen) window.sosTalkOpen('drive'); else alert('おしゃべりの準備ができていません。少し待ってから、もう一度押してください。');
+    try { if (window.sosTrack) window.sosTrack('drive', 'talk'); } catch (e) {}
+  });
+
+  var MAN = [['地震', /地震|揺れ/], ['冠水', /冠水|水没|水につか|浸水|水が入|水が来|水たまり|川があふれ/], ['故障', /故障|エンスト|パンク|バッテリー|ガス欠|エンジンがかからない|動かなくな|止まってしまっ|レッカー/], ['高速', /高速/],
+    ['事故', /事故|ぶつけ|ぶつかっ|追突|衝突|当てて|当てられ|はねて|轢い|ひいて/], ['雪', /(雪|ゆき).{0,4}(動けな|進めな|立ち往生|埋まっ|出られな|はまっ)|スタック|立ち往生/], ['火', /煙|けむり|火が|燃え|火事|焦げ/], ['土砂', /土砂|崖|がけ|落石|山崩れ/]];
+  function manBox() { var h = [].filter.call(P.querySelectorAll('h3'), function (x) { return /緊急対応マニュアル/.test(x.textContent); })[0]; return h ? h.parentNode : null; }
+  function manText(i) {
+    var b = manBox(), d = b && b.querySelectorAll('details')[i]; if (!d) return '';
+    var t = (d.querySelector('summary').textContent || '').replace(/^[^\u3040-\u30ff\u4e00-\u9fff]+/, '') + '。';
+    [].forEach.call(d.querySelectorAll('.warnbox, li, p'), function (e) { if (!e.closest('.pn-tts')) t += e.textContent.replace(/\s+/g, '') + (/[。！？]$/.test(e.textContent.trim()) ? '' : '。'); });
+    return t.replace(/#9910/g, 'シャープ9910').replace(/#8139/g, 'シャープ8139');
+  }
+  var TELS = { '110': ['110', '110番（警察）'], '119': ['119', '119番（救急・消防）'], '9910': ['#9910', '道路緊急ダイヤル、シャープ9910'], '8139': ['#8139', 'JAFのロードサービス、シャープ8139'], '7119': ['#7119', '救急安心センター、シャープ7119'], '171': ['171', '災害用伝言ダイヤル171'] };
+  function callShow(k) {
+    var x = TELS[k];
+    callOv.innerHTML = '<p>' + esc(x[1]) + 'に電話します。<br>下の大きなボタンを押してください。</p><a href="tel:' + x[0].replace('#', '%23') + '">📞 ' + esc(x[0]) + ' に電話する</a><button type="button">やめる</button>';
+    callOv.querySelector('button').addEventListener('click', function () { callOv.classList.remove('show'); });
+    callOv.querySelector('a').addEventListener('click', function () { setTimeout(function () { callOv.classList.remove('show'); }, 800); });
+    callOv.classList.add('show');
+  }
+  function askCall(k, head) { S.vq = { k: 'call', n: k, at: Date.now() }; return (head || '') + TELS[k][1] + 'に電話しますか？「はい」か「いいえ」で答えてください。'; }
+  var YES = /^(はい|うん|ええ|お願い|おねがい|かけて|電話して|して|そう|イエス|オッケー|OK|いる|います|あります|はいはい)/i, NO = /^(いいえ|いや|いえ|ううん|大丈夫|だいじょうぶ|いらない|かけない|しない|やめ|ノー|いない|いません|ない|ありません)/;
+  function txt(id) { var e = $(id); return e ? e.textContent.trim() : ''; }
+  function deg(s) { return s.replace(/^-/, 'マイナス').replace('℃', '度'); }
+  function noData(what) { return S.on ? what + 'は、まだ確かめているところです。少し待ってから、もう一度聞いてください。' : 'まだ見張りを始めていないので、' + what + 'は分かりません。「見張りを始めて」と言ってください。'; }
+  var A = {
+    temp: function () { var v = txt('dvTemp'); return v && v !== '−' ? '外の気温は、' + deg(v) + 'です。' + txt('dvTempS').replace(/（(\d+)km）/, '、約$1キロ先の観測です。') : noData('気温'); },
+    road: function () { var v = txt('dvRoad'); if (!v || v === '−') return noData('路面の様子'); var why = txt('dvRoadS'); return '路面の危険度は、「' + v + '」です。' + why.replace(/（/, '。').replace(/）$/, '') + '。' + (/危険|注意/.test(v) ? 'スピードを落として、急ハンドル・急ブレーキを避けてくださいね。' : '') + 'これは気温などからの目安です。'; },
+    snow: function () {
+      var v = txt('dvSnow'); if (!v || v === '−') return noData('積雪'); if (v === '観測なし') return '近くに積雪の観測点がないため、積雪は分かりません。路面の様子に気をつけてくださいね。';
+      var w = txt('dvSnowS'), st = /^([^（・]+)（(\d+)km）/.exec(w), fall = /1時間に(\d+)cm/.exec(w);
+      return (v === '積雪なし' ? '雪は、積もっていません。' : '積雪は、' + v.replace('cm', 'センチ') + 'です。') + (fall ? '今、1時間に' + fall[1] + 'センチの雪が降っています。' : '') + (st ? st[1] + '、約' + st[2] + 'キロ先の観測です。' : '');
+    },
+    rain: function () {
+      var v = txt('dvRain'), f = txt('dvFc'), fs = txt('dvFcS'); if ((!v || v === '−') && (!f || f === '−')) return noData('雨の様子');
+      var a = !v || v === '−' ? '' : /降っていません/.test(v) ? '今は、雨は降っていません。' : '今、1時間に' + v.replace('mm/時', '') + 'ミリの雨が降っています。';
+      var b = !f || f === '−' ? '' : f === 'ほぼなし' ? 'この先3時間は、雨はほとんど降らない予想です。' : 'この先3時間の予想雨量は、' + f.replace('mm', 'ミリ') + 'です。';
+      if (b && fs && !/取れません/.test(fs)) b += fs.replace(/1時間に最大([\d.]+)mm/, '強いときで1時間に$1ミリ').replace(/雪(\d+)cmの予想/, '雪が$1センチ積もる予想').replace(/・/g, '、') + '。';
+      return a + b;
+    },
+    speed: function () { var v = txt('dvSpd'); return v && v !== '−' ? '今の速度は、時速' + v.replace('km/h', 'キロ') + 'です。' : noData('速度'); },
+    limit: function () { var v = txt('dvSl'); return /^\d+$/.test(v) ? 'この道路の制限速度は、地図のデータでは時速' + v + 'キロです。標識の表示を優先してくださいね。' : v === '不明' ? 'この道路の制限速度は、地図のデータに登録がありません。標識を確かめてください。' : noData('制限速度'); },
+    place: function () { var v = txt('dvPlace'); return v && v !== '−' ? '今いるのは、' + txt('dvPlaceS') + 'あたりです。' : noData('今いる場所'); },
+    hz: function () {
+      if (!S.on) return noData('警報');
+      var hz = S.hz.slice().sort(function (a, b) { return b.lv - a.lv || a.km - b.km; });
+      if (!hz.length) return 'いまのところ、' + (S.route ? 'ルート上と' : '') + '今いる場所の周りに、警報や危険な地震・津波の情報はありません。';
+      return hz.slice(0, 3).map(function (h) { return (h.here ? '今いる' + h.area : h.t === 'w' ? (h.km > 1 ? '約' + Math.round(h.km) + 'キロ先の' : 'この先の') + h.area : h.area) + 'に、' + h.name + 'が出ています。'; }).join('') + (hz.length > 3 ? 'ほかにも' + (hz.length - 3) + '件あります。' : '') + (hz[0].lv >= 5 ? '安全な場所に止まってください。' : hz[0].lv >= 4 ? 'ルートの変更を考えてください。' : '');
+    },
+    quake: function () { var q = S.hz.filter(function (h) { return h.t !== 'w'; }); return q.length ? q.map(function (h) { return h.name + '、' + h.area + '。'; }).join('') : (S.on ? 'いまのところ、気をつける地震や津波の情報はありません。' : noData('地震の情報')); },
+    time: function () { var d = new Date(); return '今は、' + d.getHours() + '時' + d.getMinutes() + '分です。'; },
+    route: function () {
+      var r = S.route; if (!r) return '目的地は、まだ決まっていません。「○○まで行きたい」と言うと、ルートを調べます。';
+      var rest = S.pos ? hav(S.pos, r.dest) : null;
+      return r.name + 'までのルートは、全部で約' + Math.round(r.km) + 'キロ、約' + Math.round(r.min) + '分です。' + (rest != null ? '目的地までは、まっすぐの距離で、あと約' + Math.round(rest) + 'キロです。' : '');
+    },
+    all: function () { return A.place() + A.temp() + A.road() + A.hz(); },
+    help: function () { return '「今の気温は？」「路面は？」「雪は？」「雨は？」「制限速度は？」「ここはどこ？」「この先の警報は？」のように聞いてください。「見張りを始めて」「○○まで行きたい」「110番」もできます。事故や故障のときは、「事故を起こした」「車が故障した」のように話しかけてください。'; }
+  };
+  function readMan(i, head, tail) { return (head || '') + manText(i) + (tail || ''); }
+  function voiceDest(q) {
+    J('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q)).then(function (a) {
+      var x = (a || [])[0]; if (!x) { if (window.sosTalkNotify) window.sosTalkNotify('「' + q + '」が見つかりませんでした。市区町村の名前などで、もう一度言ってください。'); return; }
+      var t0 = S.route && S.route.at; setDest(x.properties.title, x.geometry.coordinates);
+      var n = 0, w = setInterval(function () {
+        if (S.route && S.route.at !== t0) { clearInterval(w); if (!S.on) start(true); if (window.sosTalkNotify) window.sosTalkNotify(S.route.name + 'までのルートを設定しました。約' + Math.round(S.route.km) + 'キロ、約' + Math.round(S.route.min) + '分です。ルート上の警報も見張ります。'); }
+        else if (++n > 40) { clearInterval(w); if (window.sosTalkNotify) window.sosTalkNotify('ルートを調べられませんでした。電波の良いところで、もう一度言ってください。'); }
+      }, 1000);
+    }).catch(function () { if (window.sosTalkNotify) window.sosTalkNotify('目的地を調べられませんでした。電波の状態を確かめてください。'); });
+  }
+  window.sosDriveCmd = function (raw, n) {
+    n = n || String(raw).replace(/[\s、。！？!?]/g, '');
+    var q = S.vq; if (q && Date.now() - q.at > 90000) q = S.vq = null;
+    // ---- 前の質問への答え ----
+    if (q && q.k === 'call') {
+      if (YES.test(n)) { S.vq = null; callShow(q.n); setTimeout(function () { try { location.href = 'tel:' + TELS[q.n][0].replace('#', '%23'); } catch (e) {} }, 1200); return { t: '電話の画面を出します。大きな赤いボタンを押すと、' + TELS[q.n][0].replace('#', 'シャープ') + 'に電話がかかります。' }; }
+      if (NO.test(n)) { S.vq = null; return { t: 'わかりました。必要になったら、「' + TELS[q.n][0].replace('#', 'シャープ') + (/^\d+$/.test(q.n) && q.n.length === 3 ? '番' : '') + '」と言ってください。' }; }
+    }
+    if (q && q.k === 'acc') {
+      S.vq = null; var neg = NO.test(n) || /(いない|いません|おらん|なし|無し|ないです|ありません|大丈夫|だいじょうぶ|無事|みんな元気)/.test(n);
+      var hurt = !neg && (/けが|怪我|血|痛|動けない|意識|倒れ|救急/.test(n) || YES.test(n)), hw = /高速/.test(n);
+      var head = hurt ? 'けがをした人がいるときは、すぐに119番です。動かすと危ないときは、その場で声をかけ続けてください。' : 'けが人がいないのは、よかったです。';
+      var t = readMan(4, head + '事故のときの対応を読みます。') + (hw ? '高速道路では、次のことも大切です。' + manText(3) : '');
+      return { t: askCall(hurt ? '119' : '110', t + (hurt ? '' : '事故を起こしたときは、小さな事故でも110番で警察に知らせます。')) };
+    }
+    if (q && q.k === 'bd') { S.vq = null; var h2 = /高速/.test(n) || (YES.test(n) && !NO.test(n)); return { t: askCall(h2 ? '9910' : '8139', readMan(h2 ? 3 : 2, (h2 ? '高速道路で止まったときの対応を読みます。' : '車が止まったときの対応を読みます。'))) }; }
+    if (q && q.k === 'man') { S.vq = null; for (var i = 0; i < MAN.length; i++) if (MAN[i][1].test(n) || n.indexOf(MAN[i][0]) >= 0) return { t: readMan(i) }; }
+    // ---- 止める・くり返す ----
+    if (/^(止めて|とめて|ストップ|静かに|しずかに|黙って|だまって|もういい|わかった|分かった|了解)$/.test(n)) { S.vq = null; return { t: 'はい。' }; }
+    if (/もう一(回|度)|もういっかい|繰り返して|くりかえして/.test(n) && S.vlast) return { t: S.vlast };
+    var r = (function () {
+      // ---- 緊急 ----
+      if (MAN[6][1].test(n) && !/(煙草|タバコ|たばこ)/.test(n)) return { t: askCall('119', readMan(6, 'すぐに安全な場所に止めて、エンジンを切ってください。')) };
+      if (MAN[4][1].test(n) && !/(事故の情報|事故渋滞|事故が多い|事故(は|が)ない)/.test(n)) { S.vq = { k: 'acc', at: Date.now() }; return { t: '落ち着いてください。まず、ハザードランプをつけてください。状況を教えてください。けがをした人はいますか？' }; }
+      if (MAN[1][1].test(n)) return { t: askCall('110', readMan(1, '水が入ってくるときは、命を守ることが最優先です。')) };
+      if (MAN[5][1].test(n)) return { t: askCall('9910', readMan(5)) };
+      if (MAN[2][1].test(n)) { S.vq = { k: 'bd', at: Date.now() }; return { t: 'ハザードランプをつけて、できるだけ路肩に寄せてください。ここは、高速道路ですか？' }; }
+      if (MAN[7][1].test(n)) return { t: readMan(7) };
+      if (/(揺れ(て|た|る)|地震だ|地震が(起き|来|あった))/.test(n)) return { t: readMan(0, 'あわてずに、ゆっくり減速してください。') + A.quake() };
+      if (/具合が悪|気分が悪|胸が(痛|苦)|頭が痛|息が苦|苦しい|めまい|しびれ|吐き気|気持ち悪/.test(n)) return { t: askCall('119', '大丈夫ですか？無理をせず、ハザードランプをつけて、安全な場所に車を止めてください。') };
+      if (/眠い|ねむい|眠たい|眠く|あくび|うとうと|疲れた|つかれた|しんどい/.test(n)) return { t: '眠いときや疲れたときは、無理をしないでください。次のサービスエリアやパーキング、コンビニなどで休憩しましょう。15分くらいの仮眠をとると、すっきりしますよ。' };
+      if (/あおり|煽ら|追いかけられ|つけられ/.test(n)) return { t: askCall('110', '相手にしないで、サービスエリアやコンビニなど、人の多い場所に入ってください。車から降りずに、ドアをロックしてください。') };
+      // ---- 電話 ----
+      if (/110|百十番|警察(を|に|呼)/.test(n)) return { t: askCall('110') };
+      if (/119|百十九|救急車|消防/.test(n)) return { t: askCall('119') };
+      if (/9910|道路緊急|落下物|道路に(物|もの|何か)が/.test(n)) return { t: askCall('9910', '道路の落とし物や、道路の異常は、道路緊急ダイヤルに知らせます。') };
+      if (/JAF|ジャフ|ロードサービス|レッカー|8139/i.test(n)) return { t: askCall('8139') };
+      if (/7119|救急相談/.test(n)) return { t: askCall('7119') };
+      if (/171|伝言ダイヤル/.test(n)) return { t: askCall('171') };
+      // ---- マニュアル ----
+      if (/マニュアル|どうしたら|対処法|対応方法/.test(n)) { for (var i = 0; i < MAN.length; i++) if (MAN[i][1].test(n)) return { t: readMan(i) }; S.vq = { k: 'man', at: Date.now() }; return { t: 'どのマニュアルを読みますか？地震、冠水、故障、高速道路、事故、雪、火、土砂災害から、選んで言ってください。' }; }
+      // ---- 操作 ----
+      if (/(見張り|監視|見守り|ドライブモード).*(始め|開始|スタート|オン|して)|^(スタート|出発|出発します|出発する)$/.test(n)) { if (S.on) return { t: 'もう見張っていますよ。' }; start(true); return { t: '見張りを始めました。' + (S.route ? S.route.name + 'までのルートも見張ります。' : '今いる場所の周りを見張ります。') + '危険があれば、音と声で知らせます。' }; }
+      if (/(見張り|監視).*(止め|停止|終了|やめ|オフ)/.test(n)) { if (!S.on) return { t: '見張りは、もう止まっています。' }; stop(); return { t: '見張りを止めました。' }; }
+      if (/(目的地|ルート).*(消|取り消|やめ|削除|なし)/.test(n)) { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); return { t: '目的地を消しました。今いる場所の周りを見張ります。' }; }
+      var m = /^(?:目的地(?:を|は)?)?(.{2,20}?)(?:まで|に|へ)(?:行きたい|いきたい|行く|いく|行って|向かう|ルート|案内|ナビ)/.exec(n) || /^目的地(?:を|は)(.{2,20}?)(?:に(?:して|する|設定))?$/.exec(n);
+      if (m && !/(トイレ|休憩|コンビニ|ガソリン|病院)/.test(m[1])) { voiceDest(m[1]); return { t: m[1] + 'までのルートを調べます。少し待ってくださいね。' }; }
+      if (/(警報音|お知らせの音|音)(を)?(消|オフ|止|切)/.test(n)) { opt.snd = false; $('dvOptSound').checked = false; sv('drive_opt', opt); return { t: '警報音と音声のお知らせを止めました。もとに戻すときは、「警報音をつけて」と言ってください。' }; }
+      if (/(警報音|お知らせの音|音)(を)?(つけ|オン|鳴らし|戻)/.test(n)) { opt.snd = true; $('dvOptSound').checked = true; sv('drive_opt', opt); return { t: '警報音と音声のお知らせを、つけました。' }; }
+      if (/渋滞|通行止め|道路情報|交通情報|混んで/.test(n)) return { t: '渋滞や通行止めは、ドライブモードの画面の「道路交通情報」で確かめられます。運転中は画面を操作せず、同乗者に見てもらうか、止まってから確かめてくださいね。' };
+      if (/(おしゃべり|会話|声の操作).*(終|おわ|やめ|おしまい|止め)/.test(n)) return { t: 'おしゃべりを終わります。見張りは続けますね。安全運転で。', close: true };
+      // ---- 情報 ----
+      if (/何ができる|使い方|ヘルプ|何を聞け|何て言え/.test(n)) return { t: A.help() };
+      if (/トイレ|休憩(したい|する|場所)|サービスエリア|パーキング|コンビニ|ガソリン/.test(n)) return { t: '近くの休憩できる場所は、止まってから、カーナビや地図アプリで探してくださいね。高速道路なら、次のサービスエリアかパーキングエリアの案内標識を見てください。' };
+      if (/制限速度|速度制限|法定速度|何キロまで/.test(n)) return { t: A.limit() };
+      if (/速度|スピード|何キロ(で|出)/.test(n)) return { t: A.speed() };
+      if (/路面|凍結|凍って|滑り|すべり|スリップ|道路の(状態|様子|状況)|道の(状態|様子|状況)|アイスバーン/.test(n)) return { t: A.road() };
+      if (/積雪|雪/.test(n)) return { t: A.snow() };
+      if (/気温|温度|何度|寒い|暑い|さむい|あつい/.test(n)) return { t: A.temp() };
+      if (/雨(は|が|って|、|$)(降|どう|ある|強|ひど|教え)?|降水|予想雨量|予報|天気(は|を|どう|教え|予報)|雨量/.test(n) && !/(いい天気|天気がいい|天気いい|晴れて|気持ち)/.test(n)) return { t: A.rain() + (/(天気|予報)/.test(n) ? A.temp() : '') };
+      if (/津波|地震/.test(n)) return { t: A.quake() };
+      if (/警報|注意報|危険|この先|ルート上|災害|大丈夫そう/.test(n)) return { t: A.hz() };
+      if (/ここ(は)?どこ|現在地|今どこ|いまどこ|どこにいる|何市|何町|住所|場所/.test(n)) return { t: A.place() };
+      if (/あと(何|なん)キロ|あとどれ|到着|着く|目的地|何分(で|く)/.test(n)) return { t: A.route() };
+      if (/何時|時刻|時間を教/.test(n)) return { t: A.time() };
+      if (/状況|まとめ|全部教え|ぜんぶ教え|様子を教え|今の様子/.test(n)) return { t: A.all() };
+      return null;
+    })();
+    if (r) { r.t = r.t.replace(/-(\d)/g, 'マイナス$1').replace(/℃/g, '度').replace(/km\/h/g, 'キロ').replace(/(\d)\s*km/g, '$1キロ').replace(/(\d)\s*mm/g, '$1ミリ').replace(/(\d)\s*cm/g, '$1センチ'); S.vlast = r.t; }
+    return r;
+  };
+
   window.__sosDrive = S; S.test = { onQuake: onQuake };   // 動作確認用
 })();
 </script>

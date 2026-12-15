@@ -788,23 +788,32 @@
   function mic(t, on) { var b = $('sosTalkMic'); b.textContent = t; b.classList.toggle('on', !!on); }
   function hush() { var r = rec; rec = null; if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} }
   function say(text, next) {
-    var my = ++gen, fin = false, vo = brain.voice; hush(); stopClips(); try { if (tts) tts.cancel(); } catch (e) {}
+    var my = ++gen, fin = false, vo = brain.voice; hush();
+    if (drive && window.__sosDrive && window.__sosDrive.alarming) { say.phone = false; setTimeout(function () { if (my === gen && open) say(text, next); }, 1200); return; } stopClips(); try { if (tts) tts.cancel(); } catch (e) {}
     clearTimeout(guard); clearTimeout(idle); $('sosTalkMe').textContent = text; mic('🔊 話しています', false); pose('talk');
     function end() { if (fin || my !== gen) return; fin = true; clearTimeout(guard); pose(''); if (next) next(); else setTimeout(function () { if (my === gen && open) listen(); }, 250); }
     var ms = text.length * 190 + 2500;
-    if (useClips() && vo && vo.length) { playClips(vo, function () { return my === gen; }, end, phone); guard = setTimeout(end, ms * 1.5 + 9000); } else phone();
+    if (useClips() && vo && vo.length && !say.phone) { playClips(vo, function () { return my === gen; }, end, phone); guard = setTimeout(end, ms * 1.5 + 9000); } else phone();
     function phone() {
     if (!tts) { guard = setTimeout(end, Math.min(ms, 9000)); return; }
     try {
-      tts.cancel(); var p = Brain.PET[M.pet], u = new SpeechSynthesisUtterance(text.replace(/[「」]/g, ' ')), v = pickVoice();
-      u.lang = 'ja-JP'; u.pitch = p.pitch; u.rate = p.rate; u.volume = 1; if (v) u.voice = v;
-      u.onend = u.onerror = end; say.u = u; tts.speak(u); clearTimeout(guard); guard = setTimeout(end, ms + 4000);
+      tts.cancel(); var p = Brain.PET[M.pet], v = pickVoice(), k = 0;
+      // 長い文は1文ずつ（端末によっては、長い読み上げが途中で止まるため）
+      var parts = text.replace(/[「」]/g, ' ').replace(/([。！？])/g, '$1\n').split('\n').filter(function (x) { return /\S/.test(x); });
+      var one = function () {
+        if (my !== gen) return; if (k >= parts.length) { end(); return; }
+        var u = new SpeechSynthesisUtterance(parts[k++]); u.lang = 'ja-JP'; u.pitch = p.pitch; u.rate = drive ? Math.min(1.05, p.rate + 0.05) : p.rate; u.volume = 1; if (v) u.voice = v;
+        var d = false; u.onend = u.onerror = function () { if (d) return; d = true; one(); }; say.u = u; tts.speak(u);
+      };
+      one(); clearTimeout(guard); guard = setTimeout(end, ms + 6000);
     } catch (e) { end(); }
     }
   }
-  function rest(t) { hush(); pose(''); mic('🎤 押して話す', false); if (t) $('sosTalkYou').textContent = t; clearTimeout(idle); idle = setTimeout(function () { if (!walk) { window.sosTalkClose(); return; } if (!(window.sosWkAskOpen && window.sosWkAskOpen())) say(brain.sayPlain(brain.pick('wchk', WCHK))); }, walk ? 45000 : 60000); }   // 話さないまま1分で見守り画面に戻る
+  function rest(t) { hush(); pose(''); mic('🎤 押して話す', false); if (t) $('sosTalkYou').textContent = t; clearTimeout(idle); if (drive) return; idle = setTimeout(function () { if (!walk) { window.sosTalkClose(); return; } if (!(window.sosWkAskOpen && window.sosWkAskOpen())) say(brain.sayPlain(brain.pick('wchk', WCHK))); }, walk ? 45000 : 60000); }   // 話さないまま1分で見守り画面に戻る
   function listen() {
     if (!open) return; hush(); clearTimeout(idle);
+    if (drive && window.__sosDrive && window.__sosDrive.alarming) { mic('🔔 お知らせ中', false); idle = setTimeout(listen, 1500); return; }
+    if (drive && Date.now() - (heardAt || dvAt) > 9 * 60000) { dvAt = heardAt = Date.now(); var cb = brain.voice; say(brain.sayPlain(brain.pick('dchk', DCHK))); return; }
     if (!walk && window.sosMmTalkDue && window.sosMmTalkDue()) { say(brain.sayPlain('お話の途中ですが、体調を確認する時間です。ボタンを押してくださいね。'), window.sosTalkClose); return; }
     if (M.ok !== 1 || !SR) { rest(M.ok === 1 ? '※このブラウザは音声の聞き取りに対応していません。文字か下のボタンで話せます。' : ''); return; }
     var r = rec = new SR(), got = '', done = false; r.lang = 'ja-JP'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
@@ -822,6 +831,7 @@
     r.onend = function () {
       if (rec !== r || done) return; rec = null;
       if (got) { hear(got); return; }
+      if (drive) { setTimeout(function () { if (open && !rec) listen(); }, 400); return; }
       silent++; if (silent === 2 || silent === 4) say(brain.quiet()); else if (silent >= 6) rest('お話ししたくなったら、🎤を押してくださいね。'); else setTimeout(function () { if (open && !rec) listen(); }, 300);
     };
     try { r.start(); } catch (e) { rest(); }
@@ -829,10 +839,13 @@
   function hear(t) {
     if (!open || !String(t).trim()) return; hush(); silent = 0; stopClips(); $('sosTalkYou').textContent = '🗣 ' + t; pose('nod');
     var nt = String(t).replace(/[\s、。！？!?]/g, '');
+    if (drive) { heardAt = Date.now(); if (dhear(t, nt)) return; }
     if (walk && DANGER.test(nt) && !/(怖い|こわい)(話|夢|映画|ドラマ|もの)/.test(nt)) { danger('walk', ''); return; }
     var f = !walk && window.sosMmFace ? window.sosMmFace() : null, a = brain.reply(t, who, f); keep();
+    if (drive && (a.safety === 'body' || a.safety === 'heart')) { dsay(a.safety === 'heart' ? 'お話ししてくれて、ありがとうございます。とても心配です。運転は無理をせず、安全な場所に車を止めてください。つらい気持ちは、よりそいホットライン、0120-279-338でも聞いてもらえます。' : '大丈夫ですか？無理をせず、ハザードランプをつけて、安全な場所に車を止めてください。救急車が必要なら、「119番」と言ってください。'); return; }
     if (a.safety === 'body' || a.safety === 'heart') { var k = a.safety; if (walk) { danger(k, a.t, brain.voice); return; } gen++; window.sosTalkClose(); window.sosMmTalkAsk(k, a.t); return; }
-    if (walk && !a.soft && !a.bye && ++wkTurn % 4 === 0) { var av = brain.voice, tt = brain.sayPlain(brain.pick('wtip', WTIP)); brain.voice = brain.voice.concat(av); a.t = tt + a.t; }   // ときどき、帰り道のひとこと
+    if (drive && !a.soft && !a.bye && ++wkTurn % 4 === 0) { var dv = brain.voice, dt = brain.sayPlain(brain.pick('dtip', DTIP)); brain.voice = brain.voice.concat(dv); a.t = dt + a.t; }   // ときどき、安全運転のひとこと
+    else if (walk && !a.soft && !a.bye && ++wkTurn % 4 === 0) { var av = brain.voice, tt = brain.sayPlain(brain.pick('wtip', WTIP)); brain.voice = brain.voice.concat(av); a.t = tt + a.t; }   // ときどき、帰り道のひとこと
     var my = ++gen; setTimeout(function () { if (open && my === gen) say(a.t, a.bye ? window.sosTalkClose : null); }, 350);   // ひと呼吸おいて返事
   }
 
@@ -860,6 +873,33 @@
     if (window.sosWkAsk) window.sosWkAsk(kind, (head || '') + t);
     say((head || '') + t, function () { hush(); pose(''); mic('🎤 押して話す', false); });
   }
+  // ---------- ドライブモード（運転中のおしゃべり・声で操作） ----------
+  var drive = false, dvAt = 0;
+  var DOPEN = ['ドライブ、いっしょに行きましょう。安全運転でお願いしますね。気温や路面のこと、この先の警報のことは、いつでも聞いてくださいね。#今日は、どちらまで行くんですか？',
+    'さあ、出発ですね。わたしも、いっしょに見ていますよ。困ったときは、「事故を起こした」のように、声で話しかけてくださいね。#今日のドライブは、お仕事ですか？|お仕事、おつかれさまです。気をつけて行きましょうね。|いいですね。楽しいドライブにしましょうね。',
+    'ドライブの相棒です。よろしくお願いしますね。外の気温や、路面の様子も、聞いてくれたら答えますよ。#今日は、どなたかといっしょですか？',
+    '安全運転で、のんびり行きましょう。運転中は、画面を見なくても、声で聞いてくださいね。#ドライブは、好きですか？|いいですね。どんな道が好きですか？|そうなんですね。今日は、無理せず行きましょうね。'];
+  var DTIP = ['車間距離は、たっぷりとりましょうね。', '疲れたら、早めに休憩しましょうね。', 'スピードの出しすぎに、気をつけてくださいね。', '2時間に1回は、休憩しましょうね。',
+    '歩行者や自転車にも、気をつけてくださいね。', '交差点では、もう一度まわりを確かめましょうね。', '眠くなったら、無理をしないでくださいね。', '雨の日は、いつもより早めにブレーキをかけましょうね。'];
+  var DCHK = ['眠くないですか？疲れたら、休憩しましょうね。', '運転おつかれさまです。のどは渇いていませんか？', 'わたしは、ここにいますよ。気温や路面のことも、聞いてくださいね。',
+    '静かですね。運転に集中できていますか？', 'そろそろ休憩はいかがですか？無理をしないでくださいね。'];
+  function dopen() {
+    brain.mem.last = Date.now(); var a = brain.pick('dopen', DOPEN).split('#'), q = brain.ask(a[1]);
+    brain.topic = brain.domain(q); brain.lastSay = ''; return brain.sayPlain(brain.pick('hi', brain.pet.hi) + a[0] + q);
+  }
+  // 運転の情報・操作・緊急の答え（ドライブモードの sosDriveCmd）。数字や地名が入るので、スマホの声で読む
+  function dsay(text, next) { brain.voice = []; say.phone = true; say(text, next); say.phone = false; }
+  function dhear(t, nt) {
+    var c = window.sosDriveCmd ? window.sosDriveCmd(String(t), nt) : null;
+    if (!c && /(なぞなぞ|しりとり|クイズ|ゲーム|しゅわ|手話)/.test(nt)) c = { t: '運転中は、なぞなぞやゲームはお休みにしましょうね。車を止めたら、いっしょに遊びましょう。' };
+    if (!c) return false;
+    keep(); var my = ++gen;
+    setTimeout(function () { if (open && my === gen) dsay(c.t, c.close ? window.sosTalkClose : c.next || null); }, 250);
+    return true;
+  }
+  window.sosTalkInterrupt = function () { if (!open || !drive) return; gen++; stopClips(); hush(); clearTimeout(guard); clearTimeout(idle); try { if (tts) tts.cancel(); } catch (e) {} mic('🔔 お知らせ中', false); };
+  window.sosTalkKick = function () { if (open && drive && !rec) { clearTimeout(idle); idle = setTimeout(listen, 600); } };
+  window.sosTalkNotify = function (text) { if (!open || !drive) return false; gen++; stopClips(); hush(); try { if (tts) tts.cancel(); } catch (e) {} dsay(text); return true; };
   window.sosTalkResume = function () { if (open) say(brain.sayPlain('よかったです。では、お話の続きをしましょう。' + (brain.lastQ || '何をお話ししましょうか？'))); };
   window.sosTalkSos = function () { if (walk && open) window.sosWkHelp(); else window.sosMmSosPress(); };
   window.sosTalkSpeak = function (s) {   // 画面を開かずに、今の動物の声で話す（「着いた」など）
@@ -874,16 +914,17 @@
 
   // ---------- 開く・閉じる ----------
   window.sosTalkOpen = function (mode) {
-    if (open) return; walk = mode === 'walk'; wkTurn = 0; $('sosTalk').classList.toggle('walk', walk); var f = !walk && window.sosMmFace ? window.sosMmFace() : null;
+    if (open) return; walk = mode === 'walk'; drive = mode === 'drive'; wkTurn = 0; dvAt = Date.now(); $('sosTalk').classList.toggle('walk', walk); $('sosTalk').classList.toggle('drive', drive);
+    if (drive && window.sosDvTalking) window.sosDvTalking(true); var f = !walk && window.sosMmFace ? window.sosMmFace() : null;
     whoId = f && f.id ? 'p' + f.id : 'x'; who = f && f.name ? f.name : ''; M.mem[whoId] = M.mem[whoId] || {}; brain = new Brain(M.mem[whoId], M.pet);
     open = true; silent = 0; $('sosTalk').classList.add('show'); $('sosTalkYou').textContent = ''; if (walk) { if (window.sosWkTalking) window.sosWkTalking(true); } else if (window.sosMmTalking) window.sosMmTalking(true);
     $('sosTalkAgree').style.display = M.ok ? 'none' : 'flex'; if (M.ok) start(f);
   };
-  function start(f) { say(walk ? wopen() : brain.open(who, f)); keep(); }
+  function start(f) { say(drive ? dopen() : walk ? wopen() : brain.open(who, f)); keep(); }
   window.sosTalkAgreeSet = function (v) { M.ok = v; keep(); $('sosTalkAgree').style.display = 'none'; showMic(); start(null); };
   window.sosTalkClose = function () {
     if (!open) return; open = false; gen++; stopClips(); hush(); clearTimeout(guard); clearTimeout(idle); try { if (tts) tts.cancel(); } catch (e) {}
-    $('sosTalk').classList.remove('show'); keep(); if (walk) { if (window.sosWkTalking) window.sosWkTalking(false); } else if (window.sosMmTalking) window.sosMmTalking(false); roam();
+    $('sosTalk').classList.remove('show'); keep(); if (drive) { drive = false; $('sosTalk').classList.remove('drive'); if (window.sosDvTalking) window.sosDvTalking(false); } else if (walk) { if (window.sosWkTalking) window.sosWkTalking(false); } else if (window.sosMmTalking) window.sosMmTalking(false); roam();
   };
   window.sosTalkIsOpen = function () { return open; };
   window.sosTalkTap = function (t) { if ($('sosTalkAgree').style.display === 'flex') return; hear(t); };
@@ -894,6 +935,9 @@
   window.sosTalkForgetAll = function () { if (window.confirm('おしゃべりで覚えたこと（好きなものなど）を、すべて消しますか？')) { window.sosTalkForget(); $('sosPetSt').textContent = '✅ 消しました。'; } };
   function showMic() { $('sosTalkUseMic').checked = M.ok === 1; }
   window.sosTalkMicSet = function (v) { M.ok = v ? 1 : 2; keep(); };
-  document.addEventListener('visibilitychange', function () { if (document.hidden && open) window.sosTalkClose(); });
+  document.addEventListener('visibilitychange', function () {
+    if (drive && open) { if (document.hidden) { gen++; hush(); stopClips(); } else { gen++; listen(); } return; }   // 運転中は閉じない（2画面・画面の切り替えでも続ける）
+    if (document.hidden && open) window.sosTalkClose();
+  });
   choices($('sosTalkPets'), false); choices($('sosPetPick'), true); dress(); showMic(); roam();
 })();
