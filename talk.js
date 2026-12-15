@@ -265,6 +265,8 @@
     cat: { name: 'ミケ', me: '猫', end: ['ニャ。', 'ニャーン。'], hi: ['ニャ？', 'ごろごろ…。', 'のびーっ。'], pitch: 1.15, rate: 0.98, like: 'お魚とひなたぼっこ', age: 'ないしょです', mood: 'のんびりごきげん' },
     rabbit: { name: 'ミミ', me: 'うさぎ', end: ['ぴょん！', 'ぴょんぴょん。'], hi: ['ぴょん！', '耳がぴーんとしました！', 'うふふ。'], pitch: 1.2, rate: 1.02, like: 'にんじんとタンポポ', age: '三歳です', mood: 'はずむ気分' },
     bear: { name: 'クマ吉', me: 'くま', end: ['クマ。', 'がおー、なんてね。'], hi: ['のっしのっし。', 'おっ。', 'もふもふ…。'], pitch: 0.94, rate: 0.96, like: 'はちみつとお昼寝', age: '百歳くらいの気分', mood: 'ほっこりした気分' },
+    man: { name: 'ハルト', me: '話し相手', human: 1, end: ['。'], hi: ['なるほど。', 'いいですね。', 'おっ。'], pitch: 0.92, rate: 1.0, like: 'コーヒーと、夜のドライブ', age: '三十歳くらいです', mood: '落ち着いた、いい気分' },
+    woman: { name: 'ミサキ', me: '話し相手', human: 1, end: ['。'], hi: ['うふふ。', 'いいですね。', 'まあ。'], pitch: 1.05, rate: 1.0, like: '紅茶と、季節のお花', age: 'ひみつです', mood: 'おだやかな、いい気分' },
     penguin: { name: 'ペン太', me: 'ペンギン', end: ['ペン！', 'ペタペタ。'], hi: ['ペタペタ！', 'パタパタ！', 'つるん！'], pitch: 1.13, rate: 1.06, like: 'お魚と氷すべり', age: '五歳です', mood: 'すいすい泳げそうな気分' }
   };
 
@@ -642,7 +644,66 @@
     bear: { f: '#b98255', d: '#8a5a35', b: '#f0d9bd', e: 'M36 54a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM122 54a21 21 0 1 0 42 0a21 21 0 1 0 -42 0Z', ec: '#b98255', t: 'M144 172a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z' },
     penguin: { f: '#3f5f92', d: '#2d4670', b: '#ffffff', e: 'M92 38C86 20 98 14 102 26C108 12 120 22 108 40Z', ec: '#3f5f92', t: 'M140 188L168 196L142 204Z' }
   };
+  // ---------- 人のキャラクター（ハルト・ミサキ。オリジナル） ----------
+  // 人のキャラクター（オリジナル）：アニメーションの部品（av-head, av-eye, av-mouth, av-aL/aR, av-lL/lR, av-all）は動物と同じ位置に置く
+  function hsvg(k) {
+    var man = k === 'man', o = ' stroke="#2b2230" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+    var skin = '#f6d3b8', skinS = '#e8b896', hair = man ? '#22283a' : '#5a3424', hairH = man ? '#3b4766' : '#8a5236';
+    var top = man ? '#1f3554' : '#2f6f73', top2 = man ? '#2b4a74' : '#3f8a8f', inner = man ? '#eef3f8' : '#fbf3ea', pants = man ? '#2a2f3a' : '#3a3346', shoe = man ? '#3b2a22' : '#7a3b3b';
+    var s = '<svg viewBox="14 14 172 216" aria-hidden="true"><defs>'
+      + '<linearGradient id="hg' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + hairH + '"/><stop offset="1" stop-color="' + hair + '"/></linearGradient>'
+      + '<radialGradient id="ig' + k + '" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="' + (man ? '#6fa3e0' : '#c98a5a') + '"/><stop offset="1" stop-color="' + (man ? '#132a4a' : '#3e1f10') + '"/></radialGradient>'
+      + '<linearGradient id="tg' + k + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + top2 + '"/><stop offset="1" stop-color="' + top + '"/></linearGradient></defs>'
+      + '<ellipse class="av-sh" cx="100" cy="222" rx="46" ry="6.5" fill="#000" opacity=".25"/><g class="av-all">';
+    // 足
+    s += '<g class="av-lL"><path d="M80 186L78 208" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="76" cy="212" rx="13" ry="7" fill="' + shoe + '"' + o + '/></g>'
+       + '<g class="av-lR"><path d="M120 186L122 208" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="124" cy="212" rx="13" ry="7" fill="' + shoe + '"' + o + '/></g>';
+    // 長い髪（後ろ）
+    if (!man) s += '<path d="M48 92C40 126 50 150 46 170C54 184 68 186 74 176C70 160 80 146 76 124L124 124C120 146 130 160 126 176C132 186 146 184 154 170C150 150 160 126 152 92Z" fill="url(#hg' + k + ')"' + o + '/><path d="M58 140C56 154 60 166 56 176M144 140C146 154 142 166 146 176" stroke="#7a4630" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    // からだ
+    s += '<g class="av-body"><path d="M62 150C64 134 80 126 100 126C120 126 136 134 138 150L142 192C128 198 72 198 58 192Z" fill="url(#tg' + k + ')"' + o + '/>'
+       + (man ? '<path d="M88 128L100 152L112 128Z" fill="' + inner + '"' + o + '/><path d="M100 152L95 160L100 176L105 160Z" fill="#9c2f3a"/><path d="M84 128L96 160M116 128L104 160" stroke="#16263f" stroke-width="2"/>'
+              : '<path d="M86 128Q100 146 114 128Z" fill="' + inner + '"' + o + '/><circle cx="100" cy="146" r="3" fill="#e9c46a"/><path d="M76 140L80 190M124 140L120 190" stroke="#25595c" stroke-width="2" opacity=".6"/>')
+       + '</g>';
+    // 腕
+    s += '<g class="av-aL"><path d="M66 142C54 152 50 168 54 182" stroke="url(#tg' + k + ')" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="54" cy="184" r="7" fill="' + skin + '"' + o + '/></g>'
+       + '<g class="av-aR"><path d="M134 142C146 152 150 168 146 182" stroke="url(#tg' + k + ')" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="146" cy="184" r="7" fill="' + skin + '"' + o + '/></g>';
+    // 頭
+    s += '<g class="av-head"><path d="M90 118L90 130Q100 136 110 130L110 118Z" fill="' + skinS + '"/>'
+       + '<ellipse cx="54" cy="96" rx="7" ry="10" fill="' + skin + '"' + o + '/><ellipse cx="146" cy="96" rx="7" ry="10" fill="' + skin + '"' + o + '/>'
+       + '<path d="M57 86C57 58 76 44 100 44C124 44 143 58 143 86C143 106 132 122 112 128Q100 132 88 128C68 122 57 106 57 86Z" fill="' + skin + '"' + o + '/>';
+    if (!man) s += '<circle cx="54" cy="108" r="3.4" fill="#e9c46a"/><circle cx="146" cy="108" r="3.4" fill="#e9c46a"/>';
+    // 前髪
+    s += man
+      ? '<path d="M50 96C42 60 64 30 102 32C140 32 160 58 150 96C148 84 144 74 138 68L136 80C130 70 124 64 116 60L112 74C106 64 98 60 88 58L84 72C80 66 74 62 68 62C62 70 56 82 50 96Z" fill="url(#hg' + k + ')"' + o + '/>'
+        + '<path d="M54 92C52 80 54 70 60 62" stroke="' + hair + '" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M146 92C148 82 146 72 142 66" stroke="' + hair + '" stroke-width="5" fill="none" stroke-linecap="round"/>'
+        + '<path d="M84 40C104 34 126 38 140 52" stroke="#6b7fa8" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".75"/><path d="M96 46L110 62M118 46L128 62" stroke="#3b4766" stroke-width="2" stroke-linecap="round" opacity=".8"/>'
+      : '<path d="M48 104C40 62 66 34 100 34C136 34 160 62 152 104C150 90 146 80 140 70C132 62 120 56 108 56C98 64 82 72 64 76C58 84 52 94 48 104Z" fill="url(#hg' + k + ')"' + o + '/>'
+        + '<path d="M90 40C110 36 130 44 142 58" stroke="#c48a5e" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".75"/><path d="M104 58C92 66 80 70 70 72" stroke="#7a4630" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+    // まゆ
+    s += man ? '<path d="M64 81Q74 75 86 78L85 80.5Q75 79 65 83Z M136 81Q126 75 114 78L115 80.5Q125 79 135 83Z" fill="' + hair + '"/>' : '<path d="M66 81Q76 75 86 79M114 79Q124 75 134 81" stroke="' + hair + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    // 目（まばたき：中心 100,92）
+    var iris = man ? '#2d5d9a' : '#8a4b2a', irisD = man ? '#132a4a' : '#3e1f10';
+    s += '<g class="av-eye">'
+       + '<path d="M64 93Q74 85 87 91Q76 99 64 93Z" fill="#fff"/><path d="M113 91Q126 85 136 93Q124 99 113 91Z" fill="#fff"/>'
+       + '<ellipse cx="76" cy="92.5" rx="5.8" ry="6.6" fill="url(#ig' + k + ')"/><ellipse cx="124" cy="92.5" rx="5.8" ry="6.6" fill="url(#ig' + k + ')"/>'
+       + '<circle cx="76" cy="93" r="2.6" fill="#0d0a12"/><circle cx="124" cy="93" r="2.6" fill="#0d0a12"/>'
+       + '<circle cx="78.2" cy="90" r="2" fill="#fff"/><circle cx="126.2" cy="90" r="2" fill="#fff"/><circle cx="74" cy="95.5" r=".9" fill="#fff" opacity=".8"/><circle cx="122" cy="95.5" r=".9" fill="#fff" opacity=".8"/>'
+       + '<path d="M62 92Q74 82 89 90" stroke="#1b1420" stroke-width="' + (man ? 3.2 : 3.6) + '" fill="none" stroke-linecap="round"/><path d="M111 90Q126 82 138 92" stroke="#1b1420" stroke-width="' + (man ? 3.2 : 3.6) + '" fill="none" stroke-linecap="round"/>'
+       + '<path d="M67 97Q76 100 85 96M115 96Q124 100 133 97" stroke="#b98a78" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+       + (man ? '' : '<path d="M62 92L58 89M63.5 89.5L60.5 85.5M138 92L142 89M136.5 89.5L139.5 85.5" stroke="#1b1420" stroke-width="1.8" stroke-linecap="round"/>')
+       + '</g>';
+    // 鼻・ほお
+    s += '<path d="M99 98Q97 106 101 107" stroke="' + skinS + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+       + (man ? '' : '<ellipse cx="66" cy="106" rx="8" ry="4.5" fill="#ff9aa8" opacity=".45"/><ellipse cx="134" cy="106" rx="8" ry="4.5" fill="#ff9aa8" opacity=".45"/>');
+    // 口（開閉：中心 100,112）
+    s += '<path d="M90 113Q100 119 110 113" stroke="#8a3b3b" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+       + '<g class="av-mouth"><path d="M91 112Q100 126 109 112Z" fill="#a33a44"' + o + '/><path d="M95 119Q100 122 105 119" stroke="#ff9aa8" stroke-width="2.4" fill="none"/></g>';
+    s += '</g></g></svg>';
+    return s;
+  }
   function svg(k) {
+    if (H[k]) return hsvg(k);
     var c = C[k], pg = k === 'penguin', foot = pg ? '#f6a52b' : c.f, o = ' stroke="#5b4334" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
     return '<svg viewBox="' + (k === 'rabbit' ? '0 -22 200 252' : '14 14 172 216') + '" aria-hidden="true"><ellipse class="av-sh" cx="100" cy="222" rx="52" ry="7" fill="#000" opacity=".25"/><g class="av-all">'
       + '<g class="av-tail"><path d="' + c.t + '" fill="' + (k === 'cat' || k === 'dog' ? c.d : c.f) + '"' + o + '/></g>'
@@ -666,8 +727,9 @@
     $('sosTalkGo').textContent = '💬 ' + Brain.PET[M.pet].name + 'とおしゃべり'; if ($('sosWkTalk')) $('sosWkTalk').textContent = '💬 ' + Brain.PET[M.pet].name + 'とおしゃべりする';
     var l = document.querySelectorAll('[data-pet]'); for (var i = 0; i < l.length; i++) l[i].classList.toggle('on', l[i].getAttribute('data-pet') === M.pet);
   }
+  var H = { man: 1, woman: 1 };
   function choices(box, big) {
-    Object.keys(C).forEach(function (k) {
+    Object.keys(C).concat(Object.keys(H)).forEach(function (k) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-pet', k); b.setAttribute('aria-label', Brain.PET[k].me + 'の' + Brain.PET[k].name);
       b.innerHTML = svg(k) + (big ? '<span>' + Brain.PET[k].name + '</span>' : '');
       b.onclick = function () { if (M.pet === k) return; M.pet = k; keep(); dress(); warm(); if (open) { brain.pet = Brain.PET[k]; say(brain.sayPlain('こんにちは。' + Brain.PET[k].me + 'の' + Brain.PET[k].name + 'です。' + (brain.lastQ || '何をお話ししましょうか？'))); } };
@@ -693,7 +755,7 @@
   var tts = window.speechSynthesis || null, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var open = false, brain = null, who = '', whoId = '', rec = null, silent = 0, gen = 0, guard = null, idle = null, heardAt = 0;
   // ---------- VOICEVOXの声（先に作った音声をつないで再生。無いときはスマホの声） ----------
-  var VOICED = 'dog,cat,rabbit,bear,penguin'.split(','), ctx = null, src = null, mem = {};
+  var VOICED = 'dog,cat,rabbit,bear,penguin,man,woman'.split(','), ctx = null, src = null, mem = {};
   var VBASE = /(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/voice/' : new URL('voice/', document.baseURI).href;
   function key(x) { var h = 0x811c9dc5; for (var i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
   function clip(pet, x) {
