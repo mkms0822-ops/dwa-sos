@@ -839,6 +839,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <tr><td>マイク</td><td>防犯モード（音の検知）・固定電話の見守り（着信音の聞き取り）</td><td>ガラスが割れるような音か、電話の着信音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
         <tr><td>マイク（音声）・会話の言葉</td><td>見守りモード・夜道モード・ドライブモードのおしゃべり（ドライブモードの声での操作を含む）</td><td>「マイクで話す」を選んだ場合に限り、おしゃべり中の音声を<b>ブラウザの音声認識</b>で文字にします。Chromeでは音声がGoogleのサーバーに送られ、同社の方針に従って扱われます。返事は端末内の会話データから作ります。好きなもの・行った場所・やりたいことの言葉だけを端末内に保存し、設定からいつでも消せます。会話の全文や録音は保存しません。体調やつらい気持ちの言葉が出て、本人が「はい」を押すか2分間返事がない場合は、そのことを通知サービス（ntfy）で家族に知らせます。</td></tr>
         <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード・外出モード（歩数計）</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
+        <tr><td>外出の記録・歩数カレンダー（日時・外出時間・帰宅時間・歩数・消費カロリー・達成スタンプ）、年齢・体重・目標</td><td>外出モード</td><td>すべて<b>端末内にのみ</b>保存します。<b>地図・家の場所・歩いた道は記録しません</b>（家までの道を調べるときに使った位置も残しません）。運営者のサーバー（スプレッドシート）には送りません。ただし、「利用状況の送信」がオンのときに限り、<b>1日の目標・月間目標を達成したかどうか（達成／未達成）だけ</b>を、匿名の利用状況として送ります。歩数・時間・カロリー・年齢・体重・場所は送りません。</td></tr>
         <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。映像は見守り中つねに端末内で判定します。呼び名・確認した時刻・選んだ体調・緊急の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
         <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
         <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
@@ -1010,6 +1011,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>休憩のお知らせ：</b>決めた時間（15〜60分ごと）か歩数（1,000〜5,000歩ごと）になると、チャイムとバイブと声で「そろそろ休憩しませんか？」「疲れていませんか？」「水分補給しませんか？」を順番に知らせます。「☕ 休憩する」で数え直し、「まだ大丈夫」で10分後にもう一度知らせます。</p>
         <p><b>家までの道：</b>「🏠 家の場所」で、いまいる場所か住所で家を登録しておくと、「🏠 家までの道」で歩いて帰る道を調べ、国土地理院の地図に線で出します（「Googleマップで家まで」も使えます）。家までのまっすぐの距離と方向も、いつも表示します。</p>
         <p><b>家族に知らせる：</b>「📲 家族のスマホに知らせる」で、「外出をはじめたとき」「休憩したとき」「家に着いたとき」を選ぶと、そのときに家族のスマホへ通知します（外出時間と歩数、選べば現在地の地図リンクも）。先に「📲 別のスマホに知らせる」をオンにして、家族のスマホを登録しておいてください。</p>
+        <p><b>🎯 目標・ほめる声・スタンプ：</b>「🎯 目標とからだ」で1日の目標と月間目標を決めると、目標の4分の1・半分・4分の3・あと少しのときに、声でほめたり、はげましたりします。目標を達成すると、おめでとうの画面と音楽が流れ、カレンダーに🏅スタンプ（月間目標は🏆）が付きます。年齢と体重を入れると、消費カロリーの目安も出します。</p>
+        <p><b>📅 歩数カレンダー：</b>「📅 歩数カレンダー」で、日ごとの歩数・消費カロリー・🏅を月のカレンダーで、月ごとの合計と🏆（月間目標を達成した月）を年の一覧で、外出の記録（日付・出発・帰宅・外出時間・歩数・消費カロリー）を一覧で見られます。記録はこの端末の中だけに保存し、<b>地図や家の場所、歩いた道は記録しません</b>。運営者には、目標を達成したかどうかだけが届きます（「利用状況の送信」がオンのとき）。</p>
         <p><b>ご注意：</b>この画面を開いている間だけ数えます（画面は消えないようにします）。歩数は目安です。転倒が心配な方は、転倒検知もいっしょに使ってください。家の場所・歩数は、端末の中にだけ保存します。</p></details>
       <details><summary>🌐 地震検知</summary>
         <p><b>⚠️ スマートフォンでお使いください。</b>転倒検知・地震検知は、スマートフォンの<b>加速度センサー</b>（揺れや傾きを測る部品）を使います。加速度センサーが付いていないノートパソコン・デスクトップパソコンでは検知できません。スマートフォンでネット検索（またはアドレス欄に入力）して <b>https://bousai0111.net</b> を開き、アプリをインストール（ホーム画面に追加）してお使いください。</p>
@@ -6820,7 +6823,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.11';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.12';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -9518,6 +9521,40 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosOutP .ot-small{ font-size:13px; color:#a9b4bd; line-height:1.6; margin:6px 0 0; }
   #sosOutP .ot-me{ width:26px; height:26px; border-radius:50%; background:#1e88e5; border:4px solid #fff; box-shadow:0 0 0 7px rgba(30,136,229,.25); box-sizing:border-box; }
   #sosOutP .ot-pin{ font-size:28px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  #sosOutP .ot-goal{ margin:0 0 10px; padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; font-size:15px; }
+  #sosOutP .ot-goal .bar{ height:16px; border-radius:8px; background:#0d1117; overflow:hidden; margin:6px 0 4px; border:1px solid #37474f; } #sosOutP .ot-goal .bar i{ display:block; height:100%; background:linear-gradient(90deg,#43a047,#c0ca33); }
+  #sosOutP .ot-goal b{ font-size:18px; } #sosOutP .ot-goal small{ display:block; color:#a9b4bd; font-size:13px; }
+  #sosOutP .ot-cal{ width:100%; min-height:56px; margin:0 0 10px; border:2px solid #ffb300; border-radius:14px; background:#2a2208; color:#ffe082; font:inherit; font-size:17px; font-weight:900; cursor:pointer; }
+  /* 歩数カレンダー */
+  #sosStepP .sc-tabs{ display:flex; gap:6px; margin:0 0 10px; } #sosStepP .sc-tabs button{ flex:1; min-height:48px; border-radius:12px; border:2px solid #37474f; background:#0d1117; color:#eef2f5; font:inherit; font-size:15.5px; font-weight:800; cursor:pointer; }
+  #sosStepP .sc-tabs button.on{ border-color:#ffb300; background:#3a2c05; color:#ffe082; }
+  #sosStepP .sc-nav{ display:flex; align-items:center; gap:8px; margin:0 0 8px; } #sosStepP .sc-nav b{ flex:1; text-align:center; font-size:20px; } #sosStepP .sc-nav button{ min-width:56px; min-height:46px; border-radius:12px; border:0; background:#37474f; color:#fff; font:inherit; font-size:18px; font-weight:900; cursor:pointer; }
+  #sosStepP .sc-sum{ padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; margin:0 0 10px; font-size:15px; line-height:1.6; }
+  #sosStepP .sc-sum .big{ font-size:26px; font-weight:900; } #sosStepP .sc-sum .bar{ height:14px; border-radius:7px; background:#0d1117; overflow:hidden; margin:6px 0; border:1px solid #37474f; } #sosStepP .sc-sum .bar i{ display:block; height:100%; background:linear-gradient(90deg,#ffb300,#ff7043); }
+  #sosStepP .sc-g{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; } #sosStepP .sc-g .h{ text-align:center; font-size:12.5px; color:#a9b4bd; padding:2px 0; }
+  #sosStepP .sc-g .h:first-child{ color:#ef9a9a; } #sosStepP .sc-g .h:nth-child(7){ color:#90caf9; }
+  #sosStepP .sc-d{ position:relative; min-height:62px; border-radius:10px; background:#11161d; border:1px solid #263040; padding:3px; font-size:11px; line-height:1.25; color:#cfd8dc; cursor:pointer; text-align:left; font-family:inherit; }
+  #sosStepP .sc-d .n{ font-size:13px; font-weight:800; } #sosStepP .sc-d .s{ display:block; font-weight:800; color:#fff; font-size:11.5px; margin-top:2px; } #sosStepP .sc-d .k{ display:block; color:#ffcc80; }
+  #sosStepP .sc-d .st{ position:absolute; right:2px; top:1px; font-size:17px; } #sosStepP .sc-d.today{ border-color:#ffb300; border-width:2px; } #sosStepP .sc-d.sel{ outline:3px solid #64b5f6; }
+  #sosStepP .sc-d.l1{ background:#13261a; } #sosStepP .sc-d.l2{ background:#1b3a22; } #sosStepP .sc-d.l3{ background:#245a2c; } #sosStepP .sc-d.l4{ background:#2e7d32; }
+  #sosStepP .sc-d.x{ visibility:hidden; }
+  #sosStepP .sc-y{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } #sosStepP .sc-y button{ min-height:92px; border-radius:12px; border:1px solid #30363d; background:#11161d; color:#eef2f5; font:inherit; font-size:13px; line-height:1.4; cursor:pointer; position:relative; }
+  #sosStepP .sc-y button b{ display:block; font-size:17px; } #sosStepP .sc-y button .st{ position:absolute; right:4px; top:2px; font-size:22px; } #sosStepP .sc-y button.ok{ border-color:#ffb300; background:#2a2208; }
+  #sosStepP .sc-log{ display:grid; gap:6px; } #sosStepP .sc-log div{ padding:10px 12px; border-radius:12px; background:#161b22; border:1px solid #30363d; font-size:15px; line-height:1.5; } #sosStepP .sc-log small{ color:#a9b4bd; }
+  #sosStepP .sc-note{ font-size:13px; color:#a9b4bd; line-height:1.6; margin:10px 0 0; }
+  #sosStepP .sc-day{ margin:10px 0 0; }
+  .sos-light #sosStepP .sc-d, .sos-light #sosStepP .sc-y button, .sos-light #sosStepP .sc-sum, .sos-light #sosStepP .sc-log div{ background:#fff; color:#14211b; border-color:#cbd6d0; } .sos-light #sosStepP .sc-d .s{ color:#14211b; }
+  .sos-light #sosStepP .sc-d.l1{ background:#e8f5e9; } .sos-light #sosStepP .sc-d.l2{ background:#c8e6c9; } .sos-light #sosStepP .sc-d.l3{ background:#a5d6a7; } .sos-light #sosStepP .sc-d.l4{ background:#81c784; }
+  /* おめでとう */
+  #sosOutYay{ position:fixed; inset:0; z-index:100045; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; overflow:hidden; text-align:center; color:#3e2723;
+    background:radial-gradient(circle at 50% 35%, #fff8d6 0%, #ffe082 55%, #ffb300 100%); font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #sosOutYay.show{ display:flex; } #sosOutYay svg.medal{ width:min(56vw,230px); height:auto; animation:yayPop .8s cubic-bezier(.2,1.6,.4,1) both, yaySwing 2.4s ease-in-out .8s infinite; transform-origin:50% 8%; }
+  #sosOutYay b, #sosOutYay p, #sosOutYay svg{ position:relative; z-index:2; }
+  #sosOutYay b{ font-size:32px; line-height:1.3; } #sosOutYay p{ margin:0; font-size:19px; line-height:1.6; max-width:560px; }
+  #sosOutYay button{ width:min(420px,100%); min-height:64px; border-radius:16px; border:0; background:#c62828; color:#fff; font:inherit; font-size:22px; font-weight:900; cursor:pointer; z-index:2; }
+  #sosOutYay .cf{ position:absolute; top:-20px; width:10px; height:16px; border-radius:2px; animation:yayFall linear infinite; }
+  @keyframes yayPop{ from{ transform:scale(.2) rotate(-20deg); opacity:0; } to{ transform:scale(1) rotate(0); opacity:1; } }
+  @keyframes yaySwing{ 50%{ transform:rotate(6deg); } } @keyframes yayFall{ to{ transform:translateY(110vh) rotate(720deg); } }
   #sosOutAsk{ position:fixed; inset:0; z-index:100040; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; background:#fff8e1; color:#3e2723; text-align:center; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
   #sosOutAsk.show{ display:flex; } #sosOutAsk .ic{ font-size:64px; line-height:1; } #sosOutAsk b{ font-size:30px; line-height:1.35; } #sosOutAsk p{ margin:0; font-size:18px; line-height:1.6; }
   #sosOutAsk button{ width:min(420px,100%); min-height:64px; border-radius:16px; border:0; font:inherit; font-size:21px; font-weight:900; cursor:pointer; }
@@ -9536,6 +9573,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <div>前の休憩から<b id="otSince">0分</b><small id="otSinceS">0歩</small></div>
       <div>家まで<b id="otHomeD">−</b><small id="otHomeS">家の場所を登録してください</small></div>
     </div>
+    <div class="ot-goal" id="otGoal"></div>
+    <button type="button" class="ot-cal" id="otCal">📅 歩数カレンダー・外出の記録・達成スタンプ</button>
     <div class="ot-row"><button type="button" class="rest" id="otRest">☕ 休憩した</button><button type="button" class="home" id="otHomeGo">🏠 家までの道</button></div>
 
     <div class="ot-sec">
@@ -9553,6 +9592,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <div class="ot-in"><input id="otHomeQ" type="search" placeholder="住所で登録（例：長岡京市開田1丁目）" aria-label="家の住所"><button type="button" class="ot-btn" id="otHomeFind">探す</button></div>
       <div class="ot-res" id="otHomeRes"></div>
       <p class="ot-small">家の場所は、この端末の中だけに保存します。</p>
+    </div>
+
+    <div class="ot-sec ot-opt">
+      <h3>🎯 目標とからだ</h3>
+      <label>1日の目標 <select id="otGDay"><option value="2000">2,000歩</option><option value="3000">3,000歩</option><option value="4000">4,000歩</option><option value="5000">5,000歩</option><option value="6000">6,000歩</option><option value="7000">7,000歩</option><option value="8000">8,000歩</option><option value="10000">10,000歩</option><option value="0">決めない</option></select></label>
+      <label>月間目標 <select id="otGMon"><option value="50000">5万歩</option><option value="80000">8万歩</option><option value="100000">10万歩</option><option value="150000">15万歩</option><option value="200000">20万歩</option><option value="250000">25万歩</option><option value="300000">30万歩</option><option value="0">決めない</option></select></label>
+      <label>年齢 <input type="number" id="otAge" min="5" max="110" inputmode="numeric" placeholder="例：72" style="width:6em"> 歳</label>
+      <label>体重 <input type="number" id="otKg" min="15" max="200" step="0.5" inputmode="decimal" placeholder="例：55" style="width:6em"> kg</label>
+      <label><input type="checkbox" id="otCheer" checked> 目標に近づいたら、声でほめる・はげます</label>
+      <p class="ot-small">消費カロリーは、年齢と体重から計算する目安です（下の「使い方と注意」に計算のしかたがあります）。年齢・体重・目標は、この端末の中だけに保存します。</p>
     </div>
 
     <div class="ot-sec ot-opt">
@@ -9584,6 +9633,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <li>この画面を開いている間だけ数えます。画面が消えないようにしますが、ほかのアプリに切り替えたり画面を消したりすると止まります。</li>
         <li>歩数は目安です。スマホに入っている歩数計（Androidの「Fit」、iPhoneの「ヘルスケア」など）の方が正確なことがあります。</li>
         <li>転倒が心配な方は、「転倒検知」もいっしょに使ってください（この画面の下のボタン）。</li>
+        <li><b>消費カロリーの計算：</b>1.05 × 3.0（ふつうの速さで歩くときの運動の強さ「メッツ」）× 体重（kg）× 歩いた時間（時間）。歩いた時間は、歩数 ÷ 1分あたりの歩数（39歳まで110歩、40〜64歳105歩、65歳から100歩）で計算します。体格や歩き方で変わる目安です。</li>
+        <li><b>記録について：</b>外出の記録（日時・外出時間・帰宅時間・歩数・消費カロリー）と、カレンダー・スタンプは、この端末の中だけに保存します。<b>地図や家の場所、歩いた道は記録しません</b>。運営者には、目標を達成したかどうかだけが届きます（設定の「利用状況の送信」がオンのとき）。歩数・時間・場所は送りません。</li>
         <li>暑い日・寒い日は、こまめに休憩と水分補給をしてください。具合が悪いときは、無理をせず、119番や#7119（救急相談）へ。</li>
       </ul></details>
       <button type="button" class="ot-btn" id="otFall" style="width:100%;margin-top:6px">🛡 転倒検知の画面を開く</button>
@@ -9592,6 +9643,23 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 </div>
 <div id="sosOutAsk" role="alertdialog" aria-live="assertive"><div class="ic" id="otAskI">☕</div><b id="otAskT">そろそろ休憩しませんか？</b><p id="otAskS"></p>
   <button type="button" class="y" id="otAskY">☕ 休憩する</button><button type="button" class="h" id="otAskH">🏠 家までの道を見る</button><button type="button" class="n" id="otAskN">まだ大丈夫（10分後にもう一度）</button></div>
+<div class="sos-pnl" id="sosStepP" role="dialog" aria-label="歩数カレンダー">
+  <div class="pn-bar"><button type="button" data-sclose>◀ 戻る</button><b>📅 歩数カレンダー</b><button type="button" data-shome>🏠 ホーム</button></div>
+  <div class="pn-body"><div class="pn-in">
+    <div class="sc-tabs"><button type="button" data-v="m" class="on">📅 月</button><button type="button" data-v="y">🏆 年</button><button type="button" data-v="l">📋 外出の記録</button></div>
+    <div id="scView"></div>
+    <p class="sc-note">記録（日時・外出時間・帰宅時間・歩数・消費カロリー・スタンプ）は、この端末の中だけに保存します。地図や家の場所、歩いた道は記録しません。運営者には、目標を達成したかどうかだけが届きます。</p>
+    <button type="button" class="ot-btn" id="scClear" style="margin-top:8px">🗑 記録をすべて消す</button>
+  </div></div>
+</div>
+<div id="sosOutYay" role="alertdialog" aria-live="assertive"><div id="yayCf"></div>
+  <svg class="medal" viewBox="0 0 200 250" aria-hidden="true">
+    <path d="M62 0h34l18 70H80z" fill="#1e88e5"/><path d="M138 0h-34l-18 70h34z" fill="#e53935"/>
+    <circle cx="100" cy="155" r="80" fill="#f9a825"/><circle cx="100" cy="155" r="66" fill="#ffd54f" stroke="#f57f17" stroke-width="5"/>
+    <path d="M100 103l15 31 34 5-25 24 6 34-30-16-30 16 6-34-25-24 34-5z" fill="#fff59d" stroke="#f57f17" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M48 120a62 62 0 0 1 24-30" stroke="#fffde7" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
+  </svg>
+  <b id="yayT">おめでとうございます！</b><p id="yayS"></p><button type="button" id="yayOk">🎉 やったね！</button></div>
 <script>
 /* ============================================================
    外出モード（転倒検知の画面から開く）
@@ -9660,12 +9728,83 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       else { M.run = 1; M.pend = 1; }
     } else if (M.up && d < 0.1) M.up = false;
   }
-  function step(n) { O.steps += n; O.restSteps += n; if (!(O.steps % 20)) sv('st', O); }
+  function step(n) {
+    O.steps += n; O.restSteps += n; if (!(O.steps % 20)) sv('st', O);
+    var k = dk(new Date()), d = DAY[k] || (DAY[k] = { st: 0, kc: 0, n: 0 }); d.st += n; var kc = kcalOf(n); if (kc != null) d.kc = Math.round((d.kc + kc) * 10) / 10;
+    if (!(d.st % 20)) sv('day', DAY); goalCheck();
+  }
   function perm() {
     try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') return DeviceMotionEvent.requestPermission().then(function (r) { return r === 'granted'; }).catch(function () { return false; }); } catch (e) {}
     return Promise.resolve(true);
   }
   window.addEventListener('devicemotion', onMotion);
+
+  /* ---------- 記録（この端末の中だけ）：1日の合計・外出の記録・スタンプ ---------- */
+  var DAY = ld('day', {}), LOG = ld('log', []), STAMP = ld('stamp', { d: {}, m: {} }), MS = ld('ms', {}), SENT = ld('sent', { d: {}, m: {} });
+  var prof = ld('prof', { age: null, kg: null }), goal = ld('goal', { day: 5000, mon: 150000, cheer: true });
+  function dk(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function mk(d) { return dk(d).slice(0, 7); }
+  function cad() { var a = +prof.age || 0; return a >= 65 ? 100 : a >= 40 ? 105 : 110; }
+  function kcalOf(st) { var kg = +prof.kg; if (!kg) return null; return 1.05 * 3.0 * kg * (st / cad() / 60); }
+  function monSteps(m) { var t = 0; Object.keys(DAY).forEach(function (k) { if (k.slice(0, 7) === m) t += DAY[k].st || 0; }); return t; }
+  function monKcal(m) { var t = 0; Object.keys(DAY).forEach(function (k) { if (k.slice(0, 7) === m) t += DAY[k].kc || 0; }); return t; }
+  function nf(x) { return Math.round(x).toLocaleString(); }
+  [['otGDay', 'day'], ['otGMon', 'mon']].forEach(function (o) { var e = $(o[0]); e.value = String(goal[o[1]]); e.addEventListener('change', function () { goal[o[1]] = +e.value; sv('goal', goal); draw(); }); });
+  $('otCheer').checked = goal.cheer !== false; $('otCheer').addEventListener('change', function () { goal.cheer = this.checked; sv('goal', goal); });
+  $('otAge').value = prof.age || ''; $('otKg').value = prof.kg || '';
+  ['otAge', 'otKg'].forEach(function (id) { $(id).addEventListener('change', function () { var v = parseFloat(this.value); prof[id === 'otAge' ? 'age' : 'kg'] = v > 0 ? v : null; sv('prof', prof); draw(); }); });
+  // 目標に近づいたら声で。達成したら、おめでとうの画面と音楽・スタンプ
+  var CHEER = { 25: '今日の目標の、4分の1まで来ました。いいペースですね。', 50: '今日の目標の半分を歩きました。その調子です！', 75: 'あと少しで、今日の目標です。がんばりましょう！' };
+  function goalCheck() {
+    var now = new Date(), k = dk(now), m = mk(now), st = (DAY[k] || {}).st || 0, ms = MS[k] || (MS[k] = []);
+    if (goal.day > 0) {
+      var pct = st / goal.day * 100;
+      [25, 50, 75, 90].forEach(function (p) {
+        if (pct >= p && pct < 100 && ms.indexOf(p) < 0) { ms.push(p); sv('ms', MS); if (goal.cheer !== false) cheer(p === 90 ? '今日の目標まで、あと' + nf(goal.day - st) + '歩です！もうひと息！' : CHEER[p]); }
+      });
+      if (st >= goal.day && !STAMP.d[k]) { STAMP.d[k] = 1; sv('stamp', STAMP); yay('day', st); sendGoal('day', true); }
+    }
+    if (goal.mon > 0) {
+      var mt = monSteps(m), mm = MS[m] || (MS[m] = []);
+      if (mt >= goal.mon / 2 && mm.indexOf(50) < 0 && mt < goal.mon) { mm.push(50); sv('ms', MS); if (goal.cheer !== false) cheer('今月の目標の、半分を達成しました。すばらしいです！'); }
+      if (mt >= goal.mon && !STAMP.m[m]) { STAMP.m[m] = 1; sv('stamp', STAMP); setTimeout(function () { yay('mon', mt); }, STAMP.d[k] && $('sosOutYay').classList.contains('show') ? 9000 : 0); sendGoal('mon', true); }
+    }
+  }
+  // 声は20秒に1回まで。待っている間に新しい声が来たら、新しい方だけにする。目標を達成したら、待っていた声はやめる
+  var cheerAt = 0, cheerQ = null, cheerT = null;
+  function cheer(t) {
+    cheerQ = { t: t, k: dk(new Date()) }; clearTimeout(cheerT);
+    var wait = Math.max(0, 20000 - (Date.now() - cheerAt)), busy = $('sosOutAsk').classList.contains('show') || $('sosOutYay').classList.contains('show');
+    if (wait || busy) { cheerT = setTimeout(function () { var q = cheerQ; cheerQ = null; if (q && !STAMP.d[q.k]) cheer(q.t); }, Math.max(wait, busy ? 15000 : 0)); return; }
+    cheerQ = null; cheerAt = Date.now(); if (opt.chime) ding(); setTimeout(function () { speak(t); }, opt.chime ? 700 : 0);
+  }
+  // 管理画面には「達成したかどうか」だけを送る（歩数・時間・場所は送らない）。1日1回・1か月1回
+  function sendGoal(kind, ok) {
+    var now = new Date(), k = kind === 'day' ? dk(now) : mk(now), box = kind === 'day' ? SENT.d : SENT.m;
+    if (box[k] === 'ok' || (!ok && box[k])) return; box[k] = ok ? 'ok' : 'ng'; sv('sent', SENT);
+    try { if (window.sosTrack) window.sosTrack('steps', kind === 'day' ? (ok ? 'goal_day_ok' : 'goal_day_ng') : 'goal_month_ok'); } catch (e) {}
+  }
+  function fanfare() {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + 0.08, N = [[523.25, 0, .16], [659.25, .18, .16], [783.99, .36, .16], [1046.5, .54, .5], [783.99, 1.12, .16], [1046.5, 1.3, 1.0]];
+      N.forEach(function (x) { ['triangle', 'square'].forEach(function (w, j) { var o = AC.createOscillator(), g = AC.createGain(); o.type = w; o.frequency.value = x[0] * (j ? 1 : 0.5); o.connect(g); g.connect(AC.destination); var a = t + x[1]; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(j ? 0.08 : 0.22, a + 0.02); g.gain.setValueAtTime(j ? 0.08 : 0.22, a + x[2] * 0.8); g.gain.exponentialRampToValueAtTime(0.001, a + x[2] + 0.25); o.start(a); o.stop(a + x[2] + 0.3); }); });
+      [261.63, 329.63, 392].forEach(function (f) { var o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(AC.destination); var a = t + 1.3; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(0.12, a + 0.05); g.gain.exponentialRampToValueAtTime(0.001, a + 1.8); o.start(a); o.stop(a + 1.9); });
+    } catch (e) {}
+  }
+  function ding() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime + 0.03, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = 1318.5; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.6); o.start(t); o.stop(t + 0.65); } catch (e) {} }
+  function yay(kind, st) {
+    clearTimeout(cheerT); cheerQ = null;
+    var cf = $('yayCf'); cf.innerHTML = ''; var C = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00'];
+    for (var i = 0; i < 46; i++) { var e = document.createElement('i'); e.className = 'cf'; e.style.left = Math.random() * 100 + '%'; e.style.background = C[i % C.length]; e.style.animationDuration = (2.6 + Math.random() * 2.6) + 's'; e.style.animationDelay = (-Math.random() * 4) + 's'; cf.appendChild(e); }
+    var now = new Date(), month = now.getMonth() + 1;
+    $('yayT').textContent = kind === 'day' ? 'おめでとうございます！' : '🏆 今月の目標達成！';
+    $('yayS').textContent = kind === 'day' ? '今日の目標 ' + nf(goal.day) + '歩を達成しました（いま ' + nf(st) + '歩）。カレンダーに🏅スタンプを押しました！' : month + '月の目標 ' + nf(goal.mon) + '歩を達成しました（' + nf(st) + '歩）。年間の記録に🏆を付けました！';
+    $('sosOutYay').classList.add('show'); fanfare();
+    try { if (opt.vib && navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 600]); } catch (e) {}
+    setTimeout(function () { speak(kind === 'day' ? 'おめでとうございます！今日の目標、' + nf(goal.day) + '歩を達成しました！よくがんばりましたね。' : 'おめでとうございます！今月の目標、' + nf(goal.mon) + '歩を達成しました！すばらしいです！'); }, 2600);
+  }
+  $('yayOk').addEventListener('click', function () { $('sosOutYay').classList.remove('show'); $('yayCf').innerHTML = ''; });
 
   /* ---------- 音・バイブ・声 ---------- */
   var AC = null;
@@ -9694,7 +9833,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (opt.voice) setTimeout(function () { speak(head + a[1] + a[2]); }, opt.chime ? 2600 : 200);
   }
   function due() {
-    if (!O.on || $('sosOutAsk').classList.contains('show')) return false; var now = Date.now();
+    if (!O.on || $('sosOutAsk').classList.contains('show') || $('sosOutYay').classList.contains('show')) return false; var now = Date.now();
     if (now < O.snooze) return false;
     return (opt.min > 0 && now - O.rest >= opt.min * 60000) || (opt.step > 0 && O.restSteps >= opt.step);
   }
@@ -9713,6 +9852,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     $('otSince').textContent = O.on ? fmtMin(now - O.rest) : '0分'; $('otSinceS').textContent = O.restSteps.toLocaleString() + '歩';
     if (home && pos) { var d = hav(pos, home.ll); $('otHomeD').textContent = d < 1 ? Math.round(d * 1000 / 10) * 10 + 'm' : d.toFixed(1) + 'km'; $('otHomeS').textContent = dirOf(pos, home.ll) + 'の方向（まっすぐの距離）'; }
     else { $('otHomeD').textContent = '−'; $('otHomeS').textContent = home ? '現在地を確かめています' : '家の場所を登録してください'; }
+    var tk = dk(new Date(now)), td = DAY[tk] || { st: 0, kc: 0 }, mt = monSteps(tk.slice(0, 7));
+    $('otGoal').innerHTML = '今日の歩数 <b>' + nf(td.st) + '歩</b>' + (goal.day ? ' ／ 目標 ' + nf(goal.day) + '歩' + (STAMP.d[tk] ? ' 🏅達成！' : '') : '')
+      + (goal.day ? '<div class="bar"><i style="width:' + Math.min(100, td.st / goal.day * 100) + '%"></i></div>' : '')
+      + '<small>' + (prof.kg ? '消費 約' + nf(td.kc) + 'kcal・' : '年齢と体重を入れると、消費カロリーも出ます・') + '今月 ' + nf(mt) + '歩' + (goal.mon ? '（月間目標 ' + nf(goal.mon) + '歩の' + Math.floor(mt / goal.mon * 100) + '%）' + (STAMP.m[tk.slice(0, 7)] ? ' 🏆' : '') : '') + '</small>';
     var st = $('otSt');
     if (!O.on) { st.className = 'ot-st'; st.innerHTML = '<b>外出していません</b><span>出かけるときに「外出をはじめる」を押してください。歩数と外出時間を見て、休憩をおすすめします。</span>'; }
     else { st.className = 'ot-st on'; st.innerHTML = '<b>🚶 外出中</b><span>' + (opt.min ? opt.min + '分' : '') + (opt.min && opt.step ? 'か' : '') + (opt.step ? opt.step.toLocaleString() + '歩' : '') + 'ごとに、休憩をおすすめします。この画面を開いたままにしてください。</span>'; }
@@ -9730,13 +9873,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     geo = navigator.geolocation.watchPosition(function (p) { pos = [p.coords.longitude, p.coords.latitude]; mapPos(); draw(); }, function () {}, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
   }
   function run() {
-    clearInterval(tick); tick = setInterval(function () { draw(); if (due()) ask(); }, 5000); lock(); watch(); draw();
+    clearInterval(tick); tick = setInterval(function () { draw(); sv('day', DAY); sv('st', O); if (due()) ask(); }, 5000); lock(); watch(); draw();
   }
   function startOut() {
     perm().then(function (ok) {
       O = { on: true, t0: Date.now(), steps: 0, rest: Date.now(), restSteps: 0, snooze: 0, n: 0 }; M = { f: null, avg: null, up: false, last: 0, run: 0, pend: 0 }; sv('st', O);
       try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
-      run(); speak('いってらっしゃい。休憩の時間になったら、お知らせしますね。'); notify('start');
+      var td0 = (DAY[dk(new Date())] || {}).st || 0, left = goal.day ? goal.day - td0 : 0;
+      run(); speak('いってらっしゃい。' + (goal.day ? (left > 0 ? '今日の目標まで、あと' + nf(left) + '歩です。' : '今日の目標は、もう達成しています。') : '') + '休憩の時間になったら、お知らせしますね。'); notify('start');
       if (!ok) $('otSt').querySelector('span').textContent = '⚠️ 動きのセンサーが許可されていないため、歩数を数えられません。外出時間で休憩をおすすめします。';
       try { if (window.sosTrack) window.sosTrack('out', 'start'); } catch (e) {}
     });
@@ -9744,6 +9888,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function endOut() {
     var msg = 'おかえりなさい。外出時間は' + fmtMin(Date.now() - O.t0) + '、' + O.steps.toLocaleString() + '歩でした。おつかれさまでした。';
     notify('end');
+    var kc = kcalOf(O.steps); LOG.push({ s: O.t0, e: Date.now(), st: O.steps, kc: kc == null ? null : Math.round(kc) }); if (LOG.length > 2000) LOG = LOG.slice(-2000); sv('log', LOG);
+    var k0 = dk(new Date()); (DAY[k0] || (DAY[k0] = { st: 0, kc: 0, n: 0 })).n++; sv('day', DAY);
+    var td1 = DAY[k0].st; if (goal.day > 0 && td1 < goal.day) sendGoal('day', false);
+    msg += goal.day ? (td1 >= goal.day ? '今日の目標も達成しています。すばらしいです！' : '今日の目標まで、あと' + nf(goal.day - td1) + '歩でした。またいっしょに歩きましょうね。') : '';
     O.on = false; sv('st', O); clearInterval(tick); tick = null; try { if (wake) wake.release(); } catch (e) {} wake = null;
     if (geo != null) { try { navigator.geolocation.clearWatch(geo); } catch (e) {} geo = null; }
     draw(); speak(msg); $('otSt').innerHTML = '<b>🏠 おかえりなさい</b><span>' + esc(msg) + '</span>';
@@ -9823,6 +9971,69 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('otG').addEventListener('click', function (e) { if (!home) { e.preventDefault(); $('otRoute').innerHTML = '⚠️ 先に、下の「🏠 家の場所」を登録してください。'; } });
   $('otFall').addEventListener('click', function () { close(false); setTimeout(function () { if (window.sosGo) window.sosGo('fall'); }, 50); });
 
+  /* ---------- 歩数カレンダー ---------- */
+  var SP = $('sosStepP'), cv = 'm', cm = new Date(), cy = new Date().getFullYear(), csel = null, spushed = false, sours = false;
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+  function hm(t) { var d = new Date(t); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function logOf(pre) { return LOG.filter(function (x) { return dk(new Date(x.s)).indexOf(pre) === 0; }).sort(function (a, b) { return b.s - a.s; }); }
+  function logHtml(L) {
+    return L.length ? '<div class="sc-log">' + L.map(function (x) { var d = new Date(x.s); return '<div><b>' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）</b>　' + hm(x.s) + ' 出発 → ' + (x.e ? hm(x.e) + ' 帰宅' : '帰宅の記録なし') + '<br>外出 ' + (x.e ? fmtMin(x.e - x.s) : '−') + '・<b>' + nf(x.st) + '歩</b>' + (x.kc != null ? '・約' + nf(x.kc) + 'kcal' : '') + '</div>'; }).join('') + '</div>' : '<p class="sc-note">この期間の外出の記録はありません。</p>';
+  }
+  function scDraw() {
+    [].forEach.call(SP.querySelectorAll('.sc-tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === cv); });
+    var V = $('scView'), today = dk(new Date());
+    if (cv === 'm' || cv === 'l') {
+      var y = cm.getFullYear(), mo = cm.getMonth(), m = y + '-' + ('0' + (mo + 1)).slice(-2), mt = monSteps(m), mkc = monKcal(m), ach = Object.keys(STAMP.d).filter(function (k) { return k.indexOf(m) === 0; }).length;
+      var h = '<div class="sc-nav"><button type="button" data-mv="-1">◀</button><b>' + y + '年' + (mo + 1) + '月' + (STAMP.m[m] ? ' 🏆' : '') + '</b><button type="button" data-mv="1">▶</button></div>';
+      if (cv === 'm') {
+        h += '<div class="sc-sum">今月の歩数 <span class="big">' + nf(mt) + '歩</span>' + (goal.mon ? '<div class="bar"><i style="width:' + Math.min(100, mt / goal.mon * 100) + '%"></i></div>月間目標 ' + nf(goal.mon) + '歩の ' + Math.floor(mt / goal.mon * 100) + '%' + (STAMP.m[m] ? '　🏆 達成！' : '') : '') + '<br>消費カロリー 約' + nf(mkc) + 'kcal・🏅 目標達成 ' + ach + '日・外出 ' + logOf(m).length + '回</div>';
+        h += '<div class="sc-g">' + WD.map(function (w) { return '<div class="h">' + w + '</div>'; }).join('');
+        var first = new Date(y, mo, 1).getDay(), last = new Date(y, mo + 1, 0).getDate();
+        for (var i = 0; i < first; i++) h += '<div class="sc-d x"></div>';
+        for (var d = 1; d <= last; d++) {
+          var k = m + '-' + ('0' + d).slice(-2), x = DAY[k] || { st: 0, kc: 0 }, lv = !x.st ? '' : goal.day ? (x.st >= goal.day ? ' l4' : x.st >= goal.day * .66 ? ' l3' : x.st >= goal.day * .33 ? ' l2' : ' l1') : ' l2';
+          h += '<button type="button" class="sc-d' + lv + (k === today ? ' today' : '') + (k === csel ? ' sel' : '') + '" data-k="' + k + '"><span class="n">' + d + '</span>' + (STAMP.d[k] ? '<span class="st">🏅</span>' : '') + (x.st ? '<span class="s">' + nf(x.st) + '</span>' + (x.kc ? '<span class="k">' + nf(x.kc) + 'kcal</span>' : '') : '') + '</button>';
+        }
+        h += '</div><div class="sc-day" id="scDay">' + (csel && csel.indexOf(m) === 0 ? dayHtml(csel) : '<p class="sc-note">日にちを押すと、その日の外出の記録が出ます。🏅は1日の目標を達成した日です。</p>') + '</div>';
+      } else h += logHtml(logOf(m));
+      V.innerHTML = h;
+    } else {
+      var t = 0, kc = 0, am = 0, h2 = '<div class="sc-nav"><button type="button" data-yv="-1">◀</button><b>' + cy + '年</b><button type="button" data-yv="1">▶</button></div><div class="sc-y">';
+      for (var q = 1; q <= 12; q++) {
+        var mm = cy + '-' + ('0' + q).slice(-2), s1 = monSteps(mm), ad = Object.keys(STAMP.d).filter(function (k) { return k.indexOf(mm) === 0; }).length; t += s1; kc += monKcal(mm); if (STAMP.m[mm]) am++;
+        h2 += '<button type="button" data-m="' + mm + '"' + (STAMP.m[mm] ? ' class="ok"' : '') + '>' + (STAMP.m[mm] ? '<span class="st">🏆</span>' : '') + '<b>' + q + '月</b>' + nf(s1) + '歩<br>🏅 ' + ad + '日</button>';
+      }
+      V.innerHTML = h2 + '</div><div class="sc-sum" style="margin-top:10px">' + cy + '年の合計 <span class="big">' + nf(t) + '歩</span><br>消費カロリー 約' + nf(kc) + 'kcal・🏆 月間目標を達成した月 <b>' + am + 'か月</b></div>';
+    }
+    [].forEach.call(V.querySelectorAll('[data-mv]'), function (b) { b.addEventListener('click', function () { cm = new Date(cm.getFullYear(), cm.getMonth() + (+b.getAttribute('data-mv')), 1); csel = null; scDraw(); }); });
+    [].forEach.call(V.querySelectorAll('[data-yv]'), function (b) { b.addEventListener('click', function () { cy += +b.getAttribute('data-yv'); scDraw(); }); });
+    [].forEach.call(V.querySelectorAll('[data-k]'), function (b) { b.addEventListener('click', function () { csel = b.getAttribute('data-k'); scDraw(); var e = $('scDay'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); });
+    [].forEach.call(V.querySelectorAll('[data-m]'), function (b) { b.addEventListener('click', function () { var p = b.getAttribute('data-m').split('-'); cm = new Date(+p[0], +p[1] - 1, 1); cv = 'm'; csel = null; scDraw(); }); });
+  }
+  function dayHtml(k) { var x = DAY[k] || { st: 0, kc: 0 }, p = k.split('-'); return '<div class="sc-sum"><b>' + (+p[1]) + '月' + (+p[2]) + '日</b>　' + nf(x.st) + '歩' + (x.kc ? '・約' + nf(x.kc) + 'kcal' : '') + (STAMP.d[k] ? '　🏅 目標達成' : '') + '</div>' + logHtml(logOf(k)); }
+  [].forEach.call(SP.querySelectorAll('.sc-tabs button'), function (b) { b.addEventListener('click', function () { cv = b.getAttribute('data-v'); scDraw(); }); });
+  $('scClear').addEventListener('click', function () {
+    if (!window.confirm('歩数・外出の記録・スタンプを、すべて消しますか？（元に戻せません）')) return;
+    DAY = {}; LOG = []; STAMP = { d: {}, m: {} }; MS = {}; ['day', 'log', 'stamp', 'ms'].forEach(function (k) { sv(k, k === 'stamp' ? STAMP : k === 'log' ? [] : {}); }); scDraw(); draw();
+  });
+  window.sosStepOpen = function () {
+    cm = new Date(); cy = cm.getFullYear(); csel = dk(cm); cv = 'm'; SP.classList.add('show'); SP.querySelector('.pn-body').scrollTop = 0; scDraw();
+    try { if (!(history.state && history.state.sosPnl === 'sosStepP')) { history.pushState({ sosPnl: 'sosStepP' }, '', location.href); spushed = true; } } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('out', 'calendar'); } catch (e) {}
+  };
+  function sclose(hm2) {
+    SP.classList.remove('show');
+    if (spushed && history.state && history.state.sosPnl === 'sosStepP') { spushed = false; if (hm2) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { sours = true; history.back(); } }
+    if (hm2) { P.classList.remove('show'); if (window.sosHomeAll) window.sosHomeAll(); }
+  }
+  SP.querySelector('[data-sclose]').addEventListener('click', function () { sclose(false); });
+  SP.querySelector('[data-shome]').addEventListener('click', function () { sclose(true); });
+  window.addEventListener('popstate', function (e) {
+    if (sours) { sours = false; e.stopImmediatePropagation(); return; }
+    if (SP.classList.contains('show') && !(e.state && e.state.sosPnl === 'sosStepP')) { SP.classList.remove('show'); spushed = false; e.stopImmediatePropagation(); }
+  }, true);
+  $('otCal').addEventListener('click', window.sosStepOpen);
+
   /* ---------- 開く・閉じる ---------- */
   var pushed = false, ours = false;
   window.sosOutOpen = function () {
@@ -9840,7 +10051,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   P.querySelector('[data-ohome]').addEventListener('click', function () { close(true); });
   window.addEventListener('popstate', function (e) {
     if (ours) { ours = false; e.stopImmediatePropagation(); return; }
-    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); pushed = false; e.stopImmediatePropagation(); }
+    if (P.classList.contains('show') && !SP.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); pushed = false; e.stopImmediatePropagation(); }
   }, true);
 
   /* ---------- 入口：転倒検知の画面 ---------- */
@@ -9853,7 +10064,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var ref = pg.querySelector('.sos-sensnote') || pg.querySelector('.sos-sec'); if (ref) ref.parentNode.insertBefore(b, ref); else pg.appendChild(b);
   }
   draw();
-  window.__sosOut = { O: function () { return O; }, step: step, ask: ask, motion: onMotion };   // 動作確認用
+  window.__sosOut = { O: function () { return O; }, step: step, ask: ask, motion: onMotion, yay: yay, D: function () { return { DAY: DAY, LOG: LOG, STAMP: STAMP, SENT: SENT }; } };   // 動作確認用
 })();
 </script>
 <!-- ===== /外出モード ===== -->
