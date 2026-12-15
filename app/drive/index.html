@@ -6766,7 +6766,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7891,6 +7891,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ルートの種類：高速道路・有料道路を使うか、下道の最短か（Valhalla で調べる。だめなときは OSRM の通常ルート） */
   var RT = { fast: ['🚀', '高速道路あり', '高速道路・有料道路も使う（いちばん速いルート）'], notoll: ['💴', '有料道路なし', '有料道路を使わない'],
              nohw: ['🛣', '高速道路なし', '高速道路を使わない'], local: ['🏘', '下道の最短ルート', '一般道だけで、いちばん短いルート'] };
+  function yomi(t) { return String(t).replace(/下道/g, 'したみち'); }   // 読み上げで「げどう」と読まれないように
   var SP = { fast: '高速道路ありの', notoll: '有料道路なしの', nohw: '高速道路なしの', local: '下道の最短' };
   function poly6(str) {   // Valhalla の道すじ（精度6の encoded polyline）を [経度, 緯度] の並びに
     var i = 0, lat = 0, lon = 0, out = [];
@@ -8294,7 +8295,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     }, 1000);
   }
   function routeMsg(head) { var r = S.route; return (head || '') + r.name + 'まで、約' + Math.round(r.km) + 'キロ、約' + Math.max(1, Math.round(r.min)) + '分です。' + (opt.nav && r.steps && r.steps.length > 2 ? '曲がる場所は、声で案内します。' : ''); }
-  function tell(t) { if (window.sosTalkIsOpen && window.sosTalkIsOpen() && window.sosTalkNotify) window.sosTalkNotify(t); else vSpeak(t, true); }
+  function tell(t) { if (window.sosTalkIsOpen && window.sosTalkIsOpen() && window.sosTalkNotify) window.sosTalkNotify(yomi(t)); else vSpeak(t, true); }
   function reroute(auto) {
     if (!S.route) return false; var t0 = S.route.at, r = S.route;
     if (auto) tell('ルートを外れました。新しいルートを探します。');
@@ -8335,7 +8336,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function vSpeak(text, noResume) {
     var my = ++V.gen; V.speaking = true; vAbort();
-    var parts = String(text).replace(/([。！？])/g, '$1\n').split('\n').filter(function (x) { return /\S/.test(x); }), k = 0;
+    var parts = yomi(text).replace(/([。！？])/g, '$1\n').split('\n').filter(function (x) { return /\S/.test(x); }), k = 0;
     var fin = function () { if (my !== V.gen) return; V.speaking = false; if (V.on) V.t = setTimeout(vListen, 400); };
     if (!('speechSynthesis' in window) || S.alarming) { fin(); return; }
     try { speechSynthesis.cancel(); } catch (e) {}
@@ -8377,7 +8378,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   S.voice = V;
 
   var MAN = [['地震', /地震|揺れ/], ['冠水', /冠水|水没|水につか|浸水|水が入|水が来|水たまり|川があふれ/], ['故障', /故障|エンスト|パンク|バッテリー|ガス欠|エンジンがかからない|動かなくな|止まってしまっ|レッカー/], ['高速', /高速/],
-    ['事故', /事故|ぶつけ|ぶつかっ|追突|衝突|当てて|当てられ|はねて|轢い|ひいて/], ['雪', /(雪|ゆき).{0,4}(動けな|進めな|立ち往生|埋まっ|出られな|はまっ)|スタック|立ち往生/], ['火', /煙|けむり|火が|燃え|火事|焦げ/], ['土砂', /土砂|崖|がけ|落石|山崩れ/]];
+    ['事故', /事故|ぶつけ|ぶつかっ|追突|衝突|当てて|当てられ|はねて|轢い|ひいて/], ['雪', /(雪|ゆき).{0,4}(動けな|進めな|立ち往生|埋まっ|出られな|はまっ)|スタック|立ち往生/], ['火災', /煙|けむり|火が|燃え|火事|火災|焦げ/], ['土砂', /土砂|崖|がけ|落石|山崩れ/]];
   function manBox() { var h = [].filter.call(P.querySelectorAll('h3'), function (x) { return /緊急対応マニュアル/.test(x.textContent); })[0]; return h ? h.parentNode : null; }
   function manText(i) {
     var b = manBox(), d = b && b.querySelectorAll('details')[i]; if (!d) return '';
@@ -8499,7 +8500,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (/7119|救急相談/.test(n)) return { t: askCall('7119') };
       if (/171|伝言ダイヤル/.test(n)) return { t: askCall('171') };
       // ---- マニュアル ----
-      if (/マニュアル|どうしたら|対処法|対応方法/.test(n)) { for (var i = 0; i < MAN.length; i++) if (MAN[i][1].test(n)) return { t: readMan(i) }; S.vq = { k: 'man', at: Date.now() }; return { t: 'どのマニュアルを読みますか？地震、冠水、故障、高速道路、事故、雪、火、土砂災害から、選んで言ってください。' }; }
+      if (/マニュアル|どうしたら|対処法|対応方法/.test(n)) { for (var i = 0; i < MAN.length; i++) if (MAN[i][1].test(n)) return { t: readMan(i) }; S.vq = { k: 'man', at: Date.now() }; return { t: 'どのマニュアルを読みますか？地震、冠水、故障、高速道路、事故、雪、火災、土砂災害から、選んで言ってください。' }; }
       // ---- 音声操作・おしゃべりの切り替え ----
       if (/(音声操作|音声検知|声の操作|音声認識|マイク).*(止め|オフ|終|やめ|切)/.test(n)) return { t: '音声操作をオフにします。', voff: true };
       if (/おしゃべり(しよう|したい|して|モード)|話し相手|雑談/.test(n) && !(window.sosTalkIsOpen && window.sosTalkIsOpen())) return { t: 'おしゃべりモードにします。', talk: true };
@@ -8541,7 +8542,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (/状況|まとめ|全部教え|ぜんぶ教え|様子を教え|今の様子/.test(n)) return { t: A.all() };
       return null;
     })();
-    if (r) { r.t = r.t.replace(/-(\d)/g, 'マイナス$1').replace(/℃/g, '度').replace(/km\/h/g, 'キロ').replace(/(\d)\s*km/g, '$1キロ').replace(/(\d)\s*mm/g, '$1ミリ').replace(/(\d)\s*cm/g, '$1センチ'); S.vlast = r.t; }
+    if (r) { r.t = yomi(r.t).replace(/-(\d)/g, 'マイナス$1').replace(/℃/g, '度').replace(/km\/h/g, 'キロ').replace(/(\d)\s*km/g, '$1キロ').replace(/(\d)\s*mm/g, '$1ミリ').replace(/(\d)\s*cm/g, '$1センチ'); S.vlast = r.t; }
     return r;
   };
 
