@@ -1031,6 +1031,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>🎙 音声操作（オン・オフ）：</b>ドライブモードの画面の「音声操作」をオンにすると、おしゃべりなしで、話しかけるだけで操作と読み上げができます。「京都駅まで行きたい」「○○を検索」でルートを調べ（別の場所なら「違う」）、「リルート」「ルートを探し直して」で探し直します。「次はどっち？」で次に曲がる場所を、「今の気温は？」「路面の様子は？」「雪は積もってる？」「雨は降る？」「制限速度は？」「ここはどこ？」「この先の警報は？」「あと何キロ？」などで、それぞれの情報を読み上げます。「見張りを始めて」「音声案内を止めて」「警報音を消して」「110番」「JAF」もできます。同乗者の会話にまちがえて反応するときは、設定で「『ドライブ』と呼びかけたときだけ反応する」をオンにしてください（「ドライブ、今の気温は？」のように話します）。</p>
         <p><b>🛣 ルートの種類：</b>目的地を検索すると、「🚀 高速道路あり」「💴 有料道路なし」「🛣 高速道路なし」「🏘 下道の最短ルート」から選べます（前回選んだものに枠が付きます）。音声操作では「どのルートにしますか？」と聞くので、「高速あり」「有料なし」「高速なし」「下道最短」のように答えます。走っている途中でも「下道の最短に変えて」「有料道路なしに変えて」のように話すと、ルートを変えます。条件どおりのルートを調べられないときは、通常のルートを出して、そのことを知らせます。</p>
         <p><b>🏪 近くの施設を探す：</b>ガソリンスタンド・コンビニ・ファミレス・食事のできるお店・ファストフード・カフェ・サービスエリアや道の駅・トイレ・駐車場・EV充電・病院・警察を、ボタンや店の名前（「セブンイレブン」「ガスト」など）で探せます。ルートを設定して走っているときは、この先約20kmのルート沿いを優先し、見つからなければ周り（5km→15km）を探します。「🚗 ここに寄る」で寄り道のルートにし、あとで「元の目的地に戻って」と話すと、もとのルートに戻ります。音声操作では「近くのコンビニ」「ガソリンスタンドを探して」「トイレに行きたい」のように話すと、いちばん近い所を読み上げ、「はい」で寄り道、「次」でほかの候補を読み上げます。施設の情報は OpenStreetMap のもので、営業時間や閉店が反映されていないことがあります。</p>
+        <p><b>🗺 Googleマップと一緒に使う：</b>施設の結果ごとに「🧭 Googleでナビ」（Googleマップのナビで向かう）と「🔎 Googleマップで確かめる」（営業時間・口コミを見る）を、検索結果の上に「Googleマップで『コンビニ』を探す」を付けています。目的地のルートの欄にも「🧭 Googleマップでナビ」があります。音声操作では「グーグルでナビ」と話すと、Googleマップを開く大きなボタンを出します。Googleマップに切り替えると、2画面にしていない場合、このアプリの見張り（警報・地震・津波）は止まります。</p>
         <p><b>🧭 ルートの音声案内：</b>目的地を入れて見張りを始めると、曲がる場所の手前（一般道は約300m手前と直前、高速道路は約1km手前と直前）で「約300メートル先、馬場一丁目の交差点を、右方向です。国道171号に入ります。」のように（交差点の名前が地図にあるときは、名前も）声で案内し、画面の上にも次の案内を出します。ルートを外れると、自動で探し直します（設定で止められます）。案内は目安です。実際の道路の標識・交通規制に従ってください。</p>
         <p><b>💬 おしゃべりモード：</b>黄色いボタンで始めると、選んだ動物とおしゃべりしながら運転できます。おしゃべり中も、上の質問や操作、ルートの案内にそのまま答えます。「おしゃべりを終わりにして」で、もとの画面に戻ります。</p>
         <p><b>🚑 緊急のとき（音声操作・おしゃべりの両方）：</b>「事故を起こした」と話すと「けがをした人はいますか？」と聞き返し、答えに合わせて事故の対応を読み上げ、110番か119番の電話の画面を出します。「車が故障した」「煙が出た」「車が水につかった」「雪で動けない」なども、合ったマニュアルを読み上げます。「眠い」と話すと休憩をすすめます。警報のお知らせがあるときは、そちらを先に知らせます。</p>
@@ -6810,7 +6811,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.6';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.7';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7621,7 +7622,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-poi-res .it b{ display:block; font-size:17px; } #sosDriveP .dv-poi-res .it small{ display:block; font-size:13.5px; color:#a9b4bd; margin:2px 0 6px; }
   #sosDriveP .dv-poi-res .it .ar{ display:inline-block; margin-right:6px; padding:1px 8px; border-radius:999px; background:#1b5e20; color:#fff; font-size:12px; font-weight:800; }
   #sosDriveP .dv-poi-res .it .bt{ display:flex; gap:6px; } #sosDriveP .dv-poi-res .it .bt > *{ flex:1; min-height:44px; border-radius:10px; border:0; font:inherit; font-size:14.5px; font-weight:800; color:#fff; background:#1565c0; cursor:pointer; text-decoration:none; display:grid; place-items:center; }
-  #sosDriveP .dv-poi-res .it .bt a{ background:#37474f; }
+  #sosDriveP .dv-poi-res .it .bt a{ background:#2e7d32; }
+  #sosDriveP .dv-poi-res .gchk{ display:block; margin-top:6px; padding:8px 10px; border-radius:10px; background:#161b22; border:1px solid #37474f; color:#90caf9; font-size:14px; font-weight:800; text-decoration:none; text-align:center; }
+  #sosDriveP .dv-poi-res .gsr{ display:block; padding:12px; border-radius:12px; background:#fff; color:#1a73e8; font-size:15.5px; font-weight:900; text-decoration:none; text-align:center; border:2px solid #1a73e8; }
+  #sosDriveP .dv-rgn{ display:block; margin-top:6px; padding:10px; border-radius:10px; background:#2e7d32; color:#fff; font-weight:900; text-decoration:none; text-align:center; }
   .sos-light #sosDriveP .dv-poi-ch button, .sos-light #sosDriveP .dv-poi-res .it{ background:#fff; color:#14211b; border-color:#cbd6d0; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
@@ -8023,9 +8027,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var r = S.route; if (!r) { $('dvRoute').innerHTML = '目的地はまだありません。目的地がなくても、今いる場所の周りは見張れます。'; return; }
     area().then(function (a) {
       var seen = {}, names = []; r.pts.forEach(function (p) { if (!seen[p.m]) { seen[p.m] = 1; var n = muniName(a, p.m); if (n && names.indexOf(n) < 0) names.push(n); } });
-      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）<br><span class="dv-rtag">' + (RT[r.mode] ? RT[r.mode][0] + ' ' + RT[r.mode][1] : '') + '</span>' + (r.fell ? '<span class="dv-src">（条件どおりのルートを調べられなかったため、通常のルートです）</span>' : '') + '<br><span class="dv-src">通る市区町村（' + names.length + '）：' + esc(names.slice(0, 30).join('・')) + (names.length > 30 ? ' ほか' : '') + '</span><br><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
+      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）<br><span class="dv-rtag">' + (RT[r.mode] ? RT[r.mode][0] + ' ' + RT[r.mode][1] : '') + '</span>' + (r.fell ? '<span class="dv-src">（条件どおりのルートを調べられなかったため、通常のルートです）</span>' : '') + '<br><span class="dv-src">通る市区町村（' + names.length + '）：' + esc(names.slice(0, 30).join('・')) + (names.length > 30 ? ' ほか' : '') + '</span><a class="dv-rgn" href="' + gNav(r.dest) + '" target="_blank" rel="noopener">🧭 Googleマップでナビ（' + esc(r.name) + '）</a><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
       $('dvClr').addEventListener('click', function () { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); });
-    }).catch(function () { $('dvRoute').textContent = '🏁 ' + r.name + '（約' + Math.round(r.km) + 'km）'; });
+    }).catch(function () {
+      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）<a class="dv-rgn" href="' + gNav(r.dest) + '" target="_blank" rel="noopener">🧭 Googleマップでナビ（' + esc(r.name) + '）</a><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
+      $('dvClr').addEventListener('click', function () { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); });
+    });
   }
   showRoute();
 
@@ -8476,7 +8483,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       var ll = me[1].toFixed(5) + ',' + me[0].toFixed(5); tries.push([ll, 5000, false], [ll, 15000, false]);
       var k = 0;
       var go = function () {
-        var t = tries[k++]; if (!t) return { me: me, list: [], along: false };
+        var t = tries[k++]; if (!t) return { me: me, list: [], along: false, q: name };
         return ovp(poiQuery(sel, t[1] + ',' + t[0])).then(function (o) {
           var seen = {}, L = (o.elements || []).map(function (e) {
             var c = e.center || e, tg = e.tags || {}; if (c.lat == null) return null;
@@ -8487,7 +8494,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
           L.sort(function (a, b) { return a.km - b.km; });
           if (kind === 'toilet') L.sort(function (a, b) { return (a.tg.amenity === 'toilets' ? 0 : 0.3) + a.km - ((b.tg.amenity === 'toilets' ? 0 : 0.3) + b.km); });
           if (!L.length) return go();
-          return { me: me, list: L.slice(0, 8), along: t[2] };
+          return { me: me, list: L.slice(0, 8), along: t[2], q: name };
         });
       };
       return go();
@@ -8502,13 +8509,19 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       function () { tell('ルートを調べられませんでした。'); });
   }
   function poiDraw(kind, r) {
-    var box = $('dvPoiRes'); if (!r.list.length) { box.innerHTML = '<p class="dv-src">近く（15km以内）に見つかりませんでした。</p>'; return; }
-    box.innerHTML = r.list.map(function (x, i) {
+    var box = $('dvPoiRes'), gs = gSearchBtn(kind, r.me, r.q);
+    if (!r.list.length) { box.innerHTML = '<p class="dv-src">近く（15km以内）に見つかりませんでした。</p>' + gs; return; }
+    box.innerHTML = gs + r.list.map(function (x, i) {
       return '<div class="it"><b>' + (kind ? POI[kind][0] + ' ' : '📍 ') + esc(x.n) + '</b><small>' + (r.along ? '<span class="ar">ルート沿い</span>' : '') + '約' + esc(kmTxt(x.km)) + '・' + dirOf(r.me, x.ll) + 'の方向'
-        + (x.tg.opening_hours ? '・営業時間：' + esc(x.tg.opening_hours) : '') + '</small><div class="bt"><button type="button" data-i="' + i + '">🚗 ここに寄る</button><a href="https://www.google.com/maps/search/?api=1&query=' + x.ll[1] + ',' + x.ll[0] + '" target="_blank" rel="noopener">🗺 地図</a></div></div>';
+        + (x.tg.opening_hours ? '・営業時間：' + esc(x.tg.opening_hours) : '') + '</small><div class="bt"><button type="button" data-i="' + i + '">🚗 ここに寄る</button><a href="' + gNav(x.ll) + '" target="_blank" rel="noopener">🧭 Googleでナビ</a></div><a class="gchk" href="' + gPlace(x.n, x.ll) + '" target="_blank" rel="noopener">🔎 Googleマップで確かめる（営業時間・口コミ）</a></div>';
     }).join('');
     [].forEach.call(box.querySelectorAll('[data-i]'), function (b) { b.addEventListener('click', function () { goPoi(r.list[+b.getAttribute('data-i')]); box.innerHTML = ''; }); });
   }
+  // Googleマップ（料金のかからないリンクで開く）
+  function gNav(ll) { return 'https://www.google.com/maps/dir/?api=1&destination=' + (+ll[1]).toFixed(6) + ',' + (+ll[0]).toFixed(6) + '&travelmode=driving&dir_action=navigate'; }
+  function gPlace(n, ll) { return 'https://www.google.com/maps/search/' + encodeURIComponent(n) + '/@' + (+ll[1]).toFixed(6) + ',' + (+ll[0]).toFixed(6) + ',17z'; }
+  function gSearch(q, me) { return 'https://www.google.com/maps/search/' + encodeURIComponent(q) + (me ? '/@' + me[1].toFixed(6) + ',' + me[0].toFixed(6) + ',14z' : ''); }
+  function gSearchBtn(kind, me, q) { var w = kind ? ({ fam: 'ファミレス', rest: '道の駅 サービスエリア', toilet: '公衆トイレ', ev: 'EV充電スタンド', hosp: '病院', police: '警察署 交番', food: 'レストラン' }[kind] || POI[kind][1]) : q; return w ? '<a class="gsr" href="' + gSearch(w, me) + '" target="_blank" rel="noopener">🔎 Googleマップで「' + esc(w) + '」を探す</a>' : ''; }
   function poiScreen(kind, name) {
     $('dvPoiRes').innerHTML = '<p class="dv-src">探しています…</p>';
     [].forEach.call($('dvPoiCh').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-k') === kind); });
@@ -8524,7 +8537,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function sayPoi(kind, r, label) {
     var L = r.list; if (!L.length) return label + 'は、近く（15キロ以内）に見つかりませんでした。';
     S.poi = { l: L, i: 0, at: Date.now() }; S.vq = { k: 'poi', at: Date.now() };
-    var x = L[0]; return (r.along ? 'この先のルート沿いで、' : '') + 'いちばん近い' + label + 'は、' + x.n + 'です。約' + kmTxt(x.km) + '、' + dirOf(r.me, x.ll) + 'の方向です。' + (L.length > 1 ? 'ほかに' + (L.length - 1) + '件あります。' : '') + '寄りますか？「はい」「次」「いいえ」で答えてください。';
+    var x = L[0]; return (r.along ? 'この先のルート沿いで、' : '') + 'いちばん近い' + label + 'は、' + x.n + 'です。約' + kmTxt(x.km) + '、' + dirOf(r.me, x.ll) + 'の方向です。' + (L.length > 1 ? 'ほかに' + (L.length - 1) + '件あります。' : '') + '寄りますか？「はい」「次」「いいえ」で答えてください。Googleマップで向かうときは、「グーグルでナビ」と言ってください。';
   }
   function voicePoi(kind, name) {
     var label = kind ? POI[kind][1] : name;
@@ -8545,6 +8558,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function callShow(k) {
     var x = TELS[k];
     callOv.innerHTML = '<p>' + esc(x[1]) + 'に電話します。<br>下の大きなボタンを押してください。</p><a href="tel:' + x[0].replace('#', '%23') + '">📞 ' + esc(x[0]) + ' に電話する</a><button type="button">やめる</button>';
+    callOv.querySelector('button').addEventListener('click', function () { callOv.classList.remove('show'); });
+    callOv.querySelector('a').addEventListener('click', function () { setTimeout(function () { callOv.classList.remove('show'); }, 800); });
+    callOv.classList.add('show');
+  }
+  function gOv(d) {
+    callOv.innerHTML = '<p>「' + esc(d.n) + '」まで、<br>Googleマップのナビで向かいます。</p><a href="' + gNav(d.ll) + '" target="_blank" rel="noopener" style="background:#2e7d32">🧭 Googleマップで開く</a><p style="font-size:15px">2画面にしていないと、このアプリの見張り（警報・地震・津波）は止まります。</p><button type="button">やめる</button>';
     callOv.querySelector('button').addEventListener('click', function () { callOv.classList.remove('show'); });
     callOv.querySelector('a').addEventListener('click', function () { setTimeout(function () { callOv.classList.remove('show'); }, 800); });
     callOv.classList.add('show');
@@ -8688,6 +8707,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (/(おしゃべり|会話|声の操作).*(終|おわ|やめ|おしまい|止め)/.test(n)) return { t: 'おしゃべりを終わります。見張りは続けますね。安全運転で。', close: true };
       // ---- 情報 ----
       if (/何ができる|使い方|ヘルプ|何を聞け|何て言え/.test(n)) return { t: A.help() };
+      if (/(グーグル|Google|ぐーぐる).{0,6}(ナビ|案内|開|行|マップ|地図)/i.test(n)) {
+        var gx = S.poi && S.vq && S.vq.k === 'poi' ? S.poi.l[S.poi.i] : null, gd = gx ? { n: gx.n, ll: gx.ll } : S.route ? { n: S.route.name, ll: S.route.dest } : null;
+        if (!gd) return { t: '目的地がまだありません。先に「○○まで行きたい」と言ってください。' };
+        S.vq = null; gOv(gd); return { t: gd.n + 'までを、Googleマップのナビで開きます。画面の大きな緑のボタンを押してください。Googleマップに切り替わると、このアプリの見張りは止まることがあります。' };
+      }
       // ---- 施設を探す ----
       if (/(元|もと)の目的地|寄り道(を)?(やめ|終わ|おわ)|最初の目的地/.test(n)) { if (!S.base) return { t: '戻る目的地がありません。' }; var b0 = S.base; S.base = null; var t2 = S.route && S.route.at; setDest(b0.name, b0.dest, b0.mode); afterRoute(t2, function () { tell(routeMsg('元の目的地に戻ります。')); }, function () { tell('ルートを調べられませんでした。'); }); return { t: b0.name + 'までのルートに戻します。' }; }
       var bm = BRAND.exec(n), pk = kindOf(n);
