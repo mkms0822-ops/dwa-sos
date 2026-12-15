@@ -6766,7 +6766,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.15.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8084,7 +8084,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   addB.addEventListener('click', function () { if (window.sosAppAdd) window.sosAppAdd('drive'); else location.href = 'https://bousai0111.net/app/drive/?add=1'; });
   // 専用アプリ（app/drive/）で開いたときは、ドライブモードの画面から始める
   if (window.__sosMode === 'drive') {
-    var go = function () { if (!P.classList.contains('show')) window.sosDriveOpen(); };
+    // ?add=1（ホーム画面に置く画面）のときは、その画面を隠さないように開かない。「置かずに開く」を押したら開く
+    var go = function () {
+      var ad = document.getElementById('sosAddScreen');
+      if (ad) { var ob = document.getElementById('sosAddOpen'); if (ob) ob.addEventListener('click', function () { setTimeout(function () { if (!P.classList.contains('show')) window.sosDriveOpen(); }, 50); }); return; }
+      if (/[?&]add=1/.test(location.search)) return;
+      if (!P.classList.contains('show')) window.sosDriveOpen();
+    };
     if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
   }
   window.__sosDrive = S; S.test = { onQuake: onQuake };   // 動作確認用
@@ -8477,6 +8483,235 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 })();
 </script>
 <!-- ===== /固定電話の見守り ===== -->
+
+<!-- ===== 見やすい画面（ホームのデザイン・説明のたたみ・マニュアルの読み上げ） ===== -->
+<style>
+  /* ---------- ホームのボタン：落ち着いた色の板＋色つきのアイコン ---------- */
+  #pg-home .sos-tile{ --a:#90a4ae; --b:#455a64;
+    background:#121820; background:linear-gradient(155deg, color-mix(in srgb, var(--a) 24%, #121820) 0%, #0f141b 72%);
+    border:1px solid color-mix(in srgb, var(--a) 50%, transparent); border-radius:18px; color:#f4f7fa;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 8px 20px rgba(0,0,0,.38); padding:14px 12px 14px 13px; gap:7px; overflow:hidden; }
+  #pg-home .sos-tile::after{ content:"›"; position:absolute; right:12px; top:22px; font-size:26px; font-weight:400; line-height:1;
+    color:color-mix(in srgb, var(--a) 70%, #fff); opacity:.85; }
+  #pg-home .sos-tile::before{ content:""; position:absolute; left:0; top:0; right:0; height:3px; background:linear-gradient(90deg, var(--a), transparent 85%); opacity:.9; }
+  #pg-home .sos-tile .ti{ flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:14px; font-size:25px; line-height:1;
+    background:linear-gradient(145deg, var(--a), var(--b)); box-shadow:0 4px 14px color-mix(in srgb, var(--a) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
+  #pg-home .sos-tile b{ font-size:17px; font-weight:900; letter-spacing:.01em; }
+  #pg-home .sos-tile small{ color:#c9d4de; opacity:1; font-size:12.5px; }
+  #pg-home .sos-tile.wide{ padding-right:34px; min-height:92px; } #pg-home .sos-tile.wide::after, #pg-home .sos-quick::after{ top:50%; transform:translateY(-50%); }
+  #pg-home .sos-tile.wide .ti{ width:58px; height:58px; border-radius:17px; font-size:32px; }
+  #pg-home .sos-tile.wide b{ font-size:20px; }
+  #pg-home .sos-quick{ padding:8px 26px 8px 9px; min-height:58px; } #pg-home .sos-quick .ti{ width:36px; height:36px; border-radius:11px; font-size:20px; }
+  #pg-home .sos-quick b{ font-size:15px; } #pg-home .sos-quick::before{ display:none; }
+  #pg-home .sos-tile:active{ transform:scale(.97); filter:brightness(1.12); }
+  #pg-home .sos-tile:focus-visible{ outline:3px solid #ffd54f; outline-offset:2px; }
+  #pg-home .t-teal{ --a:#26a69a; --b:#00695c; } #pg-home .t-near{ --a:#43a047; --b:#1b5e20; } #pg-home .t-risk{ --a:#ff7043; --b:#bf360c; }
+  #pg-home .t-night{ --a:#5c6bc0; --b:#283593; } #pg-home .t-pink{ --a:#ec407a; --b:#ad1457; } #pg-home .t-loc{ --a:#26c6da; --b:#00838f; }
+  #pg-home .t-amber{ --a:#ffa726; --b:#e65100; } #pg-home .t-blue{ --a:#42a5f5; --b:#1565c0; } #pg-home .t-purple{ --a:#ab47bc; --b:#6a1b9a; }
+  #pg-home .t-green{ --a:#66bb6a; --b:#2e7d32; } #pg-home .t-indigo{ --a:#7986cb; --b:#303f9f; } #pg-home .t-gray{ --a:#90a4ae; --b:#455a64; }
+  #pg-home .t-drive{ --a:#29b6f6; --b:#0d47a1; }
+  /* いちばん大事なSOSは、塗りつぶしの赤で目立たせる */
+  #pg-home .sos-tile.t-red{ --a:#ff5252; --b:#b71c1c; background:linear-gradient(150deg,#e53935 0%,#b71c1c 60%,#7f0000 100%); border:1px solid #ff8a80;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 8px 22px rgba(183,28,28,.45); }
+  #pg-home .sos-tile.t-red .ti{ background:rgba(255,255,255,.18); box-shadow:inset 0 0 0 1px rgba(255,255,255,.35); }
+  #pg-home .sos-tile.t-red small{ color:#ffe3e0; } #pg-home .sos-tile.t-red::before{ display:none; } #pg-home .sos-tile.t-red::after{ color:#fff; }
+  #pg-home .sos-tile.t-install{ background:transparent; border:2px dashed color-mix(in srgb,#ff8a80 70%, transparent); color:#ffd7d2; box-shadow:none; }
+  #pg-home .sos-tile.t-install::before{ display:none; } #pg-home .sos-tile.t-install .ti{ --a:#ef5350; --b:#b71c1c; }
+  #pg-home .sos-tile-badge{ z-index:1; }
+  .sos-light #pg-home .sos-tile{ background:#fff; background:linear-gradient(155deg, color-mix(in srgb, var(--a) 16%, #fff) 0%, #fff 70%); color:#13202b;
+    border-color:color-mix(in srgb, var(--b) 45%, #fff); box-shadow:0 4px 14px rgba(20,40,60,.12); }
+  .sos-light #pg-home .sos-tile small{ color:#3d4b57; } .sos-light #pg-home .sos-tile::after{ color:var(--b); }
+  .sos-light #pg-home .sos-tile.t-red{ background:linear-gradient(150deg,#d32f2f,#9a0007); color:#fff; } .sos-light #pg-home .sos-tile.t-red small{ color:#fff; }
+  .sos-light #pg-home .sos-tile.t-install{ background:#fff; color:#8e0f0f; border-color:#c62828; }
+
+  /* ---------- たたんだ説明（タップで開く） ---------- */
+  details.tidy-acc{ margin:14px 0 6px; border-radius:14px; border:2px solid #35506a; background:#111a24; overflow:hidden; }
+  details.tidy-acc > summary{ list-style:none; display:flex; align-items:center; gap:10px; min-height:58px; padding:9px 10px 9px 12px; cursor:pointer;
+    font-size:16px; font-weight:800; line-height:1.35; -webkit-tap-highlight-color:transparent; }
+  details.tidy-acc > summary::-webkit-details-marker{ display:none; }
+  details.tidy-acc > summary:focus-visible{ outline:3px solid #ffd54f; outline-offset:-3px; }
+  details.tidy-acc .ta-i{ flex:none; font-size:21px; }
+  details.tidy-acc .ta-t{ flex:1; min-width:0; } details.tidy-acc .ta-t small{ display:block; font-size:12.5px; font-weight:600; color:#9fb6c9; margin-top:1px; }
+  details.tidy-acc .ta-op{ flex:none; display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border-radius:999px; background:#1565c0; color:#fff;
+    font-size:13.5px; font-weight:900; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+  details.tidy-acc .ta-op::before{ content:"▼"; font-size:10px; transition:transform .2s; }
+  details.tidy-acc .ta-op .c{ display:none; }
+  details.tidy-acc[open] > summary{ border-bottom:1px dashed #35506a; background:#15212d; }
+  details.tidy-acc[open] .ta-op{ background:#455a64; } details.tidy-acc[open] .ta-op::before{ transform:rotate(180deg); }
+  details.tidy-acc[open] .ta-op .o{ display:none; } details.tidy-acc[open] .ta-op .c{ display:inline; }
+  details.tidy-acc > .ta-body{ padding:6px 14px 14px; }
+  details.tidy-acc > .ta-body > .sos-note, details.tidy-acc > .ta-body > .sos-warn{ margin:10px 0 0; }
+  details.tidy-acc.voice{ border-color:#4e4a2a; background:#17160f; } details.tidy-acc.voice .ta-op{ background:#8d6e00; }
+  details.tidy-acc.warn{ border-color:#6a3b2f; background:#1d1210; } details.tidy-acc.warn .ta-op{ background:#bf360c; }
+  .sos-light details.tidy-acc{ background:#fff; border-color:#9fb6c9; } .sos-light details.tidy-acc[open] > summary{ background:#eef4f9; border-color:#9fb6c9; }
+  .sos-light details.tidy-acc .ta-t small{ color:#4a5d6c; }
+  .sos-light details.tidy-acc.voice{ background:#fffdf2; border-color:#c9b25a; } .sos-light details.tidy-acc.warn{ background:#fff6f3; border-color:#e0a08c; }
+  .tidy-lead{ margin:8px 2px 12px; font-size:15px; line-height:1.6; color:#cfd8dc; } .sos-light .tidy-lead{ color:#37474f; }
+  .tidy-warn{ margin:10px 2px; padding:8px 12px; border-radius:10px; font-size:14.5px; font-weight:700; line-height:1.55; background:rgba(255,152,0,.12); border:1px solid rgba(255,152,0,.5); color:#ffe0b2; }
+  .sos-light .tidy-warn{ background:#fff3e0; color:#8a4b00; border-color:#ffb74d; }
+
+  /* ---------- 読み上げ ---------- */
+  .pn-tts{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 12px; padding:10px; border-radius:14px; background:#10263d; border:1px solid #2f5f8f; }
+  .pn-tts button{ flex:1 1 auto; min-height:48px; padding:8px 10px; border-radius:12px; border:0; font:inherit; font-size:16px; font-weight:900; cursor:pointer; color:#fff; background:#1565c0; }
+  .pn-tts button.go{ flex:2 1 auto; } .pn-tts button.st{ background:#455a64; } .pn-tts button.sl{ background:transparent; border:2px solid #5d8fbf; color:#cfe3f7; font-size:14.5px; }
+  .pn-tts button.sl[aria-pressed="true"]{ background:#2f5f8f; color:#fff; }
+  .pn-tts .tt-s{ flex-basis:100%; font-size:13px; color:#9fc3e6; }
+  .sos-light .pn-tts{ background:#e8f1fb; border-color:#90b8e0; } .sos-light .pn-tts .tt-s{ color:#2a4d70; } .sos-light .pn-tts button.sl{ color:#0d47a1; border-color:#0d47a1; }
+  .tts-now{ outline:3px solid #ffd54f !important; outline-offset:2px; border-radius:10px; background:rgba(255,213,79,.1) !important; }
+</style>
+<script>
+/* ============================================================
+   見やすい画面
+   ・各モードの画面：大事なボタンを上に、短い説明をボタンの下に。長い説明・注意は「タップで開く」にたたむ
+   ・緊急対応マニュアル（各モード）と、ドライブモードの運転中のマニュアルに「🔊 音声で聞く」
+   ============================================================ */
+(function () {
+  'use strict';
+  var PAGES = ['night', 'chikan', 'beacon', 'fall', 'quake', 'sec', 'mimamori', 'call', 'phone', 'notifyset'];
+  var CTL = 'button,a.sos-btn,label,select,input,textarea,.sos-fd-opts,.sos-row,.sos-ph-cats,.sos-ph-pats,.sos-ph-opt,.eqw-add,.sos-fd-voice,.sos-pa-voice,.sos-sec-pin,#sosPetPick';
+  var len = function (e) { return (e.textContent || '').replace(/\s+/g, '').length; };
+  function first(e) {
+    var t = (e.textContent || '').replace(/\s+/g, ' ').trim().replace(/^[・※]\s*/, '');
+    var m = /^.{6,90}?[。！]/.exec(t); return m ? m[0] : (t.length > 64 ? t.slice(0, 62) + '…' : t);
+  }
+  function acc(icon, title, sub, cls) {
+    var d = document.createElement('details'); d.className = 'tidy-acc' + (cls ? ' ' + cls : '');
+    d.innerHTML = '<summary><span class="ta-i" aria-hidden="true">' + icon + '</span><span class="ta-t">' + title + (sub ? '<small>' + sub + '</small>' : '') + '</span>'
+      + '<span class="ta-op"><span class="o">タップで開く</span><span class="c">閉じる</span></span></summary><div class="ta-body"></div>';
+    return { d: d, body: d.querySelector('.ta-body') };
+  }
+  function tidySec(sec) {
+    if (sec.getAttribute('data-tidy')) return; sec.setAttribute('data-tidy', '1');
+    var kids = [].slice.call(sec.children);
+    if (!kids.some(function (k) { return k.matches(CTL) || k.querySelector('button,a.sos-btn'); })) {
+      // 説明だけの欄：短い説明を1つ残して、あとはたたむ
+      var ns = kids.filter(function (k) { return (k.classList.contains('sos-note') || k.classList.contains('sos-warn')) && !k.id; });
+      if (!ns.length || ns.reduce(function (a, k) { return a + len(k); }, 0) < 150) return;
+      var h0 = kids.filter(function (k) { return k.tagName === 'H3'; })[0];
+      if (h0) { var p0 = document.createElement('p'); p0.className = 'tidy-lead'; p0.textContent = first(ns[0]); h0.parentNode.insertBefore(p0, h0.nextSibling); }
+      var a0 = acc('ℹ️', '説明と注意', ns.length + '項目'); ns.forEach(function (n) { a0.body.appendChild(n); }); sec.appendChild(a0.d);
+      return;
+    }
+    var h = kids.filter(function (k) { return k.tagName === 'H3' || k.classList.contains('sos-ph-step'); })[0];
+    var info = [], lead = null, seen = false;
+    kids.forEach(function (k) {
+      if (k.classList.contains('sos-note') && !k.id && len(k) > 60) { if (!seen && !lead) lead = k; info.push(k); }
+      else if (k.classList.contains('sos-warn') && !k.id) {
+        var w = document.createElement('p'); w.className = 'tidy-warn'; var f = first(k); w.textContent = (/^⚠/.test(f) ? '' : '⚠️ ') + f + '（くわしくは下の「説明と注意」）';
+        k.parentNode.insertBefore(w, k); info.push(k);
+      }
+      if (k.matches(CTL)) seen = true;
+    });
+    // いちばん大事なボタン（開始・助けを呼ぶ）を見出しのすぐ下へ
+    var main = kids.filter(function (k) { return k.matches('.sos-btn.sos-big, [id$="ArmBtn"]'); })[0];
+    if (main && h && h.nextSibling !== main) h.parentNode.insertBefore(main, h.nextSibling);
+    if (lead) {
+      var p = document.createElement('p'); p.className = 'tidy-lead'; p.textContent = first(lead);
+      var at = main || kids.filter(function (k) { return k.matches('.sos-btn, a.sos-btn'); })[0];
+      if (at) at.parentNode.insertBefore(p, at.nextSibling); else if (h) h.parentNode.insertBefore(p, h.nextSibling); else sec.insertBefore(p, sec.firstChild);
+    }
+    // 流す音声の文章の変更は、たたんでおく（標準のままでも使える）
+    kids.forEach(function (k) {
+      if ((k.classList.contains('sos-fd-voice') || k.classList.contains('sos-pa-voice')) && !k.id) {
+        var a = acc('🗣', '流す音声を変える', '標準の音声のままでも使えます', 'voice'); k.parentNode.insertBefore(a.d, k); a.body.appendChild(k);
+      }
+    });
+    if (info.length) {
+      var a = acc('ℹ️', '説明と注意', info.length + '項目'); info.forEach(function (n) { a.body.appendChild(n); }); sec.appendChild(a.d);
+    }
+  }
+  function tidy() {
+    PAGES.forEach(function (k) {
+      var pg = document.getElementById('pg-' + k); if (!pg) return;
+      [].forEach.call(pg.querySelectorAll(':scope > .sos-sec'), tidySec);
+      [].forEach.call(pg.querySelectorAll(':scope > .sos-warn'), function (w) {
+        if (w.getAttribute('data-tidy')) return; w.setAttribute('data-tidy', '1');
+        var b = w.querySelector('b'), a = acc('⚠️', (b ? b.textContent : '使い方と注意'), '使う前に一度お読みください', 'warn');
+        w.parentNode.insertBefore(a.d, w); a.body.appendChild(w);
+      });
+    });
+  }
+  try { tidy(); } catch (e) {}
+  window.addEventListener('load', function () { setTimeout(function () { try { tidy(); } catch (e) {} }, 0); });
+
+  /* ---------- 読み上げ ---------- */
+  var tts = window.speechSynthesis || null, R = { list: [], i: 0, bar: null, gen: 0 };
+  var slow = (function () { try { return localStorage.getItem('dwa_sos_tts_slow') === '1'; } catch (e) { return false; } })();
+  function jaVoice() { try { var v = tts.getVoices(); return v.filter(function (x) { return /^ja/i.test(x.lang); })[0] || null; } catch (e) { return null; } }
+  function mark(el) { [].forEach.call(document.querySelectorAll('.tts-now'), function (e) { e.classList.remove('tts-now'); }); if (el) { el.classList.add('tts-now'); try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} } }
+  function setBar(on) { if (R.bar) { R.bar.querySelector('.go').textContent = on ? '🔊 読み上げ中…' : '🔊 音声で聞く'; } }
+  function stop() { R.gen++; try { if (tts) tts.cancel(); } catch (e) {} mark(null); setBar(false); R.bar = null; }
+  function next(g) {
+    if (g !== R.gen) return;
+    if (R.i >= R.list.length) { mark(null); setBar(false); R.bar = null; return; }
+    var it = R.list[R.i++]; mark(it.el);
+    // 長い文は「。」で区切る（端末によって長い文が途中で止まるため）
+    var parts = it.t.replace(/([。！？])/g, '$1\n').split('\n').filter(function (s) { return s.trim(); }), k = 0;
+    (function one() {
+      if (g !== R.gen) return;
+      if (k >= parts.length) { setTimeout(function () { next(g); }, 250); return; }
+      var u = new SpeechSynthesisUtterance(parts[k++]); u.lang = 'ja-JP'; u.rate = slow ? 0.8 : 1.0; var v = jaVoice(); if (v) u.voice = v;
+      var done = false, fin = function () { if (done) return; done = true; one(); };
+      u.onend = fin; u.onerror = fin; tts.speak(u);
+    })();
+  }
+  function play(list, bar) {
+    if (!tts) { alert('この端末では読み上げが使えません。'); return; }
+    stop(); R.gen++; R.list = list.filter(function (x) { return x.t && x.t.trim(); }); R.i = 0; R.bar = bar; setBar(true);
+    try { tts.cancel(); } catch (e) {} next(R.gen);
+  }
+  function txt(e) { return (e ? e.textContent : '').replace(/\s+/g, ' ').replace(/📞|🌐|📍|🫀|⚠️|❗|✅|👉|🔊/g, '').trim(); }
+  function makeBar(getList, note) {
+    var d = document.createElement('div'); d.className = 'pn-tts';
+    d.innerHTML = '<button type="button" class="go">🔊 音声で聞く</button><button type="button" class="st">■ 止める</button><button type="button" class="sl" aria-pressed="' + slow + '">🐢 ゆっくり</button>'
+      + '<span class="tt-s">' + (note || '手を使えないときも、聞きながら対応できます。読んでいるところが黄色の枠で示されます。') + '</span>';
+    d.querySelector('.go').addEventListener('click', function () { play(getList(), d); });
+    d.querySelector('.st').addEventListener('click', stop);
+    d.querySelector('.sl').addEventListener('click', function () { slow = !slow; try { localStorage.setItem('dwa_sos_tts_slow', slow ? '1' : '0'); } catch (e) {} [].forEach.call(document.querySelectorAll('.pn-tts .sl'), function (b) { b.setAttribute('aria-pressed', String(slow)); }); });
+    return d;
+  }
+  // 緊急対応マニュアル（各モードの「📕 ○○マニュアル」）：手順のページに付ける
+  var mi = document.getElementById('sosManIn'), mp = document.getElementById('sosManP');
+  function manBar() {
+    if (!mi || mi.querySelector('.pn-tts')) return;
+    var steps = mi.querySelector('.pn-steps'), h2 = mi.querySelector('h2'); if (!steps || !h2) return;
+    var bar = makeBar(function () {
+      var L = [{ t: txt(h2), el: h2 }], p = h2.nextElementSibling;
+      if (p && p.tagName === 'P') L.push({ t: txt(p), el: p });
+      [].forEach.call(mi.querySelectorAll('.pn-st'), function (li, i) { L.push({ t: (i + 1) + '、' + txt(li.querySelector('b')) + '。' + txt(li.querySelector('div > span')), el: li }); });
+      [].forEach.call(mi.querySelectorAll('.pn-note'), function (n) { L.push({ t: txt(n), el: n }); });
+      if (mi.querySelector('a[href="tel:119"]')) L.unshift({ t: '命の危険があるときは、すぐに119番に電話してください。', el: null });
+      else if (mi.querySelector('a[href="tel:110"]')) L.unshift({ t: '危険がせまっているときは、すぐに110番に電話してください。', el: null });
+      return L;
+    });
+    h2.parentNode.insertBefore(bar, h2.nextSibling);
+  }
+  if (mi && window.MutationObserver) {
+    new MutationObserver(function () { if (R.bar && !document.body.contains(R.bar)) stop(); manBar(); }).observe(mi, { childList: true });
+    if (mp) new MutationObserver(function () { if (!mp.classList.contains('show') && R.bar && mp.contains(R.bar)) stop(); }).observe(mp, { attributes: true, attributeFilter: ['class'] });
+  }
+  // ドライブモードの「運転中の緊急対応マニュアル」：章ごとに付ける
+  function driveBars() {
+    var dp = document.getElementById('sosDriveP'); if (!dp) return;
+    var h3 = [].filter.call(dp.querySelectorAll('h3'), function (h) { return /緊急対応マニュアル/.test(h.textContent); })[0]; if (!h3) return;
+    var box = h3.parentNode;
+    [].forEach.call(box.querySelectorAll('details'), function (d) {
+      if (d.querySelector('.pn-tts')) return;
+      var sm = d.querySelector('summary');
+      var bar = makeBar(function () {
+        var L = [{ t: txt(sm), el: sm }];
+        [].forEach.call(d.querySelectorAll('li, p'), function (e) { if (!e.closest('.pn-tts')) L.push({ t: txt(e), el: e }); });
+        return L;
+      }, '停車中に、聞きながら確かめられます。');
+      sm.parentNode.insertBefore(bar, sm.nextSibling);
+    });
+    new MutationObserver(function () { if (!dp.classList.contains('show') && R.bar && dp.contains(R.bar)) stop(); }).observe(dp, { attributes: true, attributeFilter: ['class'] });
+  }
+  try { driveBars(); } catch (e) {}
+  window.sosTtsStop = stop;
+})();
+</script>
+<!-- ===== /見やすい画面 ===== -->
 
 </body>
 </html>
