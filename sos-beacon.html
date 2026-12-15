@@ -838,7 +838,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知は、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
         <tr><td>マイク</td><td>防犯モード（音の検知）・固定電話の見守り（着信音の聞き取り）</td><td>ガラスが割れるような音か、電話の着信音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
         <tr><td>マイク（音声）・会話の言葉</td><td>見守りモード・夜道モード・ドライブモードのおしゃべり（ドライブモードの声での操作を含む）</td><td>「マイクで話す」を選んだ場合に限り、おしゃべり中の音声を<b>ブラウザの音声認識</b>で文字にします。Chromeでは音声がGoogleのサーバーに送られ、同社の方針に従って扱われます。返事は端末内の会話データから作ります。好きなもの・行った場所・やりたいことの言葉だけを端末内に保存し、設定からいつでも消せます。会話の全文や録音は保存しません。体調やつらい気持ちの言葉が出て、本人が「はい」を押すか2分間返事がない場合は、そのことを通知サービス（ntfy）で家族に知らせます。</td></tr>
-        <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
+        <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード・外出モード（歩数計）</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
         <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。映像は見守り中つねに端末内で判定します。呼び名・確認した時刻・選んだ体調・緊急の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
         <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
         <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
@@ -858,6 +858,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>国土地理院</b>（避難場所のデータ・地名検索）：「📍 近くを探す」で避難場所を表示するとき、現在地の周辺の地図タイル（約30km四方）の番号を送ってデータを受け取ります。住所・地名で探すときは、入力した文字を送ります。受け取った避難場所のデータは、電波がないときのために端末の中に保存します。施設や道順のボタンを押すと、Googleマップなどに検索語と緯度・経度が送られます。</li>
         <li><b>P2P地震情報</b>（地震速報の受信）：地震検知の「登録地点の地震速報で鳴らす」で受信を開始すると、30秒ごとと常時接続で、全国の地震情報・緊急地震速報（警報）を受け取ります。登録した地点はこの端末の中だけで照合し、送りません。IPアドレスなどの接続記録が残る場合があります。「現在地の市区町村を登録」を押したときは、市区町村を調べるため緯度・経度（おおよその値）をOpenStreetMap Nominatimに送ります。</li>
         <li><b>ドライブモード</b>（国土地理院・Valhalla・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（FOSSGIS e.V. が運営する Valhalla。つながらないときは OSRM）、地図の表示（国土地理院の地図。表示している範囲の地図の画像を受け取ります）、制限速度の確認と近くの施設の検索（OpenStreetMap の Overpass API）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地は、お使いの端末の中にだけ保存します。</li>
+        <li><b>外出モード</b>（国土地理院・Valhalla）：家の場所を登録するときと、家までの道を調べるときに限り、現在地と家の位置（緯度・経度）を、住所の割り出し・住所の検索（国土地理院）と、歩く道の検索（FOSSGIS e.V. が運営する Valhalla）のために送ります。地図の表示では、表示している範囲の地図の画像を国土地理院から受け取ります。歩数・外出時間・家の場所は、お使いの端末の中にだけ保存します。</li>
         <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
         <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
@@ -1004,6 +1005,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>⚠️ スマートフォンでお使いください。</b>転倒検知・地震検知は、スマートフォンの<b>加速度センサー</b>（揺れや傾きを測る部品）を使います。加速度センサーが付いていないノートパソコン・デスクトップパソコンでは検知できません。スマートフォンでネット検索（またはアドレス欄に入力）して <b>https://bousai0111.net</b> を開き、アプリをインストール（ホーム画面に追加）してお使いください。</p>
         <p><b>転倒後のボタン：</b>警報中は、「本人です。大丈夫です」「私は本人ではありません。警報を停止します。」「私は救急隊員です。今から救急搬送します。」が出ます。通行人が警報を止めた後も画面は残り、救急隊員が押せます。「別のスマホに知らせる」がオンなら、検知した時点と、それぞれのボタンを押したときに家族へ通知します。ボタンを押した人が本当に救急隊員かどうかは確認できません。</p>
         <p>スマホを身につけた状態で、転倒のような激しい衝撃を検知すると、カウントダウンのあとサイレンと画面点滅を始めます。誤検知のときはカウントダウン中に「大丈夫」を押します。感度・カウントダウン・音声メッセージを選べます。<b>画面を開いている間だけ動きます。</b>iPhoneは開始時に「動きと方向」の許可が必要です。</p></details>
+      <details><summary>🚶 外出モード（歩数計・休憩のお知らせ・家までの道）</summary>
+        <p>「🛡 転倒検知」の画面の「🚶 外出モード」から開きます。出かけるときに「外出をはじめる」を押すと、スマホの動きのセンサーで<b>歩数</b>を数え、外出時間・歩数・歩いた距離（歩幅から計算）を大きく表示します。</p>
+        <p><b>休憩のお知らせ：</b>決めた時間（15〜60分ごと）か歩数（1,000〜5,000歩ごと）になると、チャイムとバイブと声で「そろそろ休憩しませんか？」「疲れていませんか？」「水分補給しませんか？」を順番に知らせます。「☕ 休憩する」で数え直し、「まだ大丈夫」で10分後にもう一度知らせます。</p>
+        <p><b>家までの道：</b>「🏠 家の場所」で、いまいる場所か住所で家を登録しておくと、「🏠 家までの道」で歩いて帰る道を調べ、国土地理院の地図に線で出します（「Googleマップで家まで」も使えます）。家までのまっすぐの距離と方向も、いつも表示します。</p>
+        <p><b>ご注意：</b>この画面を開いている間だけ数えます（画面は消えないようにします）。歩数は目安です。転倒が心配な方は、転倒検知もいっしょに使ってください。家の場所・歩数は、端末の中にだけ保存します。</p></details>
       <details><summary>🌐 地震検知</summary>
         <p><b>⚠️ スマートフォンでお使いください。</b>転倒検知・地震検知は、スマートフォンの<b>加速度センサー</b>（揺れや傾きを測る部品）を使います。加速度センサーが付いていないノートパソコン・デスクトップパソコンでは検知できません。スマートフォンでネット検索（またはアドレス欄に入力）して <b>https://bousai0111.net</b> を開き、アプリをインストール（ホーム画面に追加）してお使いください。</p>
         <p>棚の上など普段動かない場所に置いて開始します。強い揺れを検知すると、音声と画面で「揺れている間」「おさまったあと」の行動を案内します。<b>緊急地震速報の代わりにはなりません。</b>推定震度は目安です。</p></details>
@@ -1031,6 +1037,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>🎙 音声操作（オン・オフ）：</b>ドライブモードの画面の「音声操作」をオンにすると、おしゃべりなしで、話しかけるだけで操作と読み上げができます。「京都駅まで行きたい」「○○を検索」でルートを調べ（別の場所なら「違う」）、「リルート」「ルートを探し直して」で探し直します。「次はどっち？」で次に曲がる場所を、「今の気温は？」「路面の様子は？」「雪は積もってる？」「雨は降る？」「制限速度は？」「ここはどこ？」「この先の警報は？」「あと何キロ？」などで、それぞれの情報を読み上げます。「見張りを始めて」「音声案内を止めて」「警報音を消して」「110番」「JAF」もできます。同乗者の会話にまちがえて反応するときは、設定で「『ドライブ』と呼びかけたときだけ反応する」をオンにしてください（「ドライブ、今の気温は？」のように話します）。Androidでは、聞き取りを始めるときに「ピコン」と音が鳴ることがあります。音声操作では聞き取りをなるべく切らずに続けて、鳴る回数を減らしています。それでも気になるときは、設定で「『🎤 押して話す』を押したときだけ聞く」をオンにすると、押したときだけ鳴ります。</p>
         <p><b>🛣 ルートの種類：</b>目的地を検索すると、「🚀 高速道路あり」「💴 有料道路なし」「🛣 高速道路なし」「🏘 下道の最短ルート」から選べます（前回選んだものに枠が付きます）。音声操作では「どのルートにしますか？」と聞くので、「高速あり」「有料なし」「高速なし」「下道最短」のように答えます。走っている途中でも「下道の最短に変えて」「有料道路なしに変えて」のように話すと、ルートを変えます。条件どおりのルートを調べられないときは、通常のルートを出して、そのことを知らせます。</p>
         <p><b>🗺 地図：</b>ドライブモードの画面に、国土地理院の地図を出します。現在地（進む向きの矢印）、ルートの線、目的地（🏁）、探した施設のマークが出て、施設のマークを押すと「ここに寄る」「Googleでナビ」を選べます。地図は現在地を追いかけて動きます。指で動かすと追いかけるのをやめるので、「📍 現在地」で戻します。「⤢ ルート全体」でルート全体を、「🌙 暗い地図」で夜でもまぶしくない地図にします（夜は自動で暗くなります）。「表示する」のチェックを外すと地図を消せます。地図の表示には通信が必要です。</p>
+        <p><b>🆘 SOSビーコン・🚨 サイレン：</b>ドライブモードの画面の上にあるボタンで、音と光のSOSビーコンや、大きなサイレンをすぐ始められます（事故・立ち往生・閉じ込めのときなど）。音声操作・おしゃべりモードでも「サイレンを鳴らして」「SOSビーコン」で始まり、「サイレンを止めて」で止まります。「📍 近くを探す」ボタン（施設を探す欄の横）では、避難場所・病院・AED・交番などを探せます。</p>
         <p><b>🏪 近くの施設を探す：</b>ガソリンスタンド・コンビニ・ファミレス・食事のできるお店・ファストフード・カフェ・サービスエリアや道の駅・トイレ・駐車場・EV充電・病院・警察を、ボタンや店の名前（「セブンイレブン」「ガスト」など）で探せます。ルートを設定して走っているときは、この先約20kmのルート沿いを優先し、見つからなければ周り（5km→15km）を探します。「🚗 ここに寄る」で寄り道のルートにし、あとで「元の目的地に戻って」と話すと、もとのルートに戻ります。音声操作では「近くのコンビニ」「ガソリンスタンドを探して」「トイレに行きたい」のように話すと、いちばん近い所を読み上げ、「はい」で寄り道、「次」でほかの候補を読み上げます。施設の情報は OpenStreetMap のもので、営業時間や閉店が反映されていないことがあります。</p>
         <p><b>🗺 Googleマップと一緒に使う：</b>施設の結果ごとに「🧭 Googleでナビ」（Googleマップのナビで向かう）と「🔎 Googleマップで確かめる」（営業時間・口コミを見る）を、検索結果の上に「Googleマップで『コンビニ』を探す」を付けています。目的地のルートの欄にも「🧭 Googleマップでナビ」があります。音声操作では「グーグルでナビ」と話すと、Googleマップを開く大きなボタンを出します。Googleマップに切り替えると、2画面にしていない場合、このアプリの見張り（警報・地震・津波）は止まります。</p>
         <p><b>🧭 ルートの音声案内：</b>目的地を入れて見張りを始めると、曲がる場所の手前（一般道は約300m手前と直前、高速道路は約1km手前と直前）で「約300メートル先、馬場一丁目の交差点を、右方向です。国道171号に入ります。」のように（交差点の名前が地図にあるときは、名前も）声で案内し、画面の上にも次の案内を出します。ルートを外れると、自動で探し直します（設定で止められます）。案内は目安です。実際の道路の標識・交通規制に従ってください。</p>
@@ -6812,7 +6819,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.9';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.10';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7618,6 +7625,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-res .dv-rt button > span:first-child{ font-size:26px; } #sosDriveP .dv-res .dv-rt button b{ display:block; font-size:17px; } #sosDriveP .dv-res .dv-rt small{ display:block; font-size:13px; color:#a9b4bd; }
   #sosDriveP .dv-res .dv-rt button.last{ border-color:#64b5f6; } #sosDriveP .dv-res .dv-rt button.cx{ justify-content:center; min-height:46px; color:#a9b4bd; }
   #sosDriveP .dv-rtag{ display:inline-block; margin:4px 0 2px; padding:2px 10px; border-radius:999px; background:#0d47a1; color:#fff; font-size:13.5px; font-weight:800; }
+  #sosDriveP .dv-poih{ display:flex; align-items:center; gap:8px; margin:0 0 8px; } #sosDriveP .dv-poih h3{ flex:1; margin:0; }
+  #sosDriveP .dv-poih button{ flex:none; min-height:48px; padding:6px 12px; border-radius:12px; border:0; background:#2e7d32; color:#fff; font:inherit; font-size:15px; font-weight:900; line-height:1.2; cursor:pointer; }
+  #sosDriveP .dv-poih button small{ display:block; font-size:11px; font-weight:700; opacity:.9; }
   #sosDriveP .dv-poi-ch{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
   #sosDriveP .dv-poi-ch button{ min-height:58px; padding:6px 4px; border-radius:12px; border:2px solid #37474f; background:#0d1117; color:#eef2f5; font:inherit; font-size:13.5px; font-weight:800; line-height:1.3; cursor:pointer; }
   #sosDriveP .dv-poi-ch button span{ display:block; font-size:22px; } #sosDriveP .dv-poi-ch button.on{ border-color:#64b5f6; background:#0d2a4a; }
@@ -7642,6 +7652,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-pin{ font-size:24px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
   #sosDriveP .leaflet-popup-content{ font-size:14.5px; line-height:1.5; margin:10px 12px; } #sosDriveP .leaflet-popup-content button, #sosDriveP .leaflet-popup-content a.b{ display:block; width:100%; margin-top:6px; padding:8px; border-radius:8px; border:0; background:#1565c0; color:#fff; font:inherit; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; }
   #sosDriveP .leaflet-popup-content a.b{ background:#2e7d32; }
+  #sosDriveP .dv-sos{ display:flex; gap:8px; margin:0 0 12px; } #sosDriveP .dv-sos button{ flex:1; min-height:64px; padding:8px 6px; border-radius:14px; border:2px solid #ff8a80; background:#b71c1c; color:#fff; font:inherit; font-size:18px; font-weight:900; line-height:1.25; cursor:pointer; }
+  #sosDriveP .dv-sos button#dvSiren{ background:#e65100; border-color:#ffcc80; } #sosDriveP .dv-sos small{ display:block; font-size:12px; font-weight:700; opacity:.95; }
+  /* SOSビーコン・サイレンの画面は、ドライブモードの画面より上に出す */
+  #sosFlash.show{ z-index:100030; } #sosFlashStop.show{ z-index:100031; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
   /* 運転中のおしゃべり画面（夜でもまぶしくない暗い画面） */
@@ -7703,6 +7717,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="pn-body"><div class="pn-in">
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
     <div class="dv-next" id="dvNext" hidden></div>
+    <div class="dv-sos"><button type="button" id="dvBeacon">🆘 SOSビーコン<small>音と光で居場所を知らせる</small></button><button type="button" id="dvSiren">🚨 サイレン<small>大きな警報音で周りに知らせる</small></button></div>
     <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
     <button type="button" class="dv-voice" id="dvVoice" aria-pressed="false"><span class="vi">🎙</span><span><b>音声操作：<em>オフ</em></b><small>オンにすると、話しかけるだけでルート検索・リルート・読み上げができます</small></span><span class="sw" aria-hidden="true"></span></button>
     <button type="button" class="dv-ptt" id="dvPtt" hidden>🎤 押して話す</button>
@@ -7743,7 +7758,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     </div>
 
     <div class="dv-sec">
-      <h3>🏪 近くの施設を探す</h3>
+      <div class="dv-poih"><h3>🏪 近くの施設を探す</h3><button type="button" id="dvNear">📍 近くを探す<small>避難場所・病院・AED・交番</small></button></div>
       <div class="dv-poi-ch" id="dvPoiCh"></div>
       <div class="dv-row" style="margin-top:8px"><input id="dvPoiQ" type="search" enterkeyhint="search" placeholder="店の名前（例：セブンイレブン、ガスト）" aria-label="施設の名前"><button type="button" class="dv-btn p" id="dvPoiGo">探す</button></div>
       <div id="dvPoiRes" class="dv-poi-res"></div>
@@ -8314,8 +8329,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       host.appendChild(tk); host.classList.add('show');
       if (!strip) {
         strip = document.createElement('div'); strip.className = 'tk-drive';
-        strip.innerHTML = '<div class="tkd-g"></div><div class="tkd-st"></div><div class="tkd-tel"><a class="r" href="tel:110">110</a><a class="r" href="tel:119">119</a><a class="b" href="tel:%239910">#9910</a><a href="tel:%238139">JAF</a></div>'
+        strip.innerHTML = '<div class="tkd-g"></div><div class="tkd-st"></div><div class="tkd-tel"><a class="r" href="#" data-sos="beacon">🆘</a><a class="r" href="#" data-sos="siren">🚨</a><a class="r" href="tel:110">110</a><a class="r" href="tel:119">119</a><a class="b" href="tel:%239910">#9910</a><a href="tel:%238139">JAF</a></div>'
           + '<div class="tkd-ch">' + ['今の気温は？', '路面の様子は？', 'この先の警報は？', '事故を起こした', '車が故障した', 'マニュアル'].map(function (x) { return '<button type="button" data-q="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+        [].forEach.call(strip.querySelectorAll('[data-sos]'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); sosStart(a.getAttribute('data-sos')); }); });
         [].forEach.call(strip.querySelectorAll('[data-q]'), function (b) { b.addEventListener('click', function () { if (window.sosTalkTap) window.sosTalkTap(b.getAttribute('data-q')); }); });
         var top = tk.querySelector('.tk-top'); tk.insertBefore(strip, top ? top.nextSibling : tk.firstChild);
       }
@@ -8484,6 +8500,18 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('dvVoice').addEventListener('click', function () { if (V.on) { vOff(); vSpeak('音声操作をオフにしました。'); } else vOn(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && V.on) { V.t = setTimeout(vListen, 500); } });
   S.voice = V;
+
+  /* ---------- SOSビーコン・サイレン（本体の機能を、ドライブモードから呼ぶ） ---------- */
+  function sosStart(kind) {
+    try { speechSynthesis.cancel(); } catch (e) {}
+    if (kind === 'beacon') { var o = $('sosOptSound'), l = $('sosOptLight'); if (o && l && !o.checked && !l.checked) { o.checked = true; l.checked = true; } if (window.sosBeaconStart) window.sosBeaconStart(); }
+    else if (window.sosSirenStart) window.sosSirenStart();
+    try { if (window.sosTrack) window.sosTrack('drive', kind); } catch (e) {}
+  }
+  function sosStop() { try { if (window.sosBeaconStop) window.sosBeaconStop(); } catch (e) {} try { if (window.sosSirenStop) window.sosSirenStop(); } catch (e) {} }
+  $('dvNear').addEventListener('click', function (e) { if (window.sosNearOpen) { window.sosNearOpen(e); var np = $('sosNearP'); if (np) np.classList.add('top'); } });
+  $('dvBeacon').addEventListener('click', function () { sosStart('beacon'); });
+  $('dvSiren').addEventListener('click', function () { sosStart('siren'); });
 
   /* ---------- かんたんな地図（国土地理院の地図・Leaflet。開いたときだけ読み込む） ---------- */
   var MP = { m: null, Lf: null, me: null, line: null, dest: null, pois: null, follow: true, last: null, head: null };
@@ -8766,6 +8794,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (/もう一(回|度)|もういっかい|繰り返して|くりかえして/.test(n) && S.vlast) return { t: S.vlast };
     var r = (function () {
       // ---- 緊急 ----
+      if (/(サイレン|ビーコン|SOS|エスオーエス).{0,4}(止め|とめ|消し|けし|停止|オフ)/i.test(n)) { sosStop(); return { t: '止めました。' }; }
+      if (/SOSビーコン|ビーコン|エスオーエス|^SOS/i.test(n)) { setTimeout(function () { sosStart('beacon'); }, 2600); return { t: 'SOSビーコンを始めます。音と光で、居場所を知らせます。止めるときは、画面の停止ボタンを押してください。' }; }
+      if (/サイレン/.test(n) && !/(救急車|パトカー|消防車)の?サイレン/.test(n)) { setTimeout(function () { sosStart('siren'); }, 2400); return { t: 'サイレンを鳴らします。止めるときは、画面の停止ボタンを押してください。' }; }
       if (MAN[6][1].test(n) && !/(煙草|タバコ|たばこ)/.test(n)) return { t: askCall('119', readMan(6, 'すぐに安全な場所に止めて、エンジンを切ってください。')) };
       if (MAN[4][1].test(n) && !/(事故の情報|事故渋滞|事故が多い|事故(は|が)ない)/.test(n)) { S.vq = { k: 'acc', at: Date.now() }; return { t: '落ち着いてください。まず、ハザードランプをつけてください。状況を教えてください。けがをした人はいますか？' }; }
       if (MAN[1][1].test(n)) return { t: askCall('110', readMan(1, '水が入ってくるときは、命を守ることが最優先です。')) };
@@ -9462,6 +9493,332 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 })();
 </script>
 <!-- ===== /見やすい画面 ===== -->
+
+<!-- ===== 外出モード（転倒検知：歩数計・休憩のお知らせ・家までの道） ===== -->
+<style>
+  #sosOutP .ot-st{ border-radius:16px; padding:14px 16px; margin:0 0 12px; background:#263238; color:#fff; }
+  #sosOutP .ot-st.on{ background:#1b5e20; } #sosOutP .ot-st b{ display:block; font-size:22px; } #sosOutP .ot-st span{ display:block; font-size:15px; margin-top:4px; line-height:1.5; }
+  #sosOutP .ot-g{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 12px; }
+  #sosOutP .ot-g div{ background:#161b22; border:1px solid #30363d; border-radius:14px; padding:10px 12px; font-size:13.5px; color:#a9b4bd; }
+  #sosOutP .ot-g b{ display:block; font-size:28px; color:#fff; line-height:1.2; font-variant-numeric:tabular-nums; } #sosOutP .ot-g small{ display:block; font-size:12.5px; }
+  #sosOutP .ot-go{ width:100%; min-height:66px; border:0; border-radius:16px; font:inherit; font-size:22px; font-weight:900; color:#fff; background:#2e7d32; cursor:pointer; margin:0 0 10px; }
+  #sosOutP .ot-go.on{ background:#455a64; }
+  #sosOutP .ot-row{ display:flex; gap:8px; margin:0 0 12px; } #sosOutP .ot-row button, #sosOutP .ot-row a{ flex:1; min-height:60px; border:0; border-radius:14px; font:inherit; font-size:17px; font-weight:900; color:#fff; background:#1565c0; cursor:pointer; text-decoration:none; display:grid; place-items:center; text-align:center; line-height:1.3; padding:6px; }
+  #sosOutP .ot-row .rest{ background:#6d4c41; } #sosOutP .ot-row .home{ background:#00838f; } #sosOutP .ot-row .g{ background:#2e7d32; }
+  #sosOutP .ot-sec{ margin:0 0 14px; padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; }
+  #sosOutP .ot-sec h3{ margin:0 0 8px; font-size:17px; }
+  #sosOutP #otMap{ height:min(46vh,340px); border-radius:12px; overflow:hidden; background:#1c2430; z-index:0; }
+  #sosOutP .ot-home{ font-size:15px; line-height:1.6; margin:8px 0 0; }
+  #sosOutP .ot-opt label{ display:flex; align-items:center; gap:10px; min-height:44px; font-size:15.5px; } #sosOutP .ot-opt input[type=checkbox]{ width:22px; height:22px; }
+  #sosOutP .ot-opt select, #sosOutP .ot-in input{ min-height:44px; border-radius:10px; font:inherit; font-size:15.5px; padding:4px 8px; }
+  #sosOutP .ot-in{ display:flex; gap:8px; margin:6px 0; } #sosOutP .ot-in input{ flex:1; min-width:0; background:#0d1117; color:#fff; border:2px solid #37474f; }
+  #sosOutP .ot-btn{ min-height:46px; padding:8px 14px; border-radius:12px; border:0; background:#37474f; color:#fff; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+  #sosOutP .ot-btn.p{ background:#1565c0; } #sosOutP .ot-res button{ display:block; width:100%; text-align:left; margin:6px 0 0; }
+  #sosOutP .ot-small{ font-size:13px; color:#a9b4bd; line-height:1.6; margin:6px 0 0; }
+  #sosOutP .ot-me{ width:26px; height:26px; border-radius:50%; background:#1e88e5; border:4px solid #fff; box-shadow:0 0 0 7px rgba(30,136,229,.25); box-sizing:border-box; }
+  #sosOutP .ot-pin{ font-size:28px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  #sosOutAsk{ position:fixed; inset:0; z-index:100040; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; background:#fff8e1; color:#3e2723; text-align:center; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #sosOutAsk.show{ display:flex; } #sosOutAsk .ic{ font-size:64px; line-height:1; } #sosOutAsk b{ font-size:30px; line-height:1.35; } #sosOutAsk p{ margin:0; font-size:18px; line-height:1.6; }
+  #sosOutAsk button{ width:min(420px,100%); min-height:64px; border-radius:16px; border:0; font:inherit; font-size:21px; font-weight:900; cursor:pointer; }
+  #sosOutAsk .y{ background:#6d4c41; color:#fff; } #sosOutAsk .n{ background:#fff; color:#3e2723; border:3px solid #8d6e63; } #sosOutAsk .h{ background:#00838f; color:#fff; }
+  .ot-entry small{ display:block; font-size:14px; font-weight:700; margin-top:2px; }
+  .sos-light #sosOutP .ot-g div, .sos-light #sosOutP .ot-sec{ background:#fff; border-color:#cbd6d0; color:#4a5a52; } .sos-light #sosOutP .ot-g b{ color:#14211b; }
+</style>
+<div class="sos-pnl" id="sosOutP" role="dialog" aria-label="外出モード">
+  <div class="pn-bar"><button type="button" data-oclose>◀ 戻る</button><b>🚶 外出モード</b><button type="button" data-ohome>🏠 ホーム</button></div>
+  <div class="pn-body"><div class="pn-in">
+    <div class="ot-st" id="otSt" role="status" aria-live="polite"><b>外出していません</b><span>出かけるときに「外出をはじめる」を押してください。歩数と外出時間を見て、休憩をおすすめします。</span></div>
+    <button type="button" class="ot-go" id="otGo">🚶 外出をはじめる</button>
+    <div class="ot-g">
+      <div>外出時間<b id="otTime">0:00</b></div>
+      <div>歩数<b id="otSteps">0</b><small id="otKm">約0.0km</small></div>
+      <div>前の休憩から<b id="otSince">0分</b><small id="otSinceS">0歩</small></div>
+      <div>家まで<b id="otHomeD">−</b><small id="otHomeS">家の場所を登録してください</small></div>
+    </div>
+    <div class="ot-row"><button type="button" class="rest" id="otRest">☕ 休憩した</button><button type="button" class="home" id="otHomeGo">🏠 家までの道</button></div>
+
+    <div class="ot-sec">
+      <h3>🗺 地図と家までの道</h3>
+      <div id="otMap" role="img" aria-label="現在地と家までの地図"></div>
+      <div class="ot-home" id="otRoute">「🏠 家までの道」を押すと、歩いて帰る道を調べて地図に出します。</div>
+      <div class="ot-row" style="margin:8px 0 0"><button type="button" id="otMe">📍 現在地</button><a class="g" id="otG" href="#" target="_blank" rel="noopener">🧭 Googleマップで家まで</a></div>
+      <p class="ot-small">地図：国土地理院。道は、歩く道を調べる無料の仕組み（Valhalla）で出す目安です。</p>
+    </div>
+
+    <div class="ot-sec">
+      <h3>🏠 家の場所</h3>
+      <div id="otHomeT" class="ot-small" style="margin:0 0 6px">まだ登録していません。</div>
+      <button type="button" class="ot-btn p" id="otHomeHere">📍 いまいる場所を家にする</button>
+      <div class="ot-in"><input id="otHomeQ" type="search" placeholder="住所で登録（例：長岡京市開田1丁目）" aria-label="家の住所"><button type="button" class="ot-btn" id="otHomeFind">探す</button></div>
+      <div class="ot-res" id="otHomeRes"></div>
+      <p class="ot-small">家の場所は、この端末の中だけに保存します。</p>
+    </div>
+
+    <div class="ot-sec ot-opt">
+      <h3>⚙️ 休憩のお知らせ</h3>
+      <label>時間の目安 <select id="otMin"><option value="15">15分ごと</option><option value="20">20分ごと</option><option value="30" selected>30分ごと</option><option value="45">45分ごと</option><option value="60">60分ごと</option><option value="0">時間では知らせない</option></select></label>
+      <label>歩数の目安 <select id="otStep"><option value="1000">1,000歩ごと</option><option value="2000">2,000歩ごと</option><option value="3000" selected>3,000歩ごと</option><option value="5000">5,000歩ごと</option><option value="0">歩数では知らせない</option></select></label>
+      <label><input type="checkbox" id="otChime" checked> チャイムを鳴らす</label>
+      <label><input type="checkbox" id="otVib" checked> ふるえて知らせる（バイブ）</label>
+      <label><input type="checkbox" id="otVoice" checked> 声で知らせる</label>
+      <label>歩幅 <select id="otStride"><option value="50">50cm</option><option value="55">55cm</option><option value="60">60cm</option><option value="65" selected>65cm</option><option value="70">70cm</option><option value="75">75cm</option></select></label>
+      <label>歩数計の感度 <select id="otSens"><option value="0">低い</option><option value="1" selected>ふつう</option><option value="2">高い（ゆっくり歩く方）</option></select></label>
+      <button type="button" class="ot-btn" id="otTest" style="margin-top:6px">🔔 お知らせのテスト</button>
+    </div>
+
+    <div class="ot-sec">
+      <details><summary style="min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer">ℹ️ 使い方と注意（タップで開く）</summary>
+      <ul style="font-size:15px;line-height:1.7;padding-left:1.2em">
+        <li>スマホの<b>動きのセンサー</b>で歩数を数えます。スマホは、ポケットやかばん、手に持って歩いてください。</li>
+        <li>この画面を開いている間だけ数えます。画面が消えないようにしますが、ほかのアプリに切り替えたり画面を消したりすると止まります。</li>
+        <li>歩数は目安です。スマホに入っている歩数計（Androidの「Fit」、iPhoneの「ヘルスケア」など）の方が正確なことがあります。</li>
+        <li>転倒が心配な方は、「転倒検知」もいっしょに使ってください（この画面の下のボタン）。</li>
+        <li>暑い日・寒い日は、こまめに休憩と水分補給をしてください。具合が悪いときは、無理をせず、119番や#7119（救急相談）へ。</li>
+      </ul></details>
+      <button type="button" class="ot-btn" id="otFall" style="width:100%;margin-top:6px">🛡 転倒検知の画面を開く</button>
+    </div>
+  </div></div>
+</div>
+<div id="sosOutAsk" role="alertdialog" aria-live="assertive"><div class="ic" id="otAskI">☕</div><b id="otAskT">そろそろ休憩しませんか？</b><p id="otAskS"></p>
+  <button type="button" class="y" id="otAskY">☕ 休憩する</button><button type="button" class="h" id="otAskH">🏠 家までの道を見る</button><button type="button" class="n" id="otAskN">まだ大丈夫（10分後にもう一度）</button></div>
+<script>
+/* ============================================================
+   外出モード（転倒検知の画面から開く）
+   ・歩数計：スマホの動きのセンサー（加速度）で、規則正しい揺れを歩数として数える
+   ・外出時間と歩数から、チャイム・バイブ・声で「そろそろ休憩しませんか？」「疲れていませんか？」「水分補給しませんか？」と知らせる
+   ・国土地理院の地図に、現在地と家、家まで歩く道（Valhalla）を出す
+   ============================================================ */
+(function () {
+  'use strict';
+  var P = document.getElementById('sosOutP'); if (!P) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ld = function (k, d) { try { var v = localStorage.getItem('dwa_sos_out_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var sv = function (k, v) { try { localStorage.setItem('dwa_sos_out_' + k, JSON.stringify(v)); } catch (e) {} };
+  var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+  var hav = function (a, b) { var R = 6371, t = Math.PI / 180, dl = (b[1] - a[1]) * t, dn = (b[0] - a[0]) * t, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(x)); };
+  var O = ld('st', { on: false, t0: 0, steps: 0, rest: 0, restSteps: 0, snooze: 0, n: 0 });
+  var opt = ld('opt', { min: 30, step: 3000, chime: true, vib: true, voice: true, stride: 65, sens: 1 });
+  var home = ld('home', null), pos = null, geo = null, wake = null, tick = null, route = null;
+
+  /* ---------- 設定 ---------- */
+  var OPT = [['otMin', 'min', 'sel'], ['otStep', 'step', 'sel'], ['otStride', 'stride', 'sel'], ['otSens', 'sens', 'sel'], ['otChime', 'chime'], ['otVib', 'vib'], ['otVoice', 'voice']];
+  OPT.forEach(function (o) {
+    var e = $(o[0]); if (o[2]) e.value = String(opt[o[1]]); else e.checked = !!opt[o[1]];
+    e.addEventListener('change', function () { opt[o[1]] = o[2] ? +e.value : e.checked; sv('opt', opt); draw(); });
+  });
+
+  /* ---------- 歩数計 ---------- */
+  var M = { f: null, avg: null, up: false, last: 0, run: 0, pend: 0 };
+  var TH = [1.6, 1.15, 0.8];
+  function onMotion(e) {
+    if (!O.on) return; var a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    var m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z), t = e.timeStamp || performance.now();
+    M.f = M.f == null ? m : M.f * 0.75 + m * 0.25; M.avg = M.avg == null ? m : M.avg * 0.97 + M.f * 0.03;
+    var d = M.f - M.avg;
+    if (!M.up && d > TH[opt.sens]) {
+      M.up = true; var dt = t - M.last; M.last = t;
+      // 0.28〜1.6秒の間かくで、規則正しく続く揺れだけを歩数にする（4歩続いたらまとめて数える）
+      if (dt >= 280 && dt <= 1600) { M.run++; if (M.run === 4) { step(M.pend + 1); M.pend = 0; } else if (M.run > 4) step(1); else M.pend++; }
+      else { M.run = 1; M.pend = 1; }
+    } else if (M.up && d < 0.1) M.up = false;
+  }
+  function step(n) { O.steps += n; O.restSteps += n; if (!(O.steps % 20)) sv('st', O); }
+  function perm() {
+    try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') return DeviceMotionEvent.requestPermission().then(function (r) { return r === 'granted'; }).catch(function () { return false; }); } catch (e) {}
+    return Promise.resolve(true);
+  }
+  window.addEventListener('devicemotion', onMotion);
+
+  /* ---------- 音・バイブ・声 ---------- */
+  var AC = null;
+  function chime() {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+      var t = AC.currentTime + 0.05;
+      [[1046.5, 0], [784, 0.45], [1046.5, 1.2], [784, 1.65]].forEach(function (x) {
+        var o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = x[0]; o.connect(g); g.connect(AC.destination);
+        g.gain.setValueAtTime(0, t + x[1]); g.gain.linearRampToValueAtTime(0.35, t + x[1] + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + x[1] + 1.1); o.start(t + x[1]); o.stop(t + x[1] + 1.2);
+      });
+    } catch (e) {}
+  }
+  function speak(t) { try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} }
+
+  /* ---------- 休憩のお知らせ ---------- */
+  var ASK = [['☕', 'そろそろ休憩しませんか？', 'ベンチやお店で、少し座って休みましょう。'], ['😊', '疲れていませんか？', '無理をせず、ひと休みしましょう。足がつらいときは、家までの道も確かめられます。'], ['💧', '水分補給しませんか？', 'のどが渇く前に、こまめに水分をとりましょう。']];
+  function fmtMin(ms) { var m = Math.floor(ms / 60000); return m >= 60 ? Math.floor(m / 60) + '時間' + (m % 60) + '分' : m + '分'; }
+  function ask(test) {
+    var a = ASK[O.n % ASK.length]; O.n++; sv('st', O);
+    var now = Date.now(), head = O.on ? '外出して' + fmtMin(now - O.t0) + '、' + O.steps.toLocaleString() + '歩、歩きました。' : '';
+    $('otAskI').textContent = a[0]; $('otAskT').textContent = a[1]; $('otAskS').textContent = head + a[2];
+    $('sosOutAsk').classList.add('show');
+    if (opt.chime) chime();
+    try { if (opt.vib && navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+    if (opt.voice) setTimeout(function () { speak(head + a[1] + a[2]); }, opt.chime ? 2600 : 200);
+  }
+  function due() {
+    if (!O.on || $('sosOutAsk').classList.contains('show')) return false; var now = Date.now();
+    if (now < O.snooze) return false;
+    return (opt.min > 0 && now - O.rest >= opt.min * 60000) || (opt.step > 0 && O.restSteps >= opt.step);
+  }
+  function rested() { O.rest = Date.now(); O.restSteps = 0; O.snooze = 0; sv('st', O); draw(); }
+  $('otAskY').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); rested(); speak('ゆっくり休んでくださいね。'); });
+  $('otAskN').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); O.snooze = Date.now() + 10 * 60000; sv('st', O); });
+  $('otAskH').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); rested(); homeRoute(); });
+  $('otRest').addEventListener('click', function () { rested(); speak('休憩しましたね。また歩くときも、無理をしないでくださいね。'); });
+  $('otTest').addEventListener('click', function () { ask(true); });
+
+  /* ---------- 表示 ---------- */
+  function draw() {
+    var now = Date.now();
+    $('otTime').textContent = O.on ? (function (m) { return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); })(Math.floor((now - O.t0) / 60000)) : '0:00';
+    $('otSteps').textContent = O.steps.toLocaleString(); $('otKm').textContent = '約' + (O.steps * opt.stride / 100000).toFixed(1) + 'km';
+    $('otSince').textContent = O.on ? fmtMin(now - O.rest) : '0分'; $('otSinceS').textContent = O.restSteps.toLocaleString() + '歩';
+    if (home && pos) { var d = hav(pos, home.ll); $('otHomeD').textContent = d < 1 ? Math.round(d * 1000 / 10) * 10 + 'm' : d.toFixed(1) + 'km'; $('otHomeS').textContent = dirOf(pos, home.ll) + 'の方向（まっすぐの距離）'; }
+    else { $('otHomeD').textContent = '−'; $('otHomeS').textContent = home ? '現在地を確かめています' : '家の場所を登録してください'; }
+    var st = $('otSt');
+    if (!O.on) { st.className = 'ot-st'; st.innerHTML = '<b>外出していません</b><span>出かけるときに「外出をはじめる」を押してください。歩数と外出時間を見て、休憩をおすすめします。</span>'; }
+    else { st.className = 'ot-st on'; st.innerHTML = '<b>🚶 外出中</b><span>' + (opt.min ? opt.min + '分' : '') + (opt.min && opt.step ? 'か' : '') + (opt.step ? opt.step.toLocaleString() + '歩' : '') + 'ごとに、休憩をおすすめします。この画面を開いたままにしてください。</span>'; }
+    $('otGo').textContent = O.on ? '🏠 家に着いた（外出を終わる）' : '🚶 外出をはじめる'; $('otGo').classList.toggle('on', O.on);
+    $('otHomeT').textContent = home ? '🏠 ' + home.name : 'まだ登録していません。';
+    $('otG').href = home ? 'https://www.google.com/maps/dir/?api=1&destination=' + home.ll[1].toFixed(6) + ',' + home.ll[0].toFixed(6) + '&travelmode=walking' : '#';
+    var bd = document.querySelector('.ot-badge'); if (bd) bd.classList.toggle('show', O.on);
+  }
+  function dirOf(a, b) { var g = Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI; return ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][Math.round(((g + 360) % 360) / 45) % 8]; }
+
+  /* ---------- はじめる・終わる ---------- */
+  function lock() { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {} }
+  function watch() {
+    if (geo != null || !navigator.geolocation) return;
+    geo = navigator.geolocation.watchPosition(function (p) { pos = [p.coords.longitude, p.coords.latitude]; mapPos(); draw(); }, function () {}, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+  }
+  function run() {
+    clearInterval(tick); tick = setInterval(function () { draw(); if (due()) ask(); }, 5000); lock(); watch(); draw();
+  }
+  function startOut() {
+    perm().then(function (ok) {
+      O = { on: true, t0: Date.now(), steps: 0, rest: Date.now(), restSteps: 0, snooze: 0, n: 0 }; M = { f: null, avg: null, up: false, last: 0, run: 0, pend: 0 }; sv('st', O);
+      try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
+      run(); speak('いってらっしゃい。休憩の時間になったら、お知らせしますね。');
+      if (!ok) $('otSt').querySelector('span').textContent = '⚠️ 動きのセンサーが許可されていないため、歩数を数えられません。外出時間で休憩をおすすめします。';
+      try { if (window.sosTrack) window.sosTrack('out', 'start'); } catch (e) {}
+    });
+  }
+  function endOut() {
+    var msg = 'おかえりなさい。外出時間は' + fmtMin(Date.now() - O.t0) + '、' + O.steps.toLocaleString() + '歩でした。おつかれさまでした。';
+    O.on = false; sv('st', O); clearInterval(tick); tick = null; try { if (wake) wake.release(); } catch (e) {} wake = null;
+    if (geo != null) { try { navigator.geolocation.clearWatch(geo); } catch (e) {} geo = null; }
+    draw(); speak(msg); $('otSt').innerHTML = '<b>🏠 おかえりなさい</b><span>' + esc(msg) + '</span>';
+  }
+  $('otGo').addEventListener('click', function () { if (O.on) endOut(); else startOut(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && O.on) { lock(); draw(); } });
+  if (O.on) { if (Date.now() - O.t0 > 16 * 3600000) { O.on = false; sv('st', O); } else run(); }
+
+  /* ---------- 家の場所 ---------- */
+  function setHome(name, ll) { home = { name: name, ll: [+ll[0], +ll[1]] }; sv('home', home); route = null; draw(); mapHome(); $('otHomeRes').innerHTML = ''; }
+  $('otHomeHere').addEventListener('click', function () {
+    var b = this; b.textContent = '📍 現在地を確かめています…';
+    var use = function (ll) {
+      J('https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=' + ll[1].toFixed(5) + '&lon=' + ll[0].toFixed(5)).then(function (o) { return (o && o.results && o.results.lv01Nm) || ''; }).catch(function () { return ''; })
+        .then(function (a) { setHome(a ? a + 'あたり（現在地で登録）' : '現在地で登録した場所', ll); b.textContent = '✅ 家の場所にしました'; setTimeout(function () { b.textContent = '📍 いまいる場所を家にする'; }, 2500); });
+    };
+    if (pos) { use(pos); return; }
+    navigator.geolocation.getCurrentPosition(function (p) { pos = [p.coords.longitude, p.coords.latitude]; use(pos); }, function () { b.textContent = '⚠️ 位置情報を許可してください'; setTimeout(function () { b.textContent = '📍 いまいる場所を家にする'; }, 3000); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+  });
+  $('otHomeFind').addEventListener('click', function () {
+    var q = $('otHomeQ').value.trim(); if (!q) return; $('otHomeRes').innerHTML = '<p class="ot-small">探しています…</p>';
+    J('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q)).then(function (a) {
+      a = (a || []).slice(0, 5); if (!a.length) { $('otHomeRes').innerHTML = '<p class="ot-small">見つかりませんでした。</p>'; return; }
+      $('otHomeRes').innerHTML = a.map(function (x, i) { return '<button type="button" class="ot-btn" data-i="' + i + '">📍 ' + esc(x.properties.title) + '</button>'; }).join('');
+      [].forEach.call($('otHomeRes').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { var x = a[+b.getAttribute('data-i')]; setHome(x.properties.title, x.geometry.coordinates); }); });
+    }).catch(function () { $('otHomeRes').innerHTML = '<p class="ot-small">探せませんでした。電波の状態を確かめてください。</p>'; });
+  });
+
+  /* ---------- 地図と家までの道 ---------- */
+  var MP = { m: null, Lf: null, me: null, hm: null, line: null };
+  function leaf() {
+    if (MP.Lf) return Promise.resolve(MP.Lf); if (leaf.p) return leaf.p;
+    leaf.p = new Promise(function (ok, ng) {
+      var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c);
+      var had = window.L, x = document.createElement('script'); x.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+      x.onload = function () { var Lf = window.L; try { if (had !== undefined) window.L = had; else delete window.L; } catch (e) {} MP.Lf = Lf; ok(Lf); };
+      x.onerror = function () { leaf.p = null; ng(new Error('leaflet')); }; document.head.appendChild(x);
+    });
+    return leaf.p;
+  }
+  function mapInit() {
+    if (MP.m) { setTimeout(function () { MP.m.invalidateSize(); }, 60); return Promise.resolve(); }
+    return leaf().then(function (Lf) {
+      if (MP.m) return; var c = pos ? [pos[1], pos[0]] : home ? [home.ll[1], home.ll[0]] : [35.0116, 135.7681];
+      MP.m = Lf.map('otMap').setView(c, pos || home ? 16 : 11);
+      Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, minZoom: 5, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>' }).addTo(MP.m);
+      mapHome(); mapPos(); if (route) mapLine();
+    }).catch(function () { $('otMap').innerHTML = '<p class="ot-small" style="padding:14px">地図を読み込めませんでした（通信が必要です）。</p>'; });
+  }
+  function mapPos() { if (!MP.m || !pos) return; var Lf = MP.Lf; if (!MP.me) MP.me = Lf.marker([pos[1], pos[0]], { icon: Lf.divIcon({ className: '', html: '<div class="ot-me"></div>', iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 1000 }).addTo(MP.m); else MP.me.setLatLng([pos[1], pos[0]]); }
+  function mapHome() { if (!MP.m) return; var Lf = MP.Lf; if (MP.hm) { MP.m.removeLayer(MP.hm); MP.hm = null; } if (!home) return; MP.hm = Lf.marker([home.ll[1], home.ll[0]], { icon: Lf.divIcon({ className: '', html: '<div class="ot-pin">🏠</div>', iconSize: [30, 30], iconAnchor: [15, 26] }) }).addTo(MP.m).bindPopup('🏠 ' + esc(home.name)); }
+  function mapLine() {
+    if (!MP.m || !route) return; var Lf = MP.Lf; if (MP.line) MP.m.removeLayer(MP.line);
+    MP.line = Lf.polyline(route.cs.map(function (c) { return [c[1], c[0]]; }), { color: '#00838f', weight: 7, opacity: .85 }).addTo(MP.m);
+    MP.m.fitBounds(MP.line.getBounds(), { padding: [28, 28], maxZoom: 17 });
+  }
+  function poly6(str) { var i = 0, lat = 0, lon = 0, out = []; while (i < str.length) { for (var k = 0, v = [0, 0]; k < 2; k++) { var sh = 0, rs = 0, b; do { b = str.charCodeAt(i++) - 63; rs |= (b & 31) << sh; sh += 5; } while (b >= 32); v[k] = rs & 1 ? ~(rs >> 1) : rs >> 1; } lat += v[0]; lon += v[1]; out.push([lon / 1e6, lat / 1e6]); } return out; }
+  function here() { return pos ? Promise.resolve(pos) : new Promise(function (ok, ng) { navigator.geolocation.getCurrentPosition(function (p) { pos = [p.coords.longitude, p.coords.latitude]; ok(pos); }, ng, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 }); }); }
+  function homeRoute() {
+    if (!P.classList.contains('show')) window.sosOutOpen();
+    if (!home) { $('otRoute').innerHTML = '⚠️ 先に、下の「🏠 家の場所」を登録してください。'; setTimeout(function () { $('otHomeHere').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 200); return; }
+    $('otRoute').textContent = '家までの道を調べています…'; $('otMap').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    mapInit().then(function () { return here(); }).then(function (me) {
+      mapPos(); var q = { locations: [{ lat: +me[1].toFixed(5), lon: +me[0].toFixed(5) }, { lat: +home.ll[1].toFixed(5), lon: +home.ll[0].toFixed(5) }], costing: 'pedestrian', units: 'kilometers' };
+      return J('https://valhalla1.openstreetmap.de/route?json=' + encodeURIComponent(JSON.stringify(q))).then(function (o) {
+        var lg = o.trip.legs[0]; route = { cs: poly6(lg.shape), km: o.trip.summary.length, min: o.trip.summary.time / 60 }; mapLine();
+        var t = '🏠 家まで、歩いて約' + route.km.toFixed(1) + 'km、約' + Math.max(1, Math.round(route.min)) + '分です。';
+        $('otRoute').innerHTML = esc(t) + '<br><span class="ot-small">地図の青緑の線が、家までの道です。</span>'; speak(t.replace('🏠 ', '').replace('km', 'キロ'));
+      }).catch(function () {
+        var d = hav(me, home.ll); route = { cs: [me, home.ll], km: d, min: d / 4 * 60 }; mapLine();
+        $('otRoute').innerHTML = '道を調べられなかったため、家の方向を直線で出しています（' + dirOf(me, home.ll) + 'へ約' + d.toFixed(1) + 'km）。「Googleマップで家まで」も使えます。';
+      });
+    }).catch(function () { $('otRoute').textContent = '⚠️ 現在地が分かりません。位置情報を許可してください。'; });
+  }
+  $('otHomeGo').addEventListener('click', homeRoute);
+  $('otMe').addEventListener('click', function () { mapInit().then(here).then(function (me) { mapPos(); if (MP.m) MP.m.setView([me[1], me[0]], 17); }).catch(function () {}); });
+  $('otG').addEventListener('click', function (e) { if (!home) { e.preventDefault(); $('otRoute').innerHTML = '⚠️ 先に、下の「🏠 家の場所」を登録してください。'; } });
+  $('otFall').addEventListener('click', function () { close(false); setTimeout(function () { if (window.sosGo) window.sosGo('fall'); }, 50); });
+
+  /* ---------- 開く・閉じる ---------- */
+  var pushed = false, ours = false;
+  window.sosOutOpen = function () {
+    P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; draw(); mapInit(); if (O.on || home) watch();
+    try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosOutP' }, '', location.href); pushed = true; } } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('out', 'open'); } catch (er) {}
+  };
+  function close(hm) {
+    P.classList.remove('show');
+    if (!O.on && geo != null) { try { navigator.geolocation.clearWatch(geo); } catch (e) {} geo = null; }
+    if (pushed && history.state && history.state.sosPnl === 'sosOutP') { pushed = false; if (hm) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
+    if (hm) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+  }
+  P.querySelector('[data-oclose]').addEventListener('click', function () { close(false); });
+  P.querySelector('[data-ohome]').addEventListener('click', function () { close(true); });
+  window.addEventListener('popstate', function (e) {
+    if (ours) { ours = false; e.stopImmediatePropagation(); return; }
+    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); pushed = false; e.stopImmediatePropagation(); }
+  }, true);
+
+  /* ---------- 入口：転倒検知の画面 ---------- */
+  var pg = document.getElementById('pg-fall');
+  if (pg && !pg.querySelector('.ot-entry')) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sos-btn green ot-entry';
+    b.style.cssText = 'font-size:19px;padding:16px;margin:10px 0;line-height:1.4;position:relative';
+    b.innerHTML = '<span class="sos-tile-badge ot-badge">● 外出中</span>🚶 外出モード<small>歩数計・休憩のお知らせ・家までの道（地図）</small>';
+    b.addEventListener('click', function () { window.sosOutOpen(); });
+    var ref = pg.querySelector('.sos-sensnote') || pg.querySelector('.sos-sec'); if (ref) ref.parentNode.insertBefore(b, ref); else pg.appendChild(b);
+  }
+  draw();
+  window.__sosOut = { O: function () { return O; }, step: step, ask: ask, motion: onMotion };   // 動作確認用
+})();
+</script>
+<!-- ===== /外出モード ===== -->
 
 </body>
 </html>
