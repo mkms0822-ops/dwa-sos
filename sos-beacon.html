@@ -6789,7 +6789,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.14.8';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.15.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7195,7 +7195,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     if (b.id === 'sosVerUp') {
       if (navigator.onLine === false) { say('sosVerMsg', ERR.offline); return; }
       b.disabled = true; say('sosVerMsg', '新しいバージョンを読み込んでいます…', true); track('settings', 'version_up');
-      var keep = { 'dwa-sos-face-1': 1, 'dwa-sos-voice-1': 1, 'dwa-sos-hinan': 1 };   // 顔の認識・声・避難場所のデータは残す
+      var keep = { 'dwa-sos-face-1': 1, 'dwa-sos-voice-1': 1, 'dwa-sos-hinan': 1, 'dwa-sos-widget': 1 };   // 顔の認識・声・避難場所のデータは残す
       var p1 = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : Promise.resolve();
       var p2 = window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('dwa-sos-') === 0 && !keep[k]; }).map(function (k) { return caches.delete(k); })); }).catch(function () {}) : Promise.resolve();
       try { sv('ver', Object.assign(ld('ver', {}), { at: 0 })); } catch (er) {}
@@ -7544,6 +7544,30 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 })();
 </script>
 <!-- ===== /口コミキャンペーン ===== -->
+
+<!-- ===== Windows ウィジェットからの呼び出し（?w=manual／near／crime） ===== -->
+<script>
+(function () {
+  'use strict';
+  // ウィジェットのボタンで開かれたとき・アプリが開いているときに、その画面を表示する
+  function go(w) {
+    try {
+      if (w === 'sos') { location.hash = '#/beacon'; return; }
+      if (w === 'manual' && window.sosManOpen) return window.sosManOpen('home');
+      if (w === 'near' && window.sosNearOpen) return window.sosNearOpen();
+      if (w === 'crime' && window.sosCrimeOpen) return window.sosCrimeOpen();
+    } catch (e) {}
+  }
+  var m = /[?&]w=(manual|near|crime|sos)\b/.exec(location.search);
+  if (m) {
+    var w = m[1];
+    try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {}
+    var n = 0, t = setInterval(function () { n++; if ((window.sosManOpen && window.sosNearOpen && window.sosCrimeOpen) || n > 30) { clearInterval(t); go(w); } }, 100);
+  }
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.sosWidget) go(e.data.sosWidget); });
+})();
+</script>
+<!-- ===== /Windows ウィジェットからの呼び出し ===== -->
 
 </body>
 </html>

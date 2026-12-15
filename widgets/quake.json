@@ -1,0 +1,27 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    { "type": "TextBlock", "text": "📳 最新の地震情報", "weight": "Bolder", "size": "Medium", "wrap": true },
+    { "type": "TextBlock", "text": "${msg}", "size": "Small", "isSubtle": true, "wrap": true, "$when": "${msg != ''}" },
+    {
+      "type": "Container", "$data": "${items}", "spacing": "Small", "separator": true,
+      "items": [ { "type": "ColumnSet", "columns": [
+        { "type": "Column", "width": "60px", "verticalContentAlignment": "Center", "items": [
+          { "type": "TextBlock", "text": "震度", "size": "Small", "isSubtle": true, "horizontalAlignment": "Center", "spacing": "None" },
+          { "type": "TextBlock", "text": "${s}", "size": "Large", "weight": "Bolder", "color": "${c}", "horizontalAlignment": "Center", "spacing": "None" }
+        ] },
+        { "type": "Column", "width": "stretch", "verticalContentAlignment": "Center", "items": [
+          { "type": "TextBlock", "text": "${place}", "weight": "Bolder", "wrap": true },
+          { "type": "TextBlock", "text": "${detail}", "size": "Small", "isSubtle": true, "wrap": true, "spacing": "None" }
+        ] }
+      ] } ]
+    },
+    { "type": "TextBlock", "text": "P2P地震情報より ・ ${updated} 更新", "size": "Small", "isSubtle": true, "wrap": true, "spacing": "Medium" }
+  ],
+  "actions": [
+    { "type": "Action.Execute", "title": "気象庁の地震情報", "verb": "quake" },
+    { "type": "Action.Execute", "title": "🔄 更新", "verb": "refresh" }
+  ]
+}

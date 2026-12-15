@@ -223,5 +223,87 @@
       "platform": "webapp",
       "url": "https://bousai0111.net/sos-app.webmanifest"
     }
+  ],
+  "widgets": [
+    {
+      "name": "SOSクイック起動",
+      "short_name": "SOS起動",
+      "description": "SOSビーコン・対応マニュアル・近くを探す・犯罪リスクをワンタップで開きます",
+      "tag": "sos-quick",
+      "template": "sos-quick",
+      "ms_ac_template": "widgets/quick.json",
+      "data": "widgets/quick-data.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "widgets/shot-quick.png",
+          "sizes": "600x608",
+          "label": "SOSクイック起動のウィジェット",
+          "platform": "windows"
+        }
+      ],
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ],
+      "auth": false,
+      "multiple": false
+    },
+    {
+      "name": "最新の地震情報",
+      "short_name": "地震情報",
+      "description": "最近の地震を3件（最大震度・場所・時刻）表示します。30分ごとに更新します",
+      "tag": "sos-quake",
+      "template": "sos-quake",
+      "ms_ac_template": "widgets/quake.json",
+      "data": "widgets/quake-data.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "widgets/shot-quake.png",
+          "sizes": "600x608",
+          "label": "最新の地震情報のウィジェット",
+          "platform": "windows"
+        }
+      ],
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ],
+      "auth": false,
+      "multiple": false,
+      "update": 1800
+    },
+    {
+      "name": "いまの犯罪リスク",
+      "short_name": "犯罪リスク",
+      "description": "今の時間帯の、場所ごとの犯罪リスクを5段階で表示します（全国の統計から）",
+      "tag": "sos-crime",
+      "template": "sos-crime",
+      "ms_ac_template": "widgets/crime.json",
+      "data": "widgets/crime-data.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "widgets/shot-crime.png",
+          "sizes": "600x608",
+          "label": "いまの犯罪リスクのウィジェット",
+          "platform": "windows"
+        }
+      ],
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ],
+      "auth": false,
+      "multiple": false,
+      "update": 3600
+    }
   ]
 }

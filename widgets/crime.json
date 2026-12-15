@@ -1,0 +1,20 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    { "type": "TextBlock", "text": "🚨 いまの犯罪リスク", "weight": "Bolder", "size": "Medium", "wrap": true },
+    { "type": "TextBlock", "text": "${band}（全国の統計から）", "size": "Small", "isSubtle": true, "wrap": true, "spacing": "None" },
+    {
+      "type": "ColumnSet", "$data": "${items}", "spacing": "Small",
+      "columns": [
+        { "type": "Column", "width": "stretch", "items": [ { "type": "TextBlock", "text": "${ic} ${nm}", "size": "Small", "wrap": false } ] },
+        { "type": "Column", "width": "auto", "items": [ { "type": "TextBlock", "text": "${mark} ${t}", "size": "Small", "weight": "Bolder", "color": "${c}", "horizontalAlignment": "Right" } ] }
+      ]
+    },
+    { "type": "TextBlock", "text": "今の時間に多い犯罪：${top}", "size": "Small", "wrap": true, "spacing": "Medium", "$when": "${top != ''}" }
+  ],
+  "actions": [
+    { "type": "Action.Execute", "title": "対策を見る", "verb": "crime" }
+  ]
+}
