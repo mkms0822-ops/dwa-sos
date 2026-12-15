@@ -1028,8 +1028,10 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>すぐ使えるボタン：</b>110番・119番・#9910（道路の異状）・#7119（救急相談）・#8139（JAFロードサービス）・171（災害用伝言ダイヤル）、道路交通情報（JARTIC・ドラとら・国土交通省）。「📖 運転中の緊急対応マニュアル」では、地震・冠水・故障・高速道路での停止・事故・大雪・車両火災・土砂災害のときの対応を読めます（🔊 音声で聞くこともできます）。</p>
         <p><b>カーナビと一緒に使う（2画面）：</b>Androidのスマホ・タブレットはほとんどの機種で、iPadはiPadOSの画面分割で、地図アプリと並べて使えます。iPhoneは2画面にできないため、ドライブモードの画面を開いたままにしてください。機種ごとの手順は、ドライブモードの画面の「📱 カーナビと並べて使う（2画面）」に書いてあります。</p>
         <p><b>ご注意：</b>運転中に画面を操作しないでください。設定は停車中に行い、同乗者がいれば操作をお願いしてください。路面の危険度は気温などからの<b>目安</b>で、実際の路面を確かめたものではありません。画面を開いている間だけ動きます。位置は、住所の割り出し・ルート検索・制限速度・予想雨量のためだけに各サービスへ送ります。</p>
-        <p><b>🎙 声で話す・操作する（おしゃべり）：</b>ドライブモードの画面の黄色いボタンで始めます。画面を見ずに、「今の気温は？」「路面の様子は？」「雪は積もってる？」「雨は降る？」「制限速度は？」「ここはどこ？」「この先の警報は？」「あと何キロ？」などと聞くと、声で答えます。「見張りを始めて」「見張りを止めて」「京都駅まで行きたい」「目的地を消して」「警報音を消して」「110番」「JAF」なども声でできます。</p>
-        <p>「事故を起こした」と話すと「けがをした人はいますか？」と聞き返し、答えに合わせて事故の対応を読み上げ、110番か119番の電話の画面を出します。「車が故障した」「煙が出た」「車が水につかった」「雪で動けない」なども、合ったマニュアルを読み上げます。「眠い」と話すと休憩をすすめます。ふだんは、選んだ動物と運転中向けのおしゃべりができます（なぞなぞなどのゲームは、運転中はお休みです）。警報のお知らせがあるときは、おしゃべりを止めて先に知らせます。</p>
+        <p><b>🎙 音声操作（オン・オフ）：</b>ドライブモードの画面の「音声操作」をオンにすると、おしゃべりなしで、話しかけるだけで操作と読み上げができます。「京都駅まで行きたい」「○○を検索」でルートを調べ（別の場所なら「違う」）、「リルート」「ルートを探し直して」で探し直します。「次はどっち？」で次に曲がる場所を、「今の気温は？」「路面の様子は？」「雪は積もってる？」「雨は降る？」「制限速度は？」「ここはどこ？」「この先の警報は？」「あと何キロ？」などで、それぞれの情報を読み上げます。「見張りを始めて」「音声案内を止めて」「警報音を消して」「110番」「JAF」もできます。同乗者の会話にまちがえて反応するときは、設定で「『ドライブ』と呼びかけたときだけ反応する」をオンにしてください（「ドライブ、今の気温は？」のように話します）。</p>
+        <p><b>🧭 ルートの音声案内：</b>目的地を入れて見張りを始めると、曲がる場所の手前（一般道は約300m手前と直前、高速道路は約1km手前と直前）で「約300メートル先、右方向です。国道171号に入ります。」のように声で案内し、画面の上にも次の案内を出します。ルートを外れると、自動で探し直します（設定で止められます）。案内は目安です。実際の道路の標識・交通規制に従ってください。</p>
+        <p><b>💬 おしゃべりモード：</b>黄色いボタンで始めると、選んだ動物とおしゃべりしながら運転できます。おしゃべり中も、上の質問や操作、ルートの案内にそのまま答えます。「おしゃべりを終わりにして」で、もとの画面に戻ります。</p>
+        <p><b>🚑 緊急のとき（音声操作・おしゃべりの両方）：</b>「事故を起こした」と話すと「けがをした人はいますか？」と聞き返し、答えに合わせて事故の対応を読み上げ、110番か119番の電話の画面を出します。「車が故障した」「煙が出た」「車が水につかった」「雪で動けない」なども、合ったマニュアルを読み上げます。「眠い」と話すと休憩をすすめます。警報のお知らせがあるときは、そちらを先に知らせます。</p>
         <p>聞き取りにはブラウザの音声認識を使います（Chromeでは音声がGoogleのサーバーに送られます）。電話は自動ではかからず、大きなボタンを押してかけます。</p>
         <p>ドライブモードだけのアイコンをホーム画面に置くこともできます（ドライブモードの画面の「📲 ホーム画面に置く」）。</p></details>
       <details><summary>📲 機能ごとにホーム画面にショートカットを置く</summary>
@@ -6806,7 +6808,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.2';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.3';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7594,6 +7596,17 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   @keyframes dvBlink{ 50%{ border-color:#ffeb3b; } }
   #sosDriveP .dv-go{ width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:21px; font-weight:900; color:#fff; background:#1565c0; cursor:pointer; margin:0 0 12px; }
   #sosDriveP .dv-go.on{ background:#455a64; }
+  #sosDriveP .dv-voice{ display:flex; align-items:center; gap:12px; width:100%; min-height:66px; border:2px solid #37474f; border-radius:16px; font:inherit; color:#eef2f5; background:#161b22; cursor:pointer; margin:0 0 8px; padding:10px 14px; text-align:left; }
+  #sosDriveP .dv-voice .vi{ flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#37474f; font-size:22px; }
+  #sosDriveP .dv-voice b{ display:block; font-size:19px; } #sosDriveP .dv-voice em{ font-style:normal; color:#ff8a80; } #sosDriveP .dv-voice small{ display:block; font-size:13px; color:#a9b4bd; line-height:1.4; margin-top:2px; }
+  #sosDriveP .dv-voice .sw{ flex:none; margin-left:auto; width:52px; height:30px; border-radius:15px; background:#455a64; position:relative; }
+  #sosDriveP .dv-voice .sw::after{ content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:left .2s; }
+  #sosDriveP .dv-voice.on{ border-color:#43a047; background:#10261a; } #sosDriveP .dv-voice.on .vi{ background:#2e7d32; animation:dvMic 1.6s ease-in-out infinite; } #sosDriveP .dv-voice.on em{ color:#69f0ae; }
+  #sosDriveP .dv-voice.on .sw{ background:#43a047; } #sosDriveP .dv-voice.on .sw::after{ left:25px; }
+  @keyframes dvMic{ 50%{ box-shadow:0 0 0 8px rgba(67,160,71,.25); } }
+  #sosDriveP .dv-vhear{ margin:-2px 0 10px; padding:8px 12px; border-radius:12px; background:#0d1a12; border:1px solid #2e7d32; font-size:15px; line-height:1.5; color:#c8e6c9; }
+  #sosDriveP .dv-next{ margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#0d2a4a; border:1px solid #1e88e5; font-size:18px; font-weight:900; line-height:1.4; }
+  #sosDriveP .dv-next small{ display:block; font-size:13px; font-weight:600; color:#9fc3e6; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
   /* 運転中のおしゃべり画面（夜でもまぶしくない暗い画面） */
@@ -7654,8 +7667,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブモード</b><button type="button" data-dhome>🏠 ホーム</button></div>
   <div class="pn-body"><div class="pn-in">
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
+    <div class="dv-next" id="dvNext" hidden></div>
     <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
-    <button type="button" class="dv-talk" id="dvTalk">🎙 声で話す・操作する（おしゃべり）<small>「今の気温は？」「路面は？」「事故を起こした」など、画面を見ずに話しかけられます</small></button>
+    <button type="button" class="dv-voice" id="dvVoice" aria-pressed="false"><span class="vi">🎙</span><span><b>音声操作：<em>オフ</em></b><small>オンにすると、話しかけるだけでルート検索・リルート・読み上げができます</small></span><span class="sw" aria-hidden="true"></span></button>
+    <div class="dv-vhear" id="dvVHear" hidden></div>
+    <button type="button" class="dv-talk" id="dvTalk">💬 おしゃべりモード<small>動物とおしゃべりしながら運転。気温・路面・事故などにも答えます</small></button>
     <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
 
     <div class="dv-sec">
@@ -7767,6 +7783,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <label><input type="checkbox" id="dvOptSound" checked> 警報音と音声で知らせる</label>
       <label><input type="checkbox" id="dvOptL3" checked> 警報（レベル3）も音声で知らせる</label>
       <label><input type="checkbox" id="dvOptL2"> 注意報も音声で知らせる</label>
+      <label><input type="checkbox" id="dvOptNav" checked> ルートの音声案内（曲がる場所を声で知らせる）</label>
+      <label><input type="checkbox" id="dvOptRr" checked> ルートを外れたら、自動で探し直す（リルート）</label>
+      <label><input type="checkbox" id="dvOptWake"> 音声操作は「ドライブ」と呼びかけたときだけ反応する（同乗者の会話にまちがえて反応しにくくなります）</label>
       <button type="button" class="dv-btn" id="dvTest">🔊 音と声のテスト</button>
     </div>
 
@@ -7825,9 +7844,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- 状態 ---------- */
   var S = { on: false, pos: null, prev: null, route: ld('drive_route', null), here: null, hz: [], alerted: {}, wsx: null, timers: [], wake: null, area: null, c20: {}, slAt: null };
-  var opt = ld('drive_opt', { snd: true, l3: true, l2: false });
-  $('dvOptSound').checked = opt.snd; $('dvOptL3').checked = opt.l3; $('dvOptL2').checked = opt.l2;
-  ['dvOptSound', 'dvOptL3', 'dvOptL2'].forEach(function (id) { $(id).addEventListener('change', function () { opt = { snd: $('dvOptSound').checked, l3: $('dvOptL3').checked, l2: $('dvOptL2').checked }; sv('drive_opt', opt); }); });
+  var opt = ld('drive_opt', { snd: true, l3: true, l2: false }); if (opt.nav == null) opt.nav = true; if (opt.rr == null) opt.rr = true; if (opt.wake == null) opt.wake = false;
+  var OPTS = [['dvOptSound', 'snd'], ['dvOptL3', 'l3'], ['dvOptL2', 'l2'], ['dvOptNav', 'nav'], ['dvOptRr', 'rr'], ['dvOptWake', 'wake']];
+  function optUi() { OPTS.forEach(function (o) { $(o[0]).checked = !!opt[o[1]]; }); }
+  optUi(); OPTS.forEach(function (o) { $(o[0]).addEventListener('change', function () { opt[o[1]] = $(o[0]).checked; sv('drive_opt', opt); if (o[1] === 'nav') navUi(); }); });
 
   /* ---------- 音と声 ---------- */
   var AC = null;
@@ -7908,7 +7928,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function setDest(name, ll) {
     $('dvRoute').textContent = 'ルートを調べています…';
     getPos().then(function (from) {
-      return J('https://router.project-osrm.org/route/v1/driving/' + from[0].toFixed(5) + ',' + from[1].toFixed(5) + ';' + (+ll[0]).toFixed(5) + ',' + (+ll[1]).toFixed(5) + '?overview=full&geometries=geojson').then(function (o) {
+      return J('https://router.project-osrm.org/route/v1/driving/' + from[0].toFixed(5) + ',' + from[1].toFixed(5) + ';' + (+ll[0]).toFixed(5) + ',' + (+ll[1]).toFixed(5) + '?overview=full&geometries=geojson&steps=true').then(function (o) {
         var r = o.routes && o.routes[0]; if (!r) throw new Error('noroute');
         // 約3kmごとに点を取り、その場所の市区町村を割り出す（最大80点）
         var cs = r.geometry.coordinates, pts = [], acc = 0, step = Math.max(3, r.distance / 1000 / 80), last = cs[0];
@@ -7916,7 +7936,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         for (var i = 1; i < cs.length; i++) { acc += hav(cs[i - 1], cs[i]); if (acc - (pts[pts.length - 1].km) >= step) pts.push({ ll: cs[i], km: acc }); last = cs[i]; }
         pts.push({ ll: last, km: acc });
         return Promise.all(pts.map(function (p) { return muniAt(p.ll[1], p.ll[0]).then(function (m) { p.m = m && m.c; return p; }); })).then(function () {
-          S.route = { name: name, dest: ll, km: r.distance / 1000, min: r.duration / 60, pts: pts.filter(function (p) { return p.m; }).map(function (p) { return { m: p.m, km: Math.round(p.km), ll: [+p.ll[0].toFixed(4), +p.ll[1].toFixed(4)] }; }), at: Date.now() };
+          // 曲がる場所（案内用）と、道すじ（ルートを外れたかを調べる用・約20mごと）
+          var geo = [cs[0]], st = []; for (var g = 1; g < cs.length; g++) if (hav(geo[geo.length - 1], cs[g]) >= 0.02) geo.push(cs[g]);
+          if (geo[geo.length - 1] !== last) geo.push(last);
+          ((r.legs && r.legs[0] && r.legs[0].steps) || []).forEach(function (x) { var mv = x.maneuver || {}; st.push({ t: mv.type || '', m: mv.modifier || '', ll: [+mv.location[0].toFixed(5), +mv.location[1].toFixed(5)], n: x.name || '', ref: x.ref || '', ex: mv.exit || 0 }); });
+          S.route = { name: name, dest: ll, km: r.distance / 1000, min: r.duration / 60, pts: pts.filter(function (p) { return p.m; }).map(function (p) { return { m: p.m, km: Math.round(p.km), ll: [+p.ll[0].toFixed(4), +p.ll[1].toFixed(4)] }; }), at: Date.now(),
+            geo: geo.map(function (c) { return [+c[0].toFixed(5), +c[1].toFixed(5)]; }), steps: st };
+          S.nav = null;
           sv('drive_route', S.route); showRoute(); if (S.on) checkWarn();
         });
       });
@@ -8089,6 +8115,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     }
     if (!S.wxAt || hav(S.wxAt, ll) > 3) { S.wxAt = ll; weather(); }
     speedLimit();
+    try { navStep(ll, sp != null && sp >= 0 ? sp * 3.6 : null, p.coords.accuracy); } catch (e) {}
   }
 
   /* ---------- 始める・止める ---------- */
@@ -8175,6 +8202,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     strip.querySelector('.tkd-g').innerHTML = '<div>気温<b>' + esc(g('dvTemp')) + '</b></div><div>路面<b>' + esc(g('dvRoad') || '−') + '</b></div><div>速度<b>' + esc(g('dvSpd')) + '</b></div>';
     var st = $('dvSt'), b = st && st.querySelector('b'), e = strip.querySelector('.tkd-st');
     e.className = 'tkd-st ' + (st ? (st.className.match(/l\d/) || [''])[0] : ''); e.textContent = b ? b.textContent : '';
+    var nx = $('dvNext'); if (nx && !nx.hidden) e.textContent = (b ? b.textContent + '　' : '') + nx.textContent.split('ルートの音声案内')[0].replace(/\s+/g, ' ');
   }
   window.sosDvTalking = function (v) {
     var tk = document.getElementById('sosTalk'); if (!tk) return;
@@ -8199,6 +8227,144 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (window.sosTalkOpen) window.sosTalkOpen('drive'); else alert('おしゃべりの準備ができていません。少し待ってから、もう一度押してください。');
     try { if (window.sosTrack) window.sosTrack('drive', 'talk'); } catch (e) {}
   });
+
+  /* ---------- ルートの音声案内（曲がる場所）とリルート ---------- */
+  var MOD = { left: '左', right: '右', 'slight left': '斜め左', 'slight right': '斜め右', 'sharp left': '大きく左', 'sharp right': '大きく右', straight: 'まっすぐ', uturn: 'Uターン' };
+  function distTxt(d) { return d >= 950 ? (Math.round(d / 100) / 10) + 'キロ' : (d >= 100 ? Math.round(d / 50) * 50 : Math.max(10, Math.round(d / 10) * 10)) + 'メートル'; }
+  function roadName(s) { var n = s.n || '', r = s.ref || ''; if (r && n && n.replace(/\D/g, '') === r.replace(/\D/g, '')) r = ''; var x = n && r ? n + '（' + r + '）' : n || r; return x.replace(/;/g, '・').replace(/^R(\d+)$/, '国道$1号'); }
+  function act(s) {
+    var m = MOD[s.m] || '', rd = roadName(s), to = rd ? '。' + rd + 'に入ります' : '';
+    if (s.t === 'arrive') return '目的地です';
+    if (s.t === 'on ramp') return (m && m !== 'まっすぐ' ? m + '方向の' : '') + '入口です' + to;
+    if (s.t === 'off ramp') return (m && m !== 'まっすぐ' ? m + '方向の' : '') + '出口です' + to;
+    if (s.t === 'fork') return '分かれ道を、' + (m || 'まっすぐ') + '方向です' + to;
+    if (s.t === 'merge') return '合流します。周りの車に注意してください';
+    if (s.t === 'roundabout' || s.t === 'rotary') return 'ロータリーです' + (s.ex ? '。' + s.ex + '番目の出口を出ます' : '') + to;
+    if (m === 'Uターン') return 'Uターンです';
+    if (m === 'まっすぐ' || !m) return 'そのまま進みます' + to;
+    return m + '方向です' + to;
+  }
+  function phrase(s, d) { return (d > 0 ? '約' + distTxt(d) + '先、' : 'まもなく、') + act(s) + '。'; }
+  function segD(p, a, b) {   // 点pと線分abの距離（m）
+    var k = Math.cos(p[1] * Math.PI / 180) * 111320, ax = (a[0] - p[0]) * k, ay = (a[1] - p[1]) * 110540, bx = (b[0] - p[0]) * k, by = (b[1] - p[1]) * 110540;
+    var dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0, x = ax + t * dx, y = ay + t * dy; return Math.sqrt(x * x + y * y);
+  }
+  function offRoute(ll) { var g = S.route.geo, m = 1e9; if (!g || g.length < 2) return 0; for (var i = 1; i < g.length; i++) { var d = segD(ll, g[i - 1], g[i]); if (d < m) m = d; } return m; }
+  function navSay(t) {
+    if (!opt.nav) return;
+    if (window.sosTalkIsOpen && window.sosTalkIsOpen() && window.sosTalkNotify) { window.sosTalkNotify(t); return; }
+    vSpeak(t, true);
+  }
+  function navUi(txt) {
+    var e = $('dvNext'); if (!S.route || !S.route.steps || !opt.nav || !S.on) { e.hidden = true; return; }
+    if (txt) { e.innerHTML = txt; e.hidden = false; }
+  }
+  function navStep(ll, kmh, acc) {
+    var R0 = S.route; if (!S.on || !R0 || !R0.steps || !R0.steps.length) { navUi(); return; }
+    var st = R0.steps, N = S.nav || (S.nav = { si: 1, said: {}, off: 0, min: 1e9 });
+    while (N.si < st.length) {
+      var d0 = hav(ll, st[N.si].ll) * 1000;
+      if (d0 < 25 || (N.min < 60 && d0 > N.min + 40)) { N.si++; N.min = 1e9; continue; }
+      N.min = Math.min(N.min, d0); break;
+    }
+    if (N.si >= st.length) { navUi('🏁 目的地に着きました'); return; }
+    var s = st[N.si], d = hav(ll, s.ll) * 1000, fast = (kmh || 0) >= 70, far = fast ? 1000 : 300, nr = fast ? 250 : 70;
+    navUi('➡️ 約' + esc(distTxt(d)) + '先：' + esc(act(s)).replace('。', '<br>') + '<small>ルートの音声案内' + (opt.nav ? 'オン' : 'オフ') + '・「次はどっち？」と聞くと読み上げます</small>');
+    if (!N.said[N.si + 'f'] && d <= far && d > nr * 1.6) { N.said[N.si + 'f'] = 1; navSay(phrase(s, d)); }
+    else if (!N.said[N.si + 'n'] && d <= nr) { N.said[N.si + 'n'] = 1; N.said[N.si + 'f'] = 1; navSay(phrase(s, 0)); }
+    // ルートを外れた（3回続けて120m以上はなれた）ら探し直す
+    if (opt.rr && (acc == null || acc < 80)) {
+      if (offRoute(ll) > 120) N.off++; else N.off = 0;
+      if (N.off >= 3 && Date.now() - (N.rr || 0) > 45000) { N.rr = Date.now(); N.off = 0; reroute(true); }
+    }
+  }
+  function afterRoute(t0, ok, ng) {
+    var n = 0, w = setInterval(function () {
+      if (S.route && S.route.at !== t0) { clearInterval(w); ok(); } else if (++n > 45) { clearInterval(w); ng(); }
+    }, 1000);
+  }
+  function routeMsg(head) { var r = S.route; return (head || '') + r.name + 'まで、約' + Math.round(r.km) + 'キロ、約' + Math.max(1, Math.round(r.min)) + '分です。' + (opt.nav && r.steps && r.steps.length > 2 ? '曲がる場所は、声で案内します。' : ''); }
+  function tell(t) { if (window.sosTalkIsOpen && window.sosTalkIsOpen() && window.sosTalkNotify) window.sosTalkNotify(t); else vSpeak(t, true); }
+  function reroute(auto) {
+    if (!S.route) return false; var t0 = S.route.at, r = S.route;
+    if (auto) tell('ルートを外れました。新しいルートを探します。');
+    setDest(r.name, r.dest);
+    afterRoute(t0, function () { tell(routeMsg('新しいルートです。')); }, function () { tell('ルートを探し直せませんでした。電波の良いところで、「リルート」と言ってください。'); });
+    return true;
+  }
+  $('dvRoute').insertAdjacentHTML('afterend', '<button type="button" class="dv-btn" id="dvRr" style="margin-top:8px;width:100%">🔁 ルートを探し直す（リルート）</button>');
+  $('dvRr').addEventListener('click', function () { if (!reroute(false)) alert('先に目的地を入れてください。'); });
+
+  /* ---------- 音声操作（おしゃべりなし）：話しかけるだけで操作・読み上げ ---------- */
+  var SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var V = { on: false, rec: null, speaking: false, t: null, gen: 0 };
+  function vUi() {
+    var b = $('dvVoice'); b.classList.toggle('on', V.on); b.setAttribute('aria-pressed', String(V.on)); b.querySelector('em').textContent = V.on ? 'オン' : 'オフ';
+    if (!V.on) $('dvVHear').hidden = true;
+  }
+  function vHear(h) { var e = $('dvVHear'); e.hidden = false; e.innerHTML = h; }
+  function vAbort() { var r = V.rec; V.rec = null; if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} }
+  function vListen() {
+    clearTimeout(V.t); if (!V.on) return;
+    // 声を出している間・警報のお知らせ中・おしゃべりモードの間は、聞き取りを休む
+    if (V.speaking || S.alarming || (window.sosTalkIsOpen && window.sosTalkIsOpen()) || document.hidden) { vAbort(); V.t = setTimeout(vListen, 900); return; }
+    if (V.rec) return;
+    var r = V.rec = new SRC(), got = '', done = false; r.lang = 'ja-JP'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    r.onresult = function (e) {
+      if (V.rec !== r || done) return; var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t;
+      vHear('🗣 ' + esc(t));
+      if (e.results[e.results.length - 1].isFinal) { done = true; V.rec = null; vDo(t); }
+    };
+    r.onerror = function (e) {
+      if (V.rec !== r) return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { done = true; V.rec = null; vOff(); vHear('⚠️ マイクが許可されていません。ブラウザの設定で、マイクを「許可」にしてください。'); $('dvVHear').hidden = false; }
+      else if (e.error === 'network') { vHear('⚠️ 通信できないため、聞き取れません。電波の良いところで使ってください。'); }
+    };
+    r.onend = function () { if (V.rec !== r) return; V.rec = null; if (!done && got) { done = true; vDo(got); return; } V.t = setTimeout(vListen, 350); };
+    try { r.start(); } catch (e) { V.rec = null; V.t = setTimeout(vListen, 1500); }
+  }
+  function vSpeak(text, noResume) {
+    var my = ++V.gen; V.speaking = true; vAbort();
+    var parts = String(text).replace(/([。！？])/g, '$1\n').split('\n').filter(function (x) { return /\S/.test(x); }), k = 0;
+    var fin = function () { if (my !== V.gen) return; V.speaking = false; if (V.on) V.t = setTimeout(vListen, 400); };
+    if (!('speechSynthesis' in window) || S.alarming) { fin(); return; }
+    try { speechSynthesis.cancel(); } catch (e) {}
+    (function one() {
+      if (my !== V.gen) return; if (k >= parts.length) { fin(); return; }
+      var u = new SpeechSynthesisUtterance(parts[k++]), d = false; u.lang = 'ja-JP'; u.rate = 1.05; u.volume = 1;
+      var nx = function () { if (d) return; d = true; one(); }; u.onend = u.onerror = nx; setTimeout(nx, u.text.length * 260 + 3000);
+      try { speechSynthesis.speak(u); } catch (e) { nx(); }
+    })();
+  }
+  function vDo(t) {
+    var n = String(t).replace(/[\s、。！？!?]/g, '');
+    if (opt.wake) {
+      var m = /^(ねえ|ねぇ|ヘイ|おい|オーケー|OK)?(ドライブ|どらいぶ)(さん|モード)?(.*)$/i.exec(n);
+      if (!m) { vHear('🗣 ' + esc(t) + '<br><small>（「ドライブ」と呼びかけてから話してください）</small>'); V.t = setTimeout(vListen, 300); return; }
+      n = m[4]; if (!n) { vSpeak('はい。どうぞ。'); return; }
+    }
+    var c = window.sosDriveCmd(t, n);
+    if (!c) {
+      vHear('🗣 ' + esc(t) + '<br><small>（聞き取った言葉に合う操作がありませんでした。「何ができる？」と聞くと使い方を読み上げます）</small>');
+      if (opt.wake) vSpeak('すみません。もう一度お願いします。'); else V.t = setTimeout(vListen, 300);
+      return;
+    }
+    vHear('🗣 ' + esc(t) + '<br>💬 ' + esc(c.t));
+    if (c.talk) { vSpeak(c.t); setTimeout(function () { if (window.sosTalkOpen) window.sosTalkOpen('drive'); }, 1800); return; }
+    if (c.voff) { vSpeak(c.t); vOff(); return; }
+    vSpeak(c.t);
+  }
+  function vOn() {
+    if (!SRC) { alert('この端末のブラウザは、音声の聞き取りに対応していません。AndroidのChrome、またはiPhone・iPadのSafari（iOS 14.5以降）でお使いください。'); return; }
+    ac(); V.on = true; vUi(); if (!S.on) start(true);
+    vHear('👂 聞いています。' + (opt.wake ? '「ドライブ、今の気温は？」のように、呼びかけてから話してください。' : '「今の気温は？」「次はどっち？」「京都駅まで行きたい」のように話してください。'));
+    vSpeak('音声操作をオンにしました。' + (opt.wake ? '「ドライブ」と呼びかけてから、話してください。' : '話しかけてください。'));
+    try { if (window.sosTrack) window.sosTrack('drive', 'voice'); } catch (e) {}
+  }
+  function vOff() { V.on = false; clearTimeout(V.t); vAbort(); vUi(); }
+  $('dvVoice').addEventListener('click', function () { if (V.on) { vOff(); vSpeak('音声操作をオフにしました。'); } else vOn(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && V.on) { V.t = setTimeout(vListen, 500); } });
+  S.voice = V;
 
   var MAN = [['地震', /地震|揺れ/], ['冠水', /冠水|水没|水につか|浸水|水が入|水が来|水たまり|川があふれ/], ['故障', /故障|エンスト|パンク|バッテリー|ガス欠|エンジンがかからない|動かなくな|止まってしまっ|レッカー/], ['高速', /高速/],
     ['事故', /事故|ぶつけ|ぶつかっ|追突|衝突|当てて|当てられ|はねて|轢い|ひいて/], ['雪', /(雪|ゆき).{0,4}(動けな|進めな|立ち往生|埋まっ|出られな|はまっ)|スタック|立ち往生/], ['火', /煙|けむり|火が|燃え|火事|焦げ/], ['土砂', /土砂|崖|がけ|落石|山崩れ/]];
@@ -8254,18 +8420,19 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       return r.name + 'までのルートは、全部で約' + Math.round(r.km) + 'キロ、約' + Math.round(r.min) + '分です。' + (rest != null ? '目的地までは、まっすぐの距離で、あと約' + Math.round(rest) + 'キロです。' : '');
     },
     all: function () { return A.place() + A.temp() + A.road() + A.hz(); },
-    help: function () { return '「今の気温は？」「路面は？」「雪は？」「雨は？」「制限速度は？」「ここはどこ？」「この先の警報は？」のように聞いてください。「見張りを始めて」「○○まで行きたい」「110番」もできます。事故や故障のときは、「事故を起こした」「車が故障した」のように話しかけてください。'; }
+    help: function () { return '「今の気温は？」「路面は？」「雪は？」「雨は？」「制限速度は？」「ここはどこ？」「この先の警報は？」のように聞いてください。「見張りを始めて」「○○まで行きたい」「リルート」「次はどっち？」「音声案内を止めて」「110番」もできます。事故や故障のときは、「事故を起こした」「車が故障した」のように話しかけてください。'; }
   };
   function readMan(i, head, tail) { return (head || '') + manText(i) + (tail || ''); }
+  function pickCand(x) {
+    var t0 = S.route && S.route.at; setDest(x.properties.title, x.geometry.coordinates);
+    afterRoute(t0, function () { if (!S.on) start(true); tell(routeMsg('ルートを設定しました。') + 'ルート上の警報も見張ります。' + (S.cand && S.cand.l.length > S.cand.i + 1 ? '別の場所なら、「違う」と言ってください。' : '')); },
+      function () { tell('ルートを調べられませんでした。電波の良いところで、もう一度言ってください。'); });
+  }
   function voiceDest(q) {
     J('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q)).then(function (a) {
-      var x = (a || [])[0]; if (!x) { if (window.sosTalkNotify) window.sosTalkNotify('「' + q + '」が見つかりませんでした。市区町村の名前などで、もう一度言ってください。'); return; }
-      var t0 = S.route && S.route.at; setDest(x.properties.title, x.geometry.coordinates);
-      var n = 0, w = setInterval(function () {
-        if (S.route && S.route.at !== t0) { clearInterval(w); if (!S.on) start(true); if (window.sosTalkNotify) window.sosTalkNotify(S.route.name + 'までのルートを設定しました。約' + Math.round(S.route.km) + 'キロ、約' + Math.round(S.route.min) + '分です。ルート上の警報も見張ります。'); }
-        else if (++n > 40) { clearInterval(w); if (window.sosTalkNotify) window.sosTalkNotify('ルートを調べられませんでした。電波の良いところで、もう一度言ってください。'); }
-      }, 1000);
-    }).catch(function () { if (window.sosTalkNotify) window.sosTalkNotify('目的地を調べられませんでした。電波の状態を確かめてください。'); });
+      a = (a || []).slice(0, 5); if (!a.length) { tell('「' + q + '」が見つかりませんでした。市区町村の名前などで、もう一度言ってください。'); return; }
+      S.cand = { l: a, i: 0 }; pickCand(a[0]);
+    }).catch(function () { tell('目的地を調べられませんでした。電波の状態を確かめてください。'); });
   }
   window.sosDriveCmd = function (raw, n) {
     n = n || String(raw).replace(/[\s、。！？!?]/g, '');
@@ -8308,11 +8475,24 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (/171|伝言ダイヤル/.test(n)) return { t: askCall('171') };
       // ---- マニュアル ----
       if (/マニュアル|どうしたら|対処法|対応方法/.test(n)) { for (var i = 0; i < MAN.length; i++) if (MAN[i][1].test(n)) return { t: readMan(i) }; S.vq = { k: 'man', at: Date.now() }; return { t: 'どのマニュアルを読みますか？地震、冠水、故障、高速道路、事故、雪、火、土砂災害から、選んで言ってください。' }; }
+      // ---- 音声操作・おしゃべりの切り替え ----
+      if (/(音声操作|音声検知|声の操作|音声認識|マイク).*(止め|オフ|終|やめ|切)/.test(n)) return { t: '音声操作をオフにします。', voff: true };
+      if (/おしゃべり(しよう|したい|して|モード)|話し相手|雑談/.test(n) && !(window.sosTalkIsOpen && window.sosTalkIsOpen())) return { t: 'おしゃべりモードにします。', talk: true };
+      // ---- ルート ----
+      if (/リルート|再検索|探し直|検索し直|調べ直|ルート(を)?(変え|やり直|変更)|道を間違え|道をまちがえ|迷った|間違えた/.test(n)) { if (!S.route) return { t: '目的地がまだありません。「○○まで行きたい」と言ってください。' }; reroute(false); return { t: 'ルートを探し直します。少し待ってくださいね。' }; }
+      if (/(次|つぎ).{0,6}(曲が|案内|どっち|どこ)|どっちに曲が|次はどっち|次の道/.test(n)) {
+        var R1 = S.route, N1 = S.nav; if (!R1 || !R1.steps) return { t: '目的地がまだありません。「○○まで行きたい」と言うと、ルートを調べて案内します。' };
+        if (!S.on || !S.pos) return { t: '見張りを始めると、曲がる場所を案内します。「見張りを始めて」と言ってください。' };
+        var s1 = R1.steps[(N1 && N1.si) || 1]; return { t: s1 ? phrase(s1, hav(S.pos, s1.ll) * 1000) : 'この先は、目的地までまっすぐです。' };
+      }
+      if (/(音声案内|案内|ナビ|道案内).*(オフ|消|止め|やめ|いらない|切)/.test(n)) { opt.nav = false; sv('drive_opt', opt); optUi(); navUi(); return { t: 'ルートの音声案内を止めました。' }; }
+      if (/(音声案内|案内|ナビ|道案内).*(オン|つけ|始め|開始|して|再開)/.test(n)) { opt.nav = true; sv('drive_opt', opt); optUi(); if (S.nav) S.nav.said = {}; return { t: 'ルートの音声案内をつけました。曲がる場所を声で知らせます。' }; }
+      if (/^(違う|ちがう|そこじゃない|別の(場所|候補)|次の候補)/.test(n) && S.cand && S.cand.l.length > S.cand.i + 1) { S.cand.i++; var c2 = S.cand.l[S.cand.i]; pickCand(c2); return { t: '「' + c2.properties.title + '」でルートを調べます。' }; }
       // ---- 操作 ----
       if (/(見張り|監視|見守り|ドライブモード).*(始め|開始|スタート|オン|して)|^(スタート|出発|出発します|出発する)$/.test(n)) { if (S.on) return { t: 'もう見張っていますよ。' }; start(true); return { t: '見張りを始めました。' + (S.route ? S.route.name + 'までのルートも見張ります。' : '今いる場所の周りを見張ります。') + '危険があれば、音と声で知らせます。' }; }
       if (/(見張り|監視).*(止め|停止|終了|やめ|オフ)/.test(n)) { if (!S.on) return { t: '見張りは、もう止まっています。' }; stop(); return { t: '見張りを止めました。' }; }
       if (/(目的地|ルート).*(消|取り消|やめ|削除|なし)/.test(n)) { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); return { t: '目的地を消しました。今いる場所の周りを見張ります。' }; }
-      var m = /^(?:目的地(?:を|は)?)?(.{2,20}?)(?:まで|に|へ)(?:行きたい|いきたい|行く|いく|行って|向かう|ルート|案内|ナビ)/.exec(n) || /^目的地(?:を|は)(.{2,20}?)(?:に(?:して|する|設定))?$/.exec(n);
+      var m = /^(?:目的地(?:を|は)?)?(.{2,20}?)(?:まで|に|へ)(?:行きたい|いきたい|行く|いく|行って|向かう|ルート|案内|ナビ)/.exec(n) || /^目的地(?:を|は)(.{2,20}?)(?:に(?:して|する|設定))?$/.exec(n) || /^(.{2,20}?)(?:を|の)?(?:ルート)?(?:検索|けんさく|探して|さがして)(?:して)?$/.exec(n);
       if (m && !/(トイレ|休憩|コンビニ|ガソリン|病院)/.test(m[1])) { voiceDest(m[1]); return { t: m[1] + 'までのルートを調べます。少し待ってくださいね。' }; }
       if (/(警報音|お知らせの音|音)(を)?(消|オフ|止|切)/.test(n)) { opt.snd = false; $('dvOptSound').checked = false; sv('drive_opt', opt); return { t: '警報音と音声のお知らせを止めました。もとに戻すときは、「警報音をつけて」と言ってください。' }; }
       if (/(警報音|お知らせの音|音)(を)?(つけ|オン|鳴らし|戻)/.test(n)) { opt.snd = true; $('dvOptSound').checked = true; sv('drive_opt', opt); return { t: '警報音と音声のお知らせを、つけました。' }; }
