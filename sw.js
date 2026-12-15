@@ -1,7 +1,7 @@
 /* SOSビーコン専用 Service Worker（対象は sos/ フォルダ内だけ。サイト本体の sw.js とは別物）
    電波が無くてもアプリを起動できるよう、必要なファイルを端末に保存しておく。
    sos-beacon.html などを更新したら CACHE_NAME の日付を変えると、利用者の端末も新しい版に入れ替わる。 */
-var CACHE_NAME = 'dwa-sos-2026-12-15c';
+var CACHE_NAME = 'dwa-sos-2026-12-15d';
 // Windows 11 のウィジェット（対応していない環境では読み込んでも何もしない）
 try { importScripts('widgets/sw-widgets.js'); } catch (e) {}
 var FILES = [
@@ -18,6 +18,12 @@ var FILES = [
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
   // 機能ごとの専用アプリ（app/〜/）のアイコン。ページ本体は開いたときに保存する
+  './app/drive/manifest.webmanifest',
+  './app/drive/icon-192.png',
+  './app/drive/icon-512.png',
+  './app/drive/icon-maskable-192.png',
+  './app/drive/icon-maskable-512.png',
+  './app/drive/apple-touch-icon.png',
   './app/night/manifest.webmanifest',
   './app/night/icon-192.png',
   './app/night/icon-512.png',

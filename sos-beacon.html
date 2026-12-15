@@ -1786,7 +1786,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   var help = document.getElementById('sosInstallHelp');
   var deferred = window.__sosDeferredPrompt || null, waitTimer = 0;
   var MODE = window.__sosMode || '';
-  var MODE_NAMES = { night: '夜道モード', mimamori: '見守りモード', sec: '防犯モード', quake: '地震検知', fall: '転倒検知', phone: '電話対応ガイダンス', chikan: '痴漢撃退', beacon: 'SOSビーコン（単独鳴動）' };
+  var MODE_NAMES = { night: '夜道モード', drive: 'ドライブモード', mimamori: '見守りモード', sec: '防犯モード', quake: '地震検知', fall: '転倒検知', phone: '電話対応ガイダンス', chikan: '痴漢撃退', beacon: 'SOSビーコン（単独鳴動）' };
   function installName() { return MODE ? (MODE_NAMES[MODE] || document.title) : 'SOSビーコン'; }
   function installPageUrl() {
     return MODE ? 'https://bousai0111.net/app/' + MODE + '/?add=1&hub=1'
@@ -4408,7 +4408,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   }
   // 機能ごとのホーム画面アイコン：app/〜/ の入口ページで追加する
   // 機能ごとの専用アプリ：追加用のアドレスと手順を表示する（アドレスをChrome/Safariで開いて追加するのが確実）
-  var APPN = { night: '夜道モード', mimamori: '見守りモード', sec: '防犯モード', quake: '地震検知', fall: '転倒検知', phone: '電話対応ガイダンス', chikan: '痴漢撃退', beacon: 'SOSビーコン（単独鳴動）', hub: '機能別アプリの一覧' };
+  var APPN = { night: '夜道モード', drive: 'ドライブモード', mimamori: '見守りモード', sec: '防犯モード', quake: '地震検知', fall: '転倒検知', phone: '電話対応ガイダンス', chikan: '痴漢撃退', beacon: 'SOSビーコン（単独鳴動）', hub: '機能別アプリの一覧' };
   // 「機能ごとにホーム画面に置く」：一覧ページをブラウザでそのまま開く
   window.sosOpenHub = function () {
     var url = 'https://bousai0111.net/app/', ua = navigator.userAgent || '', sa = false;
@@ -6790,7 +6790,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.15.2';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.15.3';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7616,6 +7616,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="pn-body"><div class="pn-in">
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
     <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
+    <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
 
     <div class="dv-sec">
       <h3>🌡 いま走っている場所</h3>
@@ -8101,6 +8102,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var after = tiles.querySelector('.t-pink'); if (after && after.nextSibling) tiles.insertBefore(b, after.nextSibling); else tiles.appendChild(b);
   }
   setInterval(function () { var bd = document.querySelector('.dv-badge'); if (bd) bd.classList.toggle('show', S.on); }, 2000);
+  // ホーム画面に置く：ドライブモードだけの専用アプリ（app/drive/）
+  var addB = $('dvAdd');
+  if (window.__sosMode === 'drive') addB.hidden = true;
+  addB.addEventListener('click', function () { if (window.sosAppAdd) window.sosAppAdd('drive'); else location.href = 'https://bousai0111.net/app/drive/?add=1'; });
+  // 専用アプリ（app/drive/）で開いたときは、ドライブモードの画面から始める
+  if (window.__sosMode === 'drive') {
+    var go = function () { if (!P.classList.contains('show')) window.sosDriveOpen(); };
+    if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  }
   window.__sosDrive = S; S.test = { onQuake: onQuake };   // 動作確認用
 })();
 </script>

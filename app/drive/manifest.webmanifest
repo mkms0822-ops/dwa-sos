@@ -1,0 +1,46 @@
+{
+  "id": "/app/drive/",
+  "name": "SOSビーコン ドライブモード",
+  "short_name": "ドライブ",
+  "description": "この先のルートの特別警報・地震・津波を警報音と音声で知らせる。気温・路面・制限速度も（SOSビーコン）",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0c10",
+  "theme_color": "#0d47a1",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://bousai0111.net/app/drive/manifest.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false
+}
