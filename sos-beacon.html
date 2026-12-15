@@ -1009,6 +1009,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p>「🛡 転倒検知」の画面の「🚶 外出モード」から開きます。出かけるときに「外出をはじめる」を押すと、スマホの動きのセンサーで<b>歩数</b>を数え、外出時間・歩数・歩いた距離（歩幅から計算）を大きく表示します。</p>
         <p><b>休憩のお知らせ：</b>決めた時間（15〜60分ごと）か歩数（1,000〜5,000歩ごと）になると、チャイムとバイブと声で「そろそろ休憩しませんか？」「疲れていませんか？」「水分補給しませんか？」を順番に知らせます。「☕ 休憩する」で数え直し、「まだ大丈夫」で10分後にもう一度知らせます。</p>
         <p><b>家までの道：</b>「🏠 家の場所」で、いまいる場所か住所で家を登録しておくと、「🏠 家までの道」で歩いて帰る道を調べ、国土地理院の地図に線で出します（「Googleマップで家まで」も使えます）。家までのまっすぐの距離と方向も、いつも表示します。</p>
+        <p><b>家族に知らせる：</b>「📲 家族のスマホに知らせる」で、「外出をはじめたとき」「休憩したとき」「家に着いたとき」を選ぶと、そのときに家族のスマホへ通知します（外出時間と歩数、選べば現在地の地図リンクも）。先に「📲 別のスマホに知らせる」をオンにして、家族のスマホを登録しておいてください。</p>
         <p><b>ご注意：</b>この画面を開いている間だけ数えます（画面は消えないようにします）。歩数は目安です。転倒が心配な方は、転倒検知もいっしょに使ってください。家の場所・歩数は、端末の中にだけ保存します。</p></details>
       <details><summary>🌐 地震検知</summary>
         <p><b>⚠️ スマートフォンでお使いください。</b>転倒検知・地震検知は、スマートフォンの<b>加速度センサー</b>（揺れや傾きを測る部品）を使います。加速度センサーが付いていないノートパソコン・デスクトップパソコンでは検知できません。スマートフォンでネット検索（またはアドレス欄に入力）して <b>https://bousai0111.net</b> を開き、アプリをインストール（ホーム画面に追加）してお使いください。</p>
@@ -6819,7 +6820,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.10';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.11';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -9555,6 +9556,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     </div>
 
     <div class="ot-sec ot-opt">
+      <h3>📲 家族のスマホに知らせる</h3>
+      <div class="ot-small" id="otNOff" style="margin:0 0 6px"></div>
+      <label><input type="checkbox" id="otNStart"> 外出をはじめたとき</label>
+      <label><input type="checkbox" id="otNRest"> 休憩したとき（「☕ 休憩した」「☕ 休憩する」を押したとき）</label>
+      <label><input type="checkbox" id="otNEnd"> 家に着いたとき</label>
+      <label><input type="checkbox" id="otNLoc"> 現在地の地図リンクもつける</label>
+      <div class="ot-small" id="otNSt" aria-live="polite"></div>
+    </div>
+
+    <div class="ot-sec ot-opt">
       <h3>⚙️ 休憩のお知らせ</h3>
       <label>時間の目安 <select id="otMin"><option value="15">15分ごと</option><option value="20">20分ごと</option><option value="30" selected>30分ごと</option><option value="45">45分ごと</option><option value="60">60分ごと</option><option value="0">時間では知らせない</option></select></label>
       <label>歩数の目安 <select id="otStep"><option value="1000">1,000歩ごと</option><option value="2000">2,000歩ごと</option><option value="3000" selected>3,000歩ごと</option><option value="5000">5,000歩ごと</option><option value="0">歩数では知らせない</option></select></label>
@@ -9602,11 +9613,37 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var home = ld('home', null), pos = null, geo = null, wake = null, tick = null, route = null;
 
   /* ---------- 設定 ---------- */
-  var OPT = [['otMin', 'min', 'sel'], ['otStep', 'step', 'sel'], ['otStride', 'stride', 'sel'], ['otSens', 'sens', 'sel'], ['otChime', 'chime'], ['otVib', 'vib'], ['otVoice', 'voice']];
+  if (opt.nStart == null) { opt.nStart = false; opt.nRest = false; opt.nEnd = false; opt.nLoc = false; }
+  var OPT = [['otMin', 'min', 'sel'], ['otStep', 'step', 'sel'], ['otStride', 'stride', 'sel'], ['otSens', 'sens', 'sel'], ['otChime', 'chime'], ['otVib', 'vib'], ['otVoice', 'voice'],
+    ['otNStart', 'nStart'], ['otNRest', 'nRest'], ['otNEnd', 'nEnd'], ['otNLoc', 'nLoc']];
   OPT.forEach(function (o) {
     var e = $(o[0]); if (o[2]) e.value = String(opt[o[1]]); else e.checked = !!opt[o[1]];
-    e.addEventListener('change', function () { opt[o[1]] = o[2] ? +e.value : e.checked; sv('opt', opt); draw(); });
+    e.addEventListener('change', function () { opt[o[1]] = o[2] ? +e.value : e.checked; sv('opt', opt); draw(); nUi(); });
   });
+
+  /* ---------- 家族のスマホに知らせる（「別のスマホに知らせる」の仕組みを使う） ---------- */
+  function nOn() { return !!(window.sosNtfyIsOn && window.sosNtfyIsOn()); }
+  function nUi() {
+    var e = $('otNOff'), any = opt.nStart || opt.nRest || opt.nEnd;
+    if (nOn()) { e.innerHTML = '✅ 「別のスマホに知らせる」はオンです。チェックした時に、家族のスマホに通知します。'; return; }
+    e.innerHTML = (any ? '⚠️ ' : '') + '家族のスマホに知らせるには、先に「📲 別のスマホに知らせる」をオンにして、家族のスマホを登録してください。<br><button type="button" class="ot-btn p" id="otNSet" style="margin-top:6px">📲 別のスマホに知らせる を設定する</button>';
+    $('otNSet').addEventListener('click', function () { close(false); setTimeout(function () { if (window.sosGo) window.sosGo('notifyset'); }, 60); });
+  }
+  function notify(kind) {
+    var want = kind === 'start' ? opt.nStart : kind === 'rest' ? opt.nRest : opt.nEnd; if (!want) return;
+    if (!nOn()) { $('otNSt').textContent = '⚠️ 「別のスマホに知らせる」がオフのため、通知していません。'; return; }
+    // 現在地をつけるときは、位置が分かるまで少し待つ（最大8秒）
+    if (opt.nLoc && !pos && kind !== 'end' && !notify.w) { notify.w = 1; var n = 0, t = setInterval(function () { if (pos || ++n > 16) { clearInterval(t); notify(kind); notify.w = 0; } }, 500); $('otNSt').textContent = '📍 現在地を確かめています…'; return; }
+    var now = Date.now(), dur = fmtMin(now - O.t0), st = O.steps.toLocaleString() + '歩';
+    var m = kind === 'start' ? ['🚶 外出しました', '外出モードを始めました。休憩の時間になると、本人のスマホでお知らせします。', 3, 'walking']
+      : kind === 'rest' ? ['☕ 休憩しました', '外出して' + dur + '・' + st + 'で、休憩しました。', 2, 'coffee']
+      : ['🏠 家に着きました', '外出時間は' + dur + '・' + st + 'でした。', 3, 'house'];
+    var ex = null;
+    if (opt.nLoc && pos && kind !== 'end') { var u = 'https://www.google.com/maps/search/?api=1&query=' + pos[1].toFixed(6) + ',' + pos[0].toFixed(6); m[1] += '\n現在地（押すと地図が開きます）：' + u; ex = { click: u }; }
+    $('otNSt').textContent = '📲 家族のスマホに送っています…';
+    window.sosNtfyLine('out', m[0], m[1], m[2], m[3], function (r) { $('otNSt').textContent = r === true ? '✅ 家族のスマホに知らせました（' + m[0].replace(/^\S+\s/, '') + '）' : r === false ? '⚠️ まだ送れていません。送り直しています…' : '※家族への通知はオフです'; }, ex);
+    try { if (window.sosTrack) window.sosTrack('out', 'notify_' + kind); } catch (e) {}
+  }
 
   /* ---------- 歩数計 ---------- */
   var M = { f: null, avg: null, up: false, last: 0, run: 0, pend: 0 };
@@ -9661,10 +9698,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (now < O.snooze) return false;
     return (opt.min > 0 && now - O.rest >= opt.min * 60000) || (opt.step > 0 && O.restSteps >= opt.step);
   }
-  function rested() { O.rest = Date.now(); O.restSteps = 0; O.snooze = 0; sv('st', O); draw(); }
+  function rested(quiet) { O.rest = Date.now(); O.restSteps = 0; O.snooze = 0; sv('st', O); draw(); if (O.on && !quiet) notify('rest'); }
   $('otAskY').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); rested(); speak('ゆっくり休んでくださいね。'); });
   $('otAskN').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); O.snooze = Date.now() + 10 * 60000; sv('st', O); });
-  $('otAskH').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); rested(); homeRoute(); });
+  $('otAskH').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); rested(true); homeRoute(); });
   $('otRest').addEventListener('click', function () { rested(); speak('休憩しましたね。また歩くときも、無理をしないでくださいね。'); });
   $('otTest').addEventListener('click', function () { ask(true); });
 
@@ -9699,13 +9736,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     perm().then(function (ok) {
       O = { on: true, t0: Date.now(), steps: 0, rest: Date.now(), restSteps: 0, snooze: 0, n: 0 }; M = { f: null, avg: null, up: false, last: 0, run: 0, pend: 0 }; sv('st', O);
       try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
-      run(); speak('いってらっしゃい。休憩の時間になったら、お知らせしますね。');
+      run(); speak('いってらっしゃい。休憩の時間になったら、お知らせしますね。'); notify('start');
       if (!ok) $('otSt').querySelector('span').textContent = '⚠️ 動きのセンサーが許可されていないため、歩数を数えられません。外出時間で休憩をおすすめします。';
       try { if (window.sosTrack) window.sosTrack('out', 'start'); } catch (e) {}
     });
   }
   function endOut() {
     var msg = 'おかえりなさい。外出時間は' + fmtMin(Date.now() - O.t0) + '、' + O.steps.toLocaleString() + '歩でした。おつかれさまでした。';
+    notify('end');
     O.on = false; sv('st', O); clearInterval(tick); tick = null; try { if (wake) wake.release(); } catch (e) {} wake = null;
     if (geo != null) { try { navigator.geolocation.clearWatch(geo); } catch (e) {} geo = null; }
     draw(); speak(msg); $('otSt').innerHTML = '<b>🏠 おかえりなさい</b><span>' + esc(msg) + '</span>';
@@ -9788,7 +9826,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ---------- 開く・閉じる ---------- */
   var pushed = false, ours = false;
   window.sosOutOpen = function () {
-    P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; draw(); mapInit(); if (O.on || home) watch();
+    P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; draw(); nUi(); mapInit(); if (O.on || home) watch();
     try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosOutP' }, '', location.href); pushed = true; } } catch (e) {}
     try { if (window.sosTrack) window.sosTrack('out', 'open'); } catch (er) {}
   };
