@@ -6766,7 +6766,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.15.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.15.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8091,6 +8091,392 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 })();
 </script>
 <!-- ===== /ドライブモード ===== -->
+
+<!-- ===== 固定電話の見守り（着信音を聞き取って、注意の声を流す） ===== -->
+<style>
+  #sosRingP .rg-st{ border-radius:16px; padding:14px 16px; margin:0 0 12px; color:#fff; background:#263238; border:3px solid transparent; }
+  #sosRingP .rg-st b{ display:block; font-size:23px; line-height:1.3; } #sosRingP .rg-st span{ display:block; font-size:15.5px; margin-top:4px; line-height:1.5; }
+  #sosRingP .rg-st.on{ background:#1b5e20; } #sosRingP .rg-st.hit{ background:#b71c1c; border-color:#ffeb3b; }
+  #sosRingP .rg-go{ width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:21px; font-weight:900; color:#fff; background:#2e7d32; cursor:pointer; margin:0 0 12px; }
+  #sosRingP .rg-go.on{ background:#455a64; }
+  #sosRingP .rg-sec{ margin:0 0 14px; padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; }
+  #sosRingP .rg-sec h3{ margin:0 0 8px; font-size:17px; }
+  #sosRingP .rg-meter{ position:relative; height:22px; border-radius:11px; background:#0d1117; border:1px solid #37474f; overflow:hidden; }
+  #sosRingP .rg-meter i{ position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(90deg,#43a047,#fdd835,#e53935); transition:width .08s; }
+  #sosRingP .rg-meter s{ position:absolute; top:0; bottom:0; width:3px; background:#fff; opacity:.8; }
+  #sosRingP .rg-small{ font-size:13px; color:#a9b4bd; line-height:1.6; margin:6px 0 0; }
+  #sosRingP .rg-tabs{ display:flex; gap:6px; margin:0 0 8px; } #sosRingP .rg-tabs button{ flex:1; min-height:46px; border-radius:12px; border:2px solid #37474f; background:#0d1117; color:#eef2f5; font:inherit; font-size:15.5px; font-weight:800; cursor:pointer; }
+  #sosRingP .rg-tabs button.sel{ border-color:#64b5f6; background:#0d47a1; color:#fff; }
+  #sosRingP .rg-list{ display:grid; gap:6px; } #sosRingP .rg-v{ display:flex; gap:6px; align-items:stretch; }
+  #sosRingP .rg-v label{ flex:1; display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 10px; border-radius:12px; border:2px solid #30363d; background:#0d1117; cursor:pointer; font-size:15px; line-height:1.4; }
+  #sosRingP .rg-v label small{ display:block; font-size:12.5px; color:#a9b4bd; }
+  #sosRingP .rg-v input{ width:22px; height:22px; flex:none; } #sosRingP .rg-v input:checked + span b{ color:#ffd54f; }
+  #sosRingP .rg-v:has(input:checked) label{ border-color:#ffd54f; }
+  #sosRingP .rg-v button{ flex:none; width:56px; border-radius:12px; border:0; background:#1565c0; color:#fff; font-size:20px; cursor:pointer; }
+  #sosRingP .rg-btn{ min-height:48px; padding:8px 14px; border-radius:12px; border:0; background:#37474f; color:#fff; font:inherit; font-size:15.5px; font-weight:800; cursor:pointer; }
+  #sosRingP .rg-btn.p{ background:#1565c0; } #sosRingP .rg-btn.o{ background:#e65100; }
+  #sosRingP .rg-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  #sosRingP .rg-opt label{ display:flex; align-items:center; gap:10px; min-height:44px; font-size:15.5px; } #sosRingP .rg-opt input[type=radio], #sosRingP .rg-opt input[type=checkbox]{ width:22px; height:22px; }
+  #sosRingP .rg-opt select{ min-height:44px; border-radius:10px; font:inherit; font-size:15.5px; padding:4px 8px; }
+  #sosRingP .rg-log div{ padding:6px 0; border-top:1px dashed #30363d; font-size:15px; } #sosRingP .rg-log div:first-child{ border-top:0; }
+  #sosRingP details{ margin:8px 0 0; border-radius:12px; border:1px solid #30363d; background:#0d1117; }
+  #sosRingP summary{ min-height:50px; display:flex; align-items:center; padding:8px 12px; cursor:pointer; font-size:16px; font-weight:800; list-style:none; }
+  #sosRingP summary::-webkit-details-marker{ display:none; } #sosRingP summary:after{ content:"＋"; margin-left:auto; color:#a9b4bd; } #sosRingP details[open] summary:after{ content:"－"; }
+  #sosRingP details > div{ padding:0 12px 12px; font-size:15px; } #sosRingP details li{ margin:5px 0; }
+  #sosRingHit{ position:fixed; inset:0; z-index:100001; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; text-align:center; color:#fff; background:#b71c1c; animation:rgBlink 1s steps(2) infinite; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #sosRingHit.show{ display:flex; }
+  #sosRingHit b{ font-size:34px; line-height:1.3; } #sosRingHit p{ margin:0; font-size:21px; line-height:1.6; max-width:640px; }
+  #sosRingHit button{ min-height:64px; min-width:240px; border-radius:16px; border:3px solid #fff; background:#fff; color:#b71c1c; font:inherit; font-size:21px; font-weight:900; cursor:pointer; }
+  @keyframes rgBlink{ 50%{ background:#7f0000; } }
+  .sos-light #sosRingP .rg-sec, .sos-light #sosRingP details, .sos-light #sosRingP .rg-v label{ background:#fff; border-color:#cbd6d0; color:#14211b; }
+  .sos-light #sosRingP .rg-tabs button{ background:#fff; color:#14211b; } .sos-light #sosRingP .rg-tabs button.sel{ background:#0d47a1; color:#fff; }
+  .sos-light #sosRingP .rg-small, .sos-light #sosRingP .rg-v label small{ color:#4a5a52; }
+</style>
+<div class="sos-pnl" id="sosRingP" role="dialog" aria-label="固定電話の見守り">
+  <div class="pn-bar"><button type="button" data-rclose>◀ 戻る</button><b>☎ 固定電話の見守り</b><button type="button" data-rhome>🏠 ホーム</button></div>
+  <div class="pn-body"><div class="pn-in">
+    <div class="rg-st" id="rgSt" role="status" aria-live="assertive"><b>見守りは止まっています</b><span>家の電話のそばにこの端末を置いて、「見守りを始める」を押してください。</span></div>
+    <button type="button" class="rg-go" id="rgGo">▶ 見守りを始める</button>
+
+    <div class="rg-sec">
+      <h3>🎙 聞こえている音</h3>
+      <div class="rg-meter" aria-hidden="true"><i id="rgLv"></i><s id="rgTh"></s></div>
+      <p class="rg-small" id="rgInfo">見守りを始めると、マイクの音の大きさがここに出ます。</p>
+    </div>
+
+    <div class="rg-sec">
+      <h3>① 流す声を選ぶ</h3>
+      <div class="rg-tabs"><button type="button" data-g="m" class="sel">男性の声</button><button type="button" data-g="f">女性の声</button></div>
+      <div class="rg-list" id="rgList"></div>
+      <div class="rg-opt" style="margin-top:8px">
+        <label><input type="checkbox" id="rgRot"> 鳴るたびに、同じ性別の声で順番に文を変える</label>
+      </div>
+    </div>
+
+    <div class="rg-sec">
+      <h3>② うちの電話の音を覚える（おすすめ）</h3>
+      <p class="rg-small" style="margin-top:0">電話の着信音は機種ごとにちがいます。一度覚えさせると、テレビや話し声とまちがえにくくなります。</p>
+      <ol style="margin:6px 0 8px;padding-left:1.3em;font-size:15px"><li>この端末を電話のそば（1〜2m以内）に置く</li><li>「覚える」を押す</li><li>携帯電話から家の電話にかけて、10秒ほど鳴らす</li></ol>
+      <div class="rg-row"><button type="button" class="rg-btn p" id="rgLearn">🎧 覚える（10秒）</button><button type="button" class="rg-btn" id="rgForget" hidden>覚えた音を消す</button></div>
+      <p class="rg-small" id="rgLearnSt">まだ覚えていません。覚えるまでは「ふつうの着信音（鳴る・止まるのくり返し）」で聞き分けます。</p>
+    </div>
+
+    <div class="rg-sec rg-opt">
+      <h3>③ 設定</h3>
+      <label>聞き取りの感度 <select id="rgSens"><option value="0">低い（まちがいを減らす）</option><option value="1" selected>ふつう</option><option value="2">高い（電話が遠いとき）</option></select></label>
+      <label>声を流す回数 <select id="rgRep"><option value="1">1回</option><option value="2">2回</option><option value="3" selected>3回まで（鳴りやんだら止める）</option><option value="5">5回まで（鳴りやんだら止める）</option></select></label>
+      <label><input type="checkbox" id="rgFlash" checked> 画面を赤く点滅させて知らせる</label>
+      <div class="rg-row" style="margin-top:6px"><button type="button" class="rg-btn o" id="rgTest">🔔 テスト（電話が鳴ったことにする）</button></div>
+    </div>
+
+    <div class="rg-sec">
+      <h3>📋 今日の記録</h3>
+      <div class="rg-log" id="rgLog"><div class="rg-small">まだありません。</div></div>
+    </div>
+
+    <div class="rg-sec">
+      <h3>ℹ️ 使い方と注意</h3>
+      <details><summary>どの端末で使える？</summary><div><ul>
+        <li><b>Androidのスマホ・タブレット</b>（Chrome）：使えます。使っていない古いスマホを電話の横に置くのがおすすめです。</li>
+        <li><b>iPad・iPhone</b>（Safari）：使えます。ただしマイクを使っている間は、声が小さめになることがあります。音量を最大にしてください。</li>
+        <li><b>パソコン</b>：マイクがあれば使えます。</li>
+      </ul></div></details>
+      <details><summary>うまく使うコツ</summary><div><ul>
+        <li>この画面を開いたままにして、<b>充電しながら</b>置いてください。画面は自動で消えないようにします。</li>
+        <li>ほかのアプリに切り替えたり、画面を消したりすると、聞き取りが止まることがあります。</li>
+        <li>テレビの音をまちがえるときは、「② うちの電話の音を覚える」を使うか、感度を「低い」にしてください。</li>
+        <li>電話の着信音は、なるべく大きめにしてください。</li>
+      </ul></div></details>
+      <details><summary>知っておいてほしいこと</summary><div><ul>
+        <li>このアプリには、<b>かけてきた番号はわかりません</b>。家族や知り合いからの電話でも、声が流れます。</li>
+        <li>マイクの音は<b>この端末の中だけで</b>聞き分けに使います。録音したり、外に送ったりはしません。</li>
+        <li>聞き取りは目安です。鳴っても気づかないことや、ほかの音を着信とまちがえることがあります。</li>
+        <li>迷ったら電話に出ずに、留守番電話で用件を確かめましょう。困ったときは、警察の相談専用電話 <a href="tel:%239110" style="color:#64b5f6">#9110</a> や、家族に相談してください。</li>
+      </ul></div></details>
+      <p class="rg-small">音声：VOICEVOX:青山龍星、VOICEVOX:玄野武宏、VOICEVOX:剣崎雌雄、VOICEVOX:No.7、VOICEVOX:九州そら、VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:波音リツ、VOICEVOX:春日部つむぎ、VOICEVOX:もち子さん</p>
+    </div>
+  </div></div>
+</div>
+<div id="sosRingHit" role="alertdialog" aria-label="電話が鳴っています"><b>☎ 電話が鳴っています</b><p id="rgHitT"></p><button type="button" id="rgHitStop">止める</button></div>
+<script>
+/* ============================================================
+   固定電話の見守り
+   ・マイクの音から、電話の着信音（鳴る・止まるをくり返す、高さが一定の音）を聞き分ける
+   ・「覚える」で、その家の電話の音の特ちょう（音の高さの分かれ方）を保存し、それに近い音だけを着信とみなす
+   ・着信とみなしたら、選んだ注意の声（VOICEVOX）を流す。声の間は聞き取りを止め、鳴りやんだら止める
+   ・音はこの端末の中だけで使い、録音も送信もしない
+   ============================================================ */
+(function () {
+  'use strict';
+  var P = document.getElementById('sosRingP'); if (!P) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ld = function (k, d) { try { var v = localStorage.getItem('dwa_sos_ring_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var sv = function (k, v) { try { localStorage.setItem('dwa_sos_ring_' + k, JSON.stringify(v)); } catch (e) {} };
+  var VL = [{"id":"m01","g":"m","n":1,"th":"知らない番号","v":"青山龍星","t":"知らない番号です。ご注意ください。","s":3.0},{"id":"m02","g":"m","n":2,"th":"名前と用件","v":"玄野武宏","t":"名前と用件を、確かめてください。","s":4.1},{"id":"m03","g":"m","n":3,"th":"警察や役所","v":"青山龍星 熱血","t":"警察や役所を名のれば、切ってください。","s":4.5},{"id":"m04","g":"m","n":4,"th":"還付金詐欺","v":"剣崎雌雄","t":"還付金詐欺の可能性。注意！","s":4.3},{"id":"m05","g":"m","n":5,"th":"国際電話","v":"青山龍星","t":"国際電話は、出ないでください。","s":3.9},{"id":"m06","g":"m","n":6,"th":"息子や孫","v":"玄野武宏","t":"息子や孫を名のれば、注意です。","s":3.9},{"id":"m07","g":"m","n":7,"th":"暗証番号","v":"玄野武宏 ツンギレ","t":"暗証番号は、教えないで！","s":3.8},{"id":"m08","g":"m","n":8,"th":"未払い料金・裁判","v":"剣崎雌雄","t":"未払い料金、裁判は、詐欺です。","s":4.8},{"id":"m09","g":"m","n":9,"th":"留守番電話","v":"青山龍星 しっとり","t":"留守番電話で、確かめて！","s":3.8},{"id":"m10","g":"m","n":10,"th":"ストップ詐欺","v":"青山龍星 熱血","t":"ストップ詐欺。ひゃくとおばんに相談。","s":4.1},{"id":"f01","g":"f","n":1,"th":"知らない番号","v":"No.7 アナウンス","t":"知らない番号です。ご注意ください。","s":4.3},{"id":"f02","g":"f","n":2,"th":"名前と用件","v":"九州そら","t":"名前と用件を、確かめてください。","s":5.9},{"id":"f03","g":"f","n":3,"th":"警察や役所","v":"冥鳴ひまり","t":"警察や役所を名のれば、切ってください。","s":4.6},{"id":"f04","g":"f","n":4,"th":"還付金詐欺","v":"四国めたん","t":"還付金詐欺の可能性。注意！","s":4.4},{"id":"f05","g":"f","n":5,"th":"国際電話","v":"No.7 アナウンス","t":"国際電話は、出ないでください。","s":3.9},{"id":"f06","g":"f","n":6,"th":"息子や孫","v":"波音リツ","t":"息子や孫を名のれば、注意です。","s":4.3},{"id":"f07","g":"f","n":7,"th":"暗証番号","v":"春日部つむぎ","t":"暗証番号は、教えないで！","s":3.9},{"id":"f08","g":"f","n":8,"th":"未払い料金・裁判","v":"No.7","t":"未払い料金、裁判は、詐欺です。","s":4.7},{"id":"f09","g":"f","n":9,"th":"留守番電話","v":"もち子さん","t":"留守番電話で、確かめて！","s":3.9},{"id":"f10","g":"f","n":10,"th":"ストップ詐欺","v":"四国めたん ツンツン","t":"ストップ詐欺。ひゃくとおばんに相談。","s":4.2}];
+  var VB = (/(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/voice/' : new URL('voice/', document.baseURI).href) + 'ring/';
+  var S = { on: false, sel: ld('sel', 'm01'), rot: ld('rot', false), sens: ld('sens', 1), rep: ld('rep', 3), flash: ld('flash', true), fp: ld('fp', null), log: ld('log', []), rotI: 0,
+            ctx: null, stream: null, an: null, buf: null, fl: null, fr: [], timer: null, mute: 0, busy: false, ep: null, learn: null, wake: null, bufs: {} };
+  var LO = 350, HI = 5000, NB = 46;     // 350Hz〜5000Hz を 1/6 オクターブずつ 46 の帯に分ける
+  var TH = [20, 15, 11];                // 感度ごとの「まわりの音より何dB大きいか」
+
+  /* ---------- 声の一覧 ---------- */
+  var tab = S.sel.charAt(0);
+  function list() {
+    [].forEach.call(P.querySelectorAll('.rg-tabs button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-g') === tab); });
+    $('rgList').innerHTML = VL.filter(function (v) { return v.g === tab; }).map(function (v) {
+      return '<div class="rg-v"><label><input type="radio" name="rgV" value="' + v.id + '"' + (v.id === S.sel ? ' checked' : '') + '><span><b>' + v.n + '. ' + esc(v.t) + '</b><small>' + esc(v.v) + '</small></span></label><button type="button" data-p="' + v.id + '" aria-label="試しに聞く">▶</button></div>';
+    }).join('');
+    [].forEach.call($('rgList').querySelectorAll('input'), function (r) { r.addEventListener('change', function () { S.sel = r.value; sv('sel', S.sel); }); });
+    [].forEach.call($('rgList').querySelectorAll('button[data-p]'), function (b) { b.addEventListener('click', function () { play(b.getAttribute('data-p')); }); });
+  }
+  [].forEach.call(P.querySelectorAll('.rg-tabs button'), function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-g'); list(); }); });
+  list();
+  $('rgRot').checked = !!S.rot; $('rgRot').addEventListener('change', function () { S.rot = this.checked; sv('rot', S.rot); });
+  $('rgSens').value = String(S.sens); $('rgSens').addEventListener('change', function () { S.sens = +this.value; sv('sens', S.sens); });
+  $('rgRep').value = String(S.rep); $('rgRep').addEventListener('change', function () { S.rep = +this.value; sv('rep', S.rep); });
+  $('rgFlash').checked = !!S.flash; $('rgFlash').addEventListener('change', function () { S.flash = this.checked; sv('flash', S.flash); });
+
+  /* ---------- 音を流す ---------- */
+  function actx() {
+    if (!S.ctx) { var C = window.AudioContext || window.webkitAudioContext; S.ctx = new C(); }
+    if (S.ctx.state === 'suspended') S.ctx.resume();
+    return S.ctx;
+  }
+  function getBuf(id) {
+    if (S.bufs[id]) return Promise.resolve(S.bufs[id]);
+    var u = VB + id + '.mp3';
+    var get = (window.caches ? caches.open('dwa-sos-voice-1').then(function (c) { return c.match(u).then(function (r) { return r || fetch(u).then(function (r2) { if (!r2.ok) throw new Error(r2.status); try { c.put(u, r2.clone()); } catch (e) {} return r2; }); }); }) : fetch(u));
+    return get.then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+      return new Promise(function (ok, ng) { actx().decodeAudioData(ab, ok, ng); });
+    }).then(function (b) { S.bufs[id] = b; return b; });
+  }
+  var cur = null;
+  function play(id) {
+    stopPlay();
+    return getBuf(id).then(function (b) {
+      return new Promise(function (ok) {
+        var c = actx(), s = c.createBufferSource(), g = c.createGain(); g.gain.value = 1; s.buffer = b; s.connect(g); g.connect(c.destination);
+        s.onended = function () { if (cur === s) cur = null; ok(); }; cur = s; s.start();
+      });
+    }).catch(function () {
+      // 声のファイルが読めないとき（通信なし・初回）は、端末の読み上げで代わりに知らせる
+      var v = VL.filter(function (x) { return x.id === id; })[0];
+      return new Promise(function (ok) {
+        try { var u = new SpeechSynthesisUtterance(v ? v.t : '電話です。ご注意ください。'); u.lang = 'ja-JP'; u.rate = 0.95; u.onend = ok; u.onerror = ok; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(ok, 8000); } catch (e) { ok(); }
+      });
+    });
+  }
+  function stopPlay() { try { if (cur) cur.stop(); } catch (e) {} cur = null; try { speechSynthesis.cancel(); } catch (e) {} }
+  function pick() {
+    if (!S.rot) return S.sel;
+    var g = S.sel.charAt(0), l = VL.filter(function (x) { return x.g === g; }); var v = l[S.rotI % l.length]; S.rotI++; return v.id;
+  }
+
+  /* ---------- マイクで聞き取る ---------- */
+  function start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { status('', 'この端末では使えません', 'マイクが使えないブラウザです。Chrome か Safari で開いてください。'); return; }
+    var c = actx();
+    getBuf(S.sel).catch(function () {});
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
+      S.stream = st; var src = c.createMediaStreamSource(st); S.an = c.createAnalyser(); S.an.fftSize = 4096; S.an.smoothingTimeConstant = 0; src.connect(S.an);
+      S.buf = new Float32Array(S.an.frequencyBinCount); S.fl = null; S.fr = []; S.on = true; S.mute = 0; S.ep = null;
+      S.timer = setInterval(tick, 50); wake();
+      $('rgGo').textContent = '■ 見守りを止める'; $('rgGo').classList.add('on'); idle();
+      $('rgInfo').textContent = '白い線をこえた音を、電話の音の候補として調べます。電話が鳴ったときにメーターが白い線をこえない場合は、感度を上げるか、端末を電話に近づけてください。';
+      try { if (window.sosTrack) window.sosTrack('ring', 'start'); } catch (e) {}
+    }).catch(function (e) {
+      status('', 'マイクが使えません', e && e.name === 'NotAllowedError' ? 'マイクの利用を許可してください（ブラウザの設定 → サイトの設定 → マイク）。' : 'マイクを開けませんでした。ほかのアプリがマイクを使っていないか確かめてください。');
+    });
+  }
+  function stop() {
+    S.on = false; clearInterval(S.timer); S.timer = null; S.learn = null;
+    try { S.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.stream = null; S.an = null;
+    try { if (S.wake) S.wake.release(); } catch (e) {} S.wake = null; endHit();
+    $('rgGo').textContent = '▶ 見守りを始める'; $('rgGo').classList.remove('on'); $('rgLv').style.width = '0'; $('rgInfo').textContent = '見守りを始めると、マイクの音の大きさがここに出ます。';
+    status('', '見守りは止まっています', '家の電話のそばにこの端末を置いて、「見守りを始める」を押してください。');
+  }
+  function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { S.wake = l; }).catch(function () {}); } catch (e) {} }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.on) { wake(); actx(); } });
+  $('rgGo').addEventListener('click', function () { if (S.on) stop(); else start(); });
+  function status(cls, b, s) { var e = $('rgSt'); e.className = 'rg-st' + (cls ? ' ' + cls : ''); e.innerHTML = '<b>' + esc(b) + '</b><span>' + esc(s) + '</span>'; }
+  function idle() { if (S.on && !S.ep) status('on', '👂 電話の音を聞いています', S.fp ? 'うちの電話の音を覚えています。鳴ったら、注意の声を流します。' : '鳴ったら、注意の声を流します。この画面を開いたままにしてください。'); }
+
+  // 1回分（50ミリ秒）の音を調べる：いちばん目立つ「高さが一定の音」とその強さ
+  function frame() {
+    var an = S.an, d = S.buf; an.getFloatFrequencyData(d);
+    var hz = S.ctx.sampleRate / an.fftSize, a = Math.max(2, Math.floor(LO / hz)), z = Math.min(d.length - 13, Math.ceil(HI / hz));
+    if (!S.fl) { S.fl = new Float32Array(d.length); for (var k = 0; k < d.length; k++) S.fl[k] = isFinite(d[k]) ? d[k] : -120; }
+    var best = -1, bi = -1, top = -200;
+    for (var i = a; i < z; i++) {
+      var v = isFinite(d[i]) ? d[i] : -120; if (v > top) top = v;
+      if (v < d[i - 1] || v < d[i + 1] || v < d[i - 2] || v < d[i + 2]) continue;
+      var m = 0, n = 0; for (var j = i - 12; j <= i + 12; j++) if (j < i - 3 || j > i + 3) { m += isFinite(d[j]) ? d[j] : -120; n++; }
+      var prom = v - m / n, e = v - S.fl[i];
+      if (prom >= 9 && v > -80 && e > best) { best = e; bi = i; }
+    }
+    var f = bi > 0 ? bi * hz : 0, band = f ? Math.max(0, Math.min(NB - 1, Math.round(6 * Math.log(f / LO) / Math.LN2))) : -1;
+    var on = best >= TH[S.sens];
+    // まわりの音（背景）の大きさをゆっくり覚える。鳴っている間はほとんど変えない
+    var r = on ? 0.003 : 0.04; for (var k2 = a - 2; k2 < z + 2; k2++) { var x = isFinite(d[k2]) ? d[k2] : -120; S.fl[k2] += (x - S.fl[k2]) * r; }
+    return { t: Date.now(), on: on, e: best, bi: bi, b: band, top: top };
+  }
+  function tick() {
+    if (!S.an) return;
+    var fr = frame();
+    $('rgLv').style.width = Math.max(0, Math.min(100, (fr.e + 5) * 2.5)) + '%'; $('rgTh').style.left = Math.min(98, (TH[S.sens] + 5) * 2.5) + '%';
+    if (S.learn) { learnStep(fr); return; }
+    if (S.busy || Date.now() < S.mute) { S.fr = []; return; }     // 自分の声を聞き取らないように、声の間とその直後は止める
+    S.fr.push(fr); while (S.fr.length && fr.t - S.fr[0].t > 9000) S.fr.shift();
+    if (S.ep && fr.t - S.ep.last > 9000) endHit();                 // 9秒間鳴らなければ、鳴りやんだとみなす
+    if (judge()) hit();
+  }
+  // かたまり（鳴っている区切り）に分ける。0.2秒までのとぎれはつなげる
+  function bursts(F) {
+    var out = [], c = null, gap = 0;
+    F.forEach(function (f) {
+      if (f.on) { if (!c) c = { s: f.t, e: f.t, fr: [] }; c.e = f.t; c.fr.push(f); gap = 0; }
+      else if (c) { gap++; if (gap > 4) { out.push(c); c = null; gap = 0; } }
+    });
+    if (c) { c.open = true; out.push(c); }
+    return out;
+  }
+  function hist(fr) { var h = new Array(NB).fill(0); fr.forEach(function (f) { if (f.b >= 0) { h[f.b] += 1; if (f.b > 0) h[f.b - 1] += .4; if (f.b < NB - 1) h[f.b + 1] += .4; } }); return h; }
+  function cos(a, b) { var x = 0, y = 0, z = 0; for (var i = 0; i < a.length; i++) { x += a[i] * b[i]; y += a[i] * a[i]; z += b[i] * b[i]; } return y && z ? x / Math.sqrt(y * z) : 0; }
+  // 高さがほぼ一定か（話し声は高さがすべるように変わる）
+  // 鳴っている間、いちばん多い2つの高さ（電子音は2つの高さを細かく行き来する）に、どれだけ収まっているか
+  function steady(fr) {
+    var c = {}; fr.forEach(function (f) { c[f.bi] = (c[f.bi] || 0) + 1; });
+    var k = Object.keys(c).sort(function (x, y) { return c[y] - c[x]; }).slice(0, 2).map(Number);
+    var n = fr.filter(function (f) { return k.some(function (b) { return Math.abs(f.bi - b) <= 2; }); }).length; return fr.length ? n / fr.length : 0;
+  }
+  function judge() {
+    var F = S.fr; if (F.length < 20) return false;
+    var now = F[F.length - 1].t;
+    if (S.fp) {
+      // 覚えた音と、直近3秒の音の高さの分かれ方を比べる
+      var w = F.filter(function (f) { return now - f.t <= 3000; }), on = w.filter(function (f) { return f.on; });
+      var ok = on.length >= 12 && cos(hist(on), S.fp.h) >= [0.82, 0.74, 0.66][S.sens];
+      S.mt = ok ? (S.mt || 0) + 1 : 0;
+      return S.mt >= 16;                                            // 0.8秒続けて似ていたら着信
+    }
+    // ふつうの着信音：0.25〜4秒鳴って、0.3秒以上止まる、をくり返す。どの回も同じような高さ
+    var B = bursts(F).filter(function (b) { var d = b.e - b.s; return d >= 250 && (d <= 4000 || b.open) && b.fr.length >= 5 && steady(b.fr) >= 0.7; });
+    // 着信中と分かっているとき（2回目以降の声）は、1回鳴れば十分
+    if (S.ep && B.some(function (b) { return !b.open && b.e - b.s >= 400; })) return true;
+    // 感度「低い」：3回、同じ間かくで鳴ったときだけ（音楽とまちがえにくい）
+    if (S.sens === 0) {
+      for (var j = B.length - 1; j > 1; j--) {
+        var p = B[j], q = B[j - 1], r = B[j - 2]; if (q.open || r.open) continue;
+        var g1 = p.s - q.e, g2 = q.s - r.e, d1 = q.e - q.s, d2 = r.e - r.s;
+        if (g1 >= 300 && g2 >= 300 && Math.abs(g1 - g2) <= Math.max(g1, g2) * 0.3 && Math.abs(d1 - d2) <= Math.max(d1, d2) * 0.35 && cos(hist(p.fr), hist(q.fr)) >= 0.6 && cos(hist(q.fr), hist(r.fr)) >= 0.6 && p.e - p.s >= 250) return true;
+      }
+      return false;
+    }
+    for (var i = B.length - 1; i > 0; i--) {
+      var x = B[i], y = B[i - 1];
+      if (y.open || (y.e - y.s) > 4000) continue;
+      var cc = cos(hist(x.fr), hist(y.fr));
+      S.dbg = [y.e - y.s, x.s - y.e, x.e - x.s, +cc.toFixed(2), +steady(y.fr).toFixed(2), +steady(x.fr).toFixed(2)];
+      var dy = y.e - y.s, dx = x.e - x.s;
+      // 着信音は毎回ほぼ同じ長さで鳴る（音楽はばらばら）
+      var even = x.open ? dx >= Math.min(400, dy * 0.4) : Math.max(dx, dy) / Math.max(1, Math.min(dx, dy)) <= 2.5;
+      if (x.s - y.e >= 300 && x.s - y.e <= 5000 && cc >= 0.6 && dx >= 250 && even) return true;
+    }
+    return false;
+  }
+
+  /* ---------- 着信とみなしたとき ---------- */
+  function hit() {
+    var now = Date.now(); S.mt = 0; S.fr = [];
+    if (S.ep) { S.ep.last = now; if (S.ep.n >= S.rep) return; }
+    else { S.ep = { at: now, last: now, n: 0 }; addLog(now); try { if (window.sosTrack) window.sosTrack('ring', 'detect'); } catch (e) {} }
+    S.ep.n++;
+    var id = pick(), v = VL.filter(function (x) { return x.id === id; })[0];
+    status('hit', '☎ 電話が鳴っています', v ? v.t : '');
+    if (S.flash) { $('rgHitT').textContent = v ? v.t : ''; $('sosRingHit').classList.add('show'); }
+    try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {}
+    S.busy = true;
+    play(id).then(function () { S.busy = false; S.mute = Date.now() + 700; if (S.ep) S.ep.last = Date.now(); });
+  }
+  function endHit() { S.ep = null; S.busy = false; stopPlay(); $('sosRingHit').classList.remove('show'); idle(); }
+  $('rgHitStop').addEventListener('click', function () { if (S.ep) S.ep.n = 99; stopPlay(); S.busy = false; S.mute = Date.now() + 1500; $('sosRingHit').classList.remove('show'); });
+  $('rgTest').addEventListener('click', function () {
+    actx(); var id = pick(), v = VL.filter(function (x) { return x.id === id; })[0];
+    status('hit', '🔔 テスト：電話が鳴ったときの知らせ方', v ? v.t : '');
+    if (S.flash) { $('rgHitT').textContent = v ? v.t : ''; $('sosRingHit').classList.add('show'); }
+    S.busy = true;
+    play(id).then(function () {
+      S.busy = false; S.mute = Date.now() + 700;
+      if (!S.ep) { $('sosRingHit').classList.remove('show'); if (S.on) idle(); else status('', '見守りは止まっています', '家の電話のそばにこの端末を置いて、「見守りを始める」を押してください。'); }
+    });
+  });
+  function addLog(t) {
+    var d = new Date(t), day = d.toDateString();
+    S.log = S.log.filter(function (x) { return new Date(x).toDateString() === day; }); S.log.unshift(t); S.log = S.log.slice(0, 30); sv('log', S.log); drawLog();
+  }
+  function drawLog() {
+    var day = new Date().toDateString(), l = S.log.filter(function (x) { return new Date(x).toDateString() === day; });
+    $('rgLog').innerHTML = l.length ? l.map(function (x) { var d = new Date(x); return '<div>☎ ' + d.getHours() + '時' + ('0' + d.getMinutes()).slice(-2) + '分 に電話が鳴りました</div>'; }).join('') : '<div class="rg-small">まだありません。</div>';
+  }
+  drawLog();
+
+  /* ---------- うちの電話の音を覚える ---------- */
+  function learnUI() {
+    $('rgForget').hidden = !S.fp;
+    $('rgLearnSt').textContent = S.fp ? '✅ うちの電話の音を覚えています（' + new Date(S.fp.at).toLocaleDateString('ja-JP') + '）。この音に近いときだけ声を流します。' : 'まだ覚えていません。覚えるまでは「ふつうの着信音（鳴る・止まるのくり返し）」で聞き分けます。';
+  }
+  learnUI();
+  $('rgForget').addEventListener('click', function () { S.fp = null; sv('fp', null); learnUI(); idle(); });
+  $('rgLearn').addEventListener('click', function () {
+    if (S.learn) return;
+    var go = function () { S.learn = { t0: Date.now(), fr: [] }; status('on', '🎧 覚えています…（10秒）', 'いま、携帯電話から家の電話にかけて、鳴らしてください。'); $('rgLearn').disabled = true; };
+    if (S.on) go(); else { start(); var w = setInterval(function () { if (S.on) { clearInterval(w); go(); } }, 200); setTimeout(function () { clearInterval(w); }, 15000); }
+  });
+  function learnStep(fr) {
+    var L = S.learn; L.fr.push(fr);
+    var left = 10 - Math.floor((fr.t - L.t0) / 1000); $('rgSt').querySelector('b').textContent = '🎧 覚えています…（あと' + Math.max(0, left) + '秒）';
+    if (fr.t - L.t0 < 10000) return;
+    S.learn = null; $('rgLearn').disabled = false; S.fr = [];
+    var on = L.fr.filter(function (f) { return f.on; });
+    if (on.length < 24) { $('rgLearnSt').textContent = '⚠️ 電話の音をうまく聞き取れませんでした。端末を電話に近づけるか、感度を「高い」にして、もう一度お試しください。'; idle(); return; }
+    S.fp = { h: hist(on), at: Date.now() }; sv('fp', S.fp); learnUI();
+    status('on', '✅ 覚えました', 'このまま見守りを続けます。'); setTimeout(idle, 3000);
+    try { if (window.sosTrack) window.sosTrack('ring', 'learn'); } catch (e) {}
+  }
+
+  /* ---------- 開く・閉じる ---------- */
+  var pushed = false, ours = false;
+  window.sosRingOpen = function () {
+    P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; drawLog();
+    try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosRingP' }, '', location.href); pushed = true; } } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('ring', 'open'); } catch (er) {}
+  };
+  function close(home) {
+    P.classList.remove('show');
+    if (pushed && history.state && history.state.sosPnl === 'sosRingP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
+    if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+  }
+  P.querySelector('[data-rclose]').addEventListener('click', function () { close(false); });
+  P.querySelector('[data-rhome]').addEventListener('click', function () { close(true); });
+  window.addEventListener('popstate', function (e) {
+    if (ours) { ours = false; e.stopImmediatePropagation(); return; }
+    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); pushed = false; e.stopImmediatePropagation(); }
+  }, true);
+
+  /* ---------- 入口：電話対応ガイダンスのページ ---------- */
+  var pg = document.getElementById('pg-phone');
+  if (pg && !pg.querySelector('.rg-entry')) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sos-btn green rg-entry';
+    b.style.cssText = 'font-size:19px;padding:16px;margin-top:10px;line-height:1.4';
+    b.innerHTML = '☎ 固定電話の見守り<br><small style="font-size:14px;font-weight:700">家の電話が鳴ったら、注意の声を流します</small>';
+    b.addEventListener('click', function () { window.sosRingOpen(); });
+    var ref = pg.querySelector('.sos-ph-rule'); if (ref) ref.parentNode.insertBefore(b, ref); else pg.appendChild(b);
+  }
+  window.__sosRing = S; S.test = { judge: judge, hit: hit, frame: frame };   // 動作確認用
+})();
+</script>
+<!-- ===== /固定電話の見守り ===== -->
 
 </body>
 </html>
