@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>更新の履歴｜緊急SOSビーコン</title>
+<meta name="description" content="緊急SOSビーコンのバージョンアップの歴史です。いつ、どんな機能が増え、何を直したかを新しい順にまとめています。">
+<link rel="canonical" href="https://bousai0111.net/history/">
+<meta name="theme-color" content="#b71c1c">
+<link rel="icon" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="更新の履歴｜緊急SOSビーコン">
+<meta property="og:description" content="緊急SOSビーコンのバージョンアップの歴史。新しい機能と改善を、新しい順にまとめています。">
+<meta property="og:url" content="https://bousai0111.net/history/">
+<meta property="og:image" content="https://bousai0111.net/screenshots/wide-home.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{ --bg:#0b0f14; --card:#141b23; --line:#2a3440; --tx:#eef2f5; --sub:#a9b4bd; --red:#c62828; --red2:#ff6b6b; --ac:#64b5f6; --new:#ff6b6b; --imp:#64b5f6; --fix:#81c784; }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  body{ margin:0; background:var(--bg); color:var(--tx); font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.8; font-size:16px; }
+  a{ color:var(--ac); }
+  .wrap{ max-width:860px; margin:0 auto; padding:0 18px; }
+  header.top{ position:sticky; top:0; z-index:5; background:rgba(11,15,20,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  header.top .wrap{ display:flex; align-items:center; gap:10px; min-height:56px; }
+  header.top .logo{ display:flex; align-items:center; gap:8px; font-weight:900; color:var(--tx); text-decoration:none; font-size:17px; }
+  header.top .logo img{ width:30px; height:30px; border-radius:8px; }
+  .open{ margin-left:auto; padding:8px 14px; border-radius:10px; background:var(--red); color:#fff; text-decoration:none; font-weight:800; font-size:14px; white-space:nowrap; }
+  .hero{ padding:34px 0 18px; background:radial-gradient(1000px 360px at 20% -20%, rgba(198,40,40,.32), transparent 60%); }
+  h1{ font-size:clamp(26px,5vw,36px); line-height:1.3; margin:0 0 8px; }
+  .lead{ color:#d5dde3; margin:0 0 16px; }
+  .now{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  .now b{ font-size:20px; } .now small{ color:var(--sub); }
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 0; }
+  .stats div{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; }
+  .stats b{ display:block; font-size:24px; line-height:1.2; } .stats span{ font-size:13px; color:var(--sub); }
+  .filt{ position:sticky; top:56px; z-index:4; background:rgba(11,15,20,.95); padding:10px 0; border-bottom:1px solid var(--line); }
+  .filt .wrap{ display:flex; flex-wrap:wrap; gap:8px; }
+  .filt button{ min-height:40px; padding:6px 14px; border-radius:99px; border:1px solid var(--line); background:#1c2733; color:var(--tx); font:inherit; font-size:14.5px; font-weight:700; cursor:pointer; }
+  .filt button[aria-pressed="true"]{ background:var(--tx); color:#0b0f14; border-color:var(--tx); }
+  main{ padding:10px 0 30px; }
+  .month{ margin:26px 0 6px; font-size:15px; color:var(--sub); font-weight:800; letter-spacing:.04em; }
+  .tl{ position:relative; margin:0; padding:0 0 0 22px; list-style:none; }
+  .tl:before{ content:""; position:absolute; left:6px; top:6px; bottom:6px; width:2px; background:var(--line); }
+  .ev{ position:relative; margin:0 0 14px; }
+  .ev:before{ content:""; position:absolute; left:-21px; top:22px; width:12px; height:12px; border-radius:50%; background:var(--bg); border:3px solid var(--red2); }
+  .ev.big:before{ width:16px; height:16px; left:-23px; top:20px; background:var(--red2); }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px 10px; }
+  .hd{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin:0 0 4px; }
+  .date{ font-weight:900; font-size:16px; }
+  .ver{ font-size:13px; font-weight:800; padding:1px 9px; border-radius:99px; background:#2a1a1c; color:#ffb4b4; border:1px solid #5c2a2e; }
+  .ttl{ display:block; width:100%; font-size:18px; font-weight:900; line-height:1.45; margin:2px 0 0; }
+  .card ul{ margin:6px 0 4px; padding:0; list-style:none; }
+  .card li{ display:flex; gap:8px; align-items:flex-start; padding:5px 0; border-top:1px dashed #243040; font-size:15.5px; }
+  .card li:first-child{ border-top:none; }
+  .tag{ flex:none; font-size:12px; font-weight:900; padding:2px 7px; border-radius:6px; margin-top:3px; line-height:1.4; }
+  .tag.new{ background:rgba(255,107,107,.15); color:var(--new); border:1px solid rgba(255,107,107,.45); }
+  .tag.imp{ background:rgba(100,181,246,.14); color:var(--imp); border:1px solid rgba(100,181,246,.45); }
+  .tag.fix{ background:rgba(129,199,132,.14); color:var(--fix); border:1px solid rgba(129,199,132,.45); }
+  .note{ font-size:13.5px; color:var(--sub); margin:4px 0 0; }
+  .box{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:24px 0 0; font-size:15px; }
+  .box h2{ font-size:17px; margin:0 0 6px; }
+  footer{ border-top:1px solid var(--line); padding:26px 0 40px; font-size:14px; color:var(--sub); }
+  footer .links{ display:flex; flex-wrap:wrap; gap:8px 18px; margin:0 0 12px; } footer .links a{ color:#cfd8dc; }
+  @media (max-width:520px){ .stats b{ font-size:20px; } .ttl{ font-size:17px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><img src="/icons/icon-192.png" alt="" width="30" height="30">緊急SOSビーコン</a>
+  <a class="open" href="/sos-beacon.html">アプリを開く</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <h1>更新の履歴</h1>
+  <p class="lead">緊急SOSビーコンが、いつ、どんな機能を増やし、何を直してきたかを新しい順にまとめています。</p>
+  <div class="now" id="now"><span>いまの最新版</span><b id="nowVer">2026.12.15.1</b><small id="nowDate">2026年12月15日</small></div>
+  <div class="stats" aria-label="これまでの数字">
+    <div><b id="stDays">−</b><span>更新した日</span></div>
+    <div><b id="stNew">−</b><span>新しい機能</span></div>
+    <div><b id="stFix">−</b><span>改善・修正</span></div>
+  </div>
+</div></div>
+
+<div class="filt" role="toolbar" aria-label="表示の切り替え"><div class="wrap">
+  <button type="button" data-f="all" aria-pressed="true">すべて</button>
+  <button type="button" data-f="new" aria-pressed="false">新しい機能</button>
+  <button type="button" data-f="imp" aria-pressed="false">改善</button>
+  <button type="button" data-f="fix" aria-pressed="false">不具合の修正</button>
+</div></div>
+
+<main><div class="wrap">
+  <div id="list"></div>
+
+  <div class="box">
+    <h2>アプリを最新にするには</h2>
+    <p style="margin:0">アプリの「設定」→「ℹ️ バージョン確認」で、最新版かどうかを確かめられます。古いときは、表示される「最新版にする」を押してください。アプリは1日2回、自動でも確かめています。Microsoft Store版は、ストアからの更新でも最新になります。</p>
+  </div>
+  <div class="box">
+    <h2>ご意見・不具合のご報告</h2>
+    <p style="margin:0">「こんな機能がほしい」「ここが使いにくい」などのご意見や、不具合のご報告は、<a href="https://bousai0111.info/contact.html">お問い合わせ</a>からお寄せください。いただいた声をもとに、これからも改善を続けます。</p>
+  </div>
+</div></main>
+
+<footer><div class="wrap">
+  <div class="links"><a href="/">緊急SOSビーコンの紹介</a><a href="/sos-beacon.html">アプリを開く</a><a href="/review/">口コミ</a><a href="/sos-beacon.html#/privacy">プライバシーポリシー</a><a href="https://bousai0111.info/">DWA防災情報センター</a></div>
+  <p style="margin:0">© DWA防災情報センター　緊急SOSビーコン</p>
+</div></footer>
+
+<script>
+/* ===== 更新の履歴（新しい版を出したら、この H の先頭に1つ足す）
+   d: 日付 / v: 版（あれば） / t: 見出し / big: 大きな節目 / it: [種類, 内容]（new=新しい機能・imp=改善・fix=不具合の修正） / n: ひとこと ===== */
+var H = [
+  { d: '2026-12-15', v: '2026.12.15.1', t: 'Windows 11 のウィジェットに対応', big: 1, it: [
+    ['new', 'ウィジェットボード（Windowsキー＋W）に置ける「SOSクイック起動」を追加。SOSビーコン・対応マニュアル・近くを探す・犯罪リスクをワンタップで開けます'],
+    ['new', 'ウィジェット「最新の地震情報」を追加。最近の地震3件の最大震度・場所・時刻を表示し、30分ごとに更新します'],
+    ['new', 'ウィジェット「いまの犯罪リスク」を追加。今の時間帯の、場所ごとの危険度を5段階で表示します']],
+    n: 'Microsoft Store版を新しい版に更新すると使えます。' },
+  { d: '2026-12-14', v: '2026.12.14.8', t: '利用状況（匿名）の集計を見直し', it: [
+    ['imp', '同じ端末を正しく1台として数えられるよう、端末の種類（OS・ブラウザ・画面の大きさ）を送る内容に加えました'],
+    ['imp', '紹介ページと口コミページを開いたことも数えるようにし、検索エンジンなどの自動巡回は数えないようにしました']] },
+  { d: '2026-12-14', v: '2026.12.14.7', t: 'おしゃべりの返事がより自然に', it: [
+    ['imp', 'こちらの質問への答え（「6時」「ごはん派」など）を、質問に合わせて受け止めるようにしました'],
+    ['fix', '「まだ食べてない」などの否定を「食べた」と取り違えないようにしました'],
+    ['new', '「お腹すいた」「眠い」「晩ごはん何にしよう」「明日は雨かな」などのひとことや質問に答えるようにしました'],
+    ['imp', 'つらい話には明るすぎる相づちをしないように。同じ質問のくり返しも減らしました']] },
+  { d: '2026-12-14', v: '2026.12.14.6', t: '口コミページを開設', it: [
+    ['new', '星5段階の口コミページを追加しました。口コミを書いた方の中から、抽選で毎月2名様に1,000円分のAmazonギフトカードをプレゼントします'],
+    ['new', 'ホーム画面の上のバナーから口コミページを開けるようにしました']] },
+  { d: '2026-12-14', v: '2026.12.14.5', t: '「いまの犯罪リスク」をアプリの中に', it: [
+    ['new', '8つの場所の今の危険度を、色と記号の一覧で一目で確認できるようにしました'],
+    ['new', '場所を押すと、24時間の危険度、この時間に多い犯罪、対策が表示されます。電波がなくても使えます']] },
+  { d: '2026-12-14', t: 'トップページを紹介ページに', it: [
+    ['new', 'bousai0111.net のトップを、機能・使い方・電波がないとき・よくある質問をまとめた紹介ページにしました'],
+    ['fix', 'アプリを開き直しても古い画面が出ることがある問題を直しました']] },
+  { d: '2026-12-14', v: '2026.12.14.4', t: '利用状況の記録を改善', it: [
+    ['fix', 'アプリの再読み込みやバージョンアップのたびに、同じ記録が増えてしまう問題を直しました']] },
+  { d: '2026-12-14', v: '2026.12.14.3', t: '任意のアンケートを追加', it: [
+    ['new', '初めて開いたときに、任意のアンケート（年代・性別・職業・都道府県）をお願いするようにしました。答えずに進むこともできます']] },
+  { d: '2026-12-14', v: '2026.12.14.2', t: 'バージョン確認・ログイン・速報メール', big: 1, it: [
+    ['new', '設定に「バージョン確認」を追加。1日2回、最新版かどうかを自動で確かめます'],
+    ['new', '設定にパスワードでのログインと2段階認証を追加しました'],
+    ['new', '地震などの速報をメールで受け取れる登録を追加しました'],
+    ['fix', 'アプリを更新しても、保存した避難場所のデータが消えないようにしました']] },
+  { d: '2026-12-13', t: '電波がなくても使える「近くを探す」とマニュアル', it: [
+    ['new', '「近くを探す」と、各機能の緊急対応マニュアルをアプリの中に組み込み、電波がなくても開けるようにしました'],
+    ['new', '地震検知に「登録地点の地震速報」で知らせる機能と、「強震モニタを開く」ボタンを追加しました'],
+    ['imp', 'どの画面からでもホームに戻れるボタンを付けました'],
+    ['imp', '加速度センサーのないパソコンでは地震検知・転倒検知が使えないことを、画面でお知らせするようにしました']] },
+  { d: '2026-12-11', t: 'Microsoft Store 版を申請', big: 1, it: [
+    ['new', 'Windows向けに「緊急SOSビーコン」を Microsoft Store へ申請し、その後ストアでの配信が始まりました']] },
+  { d: '2026-12-10', t: '新しいアドレスと、機能ごとのアプリ', big: 1, it: [
+    ['new', 'アドレスを bousai0111.net に移しました。前のアドレスで使っていた設定は、引き継げるようにしました'],
+    ['new', '夜道・見守り・防犯・地震検知・転倒検知・電話対応・痴漢撃退・SOSビーコンを、機能ごとに別々のアプリとしてホーム画面に置けるようにしました'],
+    ['new', '電話対応ガイダンスに、国際電話を止める「国際電話不取扱受付センター」への申し込みボタンを追加しました'],
+    ['imp', 'アプリの中からでも、ChromeやSafariで開いてホーム画面に追加できるようにしました']] },
+  { d: '2026-12-09', t: '見守りモードとおしゃべり', big: 1, it: [
+    ['new', '見守りモードを追加。顔で無事を確認し、体調の声かけをします。体調ボタン（朝・昼・夜）と赤い緊急ボタン付きです'],
+    ['new', '防犯モードに「別のスマホに知らせる」を追加しました'],
+    ['new', '夜道・痴漢撃退・転倒検知で家族に通知できるように。転倒のあとに、通行人や救急隊員向けのボタンも出します'],
+    ['new', '助けを呼んだとき・転倒したときに、現在地の地図リンクも家族へ送れるようにしました（使うかどうかは設定で選べます）'],
+    ['new', '動物たちとのおしゃべり機能を追加。犬のコロ・猫のミケ・うさぎのミミ・くまのクマ吉・ペンギンのペン太が、VOICEVOXの声で話します'],
+    ['new', '夜道モードに「おしゃべりしながら帰る」を追加。助けを呼ぶボタン付きで、話しながら帰れます'],
+    ['fix', 'おしゃべりの声が、途中でスマートフォンの機械的な声に変わってしまう問題を直しました']],
+    n: '声：VOICEVOX:春日部つむぎ／VOICEVOX:猫使ビィ／VOICEVOX:中国うさぎ／VOICEVOX:白上虎太郎／VOICEVOX:ずんだもん' },
+  { d: '2026-12-08', t: '見やすさと使いやすさの改善', it: [
+    ['new', 'ホームに「いまの犯罪リスク」のボタンを追加しました'],
+    ['new', '夜道モード・痴漢撃退で、入力した文章を読み上げられるようにしました'],
+    ['imp', '画面のいちばん上に「緊急対応マニュアル」と「近くを探す」を置きました'],
+    ['imp', 'ライトモードを、見やすさ重視の色と文字の太さに変えました'],
+    ['fix', '小さい画面や文字を大きくした設定で、画面が横にはみ出す問題を直しました'],
+    ['fix', 'アプリのインストールがうまくいかないことがある問題を直しました']] },
+  { d: '2026-12-07', t: '録画の合図の通知', it: [
+    ['new', '録画の合図の通知について、状態の確認・許可・テストを設定からできるようにしました']] },
+  { d: '2026-12-05', t: 'ひとつのアプリとして独立', big: 1, it: [
+    ['new', 'DWA防災情報センターのサイトの機能だった「SOSビーコン」を、ホーム画面に置いて電波がなくても起動できる、ひとつのアプリとして公開しました']] },
+  { d: '2026-07', t: 'SOSビーコンの誕生', big: 1, it: [
+    ['new', 'DWA防災情報センター（bousai0111.info）に、音と光で居場所を知らせる「SOSビーコン」を搭載しました。SOSのモールス信号（・・・－－－・・・）で画面が点滅し、高い音のアラームが鳴ります。電波がなくても動きます'],
+    ['new', '救急車のような2つの音を交互に鳴らす「サイレン」と、119番・110番にワンタップで電話できるボタンを追加しました']] }
+];
+
+(function () {
+  'use strict';
+  var L = { new: '新機能', imp: '改善', fix: '修正' };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var jd = function (d) { var p = d.split('-'); return p[0] + '年' + (+p[1]) + '月' + (p[2] ? (+p[2]) + '日' : ''); };
+  var days = {}, cn = 0, cf = 0;
+  H.forEach(function (e) { days[e.d] = 1; e.it.forEach(function (x) { if (x[0] === 'new') cn++; else cf++; }); });
+  document.getElementById('stDays').textContent = Object.keys(days).length;
+  document.getElementById('stNew').textContent = cn;
+  document.getElementById('stFix').textContent = cf;
+
+  function draw(f) {
+    var out = '', mon = '';
+    H.forEach(function (e) {
+      var items = e.it.filter(function (x) { return f === 'all' || x[0] === f; }); if (!items.length) return;
+      var m = e.d.slice(0, 7); if (m !== mon) { if (mon) out += '</ol>'; mon = m; out += '<h2 class="month">' + jd(m) + '</h2><ol class="tl">'; }
+      out += '<li class="ev' + (e.big ? ' big' : '') + '"><div class="card"><div class="hd"><span class="date">' + jd(e.d) + '</span>' + (e.v ? '<span class="ver">版 ' + esc(e.v) + '</span>' : '') + '<span class="ttl">' + esc(e.t) + '</span></div><ul>' +
+        items.map(function (x) { return '<li><span class="tag ' + x[0] + '">' + L[x[0]] + '</span><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' + (e.n ? '<p class="note">' + esc(e.n) + '</p>' : '') + '</div></li>';
+    });
+    document.getElementById('list').innerHTML = out + (mon ? '</ol>' : '');
+  }
+  draw('all');
+  [].forEach.call(document.querySelectorAll('.filt button'), function (b) {
+    b.addEventListener('click', function () {
+      [].forEach.call(document.querySelectorAll('.filt button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      draw(b.getAttribute('data-f'));
+    });
+  });
+
+  // いまの最新版は、アプリのバージョン確認と同じところから読む（ページの更新を忘れても、最新の版が出る）
+  var first = H.filter(function (e) { return e.v; })[0];
+  if (first) { document.getElementById('nowVer').textContent = first.v; document.getElementById('nowDate').textContent = jd(first.d); }
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec?a=ver', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
+      var v = o && (o.v || (o.latest && o.latest.v)); if (!v) return;
+      document.getElementById('nowVer').textContent = v;
+      var dt = o.date || (o.latest && o.latest.date); if (dt) document.getElementById('nowDate').textContent = String(dt).replace(/^(\d{4})\/(\d+)\/(\d+).*$/, function (a, y, m, d) { return y + '年' + (+m) + '月' + (+d) + '日'; });
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

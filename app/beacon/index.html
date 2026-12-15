@@ -6898,7 +6898,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   /* ---------- 設定の画面 ---------- */
   var host = $('pg-settings'); if (!host) return;
   function sec(id, html) { var d = document.createElement('div'); d.className = 'sos-sec sos-acct'; d.id = id; d.innerHTML = html; return d; }
-  var S0 = sec('sosVerSec', '<h3>ℹ️ バージョン</h3><button class="sos-btn gray" type="button" id="sosVerBtn" aria-expanded="false">ℹ️ バージョン確認<span id="sosVerDot"></span></button><div id="sosVerBody" hidden></div>');
+  var S0 = sec('sosVerSec', '<h3>ℹ️ バージョン</h3><button class="sos-btn gray" type="button" id="sosVerBtn" aria-expanded="false">ℹ️ バージョン確認<span id="sosVerDot"></span></button><div id="sosVerBody" hidden></div><p style="margin:8px 0 0;font-size:14px"><a href="https://bousai0111.net/history/" target="_blank" rel="noopener">📜 更新の履歴を見る（これまでの機能追加と改善）</a></p>');
   var S1 = sec('sosAcctSec', '<h3>🔐 ログイン（パスワード）と2段階認証</h3><div id="sosAcctBody"></div>');
   var S2 = sec('sosNewsSec', '<h3>📰 DWAニュースデスクの速報をメールで受け取る</h3><div id="sosNewsBody"></div>');
   var S3 = sec('sosStatSec', '<h3>📊 利用状況の送信（匿名）</h3><div id="sosStatBody"></div>');
