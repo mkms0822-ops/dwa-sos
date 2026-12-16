@@ -6896,7 +6896,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11392,6 +11392,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <div class="hs-sec"><h4>🎵 音楽</h4>
         <p class="note">「🎵 音楽」を押すか、「クラシックをかけて」「童謡をかけて」「ポップをかけて」「洋楽をかけて」「音楽をかけて」と話しかけると流します。自分の音楽ファイルも登録できます（この端末の中だけに保存し、「自分の音楽」で流します）。</p>
         <details><summary style="cursor:pointer;font-weight:800">📜 収録曲とクレジット（作者・使用許可）</summary><div id="hubMCred" class="note" style="margin-top:.5em"></div></details>
+        <h4 style="margin-top:.8em">🚨 地震・警報・案内のときの音量</h4>
+        <div class="seg" data-k="emMusic"><span>地震・警報が出たとき、音楽を</span><button data-v="stop">止める（おすすめ）</button><button data-v="low">とても小さくする</button><button data-v="mid">小さくする</button></div>
+        <label class="tg"><input type="checkbox" id="hubEmRes"><span>警報が終わったら、音楽を自動で元に戻す<small>オフにすると、警報のあとは音楽を止めたままにします</small></span></label>
+        <div class="seg" data-k="duckV"><span>案内やお知らせの声が流れている間の音楽</span><button data-v="0">止める</button><button data-v="0.15">とても小さく</button><button data-v="0.35">小さく</button></div>
+        <div class="seg" data-k="gv"><span>案内・警報の声の大きさ（地震の案内・防犯・お知らせの声）</span><button data-v="1">いちばん大きい</button><button data-v="0.8">ふつう</button><button data-v="0.6">小さめ</button></div>
+        <p class="note">警報音（サイレンなど）と案内の声は、音楽より必ず大きく聞こえるようにしています。端末そのものの音量は、端末の音量ボタンで調整してください。</p>
         <ul class="ml" id="hubML"></ul>
         <div class="row"><button type="button" class="bt" id="hubMAdd">＋ 自分の音楽ファイルを登録</button></div>
         <input type="file" id="hubMFile" accept="audio/*" multiple hidden>
@@ -11428,7 +11434,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
   var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   var JMA = 'https://www.jma.go.jp/bosai/';
-  var C = ld('hub', {}); var DEF = { theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true };
+  var C = ld('hub', {}); var DEF = { theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15' };
   Object.keys(DEF).forEach(function (k) { if (C[k] == null) C[k] = DEF[k]; });
   function keep() { sv('hub', C); }
   var S = { on: false, wx: null, out: null, wn: [], quake: null, news: [], newsAt: 0, area: null, alerted: {}, kiosk: false, speaking: false };
@@ -11439,16 +11445,17 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     H.className = (S.on ? 'show ' : '') + 'th-' + C.theme + ' lay-' + C.lay + ' tc-' + C.tc + (C.dim && night() ? ' dim' : '');
     H.style.setProperty('--k', C.fz); H.style.setProperty('--tz', C.tz);
     [].forEach.call($('hubSet').querySelectorAll('.seg'), function (g) { var k = g.getAttribute('data-k'); [].forEach.call(g.querySelectorAll('button'), function (b) { b.classList.toggle('on', String(C[k]) === b.getAttribute('data-v')); }); });
-    $('hubLn').checked = !!C.lnews; $('hubBright').checked = !!C.bright; $('hubDim').checked = !!C.dim; $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
+    $('hubLn').checked = !!C.lnews; $('hubBright').checked = !!C.bright; $('hubEmRes').checked = !!C.emResume; $('hubDim').checked = !!C.dim; $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
     $('hubGearT').textContent = C.hold ? '長押し' : '';
   }
   function night() { var h = new Date().getHours(); return h >= 22 || h < 6; }
   [].forEach.call($('hubSet').querySelectorAll('.seg button'), function (b) {
-    b.type = 'button'; b.addEventListener('click', function () { C[b.parentNode.getAttribute('data-k')] = b.getAttribute('data-v'); keep(); look(); if (b.parentNode.getAttribute('data-k') === 'ts' || b.parentNode.getAttribute('data-k') === 'tz') tickRestart(); });
+    b.type = 'button'; b.addEventListener('click', function () { C[b.parentNode.getAttribute('data-k')] = b.getAttribute('data-v'); keep(); look(); if (b.parentNode.getAttribute('data-k') === 'ts' || b.parentNode.getAttribute('data-k') === 'tz') tickRestart(); if (window.__hubVol) window.__hubVol(); });
   });
   $('hubDim').addEventListener('change', function () { C.dim = this.checked; keep(); look(); });
   $('hubLn').addEventListener('change', function () { C.lnews = this.checked; keep(); if (C.lnews) lnews(); else { S.ln = []; tickBuild(); } });
   $('hubBright').addEventListener('change', function () { C.bright = this.checked; keep(); tickBuild(); });
+  $('hubEmRes').addEventListener('change', function () { C.emResume = this.checked; keep(); });
   $('hubHold').addEventListener('change', function () { C.hold = this.checked; keep(); look(); });
   $('hubWarnV').addEventListener('change', function () { C.warnV = this.checked; keep(); });
   $('hubWakeW').addEventListener('change', function () { C.wakeW = this.value.trim(); keep(); callTxt(); });
@@ -11740,11 +11747,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function say(text, cb) {
     var done = false, fin = function () { if (done) return; done = true; S.speaking = false; $('hubAv').classList.remove('talk'); wakeKick(); if (cb) cb(); };
     if (window.sosTalkIsOpen && window.sosTalkIsOpen() && window.sosTalkNotify) { window.sosTalkNotify(text); setTimeout(fin, 500); return; }
-    S.speaking = true; wakeStop(true); $('hubAv').classList.add('talk'); musicDuck(true);   // 音楽は小さくして続ける
+    S.speaking = true; wakeStop(true); $('hubAv').classList.add('talk'); musicDuck(true, 'say');   // 音楽は小さくして続ける
     try { var t = window.speechSynthesis; t.cancel(); var parts = text.replace(/([。！？])/g, '$1\n').split('\n').filter(function (x) { return /\S/.test(x); }), k = 0;
-      var one = function () { if (k >= parts.length) { musicDuck(false); fin(); return; } var u = new SpeechSynthesisUtterance(parts[k++]); u.lang = 'ja-JP'; u.rate = .95; u.onend = u.onerror = one; t.speak(u); }; one();
+      var one = function () { if (k >= parts.length) { musicDuck(false, 'say'); fin(); return; } var u = new SpeechSynthesisUtterance(parts[k++]); u.lang = 'ja-JP'; u.rate = .95; u.onend = u.onerror = one; t.speak(u); }; one();
     } catch (e) { fin(); }
-    setTimeout(function () { musicDuck(false); fin(); }, text.length * 230 + 5000);
+    setTimeout(function () { musicDuck(false, 'say'); fin(); }, text.length * 230 + 5000);
   }
   var Q = [], busy = false;
   function alarm(lv, text) {
@@ -11752,7 +11759,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     function next() {
       var it = Q.shift(); if (!it) { busy = false; S.alarming = false; if (window.sosTalkKick) window.sosTalkKick(); return; }
       try { if (navigator.vibrate) navigator.vibrate([400, 150, 400]); } catch (e) {}
-      musicDuck(true); var d = tone(it[0]); setTimeout(function () { say(it[1], function () { setTimeout(next, 600); }); }, d * 1000 + 200);
+      musicDuck(true, 'say'); var d = tone(it[0]); setTimeout(function () { say(it[1], function () { setTimeout(next, 600); }); }, d * 1000 + 200);
     }
   }
   var msgT = null;
@@ -11967,7 +11974,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function musicUi(t) { M.title = t || M.title; $('hubMusicT').textContent = '🎵 ' + (M.title || ''); $('hubMusic').classList.toggle('show', M.on); $('hubMusicB').classList.toggle('on', M.on); $('hubMusicB').textContent = M.on ? '■ 音楽を止める' : '🎵 音楽'; callTxt(); }
   function shuffle(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
   function musicPlay(g) {
-    g = g || C.mg || 'all'; musicStop(true); M.on = true; M.g = g; C.mg = g; keep();
+    g = g || C.mg || 'all'; musicStop(true); emPaused = false; M.on = true; M.g = g; C.mg = g; keep();
     wakeStop(true);   // 聞き取り中は、端末によって音楽が止められるため、流している間は名前の聞き取りを休む
     musicUi((GEN[g] || GEN.all)[1] + 'を準備しています…'); live();
     if (g === 'mine') { M.q = shuffle(M.files.map(function (f) { return { mine: f }; })); M.i = 0; playNext(); return; }
@@ -11984,14 +11991,47 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       a.onended = function () { if (M.a === a) playNext(); };
       a.onerror = function () { if (M.a === a) { M.err = (M.err || 0) + 1; if (M.err < 4) setTimeout(playNext, 800); else { msg('音楽を読み込めませんでした。通信を確かめてください。', 6000); musicStop(); } } };
       a.play().then(function () { M.err = 0; }).catch(function (e) { if (M.a === a && e && e.name === 'NotAllowedError') { msg('音楽を流せませんでした。画面を1回さわってから、もう一度「🎵 音楽」を押してください。', 6000); musicStop(); } });
-      musicUi(title);
+      musicUi(title); vol();
     };
     if (it.mine) { db().then(function (d) { var q = d.transaction('music').objectStore('music').get(it.mine.id); q.onsuccess = function () { if (q.result) start(URL.createObjectURL(q.result.blob), it.mine.name); else playNext(); }; }); return; }
     start(MB + it.f, it.t + '（' + it.a + '）');
   }
   function musicNext() { if (!M.on) { musicPlay(); return; } playNext(); }
   function musicStop(quiet) { var was = M.on; M.on = false; if (M.a) { try { M.a.onended = M.a.onerror = null; M.a.pause(); if (/^blob:/.test(M.a.src)) URL.revokeObjectURL(M.a.src); } catch (e) {} M.a = null; } musicUi(); if (!quiet) live(); if (was) wakeKick(); }
-  function musicDuck(v) { if (M.a) try { M.a.volume = v ? .2 : .9; if (!v && M.on && M.a.paused && !M.a.ended) { var p = M.a.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} }   // 会話のあと、端末に止められていたら再開
+  /* 音楽の音量：会話・案内の声・地震や警報のときは、設定に合わせて自動で小さくするか止める */
+  var DK = { talk: false, say: false, ext: false, em: false }, emPaused = false;
+  function musicDuck(v, why) { DK[why || 'talk'] = !!v; vol(); }
+  var EMS = ['sosEqOverlay', 'sosEqwOv', 'sosSecOverlay', 'sosFallOverlay', 'sosFallAct', 'sosPaOverlay', 'sosFlash', 'dvImpOv', 'dvImpAct'];
+  function emOn() { return EMS.some(function (id) { var e = document.getElementById(id); return e && e.classList.contains('show'); }) || !!S.alarming; }
+  function vol() {
+    var a = M.a; if (!a || !M.on) return;
+    if (DK.em) {
+      if (C.emMusic === 'stop') { if (!a.paused) { a.pause(); emPaused = true; } return; }
+      try { a.volume = C.emMusic === 'low' ? .05 : .15; } catch (e) {} return;
+    }
+    var v = .9; if (DK.talk || DK.say) v = .2; if (DK.ext) v = Math.min(v, +C.duckV);
+    if (v <= 0) { if (!a.paused) a.pause(); return; }
+    try { a.volume = v; } catch (e) {}
+    if (a.paused && !a.ended) { emPaused = false; var p = a.play(); if (p && p.catch) p.catch(function () {}); }   // 会話・案内・警報のあと、止めていたら再開（警報のあと再開しない設定のときは emCheck で止める）
+  }
+  window.__hubVol = vol;
+  function emCheck() {
+    var e = S.on && emOn(); if (e === DK.em) return; DK.em = e;
+    if (e) { wakeStop(true); try { if (window.sosTrack) window.sosTrack('hub', 'em_duck'); } catch (er) {} }
+    else if (!C.emResume && M.on) { musicStop(); return; }   // 「再開しない」設定：警報が終わったら音楽は止めたまま
+    vol();
+  }
+  // 地震・防犯・転倒などの警報画面が出たら、すぐに音楽を下げる
+  try { new MutationObserver(emCheck).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+  setInterval(emCheck, 1000);
+  // ほかの機能の案内の声（地震の案内・防犯・見守りなど）：声の大きさを設定に合わせ、話している間は音楽を下げる
+  (function () {
+    var t = window.speechSynthesis; if (!t || t.__hub) return; var sp = t.speak.bind(t), chk = null; t.__hub = 1;
+    t.speak = function (u) {
+      try { if (S.on && u) { u.volume = Math.min(u.volume == null ? 1 : u.volume, +C.gv || 1); if (u.text && /\S/.test(u.text)) { DK.ext = true; vol(); clearInterval(chk); chk = setInterval(function () { if (!t.speaking && !t.pending) { clearInterval(chk); DK.ext = false; vol(); } }, 400); } } } catch (e) {}
+      return sp(u);
+    };
+  })();
   // 画面にさわったとき、音楽を流せるように準備（あとで声の操作から流せるように）
   document.addEventListener('pointerdown', function prep() { if (!S.on) return; try { var a = new Audio(); a.muted = true; a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} lib().catch(function () {}); document.removeEventListener('pointerdown', prep, true); }, true);
 
