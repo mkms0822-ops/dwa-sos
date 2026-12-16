@@ -993,6 +993,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>📡 探す（音を聞く側）：</b>「探し始める」を押すと、4つの高さを同時に聞いて合図を探します。強さのメーター、近さの目安、「近づいています／遠ざかっています」を表示し、合図が聞こえるたびに「ピッ」と鳴らして振動します（強いほど高い音）。見つけた合図には名前を付けられます。</p>
         <p><b>🔭 遠くまで探す：</b>「知らせる」側の「合図の出し方」を「🔭 遠く探索」にすると、音を長くして約3.5秒ごとに鳴らし、遠くでも聞き取りやすくなります。低めの高さ（18.0kHz か 17.5kHz）にすると、さらに遠くまで届きます（17.5kHzは若い人には聞こえやすくなります）。「探す」側は、ふつうの聞き取りに加えて、長い時間をかけて弱い音を浮かび上がらせる聞き取りを同時に行い、番号まで分からない遠くの弱い合図も「番号不明（遠く）」として知らせます。判定の基準は、周りの雑音に合わせて自動で変わります。弱い合図は、立ち止まって数秒待つと見つけやすくなります。</p>
         <p><b>📣 集音器・マイクの選択：</b>ボウル・お玉・傘の内側・紙のラッパなどの奥にスマホのマイクの穴を向けて持つと、向けた方向の音が大きくなり、方角も測りやすくなります。マイクが何個か選べる端末では、「マイク」で切り替えて、強さの数字が大きくなる方を選んでください。</p>
+        <p><b>🔄 集音器モード：</b>「📡 探す」の「集音器モードにする」を押すと、スマホを集音器に逆さに入れて使うときのために、画面を上下逆に表示します。方角は、スマホの下側（集音器の口）が向いている方で測ります。もう一度押すと元に戻ります。</p>
         <p><b>🧭 方角を測る：</b>スマホを体の前に持って、その場でゆっくり1周します（約20秒）。体が音をさえぎるので、音の来る方を向いたときに強くなります。いちばん強かった向きを矢印で示します（向きのセンサーが使える端末）。その方向へ少し進んで、また測ってください。</p>
         <p class="warnbox">届く距離は、見通しのよい所で十数〜30m程度が目安で、壁やがれき越しでは数mまで短くなります。機種によっては高い音がほとんど出ません。画面を消すと音が止まる機種もあるため、できれば画面をつけたままにしてください。子どもや若い人、ペットには聞こえることがあります。救助の人はふつうこのアプリを持っていないため、災害で救助を待つときは、聞こえる「SOSビーコン」「サイレン」も使ってください。マイクの音は端末の中で調べるだけで、録音・送信はしません。</p></details>
       <details><summary>📕 緊急対応マニュアル／🔎 近くを探す</summary>
@@ -6887,7 +6888,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.23';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.24';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10370,7 +10371,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosSosToast.show{ display:block; } #sosSosToast.ng{ background:#7f1d1d; }
   .sos-fam-opt{ display:flex; align-items:flex-start; gap:10px; margin:8px 0 4px; font-size:15px; line-height:1.5; } .sos-fam-opt input{ flex:none; width:22px; height:22px; margin-top:1px; }
   .sos-fam-hint{ font-size:13.5px; line-height:1.55; margin:2px 0 8px; opacity:.9; }
-  #sosUsPill.show{ display:flex; } #sosUsPill button{ min-height:38px; padding:4px 12px; border-radius:18px; border:0; background:#fff; color:#4a148c; font:inherit; cursor:pointer; }
+  #sosUsPill.show{ display:flex; }
+  /* 集音器モード：スマホを集音器に逆さに入れて使うので、画面を上下逆にする */
+  #sosUsP.flip{ transform:rotate(180deg); }
+  #sosUsP .us-flip{ display:flex; align-items:center; gap:10px; width:100%; min-height:58px; margin:0 0 12px; padding:8px 12px; border-radius:14px; border:2px solid #455a64; background:#0d1117; color:#eef2f5; font:inherit; font-size:16px; font-weight:900; cursor:pointer; text-align:left; line-height:1.35; }
+  #sosUsP .us-flip small{ display:block; font-size:12.5px; font-weight:700; color:#a9b4bd; } #sosUsP.flip .us-flip{ border-color:#ffd54f; background:#2a230a; } #sosUsPill button{ min-height:38px; padding:4px 12px; border-radius:18px; border:0; background:#fff; color:#4a148c; font:inherit; cursor:pointer; }
   .sos-light #sosUsP .us-sec{ background:#fff; border-color:#cbd6d0; color:#14211b; }
 </style>
 <div class="sos-pnl" id="sosUsP" role="dialog" aria-label="聞こえない音のビーコン">
@@ -10407,6 +10412,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <div data-up="find" hidden>
       <div class="us-st" id="usFindSt" role="status" aria-live="polite"><b>止まっています</b><span>「探し始める」を押すと、マイクで聞こえない音の合図を探します。音は録音せず、この端末の中だけで調べます。</span></div>
       <button type="button" class="us-go find" id="usFindGo">📡 探し始める</button>
+      <button type="button" class="us-flip" id="usFlip" aria-pressed="false"><span style="font-size:26px">🔄</span><span><span id="usFlipT">集音器モードにする</span><small>スマホを集音器に入れると逆さまになるので、画面を上下逆にします。方角は集音器の向いている方で測ります。</small></span></button>
       <div class="us-sec">
         <h3>🎚 合図の強さ</h3>
         <div class="us-meter" aria-hidden="true"><i id="usLv"></i><s id="usTh"></s></div>
@@ -10727,7 +10733,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   S.hd = null;
   function onOri(e) {
     var h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null;
-    if (h == null) return; var so = (screen.orientation && screen.orientation.angle) || window.orientation || 0; S.hd = (h + so + 360) % 360;
+    if (h == null) return; var so = (screen.orientation && screen.orientation.angle) || window.orientation || 0; S.hd = (h + so + (S.flip ? 180 : 0) + 360) % 360;   // 集音器モードでは、スマホの下側（集音器の口）の向き
   }
   function compassOn() {
     if (S.cmp) return; S.cmp = true;
@@ -10759,6 +10765,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     $('usDirT').innerHTML = '<b>➡ 矢印の方向がいちばん強く聞こえました。</b>（北から時計回りに約' + Math.round(S.best) + '°）' + (cov < NB * 0.6 ? '<br>⚠️ 1周しきれていないようです。もう一度ゆっくり回ると、より確かになります。' : '') + (contrast < 4 ? '<br>⚠️ どの向きもあまり差がありません。音源が近いか、音がはね返っています。少し移動して、もう一度測ってください。' : '') + '<br>その方向へ少し進んで、また測ってください。';
     track('us_dir');
   }
+  function flipUi() {
+    P.classList.toggle('flip', !!S.flip && S.tab === 'find'); $('usFlip').setAttribute('aria-pressed', S.flip ? 'true' : 'false');
+    $('usFlipT').textContent = S.flip ? '集音器モード：オン（押すと元に戻す）' : '集音器モードにする';
+    if (!S.sw && S.best == null) $('usDirT').innerHTML = S.flip ? '集音器の口を前に向けたまま、<b>その場でゆっくり1周</b>してください（約20秒）。集音器が音の来る方を向いたときに、強さが大きく上がります。' : 'スマホを体の前に持って、<b>その場でゆっくり1周</b>してください（約20秒）。体が音をさえぎるので、音の来る方を向いたときに強くなります。いちばん強かった向きを矢印で示します。';
+  }
+  S.flip = ld('flip', false);
+  $('usFlip').addEventListener('click', function () { S.flip = !S.flip; sv('flip', S.flip); S.best = null; S.poly = null; $('usSweepClr').hidden = true; flipUi(); if (S.flip && S.finding) { S.beep = true; $('usBeep').checked = true; } track(S.flip ? 'us_flip_on' : 'us_flip_off'); });
   $('usSweepClr').addEventListener('click', function () { S.best = null; S.poly = null; this.hidden = true; $('usDirT').textContent = 'スマホを体の前に持って、その場でゆっくり1周してください（約20秒）。'; });
   // 方角の図：外の点＝各向きの強さ、矢印＝いちばん強かった向き（スマホの向きに合わせて回る）
   function drawCmp() {
@@ -10779,11 +10792,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function tab(t) {
     S.tab = t; [].forEach.call(P.querySelectorAll('[data-ut]'), function (b) { b.classList.toggle('sel', b.getAttribute('data-ut') === t); });
     [].forEach.call(P.querySelectorAll('[data-up]'), function (d) { d.hidden = d.getAttribute('data-up') !== t; });
+    P.classList.toggle('flip', !!S.flip && t === 'find');
   }
   [].forEach.call(P.querySelectorAll('[data-ut]'), function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-ut')); }); });
   var pushed = false, ours = false;
   window.sosUsOpen = function (t) {
-    if (t) tab(t); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; sendUi();
+    flipUi(); tab(t || S.tab); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; sendUi();
     try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosUsP' }, '', location.href); pushed = true; } } catch (e) {}
     track('us_open');
   };
