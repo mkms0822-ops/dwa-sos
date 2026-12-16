@@ -1,0 +1,46 @@
+{
+  "id": "/app/panel/",
+  "name": "SOSビーコン 24時間見守りパネル",
+  "short_name": "見守りパネル",
+  "description": "壁掛けのタブレットで、天気・ニュース・地震・防犯・見守りを24時間表示（SOSビーコン）",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b1a2e",
+  "theme_color": "#0b1a2e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://bousai0111.net/app/panel/manifest.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false
+}
