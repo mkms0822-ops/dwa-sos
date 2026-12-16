@@ -2070,6 +2070,26 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     });
   };
 
+  // Androidで確認画面が出せないとき：追加画面の上に、︙メニューから置く手順を大きく出す
+  function showAndroidHow() {
+    var name = installName(), o = document.getElementById('sosAddHow');
+    if (!o) { o = document.createElement('div'); o.id = 'sosAddHow'; o.setAttribute('role', 'dialog'); document.body.appendChild(o); }
+    o.style.cssText = 'position:fixed;inset:0;z-index:99996;overflow:auto;background:rgba(5,8,12,.98);color:#fff;padding:14px 16px 30px;box-sizing:border-box;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+    o.innerHTML = '<div style="position:fixed;top:4px;right:10px;font-size:44px;line-height:1;color:#ffd54f;animation:sosHowP 1s ease-in-out infinite">⬆︎</div>'
+      + '<style>@keyframes sosHowP{50%{transform:translateY(-8px)}}</style>'
+      + '<div style="max-width:520px;margin:44px auto 0">'
+      + '<h2 style="font-size:23px;margin:0 0 10px;line-height:1.4">Chromeのメニューから置きます</h2>'
+      + '<div style="background:#202124;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;margin:0 0 14px;border:1px solid #444"><span style="flex:1;background:#303134;border-radius:16px;padding:6px 12px;font-size:14px;color:#bdc1c6;overflow:hidden;white-space:nowrap">bousai0111.net/app/…</span><span style="font-size:26px;font-weight:900;color:#202124;background:#ffd54f;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(255,213,79,.4)">⋮</span></div>'
+      + '<ol style="font-size:18px;line-height:1.75;padding-left:1.3em;margin:0 0 12px">'
+      + '<li>画面の<b>いちばん上の右はし</b>にある <b style="color:#ffd54f">⋮</b>（点が縦に3つ）を押す</li>'
+      + '<li>「<b>ホーム画面に追加</b>」または「<b>アプリをインストール</b>」を押す</li>'
+      + '<li>次の画面で「<b>インストール</b>」を選ぶ（「ショートカットを作成」ではなく「インストール」）</li>'
+      + '<li>ホーム画面に「<b>' + name + '</b>」のアイコンができます</li></ol>'
+      + '<p style="font-size:15px;line-height:1.6;opacity:.9;margin:0 0 8px">※ 左上に「✕」がある画面（アプリの中のブラウザ）では、⋮ →「<b>Chromeで開く</b>」を先に押してください。</p>'
+      + '<p style="font-size:15px;line-height:1.6;opacity:.9;margin:0 0 14px">※ メニューに「アプリを開く」と出るときは、もう追加されています。ホーム画面を探してください。</p>'
+      + '<button type="button" id="sosAddHowOk" style="display:block;width:100%;padding:16px;border:0;border-radius:14px;background:#1565c0;color:#fff;font:inherit;font-size:19px;font-weight:900;cursor:pointer">わかった（⋮ メニューを開く）</button></div>';
+    document.getElementById('sosAddHowOk').addEventListener('click', function () { o.remove(); });
+  }
   function showManualInstallHelp() {
     var name = installName();
     if (isIOS) {
@@ -2080,6 +2100,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         + '③ <b>「ホーム画面に追加」</b>を選んで「追加」<br>'
         + '→ ホーム画面に「' + name + '」アイコンができます。');
     } else if (isAndroid) {
+      if (document.getElementById('sosAddScreen')) showAndroidHow();
       setAddStatus('⚠️ <b>ボタンから確認画面を出せませんでした。</b><br>Chrome右上の<b>︙メニュー →「ホーム画面に追加」→「インストール」</b>でショートカットを置けます。メニューが無い画面では、下の「Chromeで開く」を押してください。');
       showHelp('📲 <b>Androidでのインストール方法</b><br>'
         + '<div id="sosInstWait" style="margin:6px 0">' + (window.__sosBipFired
@@ -2108,13 +2129,17 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   function tryWebInstall() {
     if (!navigator.install || isIOS) return false;
     setAddStatus('⏳ <b>確認画面を出しています…</b>');
-    var p;
+    var p, settled = false;
     try { p = navigator.install(); } catch (e) { return false; }
+    // 確認画面が出ないまま止まる端末があるため、4秒たっても何も起きなければ、メニューから置く手順を出す
+    setTimeout(function () { if (!settled) { settled = true; showManualInstallHelp(); } }, 4000);
     Promise.resolve(p).then(function () {
+      if (settled && !window.__sosAppInstalled) { /* 遅れて入った場合 */ } settled = true;
       btn.style.display = 'none';
       markInstalled();
       showHelp('✅ <b>インストールしました。</b>ホーム画面の「' + installName() + '」アイコンから起動できます。', true);
     }, function (e) {
+      if (settled) return; settled = true;
       if (e && e.name === 'AbortError') {
         setAddStatus('キャンセルしました。もう一度置くときは、下のボタンを押してください。');
         showHelp('インストールをキャンセルしました。もう一度入れるときは、ボタンを押してください。');
@@ -2225,6 +2250,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       + '<button type="button" id="sosAddOpen" style="display:block;width:100%;margin-top:10px;padding:12px;border:0;background:transparent;color:#90caf9;font:inherit;font-size:15px;cursor:pointer">置かずに「' + name + '」画面を開く</button>'
       + '</div>';
     document.body.appendChild(d);
+    if (isAndroid && !isStandalone()) setTimeout(function () {
+      var b = document.getElementById('sosAddBtn'); if (!b || window.__sosBipFired || deferred) return;
+      b.innerHTML = '📲 ホーム画面に置く<br><span style="font-size:15px;font-weight:700">（⋮ メニューから置く方法を見る）</span>';
+      window.addEventListener('beforeinstallprompt', function () { b.textContent = '📲 ホーム画面にショートカットを置く'; }, { once: true });
+    }, 3000);
     document.getElementById('sosAddList').addEventListener('click', function () {
       var hub = 'https://bousai0111.net/app/';
       if (isStandalone() && isAndroid) {
@@ -6841,7 +6871,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.15';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.16';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
