@@ -841,7 +841,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード・外出モード（歩数計）</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
         <tr><td>外出の記録・歩数カレンダー（日時・外出時間・帰宅時間・歩数・消費カロリー・達成スタンプ）、年齢・体重・目標</td><td>外出モード</td><td>すべて<b>端末内にのみ</b>保存します。<b>地図・家の場所・歩いた道は記録しません</b>（家までの道を調べるときに使った位置も残しません）。運営者のサーバー（スプレッドシート）には送りません。ただし、「利用状況の送信」がオンのときに限り、<b>1日の目標・月間目標を達成したかどうか（達成／未達成）だけ</b>を、匿名の利用状況として送ります。歩数・時間・カロリー・年齢・体重・場所は送りません。</td></tr>
         <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。映像は見守り中つねに端末内で判定します。呼び名・確認した時刻・選んだ体調・緊急の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
-        <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
+        <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・外出モード・ドライブモード）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
         <tr><td>設定の内容</td><td>音量・文字サイズ・各モードの設定など</td><td>次回も同じ設定で使えるよう、<b>端末内</b>（ブラウザの保存領域）に保存します。</td></tr>
         <tr><td>解除コード</td><td>防犯モード</td><td>入力した4桁のコードを<b>端末内</b>に保存します。ほかの用途には使いません。</td></tr>
       <tr><td>利用状況（匿名）</td><td>アプリの改善（使われている機能の集計）</td><td>⚙設定の「利用状況の送信」がオンのとき（初期はオン）、<b>使った機能と回数・日時、端末の種類（スマホかパソコンか、OS・ブラウザの種類、画面の大きさ）、開いたサイト（bousai0111.net か bousai0111.info か）、インストールして使っているか、毎月変わる匿名の番号</b>を、下記3の運営者のサーバーに送ります。紹介ページ（トップ）と口コミページでも、開いたことだけを同じ形で送ります。メールアドレス・名前・位置・写真・音声などは含みません。オフにすると送りません。</td></tr>
@@ -861,7 +861,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>ドライブモード</b>（国土地理院・Valhalla・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（FOSSGIS e.V. が運営する Valhalla。つながらないときは OSRM）、地図の表示（国土地理院の地図。表示している範囲の地図の画像を受け取ります）、制限速度の確認と近くの施設の検索（OpenStreetMap の Overpass API）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地は、お使いの端末の中にだけ保存します。</li>
         <li><b>外出モード</b>（国土地理院・Valhalla）：家の場所を登録するときと、家までの道を調べるときに限り、現在地と家の位置（緯度・経度）を、住所の割り出し・住所の検索（国土地理院）と、歩く道の検索（FOSSGIS e.V. が運営する Valhalla）のために送ります。地図の表示では、表示している範囲の地図の画像を国土地理院から受け取ります。歩数・外出時間・家の場所は、お使いの端末の中にだけ保存します。</li>
         <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
-        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、外出モードの外出・休憩・帰宅、ドライブモードの「家族に知らせる」（事故・故障などの内容と、今いる場所の地図のリンク）、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -1042,6 +1042,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>🛣 ルートの種類：</b>目的地を検索すると、「🚀 高速道路あり」「💴 有料道路なし」「🛣 高速道路なし」「🏘 下道の最短ルート」から選べます（前回選んだものに枠が付きます）。音声操作では「どのルートにしますか？」と聞くので、「高速あり」「有料なし」「高速なし」「下道最短」のように答えます。走っている途中でも「下道の最短に変えて」「有料道路なしに変えて」のように話すと、ルートを変えます。条件どおりのルートを調べられないときは、通常のルートを出して、そのことを知らせます。</p>
         <p><b>🖥 タブレット・パソコン：</b>横幅の広い画面では、左に操作のボタン、まん中に大きな地図、右に走っている場所・警報・ルート・施設の情報を並べます（横幅が中くらいのときは、左に操作と情報、右に地図）。地図は、下に動かしても見えたままです。上の「⛶ 全画面」で、画面いっぱいに表示できます（iPhoneを除く）。</p>
         <p><b>🗺 地図：</b>ドライブモードの画面に、国土地理院の地図を出します。現在地（進む向きの矢印）、ルートの線、目的地（🏁）、探した施設のマークが出て、施設のマークを押すと「ここに寄る」「Googleでナビ」を選べます。地図は現在地を追いかけて動きます。指で動かすと追いかけるのをやめるので、「📍 現在地」で戻します。「⤢ ルート全体」でルート全体を、「🌙 暗い地図」で夜でもまぶしくない地図にします（夜は自動で暗くなります）。「表示する」のチェックを外すと地図を消せます。地図の表示には通信が必要です。</p>
+        <p><b>📲 家族に知らせる：</b>ドライブモードの紫のボタンで、「事故にあいました」「車が故障して止まっています」「体調が悪く、車を止めています」「動けなくなっています」「無事です」「遅れます」から選んで、<b>今いる場所の地図のリンク</b>といっしょに家族のスマホへ通知します（「📲 別のスマホに知らせる」＝ntfy の設定が必要です）。音声操作・おしゃべりでも「家族に知らせて」「家族に故障を知らせて」と話し、「はい」と答えると送ります。電波がないときは、つながったときに自動で送り直します。</p>
         <p><b>🆘 SOSビーコン・🚨 サイレン：</b>ドライブモードの画面の上にあるボタンで、音と光のSOSビーコンや、大きなサイレンをすぐ始められます（事故・立ち往生・閉じ込めのときなど）。音声操作・おしゃべりモードでも「サイレンを鳴らして」「SOSビーコン」で始まり、「サイレンを止めて」で止まります。「📍 近くを探す」ボタン（施設を探す欄の横）では、避難場所・病院・AED・交番などを探せます。</p>
         <p><b>🏪 近くの施設を探す：</b>ガソリンスタンド・コンビニ・ファミレス・食事のできるお店・ファストフード・カフェ・サービスエリアや道の駅・トイレ・駐車場・EV充電・病院・警察を、ボタンや店の名前（「セブンイレブン」「ガスト」など）で探せます。ルートを設定して走っているときは、この先約20kmのルート沿いを優先し、見つからなければ周り（5km→15km）を探します。「🚗 ここに寄る」で寄り道のルートにし、あとで「元の目的地に戻って」と話すと、もとのルートに戻ります。音声操作では「近くのコンビニ」「ガソリンスタンドを探して」「トイレに行きたい」のように話すと、いちばん近い所を読み上げ、「はい」で寄り道、「次」でほかの候補を読み上げます。施設の情報は OpenStreetMap のもので、営業時間や閉店が反映されていないことがあります。</p>
         <p><b>🗺 Googleマップと一緒に使う：</b>施設の結果ごとに「🧭 Googleでナビ」（Googleマップのナビで向かう）と「🔎 Googleマップで確かめる」（営業時間・口コミを見る）を、検索結果の上に「Googleマップで『コンビニ』を探す」を付けています。目的地のルートの欄にも「🧭 Googleマップでナビ」があります。音声操作では「グーグルでナビ」と話すと、Googleマップを開く大きなボタンを出します。Googleマップに切り替えると、2画面にしていない場合、このアプリの見張り（警報・地震・津波）は止まります。</p>
@@ -6871,7 +6872,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.17';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.18';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7716,6 +7717,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP.wide .dv-st b{ font-size:26px; } #sosDriveP.wide .dv-next{ font-size:21px; }
   #sosDriveP.wide.two .dv-colL{ flex-basis:400px; }
   #sosDriveP #dvFull{ font-size:14px; }
+  #sosDriveP .dv-fam{ display:block; width:100%; min-height:60px; margin:0 0 12px; padding:8px 12px; border-radius:14px; border:2px solid #ce93d8; background:#6a1b9a; color:#fff; font:inherit; font-size:18px; font-weight:900; line-height:1.3; cursor:pointer; }
+  #sosDriveP .dv-fam small{ display:block; font-size:12.5px; font-weight:700; opacity:.92; }
+  #dvFamOv{ position:fixed; inset:0; z-index:100025; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.82); font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #dvFamOv.show{ display:flex; } #dvFamOv .bx{ width:min(520px,100%); max-height:100%; overflow:auto; background:#161b22; color:#fff; border-radius:18px; border:2px solid #ce93d8; padding:16px; }
+  #dvFamOv h3{ margin:0 0 6px; font-size:21px; } #dvFamOv p{ margin:6px 0; font-size:15px; line-height:1.6; color:#cfd8dc; }
+  #dvFamOv .ks{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; } #dvFamOv .ks button{ min-height:62px; border-radius:12px; border:2px solid #37474f; background:#0d1117; color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
+  #dvFamOv .ks button.on{ border-color:#ffd54f; background:#3a2c05; }
+  #dvFamOv .go{ display:block; width:100%; min-height:62px; margin-top:8px; border:0; border-radius:14px; background:#c62828; color:#fff; font:inherit; font-size:20px; font-weight:900; cursor:pointer; }
+  #dvFamOv .cx{ display:block; width:100%; min-height:48px; margin-top:8px; border:2px solid #546e7a; border-radius:12px; background:transparent; color:#fff; font:inherit; font-size:16px; cursor:pointer; }
+  #dvFamOv .st{ margin-top:10px; padding:10px; border-radius:10px; background:#0d1117; font-size:15px; line-height:1.6; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
   /* 運転中のおしゃべり画面（夜でもまぶしくない暗い画面） */
@@ -7778,6 +7789,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
     <div class="dv-next" id="dvNext" hidden></div>
     <div class="dv-sos"><button type="button" id="dvBeacon">🆘 SOSビーコン<small>音と光で居場所を知らせる</small></button><button type="button" id="dvSiren">🚨 サイレン<small>大きな警報音で周りに知らせる</small></button></div>
+    <button type="button" class="dv-fam" id="dvFam">📲 家族に知らせる（事故・故障など）<small>今いる場所の地図をつけて、家族のスマホに通知します</small></button>
     <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
     <button type="button" class="dv-voice" id="dvVoice" aria-pressed="false"><span class="vi">🎙</span><span><b>音声操作：<em>オフ</em></b><small>オンにすると、話しかけるだけでルート検索・リルート・読み上げができます</small></span><span class="sw" aria-hidden="true"></span></button>
     <button type="button" class="dv-ptt" id="dvPtt" hidden>🎤 押して話す</button>
@@ -8389,8 +8401,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       host.appendChild(tk); host.classList.add('show');
       if (!strip) {
         strip = document.createElement('div'); strip.className = 'tk-drive';
-        strip.innerHTML = '<div class="tkd-g"></div><div class="tkd-st"></div><div class="tkd-tel"><a class="r" href="#" data-sos="beacon">🆘</a><a class="r" href="#" data-sos="siren">🚨</a><a class="r" href="tel:110">110</a><a class="r" href="tel:119">119</a><a class="b" href="tel:%239910">#9910</a><a href="tel:%238139">JAF</a></div>'
+        strip.innerHTML = '<div class="tkd-g"></div><div class="tkd-st"></div><div class="tkd-tel"><a class="r" href="#" data-sos="beacon">🆘</a><a class="r" href="#" data-sos="siren">🚨</a><a href="#" data-fam="1" style="background:#6a1b9a">📲家族</a><a class="r" href="tel:110">110</a><a class="r" href="tel:119">119</a><a class="b" href="tel:%239910">#9910</a><a href="tel:%238139">JAF</a></div>'
           + '<div class="tkd-ch">' + ['今の気温は？', '路面の様子は？', 'この先の警報は？', '事故を起こした', '車が故障した', 'マニュアル'].map(function (x) { return '<button type="button" data-q="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+        [].forEach.call(strip.querySelectorAll('[data-fam]'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); famOpen('acc'); }); });
         [].forEach.call(strip.querySelectorAll('[data-sos]'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); sosStart(a.getAttribute('data-sos')); }); });
         [].forEach.call(strip.querySelectorAll('[data-q]'), function (b) { b.addEventListener('click', function () { if (window.sosTalkTap) window.sosTalkTap(b.getAttribute('data-q')); }); });
         var top = tk.querySelector('.tk-top'); tk.insertBefore(strip, top ? top.nextSibling : tk.firstChild);
@@ -8487,7 +8500,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   // 聞き取りは、なるべく切らずに続ける（Androidでは、聞き取りを始めるたびに「ピコン」と鳴るため）。
   // 自分の声やお知らせを聞き取ってしまわないよう、話している間とその直後に聞いた言葉は使わない。
   function vNorm(x) { return String(x || '').replace(/[\s、。！？!?「」]/g, ''); }
-  function vEcho(t) { var a = vNorm(t), b = vNorm(V.said); if (!a || !b) return false; return b.indexOf(a) >= 0 || (a.length >= 6 && b.indexOf(a.slice(0, 6)) >= 0); }
+  // 自分の声の聞き取りを無視する：短い返事（はい・いいえ）は除き、話し終えて5秒以内に、話した文の一部と同じ言葉が来たときだけ
+  function vEcho(t) { var a = vNorm(t), b = vNorm(V.said); if (!a || !b || a.length < 5 || Date.now() - (V.endAt || 0) > 5000) return false; return b.indexOf(a) >= 0 || (a.length >= 6 && b.indexOf(a.slice(0, 6)) >= 0); }
   function vListen() {
     clearTimeout(V.t); if (!V.on) return;
     if ((window.sosTalkIsOpen && window.sosTalkIsOpen()) || document.hidden) { vAbort(); V.t = setTimeout(vListen, 900); return; }
@@ -8520,7 +8534,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function vSpeak(text, noResume) {
     var my = ++V.gen; V.speaking = true; V.said = yomi(text);
     var parts = yomi(text).replace(/([。！？])/g, '$1\n').split('\n').filter(function (x) { return /\S/.test(x); }), k = 0;
-    var fin = function () { if (my !== V.gen) return; V.speaking = false; V.muteTill = Date.now() + 800; if (V.on && !V.rec && !opt.ptt) V.t = setTimeout(vListen, 300); };
+    var fin = function () { if (my !== V.gen) return; V.speaking = false; V.endAt = Date.now(); V.muteTill = Date.now() + 800; if (V.on && !V.rec && !opt.ptt) V.t = setTimeout(vListen, 300); };
     if (!('speechSynthesis' in window) || S.alarming) { fin(); return; }
     try { speechSynthesis.cancel(); } catch (e) {}
     (function one() {
@@ -8595,6 +8609,41 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var fsUi = function () { $('dvFull').textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '⛶ 全画面を終わる' : '⛶ 全画面'; setTimeout(layout, 200); WL = null; setTimeout(layout, 250); };
     document.addEventListener('fullscreenchange', fsUi); document.addEventListener('webkitfullscreenchange', fsUi);
   }
+
+  /* ---------- 家族に知らせる（「別のスマホに知らせる」＝ntfy で、今いる場所の地図をつけて通知） ---------- */
+  var FK = { acc: ['🚗💥', '事故にあいました', '事故にあいました。'], bd: ['🔧', '車が故障して止まっています', '車が故障して止まっています。'], sick: ['🤒', '体調が悪く、車を止めています', '体調が悪く、車を止めています。'],
+             stuck: ['❄️', '動けなくなっています（雪・冠水など）', '雪や冠水などで、車が動けなくなっています。'], safe: ['✅', '無事です', '無事です。心配しないでください。'], late: ['⏰', '遅れます', '渋滞などで、着くのが遅れます。'] };
+  var famOv = document.createElement('div'); famOv.id = 'dvFamOv'; famOv.setAttribute('role', 'dialog'); famOv.setAttribute('aria-label', '家族に知らせる'); document.body.appendChild(famOv);
+  function famOn() { return !!(window.sosNtfyIsOn && window.sosNtfyIsOn()); }
+  function famSend(kind, cb) {
+    var f = FK[kind] || FK.acc, urgent = kind !== 'safe' && kind !== 'late';
+    var send = function (ll) {
+      var place = txt('dvPlaceS') || txt('dvPlace'), u = ll ? 'https://www.google.com/maps/search/?api=1&query=' + ll[1].toFixed(6) + ',' + ll[0].toFixed(6) : '';
+      var msg = f[2] + (place && place !== '−' ? '\n場所：' + place + 'あたり' : '') + (u ? '\n現在地（押すと地図が開きます）：' + u : '\n（現在地は分かりませんでした）') + (S.route ? '\n向かっていた先：' + S.route.name : '') + (urgent ? '\nドライブモード（緊急SOSビーコン）から送りました。電話がつながらないときは、110番・119番もご検討ください。' : '');
+      window.sosNtfyLine('drive', f[0] + ' ' + f[1], msg, urgent ? 5 : 3, urgent ? 'rotating_light,car' : 'car', function (r) { if (cb) cb(r); }, u ? { click: u } : null);
+      try { if (window.sosTrack) window.sosTrack('drive', 'family_' + kind); } catch (e) {}
+    };
+    if (S.pos) send(S.pos); else getPos().then(send).catch(function () { send(null); });
+  }
+  function famOpen(kind) {
+    kind = kind || 'acc';
+    if (!famOn()) {
+      famOv.innerHTML = '<div class="bx"><h3>📲 家族に知らせる</h3><p>家族のスマホに通知するには、先に「<b>📲 別のスマホに知らせる</b>」をオンにして、家族のスマホを登録してください（無料の通知アプリ「ntfy」を使います）。</p><button type="button" class="go" style="background:#1565c0" id="dvFamSet">📲 別のスマホに知らせる を設定する</button><button type="button" class="cx">閉じる</button></div>';
+      famOv.querySelector('#dvFamSet').addEventListener('click', function () { famOv.classList.remove('show'); P.classList.remove('show'); if (window.sosGo) window.sosGo('notifyset'); });
+    } else {
+      famOv.innerHTML = '<div class="bx"><h3>📲 家族に知らせる</h3><p>選んだ内容と、<b>今いる場所の地図</b>を、家族のスマホに通知します。</p><div class="ks">'
+        + Object.keys(FK).map(function (k) { return '<button type="button" data-k="' + k + '"' + (k === kind ? ' class="on"' : '') + '>' + FK[k][0] + ' ' + FK[k][1] + '</button>'; }).join('')
+        + '</div><button type="button" class="go" id="dvFamGo">📲 家族に送る</button><button type="button" class="cx">やめる</button><div class="st" id="dvFamSt" hidden></div></div>';
+      [].forEach.call(famOv.querySelectorAll('[data-k]'), function (b) { b.addEventListener('click', function () { kind = b.getAttribute('data-k'); [].forEach.call(famOv.querySelectorAll('[data-k]'), function (x) { x.classList.toggle('on', x === b); }); }); });
+      famOv.querySelector('#dvFamGo').addEventListener('click', function () {
+        var st = famOv.querySelector('#dvFamSt'), g = this; g.disabled = true; st.hidden = false; st.textContent = '📍 現在地を確かめて、送っています…';
+        famSend(kind, function (r) { st.innerHTML = r === true ? '✅ <b>家族のスマホに送りました。</b>' : r === false ? '⚠️ まだ送れていません。電波がつながると自動で送り直します。' : '⚠️ 送れませんでした（「別のスマホに知らせる」がオフです）。'; g.disabled = false; g.textContent = '📲 もう一度送る'; });
+      });
+    }
+    famOv.querySelector('.cx').addEventListener('click', function () { famOv.classList.remove('show'); });
+    famOv.classList.add('show');
+  }
+  $('dvFam').addEventListener('click', function () { famOpen('acc'); });
 
   /* ---------- SOSビーコン・サイレン（本体の機能を、ドライブモードから呼ぶ） ---------- */
   function sosStart(kind) {
@@ -8869,7 +8918,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       var hurt = !neg && (/けが|怪我|血|痛|動けない|意識|倒れ|救急/.test(n) || YES.test(n)), hw = /高速/.test(n);
       var head = hurt ? 'けがをした人がいるときは、すぐに119番です。動かすと危ないときは、その場で声をかけ続けてください。' : 'けが人がいないのは、よかったです。';
       var t = readMan(4, head + '事故のときの対応を読みます。') + (hw ? '高速道路では、次のことも大切です。' + manText(3) : '');
-      return { t: askCall(hurt ? '119' : '110', t + (hurt ? '' : '事故を起こしたときは、小さな事故でも110番で警察に知らせます。')) };
+      return { t: askCall(hurt ? '119' : '110', t + (hurt ? '' : '事故を起こしたときは、小さな事故でも110番で警察に知らせます。') + '家族に知らせるときは、電話のあとで「家族に知らせて」と言ってください。') };
     }
     if (q && q.k === 'bd') { S.vq = null; var h2 = /高速/.test(n) || (YES.test(n) && !NO.test(n)); return { t: askCall(h2 ? '9910' : '8139', readMan(h2 ? 3 : 2, (h2 ? '高速道路で止まったときの対応を読みます。' : '車が止まったときの対応を読みます。'))) }; }
     if (q && q.k === 'poi' && S.poi) {
@@ -8877,6 +8926,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (/^(次|つぎ|ほか|他|別の|違う|ちがう)/.test(n)) { if (P1.i + 1 >= P1.l.length) { S.vq = null; return { t: 'ほかには見つかりませんでした。' }; } P1.i++; q.at = Date.now(); var y = P1.l[P1.i]; return { t: P1.i + 1 + '件目は、' + y.n + 'です。約' + kmTxt(y.km) + 'です。寄りますか？' }; }
       if (YES.test(n) || /寄る|行く|そこ|お願い/.test(n)) { S.vq = null; goPoi(P1.l[P1.i]); return { t: P1.l[P1.i].n + 'までのルートを調べます。' }; }
       if (NO.test(n)) { S.vq = null; return { t: 'わかりました。' }; }
+    }
+    if (q && q.k === 'fam') {
+      if (YES.test(n) || /送って|知らせて|お願い/.test(n)) { S.vq = null; if (!famOn()) return { t: '家族に知らせる設定が、まだオフです。画面の「家族に知らせる」から設定してください。' }; famSend(q.f, function (r) { if (window.sosTalkNotify && window.sosTalkIsOpen && window.sosTalkIsOpen()) window.sosTalkNotify(r === true ? '家族のスマホに送りました。' : '電波がつながると、自動で送り直します。'); else vSpeak(r === true ? '家族のスマホに送りました。' : '電波がつながると、自動で送り直します。', true); }); return { t: '家族のスマホに、今いる場所の地図をつけて送ります。' }; }
+      if (NO.test(n)) { S.vq = null; return { t: 'わかりました。送りません。' }; }
     }
     if (q && q.k === 'rt') {
       var md = rtOf(n); if (md) { S.vq = null; pickCand(q.x, md); return { t: SP[md] + 'ルートを調べます。少し待ってくださいね。' }; }
@@ -8889,6 +8942,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (/もう一(回|度)|もういっかい|繰り返して|くりかえして/.test(n) && S.vlast) return { t: S.vlast };
     var r = (function () {
       // ---- 緊急 ----
+      if (/(家族|妻|夫|主人|奥さん|親|母|父|子ども|子供|息子|娘)(に|へ).{0,6}(知らせ|連絡|通知|送|伝え)/.test(n)) {
+        var fk = /故障|エンスト|パンク/.test(n) ? 'bd' : /具合|体調|気分/.test(n) ? 'sick' : /雪|冠水|動けない|立ち往生/.test(n) ? 'stuck' : /無事|大丈夫/.test(n) ? 'safe' : /遅れ|遅く/.test(n) ? 'late' : 'acc';
+        S.vq = { k: 'fam', f: fk, at: Date.now() }; return { t: '家族のスマホに、「' + FK[fk][1] + '」と、今いる場所の地図を送りますか？「はい」か「いいえ」で答えてください。' };
+      }
       if (/(サイレン|ビーコン|SOS|エスオーエス).{0,4}(止め|とめ|消し|けし|停止|オフ)/i.test(n)) { sosStop(); return { t: '止めました。' }; }
       if (/SOSビーコン|ビーコン|エスオーエス|^SOS/i.test(n)) { setTimeout(function () { sosStart('beacon'); }, 2600); return { t: 'SOSビーコンを始めます。音と光で、居場所を知らせます。止めるときは、画面の停止ボタンを押してください。' }; }
       if (/サイレン/.test(n) && !/(救急車|パトカー|消防車)の?サイレン/.test(n)) { setTimeout(function () { sosStart('siren'); }, 2400); return { t: 'サイレンを鳴らします。止めるときは、画面の停止ボタンを押してください。' }; }
