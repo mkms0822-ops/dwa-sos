@@ -1041,6 +1041,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>ご注意：</b>運転中に画面を操作しないでください。設定は停車中に行い、同乗者がいれば操作をお願いしてください。路面の危険度は気温などからの<b>目安</b>で、実際の路面を確かめたものではありません。画面を開いている間だけ動きます。位置は、住所の割り出し・ルート検索・制限速度・予想雨量のためだけに各サービスへ送ります。</p>
         <p><b>🎙 音声操作（オン・オフ）：</b>ドライブモードの画面の「音声操作」をオンにすると、おしゃべりなしで、話しかけるだけで操作と読み上げができます。「京都駅まで行きたい」「○○を検索」でルートを調べ（別の場所なら「違う」）、「リルート」「ルートを探し直して」で探し直します。「次はどっち？」で次に曲がる場所を、「今の気温は？」「路面の様子は？」「雪は積もってる？」「雨は降る？」「制限速度は？」「ここはどこ？」「この先の警報は？」「あと何キロ？」などで、それぞれの情報を読み上げます。「見張りを始めて」「音声案内を止めて」「警報音を消して」「110番」「JAF」もできます。同乗者の会話にまちがえて反応するときは、設定で「『ドライブ』と呼びかけたときだけ反応する」をオンにしてください（「ドライブ、今の気温は？」のように話します）。Androidでは、聞き取りを始めるときに「ピコン」と音が鳴ることがあります。音声操作では聞き取りをなるべく切らずに続けて、鳴る回数を減らしています。それでも気になるときは、設定で「『🎤 押して話す』を押したときだけ聞く」をオンにすると、押したときだけ鳴ります。</p>
         <p><b>🛣 ルートの種類：</b>目的地を検索すると、「🚀 高速道路あり」「💴 有料道路なし」「🛣 高速道路なし」「🏘 下道の最短ルート」から選べます（前回選んだものに枠が付きます）。音声操作では「どのルートにしますか？」と聞くので、「高速あり」「有料なし」「高速なし」「下道最短」のように答えます。走っている途中でも「下道の最短に変えて」「有料道路なしに変えて」のように話すと、ルートを変えます。条件どおりのルートを調べられないときは、通常のルートを出して、そのことを知らせます。</p>
+        <p><b>🖥 タブレット・パソコン：</b>横幅の広い画面では、左に操作のボタン、まん中に大きな地図、右に走っている場所・警報・ルート・施設の情報を並べます（横幅が中くらいのときは、左に操作と情報、右に地図）。地図は、下に動かしても見えたままです。上の「⛶ 全画面」で、画面いっぱいに表示できます（iPhoneを除く）。</p>
         <p><b>🗺 地図：</b>ドライブモードの画面に、国土地理院の地図を出します。現在地（進む向きの矢印）、ルートの線、目的地（🏁）、探した施設のマークが出て、施設のマークを押すと「ここに寄る」「Googleでナビ」を選べます。地図は現在地を追いかけて動きます。指で動かすと追いかけるのをやめるので、「📍 現在地」で戻します。「⤢ ルート全体」でルート全体を、「🌙 暗い地図」で夜でもまぶしくない地図にします（夜は自動で暗くなります）。「表示する」のチェックを外すと地図を消せます。地図の表示には通信が必要です。</p>
         <p><b>🆘 SOSビーコン・🚨 サイレン：</b>ドライブモードの画面の上にあるボタンで、音と光のSOSビーコンや、大きなサイレンをすぐ始められます（事故・立ち往生・閉じ込めのときなど）。音声操作・おしゃべりモードでも「サイレンを鳴らして」「SOSビーコン」で始まり、「サイレンを止めて」で止まります。「📍 近くを探す」ボタン（施設を探す欄の横）では、避難場所・病院・AED・交番などを探せます。</p>
         <p><b>🏪 近くの施設を探す：</b>ガソリンスタンド・コンビニ・ファミレス・食事のできるお店・ファストフード・カフェ・サービスエリアや道の駅・トイレ・駐車場・EV充電・病院・警察を、ボタンや店の名前（「セブンイレブン」「ガスト」など）で探せます。ルートを設定して走っているときは、この先約20kmのルート沿いを優先し、見つからなければ周り（5km→15km）を探します。「🚗 ここに寄る」で寄り道のルートにし、あとで「元の目的地に戻って」と話すと、もとのルートに戻ります。音声操作では「近くのコンビニ」「ガソリンスタンドを探して」「トイレに行きたい」のように話すと、いちばん近い所を読み上げ、「はい」で寄り道、「次」でほかの候補を読み上げます。施設の情報は OpenStreetMap のもので、営業時間や閉店が反映されていないことがあります。</p>
@@ -6871,7 +6872,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.16';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.17';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7708,6 +7709,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-sos button#dvSiren{ background:#e65100; border-color:#ffcc80; } #sosDriveP .dv-sos small{ display:block; font-size:12px; font-weight:700; opacity:.95; }
   /* SOSビーコン・サイレンの画面は、ドライブモードの画面より上に出す */
   #sosFlash.show{ z-index:100030; } #sosFlashStop.show{ z-index:100031; }
+  /* タブレット・パソコン（横幅900px以上）：左に操作、まん中に大きな地図、右に情報（1280px以上） */
+  #sosDriveP .dv-col{ min-width:0; } #sosDriveP.wide .pn-in{ max-width:none; display:flex; align-items:flex-start; gap:14px; padding-left:14px; padding-right:14px; }
+  #sosDriveP.wide .dv-colL{ flex:0 0 360px; } #sosDriveP.wide .dv-colR{ flex:0 0 400px; } #sosDriveP.wide .dv-colM{ flex:1 1 auto; position:sticky; top:8px; }
+  #sosDriveP.wide .dv-colM .dv-mapsec{ margin:0; display:flex; flex-direction:column; height:calc(100vh - 86px); height:calc(100dvh - 86px); }
+  #sosDriveP.wide .dv-colM #dvMapBox{ flex:1; display:flex; flex-direction:column; min-height:0; } #sosDriveP.wide .dv-colM #dvMap{ flex:1; height:auto; min-height:300px; }
+  #sosDriveP.wide .dv-st b{ font-size:26px; } #sosDriveP.wide .dv-next{ font-size:21px; }
+  #sosDriveP.wide.two .dv-colL{ flex-basis:400px; }
+  #sosDriveP #dvFull{ font-size:14px; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
   /* 運転中のおしゃべり画面（夜でもまぶしくない暗い画面） */
@@ -7765,7 +7774,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   .t-drive{ background:linear-gradient(135deg,#1565c0,#0d2a5c); }
 </style>
 <div class="sos-pnl" id="sosDriveP" role="dialog" aria-label="ドライブモード">
-  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブモード</b><button type="button" data-dhome>🏠 ホーム</button></div>
+  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブモード</b><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
   <div class="pn-body"><div class="pn-in">
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
     <div class="dv-next" id="dvNext" hidden></div>
@@ -8553,6 +8562,41 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   document.addEventListener('visibilitychange', function () { if (!document.hidden && V.on) { V.t = setTimeout(vListen, 500); } });
   S.voice = V;
 
+  /* ---------- タブレット・パソコンの広い画面 ---------- */
+  var PIN = P.querySelector('.pn-in'), ORDER = [].slice.call(PIN.children), WL = null;
+  function colOf(e) {
+    if (e.classList.contains('dv-mapsec')) return 'M';
+    var h = e.querySelector && e.querySelector('h3'), t = h ? h.textContent : '';
+    if (/いま走っている場所|ルート上の警報|目的地とルート|近くの施設|知らせ方|2画面/.test(t) || e.classList.contains('pn-foot')) return 'R';
+    return 'L';
+  }
+  function layout() {
+    var w = window.innerWidth, mode = w >= 1280 ? 3 : w >= 900 ? 2 : 1;
+    if (mode === WL) return; WL = mode;
+    P.classList.toggle('wide', mode > 1); P.classList.toggle('two', mode === 2);
+    [].forEach.call(PIN.querySelectorAll(':scope > .dv-col'), function (c) { c.remove(); });
+    if (mode === 1) { ORDER.forEach(function (e) { PIN.appendChild(e); }); }
+    else {
+      var C = { L: document.createElement('div'), M: document.createElement('div'), R: document.createElement('div') };
+      C.L.className = 'dv-col dv-colL'; C.M.className = 'dv-col dv-colM'; C.R.className = 'dv-col dv-colR';
+      ORDER.forEach(function (e) { var k = colOf(e); (mode === 2 && k === 'R' ? C.L : C[k]).appendChild(e); });
+      PIN.appendChild(C.L); PIN.appendChild(C.M); if (mode === 3) PIN.appendChild(C.R);
+    }
+    try { if (MP.m) setTimeout(function () { MP.m.invalidateSize(); }, 80); } catch (e) {}
+  }
+  var lt = null; window.addEventListener('resize', function () { clearTimeout(lt); lt = setTimeout(layout, 150); });
+  // 全画面（タブレット・パソコン）
+  var FS = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+  if (FS && !/iPhone|iPod/.test(navigator.userAgent)) {
+    $('dvFull').hidden = false;
+    $('dvFull').addEventListener('click', function () {
+      var fe = document.fullscreenElement || document.webkitFullscreenElement;
+      try { if (fe) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else FS.call(document.documentElement); } catch (e) {}
+    });
+    var fsUi = function () { $('dvFull').textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '⛶ 全画面を終わる' : '⛶ 全画面'; setTimeout(layout, 200); WL = null; setTimeout(layout, 250); };
+    document.addEventListener('fullscreenchange', fsUi); document.addEventListener('webkitfullscreenchange', fsUi);
+  }
+
   /* ---------- SOSビーコン・サイレン（本体の機能を、ドライブモードから呼ぶ） ---------- */
   function sosStart(kind) {
     try { speechSynthesis.cancel(); } catch (e) {}
@@ -8926,6 +8970,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     return r;
   };
 
+  layout();
   window.__sosDrive = S; S.test = { onQuake: onQuake };   // 動作確認用
 })();
 </script>
