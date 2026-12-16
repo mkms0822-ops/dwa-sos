@@ -861,7 +861,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>国土地理院</b>（避難場所のデータ・地名検索）：「📍 近くを探す」で避難場所を表示するとき、現在地の周辺の地図タイル（約30km四方）の番号を送ってデータを受け取ります。住所・地名で探すときは、入力した文字を送ります。受け取った避難場所のデータは、電波がないときのために端末の中に保存します。施設や道順のボタンを押すと、Googleマップなどに検索語と緯度・経度が送られます。</li>
         <li><b>P2P地震情報</b>（地震速報の受信）：地震検知の「登録地点の地震速報で鳴らす」で受信を開始すると、30秒ごとと常時接続で、全国の地震情報・緊急地震速報（警報）を受け取ります。登録した地点はこの端末の中だけで照合し、送りません。IPアドレスなどの接続記録が残る場合があります。「現在地の市区町村を登録」を押したときは、市区町村を調べるため緯度・経度（おおよその値）をOpenStreetMap Nominatimに送ります。</li>
         <li><b>ドライブモード</b>（国土地理院・Valhalla・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（FOSSGIS e.V. が運営する Valhalla。つながらないときは OSRM）、地図の表示（国土地理院の地図。表示している範囲の地図の画像を受け取ります）、制限速度の確認と近くの施設の検索（OpenStreetMap の Overpass API）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地は、お使いの端末の中にだけ保存します。</li>
-        <li><b>24時間見守りパネル</b>（Open-Meteo・国土地理院・気象庁・P2P地震情報・DWAニュースデスク）：パネルを表示している間に限り、設定した場所の位置（緯度・経度。市区町村程度の場所）を、天気予報といまの天気の取得（Open-Meteo）と、住所・市区町村の割り出し（国土地理院）のために送ります。気象庁の警報・観測、P2P地震情報、DWAニュースデスク（運営者のニュースサイト）のニュースは、データを受け取るだけで、位置は送りません。「話しかけ」をオンにすると、名前を呼ばれるのを待つため、パネルの表示中はブラウザの音声認識で聞き取りを続けます（Chromeでは音声がGoogleのサーバーに送られます）。会話の全文や録音は保存しません。登録した音楽ファイルと設定は、お使いの端末の中にだけ保存します。</li>
+        <li><b>24時間見守りパネル</b>（Open-Meteo・国土地理院・気象庁・P2P地震情報・DWAニュースデスク・Googleニュース）：パネルを表示している間に限り、設定した場所の位置（緯度・経度。市区町村程度の場所）を、天気予報といまの天気の取得（Open-Meteo）と、住所・市区町村の割り出し（国土地理院）のために送ります。気象庁の警報・観測、P2P地震情報、DWAニュースデスク（運営者のニュースサイト）のニュースは、データを受け取るだけで、位置は送りません。「話しかけ」をオンにすると、名前を呼ばれるのを待つため、パネルの表示中はブラウザの音声認識で聞き取りを続けます（Chromeでは音声がGoogleのサーバーに送られます）。会話の全文や録音は保存しません。「地域のニュースも流す」をオンにしているとき（初期設定はオン）は、設定した場所の市区町村名と都道府県名を運営者のサーバー（Google Apps Script）に送り、運営者のサーバーがGoogleニュースから見出しを受け取ってパネルに返します。緯度・経度や端末を見分ける情報は送らず、運営者のサーバーは市区町村名を保存しません（見出しは20分だけ一時保存します）。収録曲は運営者のサイト（bousai0111.net）から読み込みます。登録した音楽ファイルと設定は、お使いの端末の中にだけ保存します。</li>
         <li><b>外出モード</b>（国土地理院・Valhalla）：家の場所を登録するときと、家までの道を調べるときに限り、現在地と家の位置（緯度・経度）を、住所の割り出し・住所の検索（国土地理院）と、歩く道の検索（FOSSGIS e.V. が運営する Valhalla）のために送ります。地図の表示では、表示している範囲の地図の画像を国土地理院から受け取ります。歩数・外出時間・家の場所は、お使いの端末の中にだけ保存します。</li>
         <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
         <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、外出モードの外出・休憩・帰宅、ドライブモードの「家族に知らせる」（事故・故障などの内容と、今いる場所の地図のリンク）、SOSビーコン・サイレン・聞こえない音のビーコンを押して鳴らしたこと（今いる場所の地図のリンク。「鳴らしたら家族に知らせる」をオフにすると送りません）、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
@@ -6896,7 +6896,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.2';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.3';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11257,7 +11257,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-tl{ flex:none; display:flex; align-items:center; padding:0 .7em; background:rgba(0,0,0,.35); font-weight:900; font-size:calc(var(--tz, 1) * 1em); white-space:nowrap; }
   #sosHub .hb-tw{ flex:1; position:relative; overflow:hidden; }
   #sosHub .hb-tt{ position:absolute; top:0; bottom:0; left:0; display:flex; align-items:center; white-space:nowrap; font-weight:900; font-size:calc(var(--tz, 1) * 1.25em); will-change:transform; padding-left:100%; }
-  #sosHub .hb-tt .wv{ color:#ffeb3b; } #sosHub.tc-yellow .hb-tt .wv{ color:#b71c1c; } #sosHub .hb-tt .sep{ opacity:.6; margin:0 1.2em; }
+  #sosHub .hb-tt .wv{ color:#ffeb3b; } #sosHub .hb-tt .lc{ display:inline-block; padding:0 .4em; border-radius:.3em; background:rgba(255,255,255,.22); font-size:.85em; } #sosHub.tc-yellow .hb-tt .wv{ color:#b71c1c; } #sosHub .hb-tt .sep{ opacity:.6; margin:0 1.2em; }
   #sosHub .hb-tt.run{ animation:hbTick var(--td, 60s) linear 1; }
   @keyframes hbTick{ from{ transform:translateX(0); } to{ transform:translateX(-100%); } }
   /* 縦長の画面（壁に縦向きで置くとき） */
@@ -11278,6 +11278,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .em-g{ display:grid; grid-template-columns:1fr 1fr; gap:.7em; }
   #sosHub .em-g > *{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:3.4em; border-radius:.8em; border:0; color:#fff; font-weight:900; font-size:1.3em; text-decoration:none; line-height:1.25; padding:.3em; }
   #sosHub .em-g .red{ background:#c62828; } #sosHub .em-g .org{ background:#e65100; } #sosHub .em-g .pur{ background:#6a1b9a; } #sosHub .em-g .blu{ background:#0d47a1; } #sosHub .em-g .gry{ background:#455a64; grid-column:1 / 3; }
+  #sosHub .ms-g button{ background:#4a148c; min-height:3.6em; font-size:1.35em; } #sosHub .ms-g button[data-g=classic]{ background:#283593; } #sosHub .ms-g button[data-g=doyo]{ background:#2e7d32; } #sosHub .ms-g button[data-g=pop]{ background:#c2185b; } #sosHub .ms-g button[data-g=west]{ background:#e65100; } #sosHub .ms-g button[data-g=all]{ background:#455a64; }
   #sosHub .em-g small{ display:block; font-size:.6em; font-weight:700; }
   #hubSet .hs-sec{ border-top:2px solid var(--line); padding:.8em 0 .4em; } #hubSet .hs-sec:first-of-type{ border-top:0; padding-top:0; }
   #hubSet h4{ margin:0 0 .5em; font-size:1.15em; color:var(--acc); }
@@ -11341,6 +11342,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="hb-tick" id="hubTick" role="marquee" aria-label="ニュース"><div class="hb-tl" id="hubTl">📰 ニュース</div><div class="hb-tw"><div class="hb-tt" id="hubTt"></div></div></div>
   <div class="hb-music" id="hubMusic"><span id="hubMusicT">🎵</span><button type="button" id="hubMusicNext">次の曲</button><button type="button" id="hubMusicStop">■ 止める</button></div>
   <div class="hb-msg" id="hubMsg" role="status"></div>
+  <div class="hb-ov" id="hubMSel" role="dialog" aria-label="音楽の種類"><div class="hb-box"><h3>🎵 どの音楽を流しますか？</h3><div class="em-g ms-g" id="hubMSelG"></div><div class="em-g" style="margin-top:.7em"><button type="button" class="gry" id="hubMSelX">✕ やめる</button></div></div></div>
 
   <div class="hb-ov" id="hubEm" role="alertdialog" aria-label="緊急">
     <div class="hb-box"><h3>🚨 どうしましたか？</h3><p id="hubEmT">押したボタンの動きをすぐに始めます。</p>
@@ -11382,13 +11384,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <div class="seg" data-k="tz"><span>テロップの文字</span><button data-v="1">標準</button><button data-v="1.3">大きい</button><button data-v="1.6">とても大きい</button><button data-v="2">特大</button></div>
         <div class="seg" data-k="tc"><span>テロップの色</span><button data-v="red">赤</button><button data-v="navy">紺</button><button data-v="black">黒に黄色</button><button data-v="yellow">黄に黒</button><button data-v="green">緑</button></div>
         <div class="seg" data-k="ts"><span>テロップの速さ</span><button data-v="0.7">ゆっくり</button><button data-v="1">ふつう</button><button data-v="1.4">はやい</button></div>
+        <label class="tg"><input type="checkbox" id="hubLn"><span>テロップに地域のニュースも流す<small>設定した場所の市区町村・都道府県のニュース（Googleニュースの見出し）</small></span></label>
+        <label class="tg"><input type="checkbox" id="hubBright"><span>暗いニュースを減らす<small>事件・事故・亡くなった話などの見出しを、テロップと読み上げから外します（災害・地震・警報は外しません）</small></span></label>
         <label class="tg"><input type="checkbox" id="hubDim"><span>夜（22時〜6時）は画面を暗くする</span></label>
         <label class="tg"><input type="checkbox" id="hubHold"><span>設定ボタンは長押しで開く<small>まちがって設定を変えないように（おすすめ）</small></span></label>
       </div>
       <div class="hs-sec"><h4>🎵 音楽</h4>
-        <p class="note">「音楽をかけて」と話しかけると流します。自分の音楽ファイルを登録すると、それを流します（この端末の中だけに保存）。登録がないときは、オルゴールの曲を流します。</p>
+        <p class="note">「🎵 音楽」を押すか、「クラシックをかけて」「童謡をかけて」「ポップをかけて」「洋楽をかけて」「音楽をかけて」と話しかけると流します。自分の音楽ファイルも登録できます（この端末の中だけに保存し、「自分の音楽」で流します）。</p>
+        <details><summary style="cursor:pointer;font-weight:800">📜 収録曲とクレジット（作者・使用許可）</summary><div id="hubMCred" class="note" style="margin-top:.5em"></div></details>
         <ul class="ml" id="hubML"></ul>
-        <div class="row"><button type="button" class="bt" id="hubMAdd">＋ 音楽ファイルを登録</button><button type="button" class="bt gr" id="hubMTry">▶ オルゴールを試す</button></div>
+        <div class="row"><button type="button" class="bt" id="hubMAdd">＋ 自分の音楽ファイルを登録</button></div>
         <input type="file" id="hubMFile" accept="audio/*" multiple hidden>
         <div class="st" id="hubMSt"></div>
       </div>
@@ -11423,7 +11428,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
   var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   var JMA = 'https://www.jma.go.jp/bosai/';
-  var C = ld('hub', {}); var DEF = { theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '' };
+  var C = ld('hub', {}); var DEF = { theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true };
   Object.keys(DEF).forEach(function (k) { if (C[k] == null) C[k] = DEF[k]; });
   function keep() { sv('hub', C); }
   var S = { on: false, wx: null, out: null, wn: [], quake: null, news: [], newsAt: 0, area: null, alerted: {}, kiosk: false, speaking: false };
@@ -11434,7 +11439,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     H.className = (S.on ? 'show ' : '') + 'th-' + C.theme + ' lay-' + C.lay + ' tc-' + C.tc + (C.dim && night() ? ' dim' : '');
     H.style.setProperty('--k', C.fz); H.style.setProperty('--tz', C.tz);
     [].forEach.call($('hubSet').querySelectorAll('.seg'), function (g) { var k = g.getAttribute('data-k'); [].forEach.call(g.querySelectorAll('button'), function (b) { b.classList.toggle('on', String(C[k]) === b.getAttribute('data-v')); }); });
-    $('hubDim').checked = !!C.dim; $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
+    $('hubLn').checked = !!C.lnews; $('hubBright').checked = !!C.bright; $('hubDim').checked = !!C.dim; $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
     $('hubGearT').textContent = C.hold ? '長押し' : '';
   }
   function night() { var h = new Date().getHours(); return h >= 22 || h < 6; }
@@ -11442,6 +11447,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     b.type = 'button'; b.addEventListener('click', function () { C[b.parentNode.getAttribute('data-k')] = b.getAttribute('data-v'); keep(); look(); if (b.parentNode.getAttribute('data-k') === 'ts' || b.parentNode.getAttribute('data-k') === 'tz') tickRestart(); });
   });
   $('hubDim').addEventListener('change', function () { C.dim = this.checked; keep(); look(); });
+  $('hubLn').addEventListener('change', function () { C.lnews = this.checked; keep(); if (C.lnews) lnews(); else { S.ln = []; tickBuild(); } });
+  $('hubBright').addEventListener('change', function () { C.bright = this.checked; keep(); tickBuild(); });
   $('hubHold').addEventListener('change', function () { C.hold = this.checked; keep(); look(); });
   $('hubWarnV').addEventListener('change', function () { C.warnV = this.checked; keep(); });
   $('hubWakeW').addEventListener('change', function () { C.wakeW = this.value.trim(); keep(); callTxt(); });
@@ -11649,13 +11656,30 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     }).catch(function () {});
   }
 
+  // 地域のニュース（GASがGoogleニュースの見出しを集める）
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec';
+  var DARK = /死亡|死去|亡くな|死者|遺体|殺|刺さ|刺し|襲|暴行|逮捕|容疑|送検|起訴|判決|懲役|事故|衝突|はねられ|転落|崩落|倒壊|墜落|沈没|遭難|搬送|巻き込|心肺停止|火災|火事|全焼|焼け|爆発|負傷|重体|重傷|けが人|事件|強盗|窃盗|盗|詐欺|被害|わいせつ|性的|盗撮|虐待|いじめ|自殺|不正|不祥事|改ざん|賠償|訴え|提訴|戦争|戦闘|攻撃|ミサイル|空爆|テロ|銃|紛争|拉致|行方不明|不明者|死|殉職/;
+  function bright(t) { return !C.bright || !DARK.test(t); }
+  function lnews() {
+    if (!C.lnews || !C.loc || !GAS || /__GAS/.test(GAS)) return Promise.resolve();
+    var a = S.area, cs = a && C.loc.muni ? c20Of(a, C.loc.muni) : [], muni = cs.length ? c20Name(a, cs[0]).replace(/(北部|南部|東部|西部)$/, '') : (C.loc.name.split(' ')[0].replace(/^.+?[都道府県]/, '') || ''), pref = myPref();
+    if (!muni && !pref) return Promise.resolve();
+    return fetch(GAS + '?a=lnews&q=' + encodeURIComponent(muni) + '&q2=' + encodeURIComponent(pref), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
+      if (!o || !o.ok) return; var first = !S.lnAt; S.ln = (o.items || []).map(function (x) { return { t: x.t, s: x.s, d: x.d, w: x.w }; }); S.lnAt = Date.now(); tickBuild(); if (first && S.ln.length) tickRestart();
+    }).catch(function () {});
+  }
+
   /* ---------- テロップ ---------- */
   var TT = $('hubTt'), tickHtml = '', tickNext = null;
   function tickBuild() {
     var parts = [];
     S.wn.filter(function (w) { return w.lv >= 3; }).forEach(function (w) { parts.push('<span class="wv">⚠️ ' + esc((S.wnArea || '') + '　' + w.name) + '</span>'); });
     if (S.quake && Date.now() - S.quake.at < 3 * 3600000) parts.push('<span class="wv">' + esc(S.quake.title + '（' + S.quake.sub + '）') + '</span>');
-    S.news.forEach(function (n) { parts.push(esc((n.d ? n.d.slice(11, 16) + '　' : '') + n.t)); });
+    var nat = S.news.filter(function (n) { return bright(n.t); }), loc = (S.ln || []).filter(function (n) { return bright(n.t); }).slice(0, 10), mx = Math.max(nat.length, loc.length);
+    for (var i = 0; i < mx; i++) {   // 地域のニュースと全国のニュースを、かわるがわる流す
+      if (loc[i]) parts.push('<span class="lc">📍 ' + esc(loc[i].w || '地域') + '</span>　' + esc(loc[i].t));
+      if (nat[i]) parts.push(esc((nat[i].d ? nat[i].d.slice(11, 16) + '　' : '') + nat[i].t));
+    }
     if (S.wx && S.wx.days.length) { var t = S.wx.days[0], m = S.wx.days[1]; parts.push('☀️ ' + esc(C.loc.name.split(' ')[0] + 'の天気　今日 ' + wmo(t.c)[1] + ' ' + tmp(t.hi) + '/' + tmp(t.lo) + (m ? '　明日 ' + wmo(m.c)[1] + ' ' + tmp(m.hi) + '/' + tmp(m.lo) : ''))); }
     if (!parts.length) parts.push('DWAニュースデスクのニュースを読み込んでいます…');
     var h = parts.join('<span class="sep">◆</span>'); if (h === tickHtml) return; var first = !S.news.length || /読み込んで/.test(tickHtml) || !tickHtml; tickNext = h;
@@ -11839,10 +11863,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   var NI = 0;
   function newsSay(from) {
-    if (!S.news.length) return 'ニュースを、まだ読み込めていません。少し待ってから聞いてください。';
-    NI = from || 0; var l = S.news.slice(NI, NI + 3); if (!l.length) { NI = 0; return 'ニュースは以上です。'; }
+    var L = S.news.filter(function (n) { return bright(n.t); });
+    if (!L.length) return 'ニュースを、まだ読み込めていません。少し待ってから聞いてください。';
+    NI = from || 0; var l = L.slice(NI, NI + 3); if (!l.length) { NI = 0; return 'ニュースは以上です。'; }
     var n = ['ひとつめ', 'ふたつめ', 'みっつめ'];
-    var t = (NI ? '続きのニュースです。' : '最新のニュースです。') + l.map(function (x, i) { return n[i] + '、' + x.t.replace(/　/g, '、') + '。'; }).join('') + (S.news.length > NI + 3 ? '続きを聞くときは、「次のニュース」と言ってください。' : '');
+    var t = (NI ? '続きのニュースです。' : '最新のニュースです。') + l.map(function (x, i) { return n[i] + '、' + x.t.replace(/　/g, '、') + '。'; }).join('') + (L.length > NI + 3 ? '続きを聞くときは、「次のニュース」と言ってください。' : '');
     NI += 3; return t;
   }
   function readNews(i) { say(newsSay(i)); }
@@ -11851,12 +11876,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   window.sosHubCmd = function (t, nt) {
     var n = nt || String(t).replace(/[\s、。！？!?]/g, '');
     if (/(助けて|たすけて|救急車|きゅうきゅうしゃ|119番|110番|警察|けいさつ|火事|かじ|泥棒|どろぼう|苦しい|くるしい|倒れ)/.test(n)) return { t: '緊急の画面を出します。必要なボタンを押してください。', next: function () { window.sosTalkClose(); emOpen(''); } };
-    if (/(音楽|曲|オルゴール|歌|BGM|ミュージック)/i.test(n)) {
+    if (/(音楽|曲|オルゴール|歌|BGM|ミュージック|クラシック|童謡|唱歌|洋楽|ポップ)/i.test(n) && !/(歌って|うたって)/.test(n)) {
       if (/(止め|とめ|消し|けし|ストップ|やめ|終わ)/.test(n)) { musicStop(); return { t: '音楽を止めました。' }; }
       if (/(次|つぎ|変え|かえ|ほか)/.test(n)) return { t: '次の曲にしますね。', next: function () { window.sosTalkClose(); musicNext(); } };
-      if (/オルゴール/.test(n)) return { t: 'オルゴールを流しますね。止めるときは「音楽を止めて」と言ってください。', next: function () { window.sosTalkClose(); musicPlay('box'); } };
-      return { t: (M.files.length ? '登録した音楽を流しますね。' : 'オルゴールの曲を流しますね。') + '止めるときは「音楽を止めて」と言ってください。', next: function () { window.sosTalkClose(); musicPlay(); } };
+      var g = /クラシック|くらしっく/.test(n) ? 'classic' : /童謡|どうよう|唱歌|しょうか|子どもの歌|わらべ/.test(n) ? 'doyo' : /洋楽|ようがく|英語の歌|外国の歌/.test(n) ? 'west' : /ポップ|ぽっぷ|J-?POP|歌謡/i.test(n) ? 'pop' : /自分の|登録した/.test(n) ? 'mine' : (C.mg || 'all');
+      if (g === 'mine' && !M.files.length) g = 'all';
+      return { t: (GEN[g] || GEN.all)[1] + 'を流しますね。止めるときは「■ 止める」を押してください。', next: function () { window.sosTalkClose(); musicPlay(g); } };
     }
+    if (/(地域|地元|この辺|近く|ちいき|じもと)の?ニュース/.test(n)) { var ll = (S.ln || []).filter(function (x) { return bright(x.t); }).slice(0, 3); return { t: ll.length ? 'この地域のニュースです。' + ll.map(function (x, i) { return ['ひとつめ', 'ふたつめ', 'みっつめ'][i] + '、' + x.t.replace(/　/g, '、') + '。'; }).join('') : '地域のニュースは、まだ読み込めていません。' }; }
     if (/(次|つぎ|続き|つづき|もっと)の?ニュース|ニュースの(続き|つづき)/.test(n)) return { t: newsSay(NI) };
     if (/ニュース/.test(n)) return { t: newsSay(0) };
     if (/(地震|じしん)/.test(n) && !/(訓練|検知モード)/.test(n)) return { t: qSay() };
@@ -11914,80 +11941,59 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       .then(function () { $('hubMSt').textContent = '✅ ' + fs.length + '曲を登録しました。'; mList(); })
       .catch(function () { $('hubMSt').textContent = '⚠️ 登録できませんでした（端末の空き容量を確かめてください）。'; });
   });
-  $('hubMTry').addEventListener('click', function () { if (musicOn()) musicStop(); else musicPlay('box'); });
-  $('hubMusicB').addEventListener('click', function () { ac(); if (musicOn()) musicStop(); else musicPlay(); });
-  $('hubMusicStop').addEventListener('click', musicStop);
+  // 収録曲（music/list.json）：クラシック・童謡・ポップ・洋楽。著作権の切れた曲と、自由に使える許可（クリエイティブ・コモンズ等）の曲だけ
+  var MB = /(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/music/' : new URL('music/', document.baseURI).href;
+  var GEN = { classic: ['🎻', 'クラシック'], doyo: ['🎐', '童謡・唱歌'], pop: ['🎤', 'ポップ'], west: ['🎸', '洋楽'], all: ['🔀', 'ぜんぶ'], mine: ['📁', '自分の音楽'] };
+  var LIB = null;
+  function lib() { if (LIB) return Promise.resolve(LIB); return fetch(MB + 'list.json').then(function (r) { return r.json(); }).then(function (o) { LIB = o.tracks || []; credits(); return LIB; }); }
+  function credits() {
+    var e = $('hubMCred'); if (!e || !LIB) return;
+    e.innerHTML = Object.keys(GEN).filter(function (g) { return g !== 'all' && g !== 'mine'; }).map(function (g) {
+      return '<b>' + GEN[g][0] + ' ' + GEN[g][1] + '</b><ul>' + LIB.filter(function (t) { return t.g === g; }).map(function (t) { return '<li>' + esc(t.t) + '（' + esc(t.a) + '）<br><small>' + esc(t.lic) + (t.by ? '・' + esc(t.by) : '') + '・<a href="' + esc(t.src) + '" target="_blank" rel="noopener" style="color:inherit">出典</a></small></li>'; }).join('') + '</ul>';
+    }).join('');
+  }
+  $('hubMusicB').addEventListener('click', function () { ac(); if (musicOn()) musicStop(); else selOpen(); });
+  $('hubMusicStop').addEventListener('click', function () { musicStop(); });
   $('hubMusicNext').addEventListener('click', musicNext);
+  function selOpen() {
+    var b = $('hubMSelG'), L = LIB || [], n = function (g) { return g === 'mine' ? M.files.length : g === 'all' ? L.length : L.filter(function (t) { return t.g === g; }).length; };
+    if (!LIB) { b.innerHTML = '<p>曲の一覧を読み込んでいます…</p>'; $('hubMSel').classList.add('show'); lib().then(selOpen).catch(function () { b.innerHTML = '<p>曲の一覧を読み込めませんでした。通信を確かめてください。</p>'; }); return; }
+    b.innerHTML = Object.keys(GEN).filter(function (g) { return n(g) > 0; }).map(function (g) { return '<button type="button" data-g="' + g + '">' + GEN[g][0] + ' ' + GEN[g][1] + '<small>' + n(g) + '曲</small></button>'; }).join('');
+    [].forEach.call(b.querySelectorAll('button'), function (x) { x.addEventListener('click', function () { $('hubMSel').classList.remove('show'); musicPlay(x.getAttribute('data-g')); }); });
+    $('hubMSel').classList.add('show');
+  }
+  $('hubMSelX').addEventListener('click', function () { $('hubMSel').classList.remove('show'); });
   function musicOn() { return M.on; }
   function musicUi(t) { M.title = t || M.title; $('hubMusicT').textContent = '🎵 ' + (M.title || ''); $('hubMusic').classList.toggle('show', M.on); $('hubMusicB').classList.toggle('on', M.on); $('hubMusicB').textContent = M.on ? '■ 音楽を止める' : '🎵 音楽'; callTxt(); }
-  function musicPlay(kind) {
-    musicStop(true); M.on = true; M.kind = kind === 'box' || !M.files.length ? 'box' : 'file';
+  function shuffle(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
+  function musicPlay(g) {
+    g = g || C.mg || 'all'; musicStop(true); M.on = true; M.g = g; C.mg = g; keep();
     wakeStop(true);   // 聞き取り中は、端末によって音楽が止められるため、流している間は名前の聞き取りを休む
-    if (M.kind === 'file') playFile(); else boxPlay(); musicUi(); live();
+    musicUi((GEN[g] || GEN.all)[1] + 'を準備しています…'); live();
+    if (g === 'mine') { M.q = shuffle(M.files.map(function (f) { return { mine: f }; })); M.i = 0; playNext(); return; }
+    lib().then(function (L) {
+      var l = g === 'all' ? L : L.filter(function (t) { return t.g === g; }); if (!l.length) { msg('この曲の種類は、まだ入っていません。'); musicStop(); return; }
+      M.q = shuffle(l); M.i = 0; playNext();
+    }).catch(function () { msg('曲の一覧を読み込めませんでした。通信を確かめてください。', 6000); musicStop(); });
   }
-  function musicNext() { if (!M.on) { musicPlay(); return; } if (M.kind === 'file') { if (M.a) { try { M.a.onended = null; M.a.pause(); } catch (e) {} } M.i++; playFile(); } else { BX.song++; boxPlay(); } }
-  function musicStop(quiet) { var was = M.on; M.on = false; boxStop(); if (M.a) { try { M.a.onended = null; M.a.pause(); URL.revokeObjectURL(M.a.src); } catch (e) {} M.a = null; } musicUi(); if (!quiet) live(); if (was) wakeKick(); }
+  function playNext() {
+    if (!M.on) return; if (M.i >= M.q.length) { M.q = shuffle(M.q); M.i = 0; }
+    var it = M.q[M.i++], old = M.a; if (old) { try { old.onended = old.onerror = null; old.pause(); if (/^blob:/.test(old.src)) URL.revokeObjectURL(old.src); } catch (e) {} }
+    var start = function (src, title) {
+      if (!M.on) return; var a = M.a = new Audio(src); a.volume = S.speaking || (window.sosTalkIsOpen && window.sosTalkIsOpen()) ? .2 : .9;
+      a.onended = function () { if (M.a === a) playNext(); };
+      a.onerror = function () { if (M.a === a) { M.err = (M.err || 0) + 1; if (M.err < 4) setTimeout(playNext, 800); else { msg('音楽を読み込めませんでした。通信を確かめてください。', 6000); musicStop(); } } };
+      a.play().then(function () { M.err = 0; }).catch(function (e) { if (M.a === a && e && e.name === 'NotAllowedError') { msg('音楽を流せませんでした。画面を1回さわってから、もう一度「🎵 音楽」を押してください。', 6000); musicStop(); } });
+      musicUi(title);
+    };
+    if (it.mine) { db().then(function (d) { var q = d.transaction('music').objectStore('music').get(it.mine.id); q.onsuccess = function () { if (q.result) start(URL.createObjectURL(q.result.blob), it.mine.name); else playNext(); }; }); return; }
+    start(MB + it.f, it.t + '（' + it.a + '）');
+  }
+  function musicNext() { if (!M.on) { musicPlay(); return; } playNext(); }
+  function musicStop(quiet) { var was = M.on; M.on = false; if (M.a) { try { M.a.onended = M.a.onerror = null; M.a.pause(); if (/^blob:/.test(M.a.src)) URL.revokeObjectURL(M.a.src); } catch (e) {} M.a = null; } musicUi(); if (!quiet) live(); if (was) wakeKick(); }
   function musicDuck(v) { if (M.a) try { M.a.volume = v ? .2 : .9; if (!v && M.on && M.a.paused && !M.a.ended) { var p = M.a.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} }   // 会話のあと、端末に止められていたら再開
-  function playFile() {
-    if (!M.files.length) { M.kind = 'box'; boxPlay(); return; } var f = M.files[M.i % M.files.length];
-    db().then(function (d) { var q = d.transaction('music').objectStore('music').get(f.id); q.onsuccess = function () {
-      if (!M.on || !q.result) return; var a = M.a = new Audio(URL.createObjectURL(q.result.blob)); a.volume = .9; a.onended = function () { if (M.a === a) { M.i++; playFile(); } };
-      a.play().catch(function () { msg('音楽を流せませんでした。画面を1回さわってから、もう一度「🎵 音楽」を押してください。', 6000); musicStop(); }); musicUi(f.name);
-    }; });
-  }
-  // オルゴール：著作権の切れた曲（作曲から長い年月がたった童謡・クラシックなど）を、この端末で音を作って鳴らす
-  var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-  function hz(n) { var m = /^([A-G])(#?)(\d)$/.exec(n); if (!m) return 0; return 440 * Math.pow(2, (NOTE[m[1]] + (m[2] ? 1 : 0) + (+m[3] + 1) * 12 - 69) / 12); }
-  var SONGS = [
-    ['きらきら星', 'C5 C5 G5 G5 A5 A5 G5:2 F5 F5 E5 E5 D5 D5 C5:2 G5 G5 F5 F5 E5 E5 D5:2 G5 G5 F5 F5 E5 E5 D5:2 C5 C5 G5 G5 A5 A5 G5:2 F5 F5 E5 E5 D5 D5 C5:2'],
-    ['よろこびの歌（ベートーベン）', 'E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 E5:1.5 D5:.5 D5:2 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:1.5 C5:.5 C5:2 D5 D5 E5 C5 D5 E5:.5 F5:.5 E5 C5 D5 E5:.5 F5:.5 E5 D5 C5 D5 G4:2 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:1.5 C5:.5 C5:2'],
-    ['メリーさんのひつじ', 'E5 D5 C5 D5 E5 E5 E5:2 D5 D5 D5:2 E5 G5 G5:2 E5 D5 C5 D5 E5 E5 E5 E5 D5 D5 E5 D5 C5:4'],
-    ['ちょうちょう', 'G5 E5 E5:2 F5 D5 D5:2 C5 D5 E5 F5 G5 G5 G5:2 G5 E5 E5 E5 F5 D5 D5 D5 C5 E5 G5 G5 E5 E5 E5:2 D5 D5 D5 D5 D5 E5 F5:2 E5 E5 E5 E5 E5 F5 G5:2 G5 E5 E5 E5 F5 D5 D5 D5 C5 E5 G5 G5 C5:4'],
-    ['かえるのうた', 'C5 D5 E5 F5 E5 D5 C5:2 E5 F5 G5 A5 G5 F5 E5:2 C5:2 C5:2 C5:2 C5:2 C5:.5 C5:.5 D5:.5 D5:.5 E5:.5 E5:.5 F5:.5 F5:.5 E5 D5 C5:2']
-  ];
-  var BX = { song: 0, t: null, g: null, end: 0 };
-  // 曲は先に音のファイル（WAV）に書き出し、ふつうの音楽と同じ再生（audio）で流す。
-  // Web Audio で直接鳴らすと、iPhone・iPad のマナーモードや端末の音声の状態で無音になることがあるため
-  function bell(a, out, f, t, d, vol) {
-    [[1, 1], [2, .28], [3, .12]].forEach(function (h) {
-      var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * h[0];
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * h[1], t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d * (h[0] === 1 ? 1 : .5));
-      o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
-    });
-  }
-  function wav(buf) {
-    var d = buf.getChannelData(0), n = d.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = function (o, s2) { for (var i = 0; i < s2.length; i++) v.setUint8(o + i, s2.charCodeAt(i)); };
-    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
-    for (var i = 0, o = 44; i < n; i++, o += 2) { var x = Math.max(-1, Math.min(1, d[i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
-    return new Blob([b], { type: 'audio/wav' });
-  }
-  var BXC = {};
-  function render(i) {   // 曲を音のファイルにする（1回作ったら使い回す）
-    if (BXC[i]) return BXC[i];
-    var O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return Promise.reject(new Error('no offline'));
-    var s = SONGS[i], beat = .5, rate = 22050, t = .3, notes = [];
-    s[1].split(' ').forEach(function (x) { var p = x.split(':'), dd = (+p[1] || 1) * beat; notes.push([hz(p[0]), t, Math.max(1.2, dd * 2.2)]); t += dd; });
-    var a = new O(1, Math.ceil((t + 2.5) * rate), rate), out = a.createGain(); out.gain.value = .9; out.connect(a.destination);
-    notes.forEach(function (q, k) { if (q[0]) { bell(a, out, q[0], q[1], q[2], .32); if (k % 3 === 0) bell(a, out, q[0] / 2, q[1], 1.6, .1); } });
-    BXC[i] = new Promise(function (ok, ng) { a.oncomplete = function (e) { ok(e.renderedBuffer); }; var r = a.startRendering(); if (r && r.then) r.then(ok, ng); })
-      .then(function (b) { return URL.createObjectURL(wav(b)); });
-    BXC[i].catch(function () { delete BXC[i]; });
-    return BXC[i];
-  }
-  var BX = { song: 0, my: 0 };
-  function boxPlay() {
-    boxStop(); M.on = true; M.kind = 'box'; var i = BX.song % SONGS.length, my = ++BX.my;
-    musicUi('オルゴール「' + SONGS[i][0] + '」');
-    render(i).then(function (u) {
-      if (!M.on || M.kind !== 'box' || my !== BX.my) return;
-      var a = M.a = new Audio(u); a.volume = .9; a.onended = function () { if (M.a === a) { BX.song++; boxPlay(); } };
-      a.play().catch(function (e) { if (M.a === a) { msg('音楽を流せませんでした。画面を1回さわってから、もう一度「🎵 音楽」を押してください。', 6000); musicStop(); } });
-    }).catch(function () { msg('この端末では、オルゴールを作れませんでした。音楽ファイルを登録してください。', 6000); musicStop(); });
-  }
-  function boxStop() { BX.my++; if (M.a && M.kind === 'box') { try { M.a.onended = null; M.a.pause(); } catch (e) {} M.a = null; } }
   // 画面にさわったとき、音楽を流せるように準備（あとで声の操作から流せるように）
-  document.addEventListener('pointerdown', function prep() { if (!S.on) return; try { var a = new Audio(); a.muted = true; a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} render(0).catch(function () {}); document.removeEventListener('pointerdown', prep, true); }, true);
+  document.addEventListener('pointerdown', function prep() { if (!S.on) return; try { var a = new Audio(); a.muted = true; a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} lib().catch(function () {}); document.removeEventListener('pointerdown', prep, true); }, true);
 
   /* ---------- 設定ボタン（長押し） ---------- */
   var gear = $('hubGear'), holdT = null;
@@ -12008,13 +12014,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ---------- 開く・閉じる ---------- */
   var timers = [];
   function every(fn, ms) { timers.push(setInterval(fn, ms)); }
-  function refreshAll() { if (!S.on) return; weather(); outside(); warns(); news(); quakePoll(); }
+  function refreshAll() { if (!S.on) return; weather(); outside(); warns().then(lnews); news(); quakePoll(); }
   function kioskOn() { if (window.sosKioskToggle && window.sosKioskIsOn && !window.sosKioskIsOn()) { window.sosKioskToggle(); S.kiosk = true; } }
   window.sosHubOpen = function () {
     if (S.on) { hide(false); return; }
     ac(); S.on = true; sv('hub_on', true); document.body.classList.add('hub-on'); look(); callTxt(); clock(); kioskOn();
     try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
-    every(clock, 10000); every(live, 1500); every(weather, 30 * 60000); every(outside, 10 * 60000); every(warns, 5 * 60000); every(news, 10 * 60000); every(quakePoll, 5 * 60000); every(callTxt, 5000);
+    every(clock, 10000); every(live, 1500); every(weather, 30 * 60000); every(outside, 10 * 60000); every(warns, 5 * 60000); every(news, 10 * 60000); every(lnews, 20 * 60000); every(quakePoll, 5 * 60000); every(callTxt, 5000);
     refreshAll(); wsOpen(); live(); avIdle(); mList(); tickBuild(); tickRestart();
     if (C.wake) { if (window.sosTalkMicSet) window.sosTalkMicSet(true); wakeKick(); }
     if (!C.loc) setTimeout(function () { setOpen(); $('hubLocSt').textContent = '👆 はじめに、天気を表示する場所を決めてください。'; }, 400);

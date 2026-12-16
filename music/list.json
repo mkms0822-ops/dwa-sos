@@ -1,0 +1,258 @@
+{
+"v": 1,
+"tracks": [
+{
+"g": "classic",
+"k": "eine",
+"f": "classic/eine.mp3",
+"t": "アイネ・クライネ・ナハトムジーク 第1楽章",
+"a": "モーツァルト",
+"lic": "パブリックドメイン",
+"by": "演奏：Musopen提供の録音",
+"src": "https://commons.wikimedia.org/wiki/File:Mozart_K525_Serenade_in_G_Major_1_-_Allegro.ogg",
+"sec": 253
+},
+{
+"g": "classic",
+"k": "morning",
+"f": "classic/morning.mp3",
+"t": "組曲「ペール・ギュント」より「朝」",
+"a": "グリーグ",
+"lic": "パブリックドメイン",
+"by": "演奏：Musopen提供の録音",
+"src": "https://commons.wikimedia.org/wiki/File:Musopen_-_Morning.ogg",
+"sec": 229
+},
+{
+"g": "classic",
+"k": "moon",
+"f": "classic/moon.mp3",
+"t": "ピアノ・ソナタ「月光」第1楽章",
+"a": "ベートーベン",
+"lic": "パブリックドメイン",
+"by": "演奏：Musopen提供の録音",
+"src": "https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_'moonlight',_op._27_no._2_-_i._adagio_sostenuto.ogg",
+"sec": 336
+},
+{
+"g": "classic",
+"k": "jesu",
+"f": "classic/jesu.mp3",
+"t": "主よ、人の望みの喜びよ",
+"a": "バッハ",
+"lic": "CC0（パブリックドメイン）",
+"by": "演奏：Musopen提供の録音",
+"src": "https://commons.wikimedia.org/wiki/File:Bach,_BWV_147,_10._Jesus_bleibet_meine_Freude.ogg",
+"sec": 202
+},
+{
+"g": "classic",
+"k": "spring",
+"f": "classic/spring.mp3",
+"t": "四季より「春」第1楽章",
+"a": "ヴィヴァルディ",
+"lic": "パブリックドメイン",
+"by": "演奏：Modena Chamber Orchestra",
+"src": "https://commons.wikimedia.org/wiki/File:The_Modena_Chamber_Orchestra_-_Vivaldi's_Spring,_RV_269_-_I._Allegro.ogg",
+"sec": 214
+},
+{
+"g": "classic",
+"k": "wedding",
+"f": "classic/wedding.mp3",
+"t": "結婚行進曲",
+"a": "メンデルスゾーン",
+"lic": "パブリックドメイン",
+"by": "演奏：European Archive",
+"src": "https://commons.wikimedia.org/wiki/File:A_Midsummer_Night's_Dream_Op._61_Wedding_March_(Mendelssohn)_European_Archive.ogg",
+"sec": 294
+},
+{
+"g": "classic",
+"k": "air",
+"f": "classic/air.mp3",
+"t": "G線上のアリア",
+"a": "バッハ",
+"lic": "パブリックドメイン",
+"by": "演奏：アメリカ空軍バンド（Air Force Strings）",
+"src": "https://commons.wikimedia.org/wiki/File:Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3",
+"sec": 183
+},
+{
+"g": "classic",
+"k": "canon",
+"f": "classic/canon.mp3",
+"t": "カノン",
+"a": "パッヘルベル",
+"lic": "パブリックドメイン",
+"by": "演奏：アメリカ空軍バンド（Strolling Strings）",
+"src": "https://commons.wikimedia.org/wiki/File:Canon_(2004)_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3",
+"sec": 229
+},
+{
+"g": "pop",
+"k": "maou_shining_star",
+"f": "pop/maou_shining_star.mp3",
+"t": "シャイニングスター",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/14_shining_star/",
+"sec": 277
+},
+{
+"g": "pop",
+"k": "maou_burning_heart",
+"f": "pop/maou_burning_heart.mp3",
+"t": "Burning Heart",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/08_burning_heart/",
+"sec": 313
+},
+{
+"g": "pop",
+"k": "maou_12345",
+"f": "pop/maou_12345.mp3",
+"t": "12345",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/19_12345/",
+"sec": 240
+},
+{
+"g": "pop",
+"k": "maou_halzion",
+"f": "pop/maou_halzion.mp3",
+"t": "ハルジオン",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/05_halzion/",
+"sec": 300
+},
+{
+"g": "pop",
+"k": "maou_tsuki_to_okami",
+"f": "pop/maou_tsuki_to_okami.mp3",
+"t": "月と狼",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/04_tsuki_to_okami/",
+"sec": 265
+},
+{
+"g": "west",
+"k": "jw_cherubs",
+"f": "west/jw_cherubs.mp3",
+"t": "Cherubs",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 256
+},
+{
+"g": "west",
+"k": "jw_2020",
+"f": "west/jw_2020.mp3",
+"t": "20/20",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 214
+},
+{
+"g": "west",
+"k": "jw_oncetomorrow",
+"f": "west/jw_oncetomorrow.mp3",
+"t": "Once Tomorrow",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 249
+},
+{
+"g": "west",
+"k": "jw_go",
+"f": "west/jw_go.mp3",
+"t": "Go",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 226
+},
+{
+"g": "west",
+"k": "jw_saturday",
+"f": "west/jw_saturday.mp3",
+"t": "Saturday",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 270
+},
+{
+"g": "west",
+"k": "jw_morningblue",
+"f": "west/jw_morningblue.mp3",
+"t": "Morning Blue",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 247
+},
+{
+"g": "west",
+"k": "jw_shadowsinthemoonlight",
+"f": "west/jw_shadowsinthemoonlight.mp3",
+"t": "Shadows in the Moonlight",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 266
+},
+{
+"g": "west",
+"k": "jw_memorized",
+"f": "west/jw_memorized.mp3",
+"t": "Memorized",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 266
+},
+{
+"g": "west",
+"k": "jw_effortless",
+"f": "west/jw_effortless.mp3",
+"t": "Effortless",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 229
+},
+{
+"g": "west",
+"k": "jw_onlywhispering",
+"f": "west/jw_onlywhispering.mp3",
+"t": "Only Whispering",
+"a": "Josh Woodward",
+"lic": "CC BY 3.0",
+"by": "Josh Woodward（https://www.joshwoodward.com/）",
+"src": "https://archive.org/details/JoshWoodwardSelection",
+"sec": 228
+}
+]
+}
