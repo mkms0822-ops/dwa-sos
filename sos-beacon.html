@@ -6895,7 +6895,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11298,7 +11298,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-msg{ position:absolute; left:50%; top:14%; transform:translateX(-50%); z-index:6; max-width:90%; display:none; padding:.7em 1.1em; border-radius:.8em; background:#000c; color:#fff; font-weight:900; font-size:1.15em; text-align:center; border:2px solid var(--acc); }
   #sosHub .hb-msg.show{ display:block; }
   #sosHub .hb-music{ position:absolute; right:2vmin; bottom:calc(var(--tz, 1) * 2.4em + 1.6vmin); z-index:4; display:none; align-items:center; gap:.6em; padding:.5em .8em; border-radius:.8em; background:#4a148c; color:#fff; font-weight:800; box-shadow:0 .3em 1em #0008; }
-  #sosHub .hb-music.show{ display:flex; } #sosHub .hb-music button{ min-height:2.2em; border-radius:.6em; border:0; background:#fff; color:#4a148c; font-weight:900; padding:0 .8em; }
+  #sosHub .hb-music.show{ display:flex; } #sosHub .hb-music button{ min-height:2.6em; font-size:1.1em; border-radius:.6em; border:0; background:#fff; color:#4a148c; font-weight:900; padding:0 .8em; }
   /* 会話の画面（おしゃべり）を出す場所 */
   #sosHubTalk{ position:fixed; inset:0; z-index:99975; display:none; background:#fff6e3; }
   #sosHubTalk.show{ display:block; } #sosHubTalk #sosTalk{ position:absolute; font-size:18px; }
@@ -11715,7 +11715,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function say(text, cb) {
     var done = false, fin = function () { if (done) return; done = true; S.speaking = false; $('hubAv').classList.remove('talk'); wakeKick(); if (cb) cb(); };
     if (window.sosTalkIsOpen && window.sosTalkIsOpen() && window.sosTalkNotify) { window.sosTalkNotify(text); setTimeout(fin, 500); return; }
-    S.speaking = true; wakeStop(true); $('hubAv').classList.add('talk'); musicDuck(true);
+    S.speaking = true; wakeStop(true); $('hubAv').classList.add('talk'); musicDuck(true);   // 音楽は小さくして続ける
     try { var t = window.speechSynthesis; t.cancel(); var parts = text.replace(/([。！？])/g, '$1\n').split('\n').filter(function (x) { return /\S/.test(x); }), k = 0;
       var one = function () { if (k >= parts.length) { musicDuck(false); fin(); return; } var u = new SpeechSynthesisUtterance(parts[k++]); u.lang = 'ja-JP'; u.rate = .95; u.onend = u.onerror = one; t.speak(u); }; one();
     } catch (e) { fin(); }
@@ -11741,6 +11741,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function callTxt() {
     var p = pet(); if (p && $('hubAv').getAttribute('data-k') !== p.k) { $('hubAv').innerHTML = p.svg; $('hubAv').setAttribute('data-k', p.k); }
     var nm = p ? p.name : '';
+    if (M && M.on) { $('hubCall').innerHTML = '🎵 音楽を流しています<br><small>止めるときは「■ 止める」を押してください</small>'; return; }
     $('hubCall').innerHTML = C.wake ? '「<b>' + esc(nm) + '</b>」' + (C.wakeW ? 'か「<b>' + esc(C.wakeW) + '</b>」' : '') + 'と呼んでね' : '🎤を押して話しかけてね';
   }
   var avT = null;
@@ -11781,7 +11782,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function wakeStop(keepOn) { clearTimeout(W.t); var r = W.rec; W.rec = null; if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} }
   function wakeKick() { clearTimeout(W.t); W.t = setTimeout(wakeStart, 700); }
   function wakeStart() {
-    clearTimeout(W.t); if (!S.on || !C.wake || !SR || W.rec || S.speaking || S.alarming || document.hidden || H.style.display === 'none') return;
+    clearTimeout(W.t); if (!S.on || !C.wake || !SR || W.rec || S.speaking || S.alarming || M.on || document.hidden || H.style.display === 'none') return;
     if (window.sosTalkIsOpen && window.sosTalkIsOpen()) return;
     var r = W.rec = new SR(); r.lang = 'ja-JP'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     r.onstart = function () { W.err = ''; $('hubTalkB').classList.add('listen'); };
@@ -11917,19 +11918,20 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('hubMusicStop').addEventListener('click', musicStop);
   $('hubMusicNext').addEventListener('click', musicNext);
   function musicOn() { return M.on; }
-  function musicUi(t) { M.title = t || M.title; $('hubMusicT').textContent = '🎵 ' + (M.title || ''); $('hubMusic').classList.toggle('show', M.on); $('hubMusicB').classList.toggle('on', M.on); $('hubMusicB').textContent = M.on ? '■ 音楽を止める' : '🎵 音楽'; }
+  function musicUi(t) { M.title = t || M.title; $('hubMusicT').textContent = '🎵 ' + (M.title || ''); $('hubMusic').classList.toggle('show', M.on); $('hubMusicB').classList.toggle('on', M.on); $('hubMusicB').textContent = M.on ? '■ 音楽を止める' : '🎵 音楽'; callTxt(); }
   function musicPlay(kind) {
     musicStop(true); M.on = true; M.kind = kind === 'box' || !M.files.length ? 'box' : 'file';
+    wakeStop(true);   // 聞き取り中は、端末によって音楽が止められるため、流している間は名前の聞き取りを休む
     if (M.kind === 'file') playFile(); else boxPlay(); musicUi(); live();
   }
-  function musicNext() { if (!M.on) { musicPlay(); return; } if (M.kind === 'file') { M.i++; playFile(); } else { boxStop(); BX.song++; boxPlay(); } }
-  function musicStop(quiet) { M.on = false; if (M.a) { try { M.a.pause(); URL.revokeObjectURL(M.a.src); } catch (e) {} M.a = null; } boxStop(); musicUi(); if (!quiet) live(); }
-  function musicDuck(v) { var g = v ? .25 : 1; if (M.a) M.a.volume = g * .9; if (BX.g && AC) try { BX.g.gain.setTargetAtTime(g * .5, AC.currentTime, .2); } catch (e) {} }
+  function musicNext() { if (!M.on) { musicPlay(); return; } if (M.kind === 'file') { if (M.a) { try { M.a.onended = null; M.a.pause(); } catch (e) {} } M.i++; playFile(); } else { BX.song++; boxPlay(); } }
+  function musicStop(quiet) { var was = M.on; M.on = false; boxStop(); if (M.a) { try { M.a.onended = null; M.a.pause(); URL.revokeObjectURL(M.a.src); } catch (e) {} M.a = null; } musicUi(); if (!quiet) live(); if (was) wakeKick(); }
+  function musicDuck(v) { if (M.a) try { M.a.volume = v ? .2 : .9; if (!v && M.on && M.a.paused && !M.a.ended) { var p = M.a.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} }   // 会話のあと、端末に止められていたら再開
   function playFile() {
     if (!M.files.length) { M.kind = 'box'; boxPlay(); return; } var f = M.files[M.i % M.files.length];
     db().then(function (d) { var q = d.transaction('music').objectStore('music').get(f.id); q.onsuccess = function () {
       if (!M.on || !q.result) return; var a = M.a = new Audio(URL.createObjectURL(q.result.blob)); a.volume = .9; a.onended = function () { if (M.a === a) { M.i++; playFile(); } };
-      a.play().catch(function () { msg('音楽を再生できませんでした。'); musicStop(); }); musicUi(f.name);
+      a.play().catch(function () { msg('音楽を流せませんでした。画面を1回さわってから、もう一度「🎵 音楽」を押してください。', 6000); musicStop(); }); musicUi(f.name);
     }; });
   }
   // オルゴール：著作権の切れた曲（作曲から長い年月がたった童謡・クラシックなど）を、この端末で音を作って鳴らす
@@ -11943,22 +11945,48 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     ['かえるのうた', 'C5 D5 E5 F5 E5 D5 C5:2 E5 F5 G5 A5 G5 F5 E5:2 C5:2 C5:2 C5:2 C5:2 C5:.5 C5:.5 D5:.5 D5:.5 E5:.5 E5:.5 F5:.5 F5:.5 E5 D5 C5:2']
   ];
   var BX = { song: 0, t: null, g: null, end: 0 };
-  function bell(a, f, t, d, vol) {
+  // 曲は先に音のファイル（WAV）に書き出し、ふつうの音楽と同じ再生（audio）で流す。
+  // Web Audio で直接鳴らすと、iPhone・iPad のマナーモードや端末の音声の状態で無音になることがあるため
+  function bell(a, out, f, t, d, vol) {
     [[1, 1], [2, .28], [3, .12]].forEach(function (h) {
       var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * h[0];
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * h[1], t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d * (h[0] === 1 ? 1 : .5));
-      o.connect(g); g.connect(BX.g); o.start(t); o.stop(t + d + .05);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
     });
   }
-  function boxPlay() {
-    var a = ac(); if (!a) return; boxStop(); M.on = true; M.kind = 'box';
-    BX.g = a.createGain(); BX.g.gain.value = .5; BX.g.connect(a.destination);
-    var s = SONGS[BX.song % SONGS.length], beat = .5, t = a.currentTime + .3;
-    s[1].split(' ').forEach(function (x) { var p = x.split(':'), d = (+p[1] || 1) * beat, f = hz(p[0]); if (f) { bell(a, f, t, Math.max(1.2, d * 2.2), .22); if (Math.random() < .35) bell(a, f / 2, t, 1.6, .08); } t += d; });
-    BX.end = t; musicUi('オルゴール「' + s[0] + '」');
-    BX.t = setTimeout(function () { if (M.on && M.kind === 'box') { BX.song++; boxPlay(); } }, (t - a.currentTime + 2.5) * 1000);
+  function wav(buf) {
+    var d = buf.getChannelData(0), n = d.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = function (o, s2) { for (var i = 0; i < s2.length; i++) v.setUint8(o + i, s2.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (var i = 0, o = 44; i < n; i++, o += 2) { var x = Math.max(-1, Math.min(1, d[i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    return new Blob([b], { type: 'audio/wav' });
   }
-  function boxStop() { clearTimeout(BX.t); if (BX.g) { var g = BX.g; BX.g = null; try { g.gain.setTargetAtTime(0, AC.currentTime, .05); setTimeout(function () { try { g.disconnect(); } catch (e) {} }, 400); } catch (e) {} } }
+  var BXC = {};
+  function render(i) {   // 曲を音のファイルにする（1回作ったら使い回す）
+    if (BXC[i]) return BXC[i];
+    var O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return Promise.reject(new Error('no offline'));
+    var s = SONGS[i], beat = .5, rate = 22050, t = .3, notes = [];
+    s[1].split(' ').forEach(function (x) { var p = x.split(':'), dd = (+p[1] || 1) * beat; notes.push([hz(p[0]), t, Math.max(1.2, dd * 2.2)]); t += dd; });
+    var a = new O(1, Math.ceil((t + 2.5) * rate), rate), out = a.createGain(); out.gain.value = .9; out.connect(a.destination);
+    notes.forEach(function (q, k) { if (q[0]) { bell(a, out, q[0], q[1], q[2], .32); if (k % 3 === 0) bell(a, out, q[0] / 2, q[1], 1.6, .1); } });
+    BXC[i] = new Promise(function (ok, ng) { a.oncomplete = function (e) { ok(e.renderedBuffer); }; var r = a.startRendering(); if (r && r.then) r.then(ok, ng); })
+      .then(function (b) { return URL.createObjectURL(wav(b)); });
+    BXC[i].catch(function () { delete BXC[i]; });
+    return BXC[i];
+  }
+  var BX = { song: 0, my: 0 };
+  function boxPlay() {
+    boxStop(); M.on = true; M.kind = 'box'; var i = BX.song % SONGS.length, my = ++BX.my;
+    musicUi('オルゴール「' + SONGS[i][0] + '」');
+    render(i).then(function (u) {
+      if (!M.on || M.kind !== 'box' || my !== BX.my) return;
+      var a = M.a = new Audio(u); a.volume = .9; a.onended = function () { if (M.a === a) { BX.song++; boxPlay(); } };
+      a.play().catch(function (e) { if (M.a === a) { msg('音楽を流せませんでした。画面を1回さわってから、もう一度「🎵 音楽」を押してください。', 6000); musicStop(); } });
+    }).catch(function () { msg('この端末では、オルゴールを作れませんでした。音楽ファイルを登録してください。', 6000); musicStop(); });
+  }
+  function boxStop() { BX.my++; if (M.a && M.kind === 'box') { try { M.a.onended = null; M.a.pause(); } catch (e) {} M.a = null; } }
+  // 画面にさわったとき、音楽を流せるように準備（あとで声の操作から流せるように）
+  document.addEventListener('pointerdown', function prep() { if (!S.on) return; try { var a = new Audio(); a.muted = true; a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} render(0).catch(function () {}); document.removeEventListener('pointerdown', prep, true); }, true);
 
   /* ---------- 設定ボタン（長押し） ---------- */
   var gear = $('hubGear'), holdT = null;
