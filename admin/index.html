@@ -27,6 +27,9 @@
   .msg{ min-height:1.4em; font-weight:700; } .msg.ok{ color:var(--ok); } .msg.ng{ color:var(--ng); } .sub{ color:var(--sub); font-size:13px; }
   #login{ max-width:520px; margin:60px auto; } #login input{ width:100%; margin:4px 0 10px; }
   canvas{ max-height:340px; }
+  .cbox{ position:relative; width:100%; } .cbox canvas{ max-height:none; }
+  #busy{ display:none; font-size:13px; color:#e3b341; } #busy.on{ display:inline; }
+  .prefT{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:4px 14px; font-size:14px; margin-top:8px; } .prefT div{ display:flex; justify-content:space-between; border-bottom:1px dashed var(--line); padding:2px 0; } .prefT b{ font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
@@ -40,7 +43,7 @@
   <div class="msg" id="lgMsg"></div>
 </div>
 <div id="app" hidden>
-  <header><h1>📊 SOSビーコン 管理ツール</h1><small id="hdInfo"></small><span class="sp"></span>
+  <header><h1>📊 SOSビーコン 管理ツール</h1><small id="hdInfo"></small><span id="busy">⏳ 読み込み中…</span><span class="sp"></span>
     <button class="b" id="reload">↻ 更新</button><a class="b" id="sheetLink" target="_blank" rel="noopener" style="text-decoration:none">📄 スプレッドシート</a><button class="b" id="logout">ログアウト</button></header>
   <nav id="tabs"><button data-t="sum" class="on">概要</button><button data-t="use">利用状況</button><button data-t="subs">購読者</button><button data-t="send">配信</button><button data-t="auth">2段階認証</button><button data-t="raw">蓄積データ</button><button data-t="ver">バージョン</button><button data-t="sv">アンケート</button><button data-t="rv">口コミ・抽選</button><button data-t="set">設定</button></nav>
   <main>
@@ -105,8 +108,9 @@
     <section id="t-sv" hidden>
       <div class="grid" id="svKpi"></div>
       <div class="two"><div class="card"><h2>年代</h2><canvas id="cSvAge"></canvas></div><div class="card"><h2>性別</h2><canvas id="cSvSex"></canvas></div></div>
-      <div class="two"><div class="card"><h2>職業</h2><canvas id="cSvJob"></canvas></div><div class="card"><h2>月別の回答数</h2><canvas id="cSvMon"></canvas></div></div>
-      <div class="card"><h2>お住まいの都道府県</h2><canvas id="cSvPref" style="max-height:none"></canvas></div>
+      <div class="two"><div class="card"><h2>職業</h2><div class="cbox" id="bxSvJob" style="height:300px"><canvas id="cSvJob"></canvas></div></div><div class="card"><h2>月別の回答数</h2><canvas id="cSvMon"></canvas></div></div>
+      <div class="two"><div class="card"><h2>お住まいの地方</h2><div class="cbox" style="height:300px"><canvas id="cSvReg"></canvas></div></div><div class="card"><h2>お住まいの都道府県（多い順・上位10）</h2><div class="cbox" style="height:300px"><canvas id="cSvPref"></canvas></div></div></div>
+      <div class="card"><details><summary style="cursor:pointer;font-weight:700">都道府県ごとの人数（すべて）</summary><div class="prefT" id="svPrefT"></div></details></div>
       <div class="card"><div class="row"><h2 style="margin:0">回答（新しい順・300件）</h2><button class="b" id="svCsv">⬇ CSV</button></div><div class="scroll"><table><thead><tr><th>日時</th><th>年代</th><th>性別</th><th>職業</th><th>都道府県</th><th>端末</th><th>入口</th></tr></thead><tbody id="svRows"></tbody></table></div>
         <p class="sub">回答は任意で、個人を特定する情報や利用状況の匿名の番号とは結び付けていません。</p></div>
     </section>
@@ -146,9 +150,22 @@
   Chart.defaults.color = '#8b98a5'; Chart.defaults.borderColor = '#30363d'; Chart.defaults.font.family = 'system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif';
   var URL0 = '', KEY = '', S = null, charts = {};
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  // 読むだけの問い合わせは2分間おぼえておき、タブを切り替えるたびにサーバーへ聞きに行かない（↻ 更新 で読み直す）。変更する操作をしたら、おぼえた内容は捨てる
+  var READ = /^(stats|devices|steps|events|subs|sent|auth|versions|survey|rv_all|rv_winners|settings)$/, CACHE = {}, BUSY = 0;
+  function busy(d) { BUSY += d; var e = $('busy'); if (e) e.classList.toggle('on', BUSY > 0); }
   function api(op, x) {
-    var b = Object.assign({ a: 'admin', k: KEY, op: op }, x || {});
-    return fetch(URL0, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).then(function (o) { if (!o.ok) throw o; return o; });
+    var b = Object.assign({ a: 'admin', k: KEY, op: op }, x || {}), rd = READ.test(op) && !(op === 'settings' && x && x.set), key = JSON.stringify([op, x || {}]);
+    if (rd && CACHE[key] && Date.now() - CACHE[key].t < 120000) return CACHE[key].p;
+    if (!rd) CACHE = {};
+    busy(1);
+    var p = fetch(URL0, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).then(function (o) { busy(-1); if (!o.ok) throw o; return o; }, function (e) { busy(-1); throw e; });
+    if (rd) { CACHE[key] = { t: Date.now(), p: p }; p.catch(function () { delete CACHE[key]; }); }
+    return p;
+  }
+  // ログインのあと、ほかのタブのデータを順番に先読みしておく（切り替えたときにすぐ出る）
+  function prefetch() {
+    var q = [['devices', { day: dayList(1)[0] }], ['steps'], ['versions', { days: 30 }], ['survey']], i = 0;
+    (function nx() { if (i >= q.length) return; var a = q[i++]; api(a[0], a[1]).catch(function () {}).then(function () { setTimeout(nx, 300); }); })();
   }
   function msg(id, t, ok) { var e = $(id); e.textContent = t || ''; e.className = 'msg ' + (ok ? 'ok' : 'ng'); }
   function lbl(m) { return ML[m] || m; }
@@ -164,7 +181,7 @@
     URL0 = $('lgUrl').value.trim(); KEY = $('lgKey').value.trim(); msg('lgMsg', '確認しています…', true);
     api('stats', { days: 30 }).then(function (o) {
       var v = JSON.stringify({ u: URL0, k: KEY }); try { if ($('lgKeep').checked) localStorage.setItem('sos_admin', v); else { sessionStorage.setItem('sos_admin', v); localStorage.removeItem('sos_admin'); } } catch (e) {}
-      $('login').hidden = true; $('app').hidden = false; S = o; drawAll();
+      $('login').hidden = true; $('app').hidden = false; S = o; drawAll(); setTimeout(prefetch, 800);
     }, function (e) { msg('lgMsg', e && e.err === 'key' ? '管理キーが違います。' : e && e.err === 'rate' ? '試行が多すぎます。10分ほど待ってください。' : '接続できません。URLを確認してください。'); });
   });
   $('logout').addEventListener('click', function () { try { localStorage.removeItem('sos_admin'); sessionStorage.removeItem('sos_admin'); } catch (e) {} location.reload(); });
@@ -174,7 +191,10 @@
     [].forEach.call(document.querySelectorAll('main > section'), function (s) { s.hidden = s.id !== 't-' + t; });
     if (t === 'subs') loadSubs(); if (t === 'send') loadSent(); if (t === 'auth') loadAuth(); if (t === 'raw') loadRaw(); if (t === 'set') loadSet(); if (t === 'ver') loadVer(); if (t === 'sv') loadSv(); if (t === 'rv') loadRv(); if (t === 'use') { drawUse(); if (!$('devRows').children.length) loadDev(); loadSteps(); }
   });
-  $('reload').addEventListener('click', function () { api('stats', { days: +$('days').value || 30 }).then(function (o) { S = o; drawAll(); }); });
+  $('reload').addEventListener('click', function () {
+    CACHE = {}; api('stats', { days: +$('days').value || 30 }).then(function (o) { S = o; drawAll(); });
+    var on = document.querySelector('#tabs button.on'); if (on && on.getAttribute('data-t') !== 'sum') on.click();
+  });
 
   /* ---------- 概要 ---------- */
   function sumModes(modes, el) {
@@ -321,10 +341,17 @@
       $('svKpi').innerHTML = [['回答数', o.n], ['年代を回答', ans('age')], ['性別を回答', ans('sex')], ['職業を回答', ans('job')], ['都道府県を回答', ans('pref')]].map(function (x) { return '<div class="kpi"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
       function bar(id, k, horiz) {
         var labels = o.order[k].filter(function (x) { return C[k][x]; }); if (horiz) labels.sort(function (a, b) { return (a === '答えない') - (b === '答えない') || C[k][b] - C[k][a]; });
-        if (horiz) $(id).style.height = Math.max(160, labels.length * 26 + 40) + 'px';
-        chart(id, { type: 'bar', data: { labels: labels, datasets: [{ label: '人数', data: labels.map(function (x) { return C[k][x]; }), backgroundColor: labels.map(function (x, i) { return x === '答えない' ? '#484f58' : COL[i % COL.length]; }) }] }, options: { indexAxis: horiz ? 'y' : 'x', maintainAspectRatio: !horiz, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { beginAtZero: true, ticks: { precision: 0, autoSkip: false } } } } });
+        if (horiz === 'top') { labels = labels.filter(function (x) { return x !== '答えない'; }).slice(0, 10); }
+        var bx = $(id).parentNode; if (horiz && bx.classList.contains('cbox')) bx.style.height = Math.max(140, Math.min(labels.length, 12) * 26 + 40) + 'px';
+        chart(id, { type: 'bar', data: { labels: labels, datasets: [{ label: '人数', data: labels.map(function (x) { return C[k][x]; }), backgroundColor: labels.map(function (x, i) { return x === '答えない' ? '#484f58' : COL[i % COL.length]; }) }] }, options: { indexAxis: horiz ? 'y' : 'x', maintainAspectRatio: !horiz, resizeDelay: 120, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { beginAtZero: true, ticks: { precision: 0, autoSkip: false } } } } });
       }
-      bar('cSvAge', 'age'); bar('cSvJob', 'job', true); bar('cSvPref', 'pref', true);
+      bar('cSvAge', 'age'); bar('cSvJob', 'job', true); bar('cSvPref', 'pref', 'top');
+      var REG = [['北海道', 0, 0], ['東北', 1, 6], ['関東', 7, 13], ['中部', 14, 22], ['近畿', 23, 29], ['中国', 30, 34], ['四国', 35, 38], ['九州・沖縄', 39, 46]], PO = o.order.pref, rc = {};
+      REG.forEach(function (r) { var n = 0; for (var i = r[1]; i <= r[2]; i++) n += C.pref[PO[i]] || 0; if (n) rc[r[0]] = n; }); ['海外', '答えない'].forEach(function (x) { if (C.pref[x]) rc[x] = C.pref[x]; });
+      var rl = Object.keys(rc); $('cSvReg').parentNode.style.height = Math.max(140, rl.length * 30 + 40) + 'px';
+      chart('cSvReg', { type: 'bar', data: { labels: rl, datasets: [{ label: '人数', data: rl.map(function (x) { return rc[x]; }), backgroundColor: rl.map(function (x, i) { return x === '答えない' ? '#484f58' : COL[i % COL.length]; }) }] }, options: { indexAxis: 'y', maintainAspectRatio: false, resizeDelay: 120, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { ticks: { autoSkip: false } } } } });
+      var pl = PO.filter(function (x) { return C.pref[x]; }).sort(function (a, b) { return (a === '答えない') - (b === '答えない') || C.pref[b] - C.pref[a]; });
+      $('svPrefT').innerHTML = pl.map(function (x) { return '<div><span>' + esc(x) + '</span><b>' + C.pref[x] + '人</b></div>'; }).join('') || '<span class="sub">まだ回答はありません。</span>';
       var sx = o.order.sex.filter(function (x) { return C.sex[x]; }); chart('cSvSex', { type: 'doughnut', data: { labels: sx, datasets: [{ data: sx.map(function (x) { return C.sex[x]; }), backgroundColor: sx.map(function (x, i) { return x === '答えない' ? '#484f58' : COL[i]; }) }] } });
       var ms = Object.keys(o.months).sort(); chart('cSvMon', { type: 'bar', data: { labels: ms, datasets: [{ label: '回答数', data: ms.map(function (m) { return o.months[m]; }), backgroundColor: '#2f81f7' }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
       $('svRows').innerHTML = o.rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') || '<tr><td colspan="7" class="sub">まだ回答はありません。</td></tr>';
