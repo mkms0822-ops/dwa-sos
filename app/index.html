@@ -41,6 +41,7 @@
   <div class="box warn" id="inApp" hidden><b>いまはSOSアプリの中で開いています。</b>機能を押すとショートカット画面が出ます。ボタンで置けないときは、下の「Chromeで開く」を使ってください。
     <a class="btn" id="openBr" href="#">🌐 Chromeで開く</a>
     <button class="btn g" id="copy" type="button">📋 アドレスをコピー（Safariに貼り付けて開く）</button></div>
+  <div class="box" id="inTab" style="font-size:14px">💡 機能を押しても「ホーム画面に追加」や「インストール」が出ないときは、アプリの中のブラウザで開いています。<b>Android</b>は右上の︙ →「Chromeで開く」、<b>iPhone</b>は右下のコンパスのボタン（「Safariで開く」）で開き直してから、もう一度押してください。</div>
   <div class="box warn" id="inLine" hidden>LINEなどのアプリ内で開いています。右上のメニューから「<b>ブラウザで開く</b>」（Androidは Chrome、iPhoneは Safari）を選んでから追加してください。</div>
 
   <div class="grid" id="grid"></div>
@@ -90,9 +91,17 @@
   if (sa) {   // インストール済みのアプリの中で開いた
     $('inApp').hidden = false;
     var self = location.origin + location.pathname;
-    if (ios) $('openBr').hidden = true;
-    $('openBr').href = self;   // アプリの中では別ウィンドウで開くとブラウザ側に出る（intentは無反応な端末がある）
-    $('openBr').target = '_blank'; $('openBr').rel = 'noopener';
+    if (ios) $('openBr').textContent = '🧭 Safariで開く';
+    $('openBr').href = self;
+    // 本物のブラウザで開く（Android：intentでChrome→だめなら別ウィンドウ、iPhone：x-safari-でSafari）
+    $('openBr').addEventListener('click', function (e) {
+      e.preventDefault(); var left = false, mark = function () { left = true; };
+      document.addEventListener('visibilitychange', mark); window.addEventListener('pagehide', mark);
+      var after = function (fn) { setTimeout(function () { if (!left && document.visibilityState === 'visible') fn(); }, 1600); };
+      if (ios) { location.href = 'x-safari-' + self; after(function () { location.href = self; }); return; }
+      location.href = 'intent://' + self.replace(/^https?:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;component=com.android.chrome/com.google.android.apps.chrome.Main;S.browser_fallback_url=' + encodeURIComponent(self) + ';end';
+      after(function () { var w = null; try { w = window.open(self, '_blank'); } catch (er) {} if (!w) location.href = self; });
+    });
     $('copy').addEventListener('click', function () {
       var b = this, ok = function () { b.textContent = '✅ コピーしました（Safariに貼り付けてください）'; };
       try { navigator.clipboard.writeText(self).then(ok, function () { prompt('このアドレスをコピーしてください', self); }); } catch (e) { prompt('このアドレスをコピーしてください', self); }
