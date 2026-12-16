@@ -836,11 +836,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <table class="pp-table">
         <tr><th>情報</th><th>使う機能</th><th>扱い</th></tr>
         <tr><td>位置情報（GPS）</td><td>現在地の表示・家族への通知</td><td>画面に表示するために使います。住所に変換するときに限り、緯度・経度を下記3の地図サービスに送ります。「別のスマホに知らせる」の「現在地の地図リンクも送る」をオンにした場合は、助けを呼んだとき・転倒したとき・通知テストのときに、緯度・経度を下記3の通知サービスで家族のスマホに送ります。運営者は受け取らず、保存もしません。</td></tr>
-        <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知は、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
+        <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）、ドライブモードの車間距離カメラ（前の車の検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知と、ドライブモードの車間距離カメラは、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。車を見つけるAIのデータは、運営者のサイト（bousai0111.net）から読み込みます。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
         <tr><td>マイク</td><td>防犯モード（音の検知）・固定電話の見守り（着信音の聞き取り）・聞こえない音のビーコン（合図を探す・出せる音の高さを調べる）</td><td>ガラスが割れるような音か、電話の着信音か、聞こえない音の合図かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
 <tr><td>向きのセンサー（コンパス）</td><td>聞こえない音のビーコン（方角を測る）</td><td>合図がいちばん強く聞こえた向きを調べるために<b>端末内でのみ</b>使い、記録・送信はしません。</td></tr>
         <tr><td>マイク（音声）・会話の言葉</td><td>見守りモード・夜道モード・ドライブモードのおしゃべり（ドライブモードの声での操作を含む）</td><td>「マイクで話す」を選んだ場合に限り、おしゃべり中の音声を<b>ブラウザの音声認識</b>で文字にします。Chromeでは音声がGoogleのサーバーに送られ、同社の方針に従って扱われます。返事は端末内の会話データから作ります。好きなもの・行った場所・やりたいことの言葉だけを端末内に保存し、設定からいつでも消せます。会話の全文や録音は保存しません。体調やつらい気持ちの言葉が出て、本人が「はい」を押すか2分間返事がない場合は、そのことを通知サービス（ntfy）で家族に知らせます。</td></tr>
-        <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード・外出モード（歩数計）</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
+        <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード・外出モード（歩数計）・ドライブモードの衝撃検知</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
         <tr><td>外出の記録・歩数カレンダー（日時・外出時間・帰宅時間・歩数・消費カロリー・達成スタンプ）、年齢・体重・目標</td><td>外出モード</td><td>すべて<b>端末内にのみ</b>保存します。<b>地図・家の場所・歩いた道は記録しません</b>（家までの道を調べるときに使った位置も残しません）。運営者のサーバー（スプレッドシート）には送りません。ただし、「利用状況の送信」がオンのときに限り、<b>1日の目標・月間目標を達成したかどうか（達成／未達成）だけ</b>を、匿名の利用状況として送ります。歩数・時間・カロリー・年齢・体重・場所は送りません。</td></tr>
         <tr><td>顔の特徴（数値）・呼び名・最後に確認した時刻</td><td>見守りモード</td><td>本人の同意を得て登録した場合に限り使います。顔の特徴と表情は<b>端末内のAIで判定</b>し、顔の特徴は<b>端末内にのみ</b>保存します。映像・写真は保存も送信もしません。映像は見守り中つねに端末内で判定します。呼び名・確認した時刻・選んだ体調・緊急の知らせは、下記3の通知サービス（ntfy）で家族のスマホに送ります。登録は見守りモードの画面でいつでも削除できます。</td></tr>
         <tr><td>検知の種類と時刻</td><td>「別のスマホに知らせる」（防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・外出モード・ドライブモード）</td><td>利用者がオンにした場合に限り、下記3の通知サービス（ntfy）に送ります。初期設定はオフです。</td></tr>
@@ -1053,6 +1053,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>🎙 音声操作（オン・オフ）：</b>ドライブモードの画面の「音声操作」をオンにすると、おしゃべりなしで、話しかけるだけで操作と読み上げができます。「京都駅まで行きたい」「○○を検索」でルートを調べ（別の場所なら「違う」）、「リルート」「ルートを探し直して」で探し直します。「次はどっち？」で次に曲がる場所を、「今の気温は？」「路面の様子は？」「雪は積もってる？」「雨は降る？」「制限速度は？」「ここはどこ？」「この先の警報は？」「あと何キロ？」などで、それぞれの情報を読み上げます。「見張りを始めて」「音声案内を止めて」「警報音を消して」「110番」「JAF」もできます。同乗者の会話にまちがえて反応するときは、設定で「『ドライブ』と呼びかけたときだけ反応する」をオンにしてください（「ドライブ、今の気温は？」のように話します）。Androidでは、聞き取りを始めるときに「ピコン」と音が鳴ることがあります。音声操作では聞き取りをなるべく切らずに続けて、鳴る回数を減らしています。それでも気になるときは、設定で「『🎤 押して話す』を押したときだけ聞く」をオンにすると、押したときだけ鳴ります。</p>
         <p><b>🛣 ルートの種類：</b>目的地を検索すると、「🚀 高速道路あり」「💴 有料道路なし」「🛣 高速道路なし」「🏘 下道の最短ルート」から選べます（前回選んだものに枠が付きます）。音声操作では「どのルートにしますか？」と聞くので、「高速あり」「有料なし」「高速なし」「下道最短」のように答えます。走っている途中でも「下道の最短に変えて」「有料道路なしに変えて」のように話すと、ルートを変えます。条件どおりのルートを調べられないときは、通常のルートを出して、そのことを知らせます。</p>
         <p><b>🖥 タブレット・パソコン：</b>横幅の広い画面では、左に操作のボタン、まん中に大きな地図、右に走っている場所・警報・ルート・施設の情報を並べます（横幅が中くらいのときは、左に操作と情報、右に地図）。地図は、下に動かしても見えたままです。上の「⛶ 全画面」で、画面いっぱいに表示できます（iPhoneを除く）。</p>
+        <p><b>📷 車間距離カメラ：</b>スマホのカメラを前に向けてホルダーに固定し、「車間距離カメラを始める」を押すと、前の車（乗用車・トラック・バス・バイク）を見つけて、写った幅から距離の目安と「何秒の車間か」（GPSの速度から計算）を表示します。時速15km以上で、設定した車間（はじめは2秒＝「2秒ルール」）より近づくと「ピッ」と声で注意し、急に近づいてぶつかりそうなときや、とても近いときは、短い警報音を連続で鳴らして「前の車に近づきすぎです」と知らせます。距離は目安で、数mずれることがあります。止まっているときに「距離を合わせる」で補正できます。映像は端末の中で判定するだけで、録画・送信はしません。運転の補助で、安全確認の代わりにはなりません。</p>
+        <p><b>💥 衝撃検知：</b>見張り中にスマホが強い衝撃（はじめは4G）を受けると、転倒検知と同じように20秒数えます。「大丈夫です」を押すと取り消して、家族に「復旧」を知らせます。反応がなければ警報音と画面の点滅で周りに知らせ、家族に今いる場所の地図を通知します。警報を止めるときは「私は本人ではありません（通行人）」「私は救急隊員です（救急搬送）」「本人です。大丈夫です」から選び、それぞれ家族に知らせます。119番・110番の発信ボタンと、現在地の表示もあります。</p>
         <p><b>🧩 画面のレイアウト：</b>ドライブモードの上の「🧩 表示」で、画面の並べ方を選べます（この端末に保存）。<br>
         ・<b>おしゃべりモードのときの画面</b>：「おしゃべりだけ（画面いっぱい）」「3画面（Live表示・地図・おしゃべり）」「2画面（地図・おしゃべり）」から選べます。Live表示には、見張りの状態・次の曲がり角・SOS・家族に知らせる・いまの場所・警報だけを出します。縦長のタブレットでは、おしゃべりを画面の下半分に出します。おしゃべり中も「🗺 地図と並べる」「⬜ おしゃべりだけ」ですぐ切り替えられます（2画面・3画面は、横幅900px以上のタブレット・パソコン、または縦長のタブレットで使えます）。<br>
         ・<b>おしゃべりの幅</b>（せまい・ふつう・ひろい）、<b>ふだんの画面の分け方</b>（自動・1列・2列・3列）、<b>文字とボタンの大きさ</b>（ふつう・大きい・とても大きい）、<b>左右の入れ替え</b>（操作ボタンを右側に）も選べます。<br>
@@ -6888,7 +6890,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.24';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.25';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7771,6 +7773,28 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #dvFamOv .go{ display:block; width:100%; min-height:62px; margin-top:8px; border:0; border-radius:14px; background:#c62828; color:#fff; font:inherit; font-size:20px; font-weight:900; cursor:pointer; }
   #dvFamOv .cx{ display:block; width:100%; min-height:48px; margin-top:8px; border:2px solid #546e7a; border-radius:12px; background:transparent; color:#fff; font:inherit; font-size:16px; cursor:pointer; }
   #dvFamOv .st{ margin-top:10px; padding:10px; border-radius:10px; background:#0d1117; font-size:15px; line-height:1.6; }
+  /* 車間距離カメラ */
+  #sosDriveP .dv-camv{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; margin:0 0 8px; }
+  #sosDriveP .dv-camv video, #sosDriveP .dv-camv canvas{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #sosDriveP .dv-camr{ position:absolute; left:8px; right:8px; bottom:8px; padding:6px 10px; border-radius:10px; background:rgba(0,0,0,.65); color:#fff; font-size:20px; font-weight:900; text-align:center; line-height:1.3; }
+  #sosDriveP .dv-camr.l1{ background:rgba(230,126,0,.9); } #sosDriveP .dv-camr.l2{ background:rgba(198,40,40,.95); animation:dvBl .5s steps(1) infinite; }
+  @keyframes dvBl{ 50%{ background:rgba(255,235,59,.95); color:#000; } }
+  #sosDriveP .dv-camst{ font-size:14px; color:#a9b4bd; line-height:1.55; margin:0 0 8px; }
+  #sosDriveP .dv-camgo{ display:block; width:100%; min-height:54px; border:0; border-radius:14px; background:#00695c; color:#fff; font:inherit; font-size:18px; font-weight:900; cursor:pointer; margin:0 0 6px; }
+  #sosDriveP .dv-camgo.on{ background:#455a64; }
+  #sosDriveP .dv-camrow{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0; font-size:15px; } #sosDriveP .dv-camrow select{ min-height:44px; border-radius:10px; border:2px solid #37474f; background:#0d1117; color:#eef2f5; font:inherit; font-size:15px; padding:4px 8px; max-width:100%; }
+  /* 衝撃検知 */
+  #dvImpOv{ position:fixed; inset:0; z-index:100041; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(120,0,0,.92); color:#fff; text-align:center; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #dvImpOv.show{ display:flex; } #dvImpOv .bx{ width:min(460px,100%); }
+  #dvImpOv .t{ font-size:26px; font-weight:900; line-height:1.4; } #dvImpOv .n{ font-size:96px; font-weight:900; line-height:1.1; margin:8px 0; } #dvImpOv .s{ font-size:17px; font-weight:700; }
+  #dvImpOv button{ display:block; width:100%; margin:12px 0 0; padding:16px; border:0; border-radius:16px; font:inherit; font-size:21px; font-weight:900; cursor:pointer; }
+  #dvImpOv .ok{ background:#2e7d32; color:#fff; font-size:24px; } #dvImpOv .now{ background:#fff; color:#b71c1c; }
+  #dvImpAct{ display:none; position:fixed; inset:0; z-index:100040; overflow:auto; padding:56px 14px 14px; box-sizing:border-box; background:#37474f; text-align:center; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #dvImpAct.show{ display:flex; } #dvImpAct.alarm{ animation:dvImpBl .7s steps(1) infinite; } @keyframes dvImpBl{ 50%{ background:#b71c1c; } }
+  #dvImpAct .bx{ margin:auto; width:min(440px,100%); background:#fff; color:#111820; border-radius:18px; padding:14px; box-sizing:border-box; }
+  #dvImpAct .t{ font-size:23px; font-weight:900; line-height:1.4; } #dvImpAct .nt{ font-size:14px; font-weight:700; margin:4px 0; }
+  #dvImpAct button, #dvImpAct a{ display:block; width:100%; box-sizing:border-box; margin:9px 0 0; padding:13px 10px; border:0; border-radius:13px; font:inherit; font-size:18px; font-weight:800; line-height:1.4; color:#fff; text-decoration:none; cursor:pointer; }
+  #dvImpAct .a119{ background:#a31515; font-size:23px; } #dvImpAct .a110{ background:#0d47a1; font-size:21px; } #dvImpAct .by{ background:#6a1b9a; } #dvImpAct .ems{ background:#e65100; } #dvImpAct .ok{ background:#2e7d32; } #dvImpAct .loc, #dvImpAct .end{ background:#546e7a; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
   /* 運転中のおしゃべり画面（夜でもまぶしくない暗い画面） */
@@ -7846,6 +7870,31 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     </div>
     <button type="button" class="dv-talk" id="dvTalk">💬 おしゃべりモード<small>動物とおしゃべりしながら運転。気温・路面・事故などにも答えます</small></button>
     <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
+
+    <div class="dv-sec" id="dvCamSec">
+      <h3>📷 車間距離カメラ（前の車との距離）</h3>
+      <div class="dv-camv" id="dvCamBox" hidden><video id="dvCamV" playsinline muted autoplay></video><canvas id="dvCamC"></canvas><div class="dv-camr" id="dvCamR">準備しています…</div></div>
+      <p class="dv-camst" id="dvCamSt">スマホのカメラを前に向けてホルダーに固定すると、前の車までの距離を目安で表示し、近づきすぎると音と声で知らせます（時速15km以上のとき）。</p>
+      <button type="button" class="dv-camgo" id="dvCamGo">📷 車間距離カメラを始める</button>
+      <details><summary>⚙️ 車間距離カメラの設定と注意</summary><div>
+        <div class="dv-camrow"><label for="dvCamBase">注意する車間</label><select id="dvCamBase"><option value="2">2秒より近い（おすすめ・「2秒ルール」）</option><option value="1.5">1.5秒より近い</option><option value="1">1秒より近い</option></select></div>
+        <div class="dv-camrow"><label for="dvCamFov">カメラの画角</label><select id="dvCamFov"><option value="78">広め（広角レンズ）</option><option value="66">ふつう</option><option value="55">せまめ</option></select></div>
+        <div class="dv-camrow"><label><input type="checkbox" id="dvCamWarn" checked> 近づきすぎたら音と声で知らせる</label></div>
+        <div class="dv-camrow"><button type="button" class="dv-btn" id="dvCamCal">📏 距離を合わせる（止まっているときに）</button><button type="button" class="dv-btn" id="dvCamCalR">元に戻す</button></div>
+        <p class="dv-src" id="dvCamCalT"></p>
+        <p style="margin:6px 0;font-size:14.5px;line-height:1.6">・前の車の幅（乗用車 約1.75m、トラック・バス 約2.4m）と、画面に写った大きさから距離を計算する<b>目安</b>です。車の大きさや向き、カメラの位置で、数mずれることがあります。<br>・駐車中などに、前の車までの実際の距離が分かるときは「距離を合わせる」で補正できます。<br>・注意の目安は「前の車が通過した地点を、自分が2秒以上あとに通る」車間（2秒ルール）です。<br>・カメラの映像は、この端末の中で車を見つけるためだけに使い、<b>録画・保存・送信はしません</b>。車を見つけるしくみ（AIのデータ約4.6MB）は、はじめて使うときに読み込みます。</p>
+        <p class="warnbox" style="font-size:14px">運転中にスマホを操作・注視しないでください。設定は止まっているときに行ってください。この機能は運転の補助で、ブレーキや安全確認の代わりにはなりません。</p>
+      </div></details>
+    </div>
+
+    <div class="dv-sec" id="dvImpSec">
+      <h3>💥 衝撃検知（事故のとき）</h3>
+      <p style="margin:0 0 6px;font-size:14.5px;line-height:1.6">見張り中にスマホが強い衝撃を受けると、20秒数えて、反応がなければ<b>警報音</b>を鳴らし、<b>家族に今いる場所の地図</b>を知らせます（転倒検知と同じしくみ）。</p>
+      <div class="dv-camrow"><label><input type="checkbox" id="dvImpOn" checked> 衝撃検知を使う</label>
+        <label for="dvImpG">感度</label><select id="dvImpG"><option value="3">高い（3G）</option><option value="4">ふつう（4G）</option><option value="6">低い（6G・荒れた道向け）</option></select></div>
+      <div class="dv-camrow"><button type="button" class="dv-btn" id="dvImpTest">🧪 試す（20秒後に警報が鳴ります）</button></div>
+      <p class="dv-src">スマホはホルダーにしっかり固定してください。手から落としたときなどにも反応することがあります。その場合は「大丈夫です」を押してください。家族への通知には「📲 別のスマホに知らせる」の設定が必要です。</p>
+    </div>
 
     <div class="dv-sec">
       <h3>🌡 いま走っている場所</h3>
@@ -8339,6 +8388,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function onPos(p) {
     var ll = [p.coords.longitude, p.coords.latitude]; S.prev = S.pos; S.pos = ll;
     var sp = p.coords.speed; $('dvSpd').textContent = sp != null && sp >= 0 ? Math.round(sp * 3.6) + 'km/h' : '−';
+    S.kmh = sp != null && sp >= 0 ? sp * 3.6 : null; S.kmhAt = Date.now();
     if (sp != null && sp >= 0) { var kmh = sp * 3.6, nw = Date.now(); if (kmh >= 10) { S.movAt = nw; if (!S.mov) { S.mov = true; runUi(); } } else if (S.mov && kmh < 4 && nw - (S.movAt || 0) > 15000) { S.mov = false; runUi(); } }
     if (!S.hereAt || hav(S.hereAt, ll) > 1) {
       S.hereAt = ll;
@@ -8358,7 +8408,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function start(quiet) {
     if (!navigator.geolocation) { alert('この端末では位置情報が使えません。'); return; }
     ac(); try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
-    S.on = true; $('dvGo').textContent = '■ 見張りを止める'; $('dvGo').classList.add('on');
+    S.on = true; $('dvGo').textContent = '■ 見張りを止める'; $('dvGo').classList.add('on'); impArm(true);
     geoId = navigator.geolocation.watchPosition(onPos, function (e) { if (e.code === 1) { $('dvSt').className = 'dv-st l3'; $('dvSt').innerHTML = '<b>位置情報が使えません</b><span>位置情報の利用を「許可」してください。</span>'; } }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
     quakeStart(); quakePoll();
     S.timers = [setInterval(checkWarn, 5 * 60000), setInterval(function () { S.wxAt = null; if (S.pos) onPos({ coords: { longitude: S.pos[0], latitude: S.pos[1], speed: null } }); }, 10 * 60000), setInterval(quakePoll, 60000)];
@@ -8367,14 +8417,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     try { if (window.sosTrack) window.sosTrack('drive', 'start'); } catch (e) {}
   }
   function stop() {
-    S.on = false; $('dvGo').textContent = '▶ 見張りを始める'; $('dvGo').classList.remove('on');
+    S.on = false; $('dvGo').textContent = '▶ 見張りを始める'; $('dvGo').classList.remove('on'); impArm(false);
     if (geoId != null) navigator.geolocation.clearWatch(geoId); geoId = null;
     S.timers.forEach(clearInterval); S.timers = []; var w = S.wsx; S.wsx = null; try { if (w) w.close(); } catch (e) {}
     try { if (S.wake) S.wake.release(); } catch (e) {} S.wake = null; S.hz = []; S.alerted = {}; draw();
   }
   function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { S.wake = l; }).catch(function () {}); } catch (e) {} }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.on) { wake(); checkWarn(); quakePoll(); } });
-  $('dvGo').addEventListener('click', function () { if (S.on) stop(); else start(); });
+  $('dvGo').addEventListener('click', function () { if (S.on) stop(); else { impPerm(); start(); } });
 
   // 半分の画面（2画面）のときは、運転中に要らない欄を隠す
   function fit() { P.classList.toggle('compact', S.on && (window.innerHeight < 560 || window.innerWidth < 360)); }
@@ -8389,7 +8439,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     try { if (window.sosTrack) window.sosTrack('drive', 'open'); } catch (er) {}
   };
   function close(home) {
-    P.classList.remove('show');
+    P.classList.remove('show'); if (CAM.on) camStop();   // 画面を閉じたらカメラは止める
     if (pushed && history.state && history.state.sosPnl === 'sosDriveP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
     if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
   }
@@ -8397,7 +8447,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   P.querySelector('[data-dhome]').addEventListener('click', function () { close(true); });
   window.addEventListener('popstate', function (e) {
     if (ours) { ours = false; e.stopImmediatePropagation(); return; }
-    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); pushed = false; e.stopImmediatePropagation(); }
+    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); if (CAM.on) camStop(); pushed = false; e.stopImmediatePropagation(); }
   }, true);
   // 見張り中にパネルを閉じても、見張りは続く（ホームのタイルに表示）
   /* ---------- 入口：ホームのタイル ---------- */
@@ -8635,7 +8685,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   // 「Live」＝走っている間に見る情報（状態・次の曲がり角・SOS・家族・見張り・いまの場所・警報）。おしゃべりと並べるときは、これだけを出す
   ORDER.forEach(function (e) {
     var h = e.querySelector && e.querySelector('h3'), t = h ? h.textContent : '';
-    var live = e.id === 'dvSt' || e.id === 'dvNext' || e.id === 'dvGo' || e.id === 'dvFam' || e.id === 'dvRunNote' || e.classList.contains('dv-sos') || e.classList.contains('dv-mapsec') || /いま走っている場所|ルート上の警報/.test(t);
+    var live = e.id === 'dvCamSec' || e.id === 'dvSt' || e.id === 'dvNext' || e.id === 'dvGo' || e.id === 'dvFam' || e.id === 'dvRunNote' || e.classList.contains('dv-sos') || e.classList.contains('dv-mapsec') || /いま走っている場所|ルート上の警報/.test(t);
     if (!live) e.classList.add('dv-nl');
     if (e.id === 'dvAdd' || /近くの施設|緊急対応マニュアル|知らせ方|2画面/.test(t) || e.classList.contains('pn-foot')) e.classList.add('dv-run-h');
   });
@@ -8724,6 +8774,214 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var fsUi = function () { $('dvFull').textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '⛶ 全画面を終わる' : '⛶ 全画面'; setTimeout(layout, 200); WL = null; setTimeout(layout, 250); };
     document.addEventListener('fullscreenchange', fsUi); document.addEventListener('webkitfullscreenchange', fsUi);
   }
+
+  /* ============================================================
+     車間距離カメラ：カメラで前の車を見つけ（MediaPipe の物体検出・端末の中だけで処理）、
+     写った車の幅から距離を目安で計算。GPSの速度から「何秒の車間か」を出し、近すぎると音と声で知らせる
+     ============================================================ */
+  var MPV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', MODEL = 'https://bousai0111.net/models/efficientdet_lite0.tflite';
+  var RW = { car: 1.75, truck: 2.4, bus: 2.5, motorcycle: 0.8 }, RWN = { car: '車', truck: 'トラック', bus: 'バス', motorcycle: 'バイク' };
+  var copt = ld('drive_cam', { base: 2, fov: 66, warn: true, k: 1 });
+  var CAM = { on: false, st: null, det: null, tm: null, d: null, seen: 0, hist: [], lv: 0, at: {}, cat: '' };
+  function camLoad() {
+    if (CAM.det) return Promise.resolve(CAM.det);
+    if (CAM.ld) return CAM.ld;
+    CAM.ld = import(MPV + '/vision_bundle.mjs').then(function (m) {
+      return m.FilesetResolver.forVisionTasks(MPV + '/wasm').then(function (fs) {
+        var mk = function (dg) { return m.ObjectDetector.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL, delegate: dg }, runningMode: 'VIDEO', scoreThreshold: 0.3, maxResults: 8, categoryAllowlist: ['car', 'truck', 'bus', 'motorcycle'] }); };
+        return mk('CPU');   // GPUは端末によって結果が出ないことがあるため、どの端末でも動くCPUで処理する
+      });
+    }).then(function (d) { CAM.det = d; return d; }, function (e) { CAM.ld = null; throw e; });
+    return CAM.ld;
+  }
+  function camUi() { $('dvCamGo').textContent = CAM.on ? '■ 車間距離カメラを止める' : '📷 車間距離カメラを始める'; $('dvCamGo').classList.toggle('on', CAM.on); $('dvCamBox').hidden = !CAM.on; }
+  function camStart() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('dvCamSt').textContent = 'この端末・ブラウザでは、カメラが使えません。'; return; }
+    ac(); CAM.on = true; camUi(); $('dvCamR').className = 'dv-camr'; $('dvCamR').textContent = 'カメラを準備しています…';
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (st) {
+      if (!CAM.on) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      CAM.st = st; var v = $('dvCamV'); v.srcObject = st; try { v.play(); } catch (e) {}
+      $('dvCamR').textContent = '車を見つけるしくみを読み込んでいます…（はじめてのときは少し時間がかかります）';
+      return camLoad().then(function () {
+        if (!CAM.on) return;
+        CAM.d = null; CAM.hist = []; CAM.seen = 0; CAM.tm = setInterval(camTick, 150);
+        $('dvCamSt').textContent = 'カメラを前に向けて固定してください。前の車が写ると、距離の目安を表示します。';
+        try { if (window.sosTrack) window.sosTrack('drive', 'cam_start'); } catch (e) {}
+      });
+    }).catch(function (e) {
+      camStop(); $('dvCamSt').textContent = e && e.name === 'NotAllowedError' ? '⚠️ カメラの利用を許可してください（ブラウザの設定 → サイトの設定 → カメラ）。' : '⚠️ 車間距離カメラを始められませんでした（通信がない・端末が対応していない、など）。もう一度お試しください。';
+    });
+  }
+  function camStop() {
+    CAM.on = false; clearInterval(CAM.tm); CAM.tm = null; CAM.lv = 0;
+    try { if (CAM.st) CAM.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} CAM.st = null; try { $('dvCamV').srcObject = null; } catch (e) {}
+    camUi();
+  }
+  $('dvCamGo').addEventListener('click', function () { if (CAM.on) camStop(); else camStart(); });
+  function camFocal(W) { return (W / 2) / Math.tan((+copt.fov || 66) * Math.PI / 360); }
+  // 前の車を選ぶ：画面の真ん中の縦の線にかかり、道路の高さにある車のうち、いちばん大きく写っているもの
+  function camLead(list, W, H) {
+    var best = null;
+    list.forEach(function (d) {
+      var b = d.boundingBox, c = d.categories && d.categories[0]; if (!b || !c) return;
+      var x0 = b.originX, x1 = b.originX + b.width, yb = b.originY + b.height;
+      if (x0 > W * 0.62 || x1 < W * 0.38 || yb < H * 0.4 || b.width < W * 0.04) return;
+      var sc = b.width * (1 - Math.abs((x0 + x1) / 2 - W / 2) / W);
+      if (!best || sc > best.sc) best = { b: b, cat: c.categoryName, sc: sc };
+    });
+    return best;
+  }
+  function slope(h) { if (h.length < 4) return 0; var n = h.length, mx = 0, my = 0, sxy = 0, sxx = 0; h.forEach(function (p) { mx += p.t; my += p.d; }); mx /= n; my /= n; h.forEach(function (p) { sxy += (p.t - mx) * (p.d - my); sxx += (p.t - mx) * (p.t - mx); }); return sxx ? sxy / sxx : 0; }
+  function camTick() {
+    var v = $('dvCamV'); if (!CAM.det || !v || v.readyState < 2 || !v.videoWidth) return;
+    var now = performance.now(), W = v.videoWidth, H = v.videoHeight, res;
+    try { res = CAM.det.detectForVideo(v, now); } catch (e) { return; }
+    var lead = camLead((res && res.detections) || [], W, H), cv = $('dvCamC'), g = cv.getContext('2d');
+    if (cv.width !== W) { cv.width = W; cv.height = H; } g.clearRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(2, W / 400); g.setLineDash([12, 10]); g.beginPath(); g.moveTo(W / 2, H * 0.4); g.lineTo(W / 2, H); g.stroke(); g.setLineDash([]);
+    if (lead) {
+      var dist = (RW[lead.cat] || 1.75) * (+copt.k || 1) * camFocal(W) / lead.b.width;
+      CAM.d = CAM.d == null ? dist : CAM.d * 0.6 + dist * 0.4; CAM.seen = now; CAM.cat = lead.cat;
+      CAM.hist.push({ t: now / 1000, d: CAM.d }); CAM.hist = CAM.hist.filter(function (p) { return now / 1000 - p.t < 1.4; });
+    } else if (now - CAM.seen > 1000) { CAM.d = null; CAM.hist = []; }
+    var kmh = S.kmh != null && Date.now() - (S.kmhAt || 0) < 5000 ? S.kmh : null, d = CAM.d, lv = 0, txt, thw = null, ttc = null;
+    if (d != null) {
+      var cl = -slope(CAM.hist);   // 近づく速さ（m/秒）
+      if (kmh != null && kmh >= 5) thw = d / (kmh / 3.6);
+      if (cl > 1) ttc = d / cl;
+      if (kmh != null && kmh >= 15) {
+        if ((thw != null && thw < Math.min(0.8, copt.base * 0.5)) || (ttc != null && ttc < 2.2 && cl > 2)) lv = 2;
+        else if (thw != null && thw < +copt.base) lv = 1;
+      }
+      txt = '前の' + (RWN[CAM.cat] || '車') + ' 約' + (d < 10 ? d.toFixed(1) : Math.round(d)) + 'm' + (thw != null ? '（' + thw.toFixed(1) + '秒）' : '') + (lv === 2 ? '　⚠️ 近すぎます' : lv === 1 ? '　車間に注意' : '');
+      if (lead) { var b = lead.b; g.strokeStyle = lv === 2 ? '#ff1744' : lv === 1 ? '#ffb300' : '#00e676'; g.lineWidth = Math.max(4, W / 220); g.strokeRect(b.originX, b.originY, b.width, b.height); }
+    } else txt = kmh != null && kmh < 5 ? '前の車は写っていません（停車中）' : '前の車は写っていません';
+    var r = $('dvCamR'); r.textContent = txt; r.className = 'dv-camr' + (lv ? ' l' + lv : '');
+    camWarn(lv, thw);
+    CAM.lv = lv;
+  }
+  function camBeep(n, f) { var a = ac(); if (!a) return; for (var i = 0; i < n; i++) { var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * 0.16; o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 0.01); g.gain.setValueAtTime(0.35, t + 0.1); g.gain.linearRampToValueAtTime(0, t + 0.12); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.14); } }
+  function camWarn(lv, thw) {
+    if (!copt.warn || !lv) return; var now = Date.now();
+    if (lv === 2) { if (now - (CAM.at[2] || 0) < 3500) return; CAM.at[2] = CAM.at[1] = now; camBeep(4, 1760); try { navigator.vibrate && navigator.vibrate([200, 80, 200]); } catch (e) {} setTimeout(function () { camSay('前の車に近づきすぎです。'); }, 700); }
+    else { if (now - (CAM.at[1] || 0) < 12000) return; CAM.at[1] = now; camBeep(1, 1320); setTimeout(function () { camSay('車間距離に注意してください。'); }, 250); }
+    try { if (window.sosTrack) window.sosTrack('drive', 'cam_warn' + lv); } catch (e) {}
+  }
+  function camSay(t) { if (window.sosTalkIsOpen && window.sosTalkIsOpen() && window.sosTalkNotify) { window.sosTalkNotify(t); return; } try { var u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+  window.sosDriveCam = function () { return { on: CAM.on, d: CAM.d, lv: CAM.lv, cat: CAM.cat }; };
+  // 設定
+  $('dvCamBase').value = String(copt.base); $('dvCamFov').value = String(copt.fov); $('dvCamWarn').checked = copt.warn !== false;
+  $('dvCamBase').addEventListener('change', function () { copt.base = +this.value; sv('drive_cam', copt); });
+  $('dvCamFov').addEventListener('change', function () { copt.fov = +this.value; copt.k = 1; sv('drive_cam', copt); calT(); });
+  $('dvCamWarn').addEventListener('change', function () { copt.warn = this.checked; sv('drive_cam', copt); });
+  function calT() { $('dvCamCalT').textContent = Math.abs((+copt.k || 1) - 1) > 0.01 ? '補正中：計算した距離を ' + Math.round(copt.k * 100) + '% にしています。' : ''; }
+  $('dvCamCal').addEventListener('click', function () {
+    if (!CAM.on || CAM.d == null) { alert('車間距離カメラを始めて、前の車が写っている状態で押してください（止まっているときに）。'); return; }
+    var cur = CAM.d, v = prompt('前の車までの実際の距離（m）を入れてください。\nいまの表示：約' + cur.toFixed(1) + 'm', ''); if (v == null) return;
+    var real = parseFloat(String(v).replace(/[^\d.]/g, '')); if (!(real > 1 && real < 100)) { alert('1〜100の数字で入れてください。'); return; }
+    copt.k = Math.max(0.4, Math.min(2.5, (+copt.k || 1) * real / cur)); sv('drive_cam', copt); CAM.d = real; calT();
+  });
+  $('dvCamCalR').addEventListener('click', function () { copt.k = 1; sv('drive_cam', copt); calT(); });
+  calT();
+
+  /* ============================================================
+     衝撃検知（転倒検知と同じ流れ）：強い衝撃 → 20秒数える（「大丈夫です」で取り消し・家族に復旧を通知）
+     → 反応がなければ警報音と画面の点滅、家族に地図つきで通知 → 止めるときは「本人ではない／救急隊員／本人・大丈夫」を選び、それぞれ家族に通知
+     ============================================================ */
+  var IMP = { on: ld('drive_imp_on', true), g: ld('drive_imp_g', 4), pend: false, alarm: false, cd: 0, t: null, cool: 0, test: false, osc: null, gain: null, at: null, vt: null, armed: false };
+  var impOv = document.createElement('div'); impOv.id = 'dvImpOv'; impOv.setAttribute('role', 'alertdialog'); impOv.setAttribute('aria-live', 'assertive');
+  impOv.innerHTML = '<div class="bx"><div class="t">💥 強い衝撃を検知しました</div><div class="n" id="dvImpN">20</div><div class="s">秒後に警報を鳴らし、家族に今いる場所を知らせます</div><div id="dvImpNet1" style="font-size:15px;font-weight:700;margin-top:6px" aria-live="polite"></div><button type="button" class="ok" id="dvImpOk">✅ 大丈夫です（取り消す）</button><button type="button" class="now" id="dvImpNow">🚨 今すぐ鳴らす・知らせる</button></div>';
+  document.body.appendChild(impOv);
+  var impAct = document.createElement('div'); impAct.id = 'dvImpAct'; impAct.setAttribute('role', 'alertdialog'); impAct.setAttribute('aria-label', '衝撃検知のあとの操作');
+  impAct.innerHTML = '<div class="bx"><div class="t" id="dvImpActT">🚨 事故の可能性があります</div><div class="nt" id="dvImpNet2" aria-live="polite"></div>'
+    + '<a class="a119" href="tel:119">📞 119番（救急車・火事）</a><a class="a110" href="tel:110">📞 110番（事故の届け出）</a>'
+    + '<button type="button" class="by" id="dvImpBy">🙋 私は本人ではありません。<br>警報を停止します。</button>'
+    + '<button type="button" class="ems" id="dvImpEms">🚑 私は救急隊員です。<br>今から救急搬送します。</button>'
+    + '<button type="button" class="ok" id="dvImpOk2">✅ 本人です。大丈夫です（復旧）</button>'
+    + '<button type="button" class="loc" id="dvImpLoc">📍 現在地を表示（119番で伝える）</button>'
+    + '<button type="button" class="end" id="dvImpEnd" style="display:none">この画面を閉じる</button></div>';
+  document.body.appendChild(impAct);
+  function impTell(title, body, pr, tag, el) {
+    if (!(window.sosNtfyIsOn && window.sosNtfyIsOn()) || !window.sosNtfyLine) { if (el) $(el).textContent = '（家族への通知は「📲 別のスマホに知らせる」が未設定のため送れません）'; return; }
+    var send = function (ll) {
+      var u = ll ? 'https://www.google.com/maps/search/?api=1&query=' + ll[1].toFixed(6) + ',' + ll[0].toFixed(6) : '', place = txt('dvPlaceS') || txt('dvPlace');
+      window.sosNtfyLine('drive', (IMP.test ? '【テスト】' : '') + title, body + (place && place !== '−' ? '\n場所：' + place + 'あたり' : '') + (u ? '\n現在地（押すと地図が開きます）：' + u : ''), pr, tag, function (r) { if (el) $(el).textContent = r === true ? '📲 家族に知らせました' : r === false ? '📲 電波がつながると家族に知らせます' : ''; }, u ? { click: u } : null);
+    };
+    if (S.pos) send(S.pos); else getPos().then(send).catch(function () { send(null); });
+  }
+  function impVib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+  function impBeep(f, d) { var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = 0.5; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + d); }
+  function impDetected(test, gv) {
+    if (IMP.pend || IMP.alarm) return;
+    IMP.test = test === true; IMP.pend = true; IMP.cd = 20; $('dvImpN').textContent = IMP.cd; $('dvImpNet1').textContent = '';
+    impOv.classList.add('show'); wake(); impVib([400, 200, 400, 200, 400]); impBeep(1800, 0.18);
+    impTell('運転中に強い衝撃を検知しました', (gv ? '約' + gv.toFixed(1) + 'Gの衝撃。' : '') + '20秒以内に本人の操作がなければ、警報を鳴らします。事故の可能性があります。', 5, 'warning', 'dvImpNet1');
+    IMP.t = setInterval(function () {
+      IMP.cd--; $('dvImpN').textContent = Math.max(0, IMP.cd);
+      if (IMP.cd <= 0) { clearInterval(IMP.t); IMP.t = null; impAlarm(); return; }
+      impBeep(IMP.cd <= 5 ? 2400 : 1800, 0.18); impVib(250);
+    }, 1000);
+    try { if (window.sosTrack) window.sosTrack('drive', test ? 'impact_test' : 'impact'); } catch (e) {}
+  }
+  function impCancel() {
+    if (IMP.t) { clearInterval(IMP.t); IMP.t = null; }
+    if (IMP.pend) impTell('大丈夫です（復旧）', '運転中に衝撃を検知しましたが、「大丈夫です」が押されました。', 4, 'white_check_mark');
+    IMP.pend = false; impOv.classList.remove('show'); IMP.cool = performance.now() + 5000; impVib(0);
+  }
+  function impAlarm() {
+    IMP.pend = false; impOv.classList.remove('show'); if (IMP.alarm) return; IMP.alarm = true;
+    try { if (window.sosBeaconStop) window.sosBeaconStop(); } catch (e) {} try { if (window.sosSirenStop) window.sosSirenStop(); } catch (e) {}
+    var a = ac(); try { IMP.osc = a.createOscillator(); IMP.gain = a.createGain(); IMP.osc.type = 'square'; IMP.osc.frequency.value = 2800; IMP.gain.gain.value = 0.9; IMP.osc.connect(IMP.gain); IMP.gain.connect(a.destination); IMP.osc.start(); } catch (e) { IMP.osc = null; }
+    var fl = document.getElementById('sosFlash'); if (fl) fl.classList.add('show'); var hi = true;
+    IMP.at = setInterval(function () { hi = !hi; try { if (IMP.osc) IMP.osc.frequency.setValueAtTime(hi ? 2800 : 2200, a.currentTime); } catch (e) {} if (fl) fl.classList.toggle('on', hi); }, 350);
+    actShow(true); impVib([1000, 300, 1000, 300, 1000]); wake();
+    impTell('衝撃のあと、反応がありません', '運転中の強い衝撃のあと、本人の操作がありません。事故の可能性があります。警報を鳴らしています。すぐに電話し、つながらなければ119番・110番を検討してください。', 5, 'rotating_light', 'dvImpNet2');
+    var vc = function () { if (!IMP.alarm) return; try { if (IMP.gain) IMP.gain.gain.value = 0.0001; var u = new SpeechSynthesisUtterance('事故の可能性があります。この車の運転者が反応しません。119番に通報してください。'); u.lang = 'ja-JP'; u.onend = function () { try { if (IMP.gain) IMP.gain.gain.value = 0.9; } catch (e) {} }; speechSynthesis.speak(u); setTimeout(function () { try { if (IMP.gain && IMP.alarm) IMP.gain.gain.value = 0.9; } catch (e) {} }, 7000); } catch (e) {} IMP.vt = setTimeout(vc, 20000); };
+    IMP.vt = setTimeout(vc, 6000);
+    try { if (window.sosTrack) window.sosTrack('drive', 'impact_alarm'); } catch (e) {}
+  }
+  function impStopAlarm() {
+    if (IMP.t) { clearInterval(IMP.t); IMP.t = null; } IMP.pend = false; impOv.classList.remove('show');
+    if (!IMP.alarm) return; IMP.alarm = false; clearInterval(IMP.at); IMP.at = null; clearTimeout(IMP.vt); IMP.vt = null;
+    try { if (IMP.osc) IMP.osc.stop(); } catch (e) {} IMP.osc = IMP.gain = null; try { speechSynthesis.cancel(); } catch (e) {}
+    var fl = document.getElementById('sosFlash'), st = document.getElementById('sosFlashStop'); if (fl) fl.classList.remove('show', 'on'); if (st) st.classList.remove('show');
+    impVib(0); IMP.cool = performance.now() + 5000;
+  }
+  function actShow(v) {
+    impAct.classList.toggle('show', v); impAct.classList.toggle('alarm', v && IMP.alarm); if (!v) return;
+    impAct.scrollTop = 0; $('dvImpActT').textContent = '🚨 事故の可能性があります'; $('dvImpNet2').textContent = '';
+    ['dvImpBy', 'dvImpEms', 'dvImpOk2'].forEach(function (i) { $(i).style.display = ''; }); $('dvImpEnd').style.display = 'none';
+  }
+  function person(w) {
+    impStopAlarm(); impAct.classList.remove('alarm'); $('dvImpEnd').style.display = '';
+    if (w === 'ok') { impTell('大丈夫です（復旧）', '衝撃のあとの警報で、「本人です。大丈夫です」が押されました。念のため連絡してください。', 4, 'white_check_mark'); actShow(false); return; }
+    $('dvImpBy').style.display = 'none';
+    if (w === 'by') { $('dvImpActT').textContent = 'ありがとうございます。けが人がいる・反応がないときは、119番をお願いします。'; impTell('通行人が警報を停止しました', '「私は本人ではありません。警報を停止します。」が押されました。本人のそばに人がいます。本人のスマホに電話してください。', 5, 'raising_hand', 'dvImpNet2'); }
+    else { $('dvImpEms').style.display = $('dvImpOk2').style.display = 'none'; $('dvImpActT').textContent = '救急搬送を家族に知らせます。'; impTell('救急隊員が救急搬送します', '「私は救急隊員です。今から救急搬送します。」が押されました。本人のスマホに電話し、搬送先の病院を確かめてください。', 5, 'ambulance', 'dvImpNet2'); }
+  }
+  $('dvImpOk').addEventListener('click', impCancel);
+  $('dvImpNow').addEventListener('click', function () { if (IMP.t) { clearInterval(IMP.t); IMP.t = null; } ac(); impAlarm(); });
+  $('dvImpBy').addEventListener('click', function () { person('by'); });
+  $('dvImpEms').addEventListener('click', function () { person('ems'); });
+  $('dvImpOk2').addEventListener('click', function () { person('ok'); });
+  $('dvImpLoc').addEventListener('click', function () { if (window.sosLocShow) window.sosLocShow(); });
+  $('dvImpEnd').addEventListener('click', function () { actShow(false); });
+  // 共通の「■ 停止」ボタンでも止まるようにする
+  (function wrap() { var o = window.sosAlarmStopAll; if (typeof o !== 'function' || o._dv) { if (!o) setTimeout(wrap, 1000); return; } var w = function () { try { o.apply(this, arguments); } catch (e) {} if (IMP.alarm) { impStopAlarm(); actShow(false); } }; w._dv = true; window.sosAlarmStopAll = w; })();
+  // センサー
+  function impMotion(e) {
+    if (!S.on || !IMP.on || IMP.pend || IMP.alarm || performance.now() < IMP.cool) return;
+    var a = e.acceleration, m;
+    if (a && a.x != null) m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    else { var b = e.accelerationIncludingGravity; if (!b || b.x == null) return; m = Math.abs(Math.sqrt(b.x * b.x + b.y * b.y + b.z * b.z) - 9.81); }
+    if (m >= (+IMP.g || 4) * 9.81) impDetected(false, m / 9.81);
+  }
+  function impPerm() { try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().catch(function () {}); } catch (e) {} }   // iPhone：ボタンを押したその場で許可を聞く
+  function impArm(on) { if (on && !IMP.armed) { window.addEventListener('devicemotion', impMotion); IMP.armed = true; } else if (!on && IMP.armed) { window.removeEventListener('devicemotion', impMotion); IMP.armed = false; } }
+  $('dvImpOn').checked = !!IMP.on; $('dvImpOn').addEventListener('change', function () { IMP.on = this.checked; sv('drive_imp_on', IMP.on); });
+  $('dvImpG').value = String(IMP.g); $('dvImpG').addEventListener('change', function () { IMP.g = +this.value; sv('drive_imp_g', IMP.g); });
+  $('dvImpTest').addEventListener('click', function () { ac(); impDetected(true); });
+  window.__sosDvImp = { IMP: IMP, motion: impMotion, detected: impDetected };   // 動作確認用
 
   /* ---------- 家族に知らせる（「別のスマホに知らせる」＝ntfy で、今いる場所の地図をつけて通知） ---------- */
   var FK = { acc: ['🚗💥', '事故にあいました', '事故にあいました。'], bd: ['🔧', '車が故障して止まっています', '車が故障して止まっています。'], sick: ['🤒', '体調が悪く、車を止めています', '体調が悪く、車を止めています。'],
