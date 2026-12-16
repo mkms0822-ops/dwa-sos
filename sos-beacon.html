@@ -990,6 +990,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p>「🆘 SOSビーコン」のページから開きます。人にはほとんど聞こえない高い音（18〜19.5kHz）で合図を出し、このアプリを入れた別のスマホで、近づいたときに探せます。電波は不要です。</p>
         <p><b>🔇 知らせる（音を出す側）：</b>音の高さと番号（1〜6）を選んで「出し始める」を押します。番号の数だけ短い音を鳴らしたあと少し長い音を鳴らし、約2秒ごとにくり返します。家族で「お父さん＝1、お母さん＝2」のように決めておくと区別できます。「この端末で出せる高さを調べる」を押すと、自分のスピーカーとマイクで試して、届きやすい高さを自動で選びます。ほかの画面に移っても鳴り続け、画面の下の「止める」で止められます。</p>
         <p><b>📡 探す（音を聞く側）：</b>「探し始める」を押すと、4つの高さを同時に聞いて合図を探します。強さのメーター、近さの目安、「近づいています／遠ざかっています」を表示し、合図が聞こえるたびに「ピッ」と鳴らして振動します（強いほど高い音）。見つけた合図には名前を付けられます。</p>
+        <p><b>🤖 おまかせ（はじめの設定）：</b>遠くまで届く長い音（1.5秒）のあとに、1秒ごとの短い「ピッ」を3回鳴らします（約5秒で1回）。音を出している本人は、捜索の人が近くに来たかどうか分からないため、何も選ばなくても、遠くの人は長い音で気づき、近くの人は1秒ごとのピッで、すばやく強さと方角を追えるようにしています。</p>
+        <p><b>📡 応答（探している人に気づく）：</b>「📡 探す」側のスマホは、聞こえない音（17.25kHz）で約4秒ごとに「呼びかけ」を出します。音を出している側のスマホは、自分の合図の合間にマイクで耳を澄まし、呼びかけが聞こえると、捜索の人が近くにいると判断して、合図を<b>1秒ごと</b>に速くし、振動して「近くで探している人がいます」と表示します。設定すれば、そのとき<b>聞こえる大きなSOS音</b>も自動で鳴らせます（不審な人から隠れているときはオフのままに）。呼びかけが1分間聞こえなくなると、元の合図に戻ります。</p>
         <p><b>🔭 遠くまで探す：</b>「知らせる」側の「合図の出し方」を「🔭 遠く探索」にすると、音を長くして約3.5秒ごとに鳴らし、遠くでも聞き取りやすくなります。低めの高さ（18.0kHz か 17.5kHz）にすると、さらに遠くまで届きます（17.5kHzは若い人には聞こえやすくなります）。「探す」側は、ふつうの聞き取りに加えて、長い時間をかけて弱い音を浮かび上がらせる聞き取りを同時に行い、番号まで分からない遠くの弱い合図も「番号不明（遠く）」として知らせます。判定の基準は、周りの雑音に合わせて自動で変わります。弱い合図は、立ち止まって数秒待つと見つけやすくなります。</p>
         <p><b>📣 集音器・マイクの選択：</b>ボウル・お玉・傘の内側・紙のラッパなどの奥にスマホのマイクの穴を向けて持つと、向けた方向の音が大きくなり、方角も測りやすくなります。マイクが何個か選べる端末では、「マイク」で切り替えて、強さの数字が大きくなる方を選んでください。</p>
         <p><b>🔄 集音器モード：</b>「📡 探す」の「集音器モードにする」を押すと、スマホを集音器に逆さに入れて使うときのために、画面を上下逆に表示します。方角は、スマホの下側（集音器の口）が向いている方で測ります。もう一度押すと元に戻ります。</p>
@@ -6889,7 +6891,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.25';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.26';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10648,10 +10650,18 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <h3>① 音の高さ（チャンネル）と番号</h3>
         <div class="us-row"><label for="usFreq">高さ</label><select id="usFreq"><option value="17500">17.5kHz（いちばん遠くまで・若い人には聞こえやすい）</option><option value="18000">18.0kHz（遠くまで届く）</option><option value="18500">18.5kHz</option><option value="19000">19.0kHz（ふだんのおすすめ）</option><option value="19500">19.5kHz（聞こえにくい）</option></select>
           <label for="usId">番号</label><select id="usId"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-        <div class="us-row" style="margin-top:8px"><label for="usMode">合図の出し方</label><select id="usMode"><option value="n">ふつう（約2秒ごと・すぐ見つかる）</option><option value="far">🔭 遠く探索（長い音・約3.5秒ごと）</option></select></div>
+        <div class="us-row" style="margin-top:8px"><label for="usMode">合図の出し方</label><select id="usMode"><option value="auto">🤖 おまかせ（遠くにも近くにも・おすすめ）</option><option value="n">ふつう（約2秒ごと）</option><option value="far">🔭 遠く探索（長い音・約3.5秒ごと）</option></select></div>
+        <p class="us-small">「おまかせ」は、遠くまで届く長い音のあとに、1秒ごとの短い「ピッ」を3回鳴らします（約5秒で1回）。遠くの人は長い音で気づき、近くの人は1秒ごとのピッで、すばやく強さと方角を追えます。</p>
         <p class="us-small">番号は、何人かが同時に音を出しても区別するためのものです。家族で「お父さん＝1、お母さん＝2」のように決めておくと便利です。「📡 探す」側は、5つの高さをすべて同時に聞くので、高さを合わせる必要はありません。<br><b>遠くまで届かせたいとき</b>は「🔭 遠く探索」と、低めの高さ（18.0kHz か 17.5kHz）がおすすめです。高い音ほど、空気の中を進むうちに弱まるためです。</p>
         <div class="us-row" style="margin-top:8px"><button type="button" class="us-btn p" id="usAuto">🔎 この端末で出せる高さを調べる</button></div>
         <p class="us-small" id="usAutoRes">スマホによっては、高い音がほとんど出ないことがあります。調べると、いちばん届きやすい高さを自動で選びます（マイクを数秒使います。音は録音しません）。</p>
+      </div>
+      <div class="us-sec">
+        <h3>📡 探している人に気づく（応答）</h3>
+        <label class="us-chk"><input type="checkbox" id="usResp" checked> 探している人の「呼びかけ」が聞こえたら、合図を<b>1秒ごと</b>に速くする</label>
+        <label class="us-chk"><input type="checkbox" id="usRespSos"> そのとき、<b>聞こえる大きなSOS音</b>も鳴らす（救助を待つとき向け）</label>
+        <p class="us-small">「📡 探す」側のスマホは、聞こえない音で「呼びかけ」を出しています。それが聞こえると、捜索の人が近くにいると判断して、合図を速くし、このスマホを振動させて「近くで探している人がいます」と表示します。マイクで聞き続けるため、電池を少し多く使います（音は録音しません）。<br>不審な人から隠れているときは、大きなSOS音はオフのままにしてください。</p>
+        <div class="us-st" id="usNearSt" hidden role="alert"></div>
       </div>
       <div class="us-sec">
         <h3>② 使うときのこつ</h3>
@@ -10677,6 +10687,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <p class="us-small">強さが大きいほど近くにいます。少し歩いては止まり、強くなる方へ進んでください。</p>
         <label class="us-chk"><input type="checkbox" id="usBeep" checked> 合図が聞こえるたびに「ピッ」と鳴らす（強いほど高い音）</label>
         <label class="us-chk"><input type="checkbox" id="usVib" checked> 合図が聞こえるたびに振動する</label>
+        <label class="us-chk"><input type="checkbox" id="usCall" checked> 📣 呼びかけを出す（相手のスマホが気づいて、合図を1秒ごとに速くします）</label>
         <div class="us-row"><label for="usSens">感度</label><select id="usSens"><option value="0">自動（周りの雑音に合わせる）</option><option value="-3">高め（遠くの音も拾う）</option><option value="4">低め（まちがいを減らす）</option></select></div>
         <div class="us-row" style="margin-top:6px"><label for="usMic">マイク</label><select id="usMic" style="max-width:100%"><option value="">いつものマイク</option></select></div>
         <p class="us-small" id="usMicT">「探し始める」のあと、この端末のマイクが何個か選べる場合は、ここに出ます。背面（カメラ側）のマイクの方が、高い音をよく拾うことがあります。</p>
@@ -10719,9 +10730,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var CH = [17500, 18000, 18500, 19000, 19500];
   var DUM = [17750, 18250, 18750, 19250, 20000];   // 合図のない高さ（雑音の強さを測る物差し）
   // 合図の形：番号の数だけ短い音 → 長い音 → 休み（遠く探索は、どれも長くして聞き取りやすくする）
-  var PAT = { n: { on: 0.1, off: 0.12, loc: 0.6, gap: 0.9 }, far: { on: 0.15, off: 0.15, loc: 1.5, gap: 1.2 } };
-  function per(m, id) { var q = PAT[m] || PAT.n; return id * (q.on + q.off) + 0.08 + q.loc + q.gap; }
-  var S = { f: ld('f', 19000), id: ld('id', 1), mode: ld('mode', 'n'), micId: ld('mic', ''), names: ld('names', {}), beep: ld('beep', true), vib: ld('vib', true), sens: ld('sens', 0), tab: 'send', ctx: null };
+  // pips：長い音のあとに鳴らす短い「ピッ」の数（1秒ごと）。おまかせ＝遠くにも近くにも、fast＝呼びかけに応答中（ほぼ1秒ごと）
+  var PAT = { n: { on: 0.1, off: 0.12, loc: 0.6, gap: 0.9 }, far: { on: 0.15, off: 0.15, loc: 1.5, gap: 1.2 },
+    auto: { on: 0.15, off: 0.15, loc: 1.5, gap: 0.6, pips: 3, tail: 0.5 }, fast: { on: 0.15, off: 0.15, loc: 0.6, gap: 0.5, pips: 4, tail: 0.4 } };
+  var PIP = 0.12, CALLF = 17250;   // 探す側の「呼びかけ」の高さ
+  function segsOf(m, id) { var q = PAT[m] || PAT.n, segs = [], t = 0, i; for (i = 0; i < id; i++) { segs.push([t, q.on]); t += q.on + q.off; } t += 0.08; segs.push([t, q.loc]); t += q.loc + q.gap; if (q.pips) { for (i = 0; i < q.pips; i++) { segs.push([t, PIP]); t += 1; } t += q.tail - (1 - PIP); } return { segs: segs, len: t }; }
+  function per(m, id) { return segsOf(m, id).len; }
+  var S = { f: ld('f', 19000), id: ld('id', 1), mode: ld('mode', 'auto'), resp: ld('resp', true), respSos: ld('respSos', false), callOn: ld('callOn', true), micId: ld('mic', ''), names: ld('names', {}), beep: ld('beep', true), vib: ld('vib', true), sens: ld('sens', 0), tab: 'send', ctx: null };
   function track(a) { try { if (window.sosTrack) window.sosTrack('beacon', a); } catch (e) {} }
   function actx() { if (!S.ctx) { var C = window.AudioContext || window.webkitAudioContext; S.ctx = new C(); } if (S.ctx.state === 'suspended') S.ctx.resume(); return S.ctx; }
   function wake() { try { if (navigator.wakeLock && !S.wk) navigator.wakeLock.request('screen').then(function (l) { S.wk = l; l.addEventListener('release', function () { S.wk = null; }); }).catch(function () {}); } catch (e) {} }
@@ -10752,9 +10767,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ---------- 出す側：合図の音を作って、くり返し鳴らす ---------- */
   // 音の始まりと終わりをなめらかにする（急に始まると「プチッ」という聞こえる音が出るため）
   function makeWav(f, id, m) {
-    var sr = 48000, segs = [], t = 0, i, q = PAT[m] || PAT.n;
-    for (i = 0; i < id; i++) { segs.push([t, q.on]); t += q.on + q.off; }
-    t += 0.08; segs.push([t, q.loc]); t += q.loc + q.gap;
+    var sr = 48000, so = segsOf(m, id), segs = so.segs, t = so.len;
     var n = Math.round(t * sr), pcm = new Int16Array(n), rp = 0.015;
     segs.forEach(function (s) {
       var a = Math.round(s[0] * sr), len = Math.round(s[1] * sr), r = rp * sr;
@@ -10766,32 +10779,77 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     new Int16Array(buf, 44).set(pcm);
     return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
   }
+  function effMode() { return S.near && Date.now() - S.near < 60000 ? 'fast' : S.mode; }
   function sendUi() {
-    var on = !!S.au;
+    var on = !!S.au, em = effMode();
     $('usSendGo').textContent = on ? '■ 音を止める' : '🔇 聞こえない音を出し始める'; $('usSendGo').classList.toggle('on', on);
     var st = $('usSendSt'); st.className = 'us-st' + (on ? ' on' : '');
-    st.innerHTML = on ? '<b>🔇 合図を出しています</b><span>' + fname(S.f) + '・番号' + S.id + (S.mode === 'far' ? '・🔭 遠く探索' : '') + '。約' + per(S.mode, S.id).toFixed(1) + '秒ごとに合図を出します。音量を最大にして、スピーカーをふさがないでください。</span>'
+    st.innerHTML = on ? '<b>🔇 合図を出しています</b><span>' + fname(S.f) + '・番号' + S.id + (em === 'fast' ? '・⚡ 近くの呼びかけに応答中（1秒ごと）' : em === 'far' ? '・🔭 遠く探索' : em === 'auto' ? '・🤖 おまかせ' : '') + '。約' + per(em, S.id).toFixed(1) + '秒で1回の合図をくり返します。' + (S.resp ? (S.rt ? '探している人の呼びかけも聞いています。' : '') : '') + '音量を最大にして、スピーカーをふさがないでください。</span>'
       : '<b>止まっています</b><span>人にはほとんど聞こえない高い音で、数秒おきに合図を出します。家族や仲間が、このアプリの「📡 探す」で居場所を探せます。</span>';
     $('sosUsPill').classList.toggle('show', on && !P.classList.contains('show'));
   }
+  // ボタンを押したその場で、ふだんの合図と「1秒ごと」の合図の2つを用意しておく（あとで自動で切り替えるとき、スマホが再生を止めないように）
+  function mkAudio(m) { var a = new Audio(), u = makeWav(S.f, S.id, m); a.loop = true; a.src = u; a.volume = 1; try { a.setAttribute('playsinline', ''); } catch (e) {} S.urls.push(u); return a; }
   function sendStart() {
     sendStop(true);
-    var a = new Audio(); a.loop = true; a.src = S.url = makeWav(S.f, S.id, S.mode); a.volume = 1;
-    try { a.setAttribute('playsinline', ''); } catch (e) {}
-    S.au = a;
+    S.urls = []; S.A = {}; [S.mode, 'fast'].forEach(function (m) { if (!S.A[m]) S.A[m] = mkAudio(m); });
+    var em = effMode(); S.em = em; S.segs = segsOf(em, S.id); var a = S.au = S.A[em];
     a.play().then(function () { wake(); }).catch(function () { sendStop(); var st = $('usSendSt'); st.className = 'us-st ng'; st.innerHTML = '<b>音を出せませんでした</b><span>もう一度ボタンを押してください。消音になっていないかも確かめてください。</span>'; });
+    Object.keys(S.A).forEach(function (m) { var b = S.A[m]; if (b === a) return; b.muted = true; b.play().then(function () { b.pause(); b.currentTime = 0; b.muted = false; }).catch(function () { b.muted = false; }); });
     try { if (navigator.mediaSession) navigator.mediaSession.metadata = new MediaMetadata({ title: '聞こえない音のビーコン（' + fname(S.f) + '・番号' + S.id + '）', artist: '緊急SOSビーコン' }); } catch (e) {}
     sendUi(); track('us_send');
+    if (S.resp) respOn(); else respOff();
+  }
+  function switchMode(em) {
+    if (!S.A || !S.A[em] || S.au === S.A[em]) return; try { S.au.pause(); } catch (e) {}
+    S.au = S.A[em]; S.em = em; S.segs = segsOf(em, S.id); try { S.au.currentTime = 0; S.au.play().catch(function () {}); } catch (e) {} sendUi();
   }
   function sendStop(keep) {
-    if (S.au) { try { S.au.pause(); S.au.removeAttribute('src'); S.au.load(); } catch (e) {} S.au = null; }
-    if (S.url) { try { URL.revokeObjectURL(S.url); } catch (e) {} S.url = null; }
+    if (S.A) Object.keys(S.A).forEach(function (m) { var a = S.A[m]; try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} }); S.A = null; S.au = null;
+    (S.urls || []).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); S.urls = [];
+    if (!keep) respOff();
     if (!keep && !S.mic) unwake(); if (!keep) sendUi();
   }
   window.sosUsSendStop = function () { sendStop(); };
   $('usSendGo').addEventListener('click', function () { if (S.au) sendStop(); else { sendStart(); window.sosSosNotify('us', fname(S.f) + '・番号' + S.id + (S.mode === 'far' ? '・遠く探索' : '')); } });
   $('usFreq').value = String(S.f); $('usFreq').addEventListener('change', function () { S.f = +this.value; sv('f', S.f); if (S.au) sendStart(); });
   $('usMode').value = S.mode; $('usMode').addEventListener('change', function () { S.mode = this.value; sv('mode', S.mode); if (S.au) sendStart(); });
+  $('usResp').checked = !!S.resp; $('usResp').addEventListener('change', function () { S.resp = this.checked; sv('resp', S.resp); if (S.au) { if (S.resp) respOn(); else respOff(); sendUi(); } });
+  $('usRespSos').checked = !!S.respSos; $('usRespSos').addEventListener('change', function () { S.respSos = this.checked; sv('respSos', S.respSos); });
+
+  /* ---------- 応答：探す側の「呼びかけ」（17.25kHz の短い音3回）を聞き取ったら、合図を1秒ごとにする ---------- */
+  // 自分の合図が鳴っている間は聞かない（自分の音を聞きまちがえないように）。再生位置から、いま鳴っているかを計算する
+  function selfOn() {
+    if (!S.au || !S.segs) return false; var t = (S.au.currentTime || 0) % S.segs.len;
+    return S.segs.segs.some(function (g) { return t >= g[0] - 0.08 && t <= g[0] + g[1] + 0.08; });
+  }
+  function respOn() {
+    if (S.rt) return;
+    micOpen().then(function () { if (!S.au || S.rt) return; S.cs = { on: false, t0: 0, ps: [], hits: [] }; S.rt = setInterval(respTick, 25); sendUi(); })
+      .catch(function () { var e = $('usNearSt'); e.hidden = false; e.className = 'us-st ng'; e.innerHTML = '<b>マイクが使えないため、呼びかけを聞けません</b><span>合図はそのまま出し続けます。</span>'; });
+  }
+  function respOff() { clearInterval(S.rt); S.rt = null; clearTimeout(S.nearT); if (!S.finding && S.mic) micClose(); }
+  function callLevel() { measure(); var b = Math.round(CALLF / S.bw), m = -200; for (var k = b - 2; k <= b + 2; k++) if (S.fd[k] > m) m = S.fd[k]; return Math.max(0, m - S.fl); }
+  function respTick() {
+    if (!S.an || !S.au) return;
+    var now = performance.now(), c = S.cs;
+    if (selfOn()) { c.on = false; return; }
+    var hit = callLevel() >= (c.on ? 9 : 13);
+    if (hit && !c.on) { c.on = true; c.t0 = now; }
+    if (!hit && c.on) { c.on = false; var d = (now - c.t0) / 1000; if (d >= 0.08 && d < 0.4) { c.ps.push(now); c.ps = c.ps.filter(function (t) { return now - t < 1600; }); if (c.ps.length >= 2) { c.ps = []; c.hits.push(now); c.hits = c.hits.filter(function (t) { return now - t < 15000; }); if (c.hits.length >= 2) { c.hits = []; nearHeard(); } } } }
+  }
+  function nearHeard() {
+    var first = !S.near || Date.now() - S.near > 60000; S.near = Date.now();
+    var e = $('usNearSt'); e.hidden = false; e.className = 'us-st hit'; e.innerHTML = '<b>📡 近くで探している人がいます</b><span>' + new Date().toTimeString().slice(0, 5) + '　探している人の呼びかけが聞こえました。合図を1秒ごとにしています。' + (S.respSos ? '大きなSOS音も鳴らしています。' : '声が出せるなら、助けを呼んでください。') + '</span>';
+    try { navigator.vibrate && navigator.vibrate([500, 200, 500, 200, 500]); } catch (er) {}
+    if (first) {
+      switchMode('fast');
+      if (S.respSos) { try { if (window.sosBeaconStart) window.sosBeaconStart(); } catch (er) {} }
+      track('us_near');
+    }
+    $('sosUsPill').querySelector('span').textContent = '📡 近くで探している人がいます';
+    clearTimeout(S.nearT); S.nearT = setTimeout(function () { if (S.au && S.em === 'fast' && Date.now() - S.near >= 60000) { switchMode(S.mode); $('sosUsPill').querySelector('span').textContent = '🔇 聞こえない音を出しています'; var e2 = $('usNearSt'); e2.className = 'us-st'; e2.innerHTML = '<b>呼びかけが聞こえなくなりました</b><span>合図を「' + (S.mode === 'far' ? '遠く探索' : S.mode === 'n' ? 'ふつう' : 'おまかせ') + '」に戻しました。</span>'; } }, 61000);
+  }
   $('usId').value = String(S.id); $('usId').addEventListener('change', function () { S.id = +this.value; sv('id', S.id); if (S.au) sendStart(); });
   $('usPillStop').addEventListener('click', function () { sendStop(); });
   $('usPillOpen').addEventListener('click', function () { window.sosUsOpen('send'); });
@@ -10823,9 +10881,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function measure() {
     var fd = S.fd; S.an.getFloatFrequencyData(fd);
     var lo = Math.floor(16000 / S.bw), hi = Math.min(fd.length - 1, Math.ceil(21000 / S.bw)), ex = {}, nz = [];
-    CH.forEach(function (f) { var b = Math.round(f / S.bw); for (var k = b - 6; k <= b + 6; k++) ex[k] = 1; });
+    CH.concat([CALLF]).forEach(function (f) { var b = Math.round(f / S.bw); for (var k = b - 6; k <= b + 6; k++) ex[k] = 1; });
     for (var i = lo; i <= hi; i++) if (!ex[i] && isFinite(fd[i])) nz.push(fd[i]);
-    nz.sort(function (a, b) { return a - b; }); var floor = nz.length ? nz[Math.floor(nz.length * 0.6)] : -120;
+    nz.sort(function (a, b) { return a - b; }); var floor = nz.length ? nz[Math.floor(nz.length * 0.6)] : -120; S.fl = floor;
     var pk = function (f) { var b = Math.round(f / S.bw), m = -200; for (var k = b - 2; k <= b + 2; k++) if (k < fd.length && fd[k] > m) m = fd[k]; return Math.max(0, m - floor); };
     var dm = 0; DUM.forEach(function (f) { var x = pk(f); if (x > dm) dm = x; }); S.dum = dm;   // 合図のない高さで、いちばん強かった値（雑音の目安）
     return CH.map(pk);
@@ -10835,7 +10893,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function measureL() {
     var fd = S.fd2; S.an2.getFloatFrequencyData(fd); var bw = S.bw2;
     var lo = Math.floor(16000 / bw), hi = Math.min(fd.length - 1, Math.ceil(21000 / bw)), ex = {}, nz = [], w = Math.ceil(150 / bw), r = Math.ceil(25 / bw);
-    CH.concat(DUM).forEach(function (f) { var b = Math.round(f / bw); for (var k = b - w; k <= b + w; k++) ex[k] = 1; });
+    CH.concat(DUM, [CALLF]).forEach(function (f) { var b = Math.round(f / bw); for (var k = b - w; k <= b + w; k++) ex[k] = 1; });
     for (var i = lo; i <= hi; i += 2) if (!ex[i] && isFinite(fd[i])) nz.push(fd[i]);
     nz.sort(function (a, b) { return a - b; }); var floor = nz.length ? nz[Math.floor(nz.length * 0.6)] : -140;
     var pk = function (f) { var b = Math.round(f / bw), m = -250; for (var k = b - r; k <= b + r; k++) if (k < fd.length && fd[k] > m) m = fd[k]; return Math.max(0, m - floor); };
@@ -10857,7 +10915,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         setTimeout(function () { clearInterval(t); g.gain.linearRampToValueAtTime(0, c.currentTime + 0.03); setTimeout(function () { try { o.stop(); } catch (e) {} res.push([f, mx]); setTimeout(next, 150); }, 60); }, 600);
       })();
       function done() {
-        if (!S.finding) micClose();
+        if (!S.finding && !S.rt) micClose();
         var ok = res.filter(function (r) { return r[1] >= 18 && r[0] !== 17500; }), best = ok.length ? ok.sort(function (a, b) { return b[0] - a[0]; })[0] : res.slice().sort(function (a, b) { return b[1] - a[1]; })[0];
         if (ok.length) { var pref = ok.filter(function (r) { return r[0] === 19000; })[0]; if (pref && best[0] === 19500 && best[1] < pref[1] - 6) best = pref; }
         S.f = best[0]; sv('f', S.f); $('usFreq').value = String(S.f);
@@ -10883,12 +10941,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     micOpen().then(function () {
       S.finding = true; S.lastHit = 0; CS.forEach(function (c) { c.on = false; c.p = 0; });
       HS = []; HL = []; TS = 12; TL = 14; CS.forEach(function (c) { c.lr = 0; c.w = []; });
-      S.tm = setInterval(tick, 20); S.tm2 = setInterval(tickL, 100); wake(); compassOn();
+      S.tm = setInterval(tick, 20); S.tm2 = setInterval(tickL, 100); S.tm3 = setInterval(callEmit, 4000); setTimeout(callEmit, 500); wake(); compassOn();
       findUi(['on', '📡 合図を探しています', 'まだ合図は聞こえていません。音が出ている場所に近づくか、感度を「高い」にしてください。']);
       $('usTh').style.left = (th() / 45 * 100) + '%'; track('us_find');
     }).catch(function (e) { findUi(['ng', 'マイクが使えません', e && e.name === 'NotAllowedError' ? 'マイクの利用を許可してください（ブラウザの設定 → サイトの設定 → マイク）。' : 'マイクが使えないブラウザです。Chrome か Safari で開いてください。']); });
   }
-  function findStop() { S.finding = false; clearInterval(S.tm); clearInterval(S.tm2); S.tm = S.tm2 = null; micClose(); if (!S.au) unwake(); sweepEnd(true); findUi(['', '止まっています', '「探し始める」を押すと、マイクで聞こえない音の合図を探します。音は録音せず、この端末の中だけで調べます。']); $('usLv').style.width = '0'; }
+  function findStop() { S.finding = false; clearInterval(S.tm); clearInterval(S.tm2); clearInterval(S.tm3); S.tm = S.tm2 = S.tm3 = null; if (!S.rt) micClose(); if (!S.au) unwake(); sweepEnd(true); findUi(['', '止まっています', '「探し始める」を押すと、マイクで聞こえない音の合図を探します。音は録音せず、この端末の中だけで調べます。']); $('usLv').style.width = '0'; }
   $('usFindGo').addEventListener('click', function () { if (S.finding) findStop(); else { compassOn(); findStart(); } });   // 向きのセンサーの許可は、ボタンを押したその場で聞く（iPhone）
   function tick() {
     if (!S.an) return;
@@ -10903,7 +10961,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (hit) { c.sum += x; c.n++; }
       if (!hit && c.on) {
         c.on = false; var d = (now - c.t0) / 1000; c.tOff = now;
-        if (d >= 0.04 && d < 0.3) c.p++;
+        if (d >= 0.04 && d < 0.3) { c.p++; pipHit(i, c.sum / Math.max(1, c.n), now); }
         else if (d >= 0.38 && d < 2.2) {
           // 番号の数え方：短い音の数を基本にして、短い音から長い音までの時間に、いちばん合う番号を選ぶ
           // （短い音の聞きのがし・1つが2つに切れる・前に雑音がまじる、といった±1の数えまちがいを直す。長い音が1.1秒以上なら遠く探索）
@@ -10945,6 +11003,20 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       }
     });
   }
+  // 1秒ごとの「ピッ」：すでに番号の分かった合図なら、強さの表示・ピッという音・振動をすぐ更新する（近くで、すばやく追える）
+  function pipHit(ci, lv, now) {
+    if (now - (S.pipAt || 0) < 700) return;
+    var f = CH[ci], key = null, at = 0; Object.keys(D).forEach(function (k) { var x = D[k]; if (x.f === f && x.ok && x.at > at && Date.now() - x.at < 12000) { key = k; at = x.at; } }); if (!key) return;
+    S.pipAt = now; var d = D[key]; d.pl = (d.pl || []).concat([lv]).slice(-6);
+    $('usLvT').textContent = Math.round(lv); $('usNear').textContent = nearTxt(lv);
+    var L = d.pl; if (L.length >= 4) { var a = (L[L.length - 1] + L[L.length - 2]) / 2, b = (L[L.length - 3] + L[L.length - 4]) / 2; $('usTrend').textContent = a - b >= 2.5 ? '⬆ 近づいています' : b - a >= 2.5 ? '⬇ 遠ざかっています' : '→ 変わらない'; }
+    if (S.beep) beep(lv); if (S.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} }
+  }
+  // 「呼びかけ」を出す（約4秒ごとに、17.25kHz の短い音を3回）
+  function callEmit() {
+    if (!S.finding || !S.callOn) return; var c = actx(), t0 = c.currentTime + 0.05;
+    for (var i = 0; i < 3; i++) { var o = c.createOscillator(), g = c.createGain(), t = t0 + i * 0.4; o.frequency.value = CALLF; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.015); g.gain.setValueAtTime(0.9, t + 0.185); g.gain.linearRampToValueAtTime(0, t + 0.2); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.22); }
+  }
   function nearTxt(lv) { return lv >= 34 ? 'とても近い' : lv >= 26 ? '近い' : lv >= 19 ? 'やや遠い' : '遠い'; }
   function found(ci, id, lv) {
     if (id < 0 || id > 6) return;
@@ -10982,6 +11054,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   });
   setInterval(function () { if (S.finding && Object.keys(D).length) drawList(); }, 5000);
   window.sosUsFound = function () { return Object.keys(D).filter(function (k) { return D[k].ok; }).map(function (k) { return { key: k, name: nm(k), lv: D[k].lv[D[k].lv.length - 1], at: D[k].at }; }); };
+  $('usCall').checked = !!S.callOn; $('usCall').addEventListener('change', function () { S.callOn = this.checked; sv('callOn', S.callOn); });
   $('usBeep').checked = !!S.beep; $('usBeep').addEventListener('change', function () { S.beep = this.checked; sv('beep', S.beep); });
   $('usVib').checked = !!S.vib; $('usVib').addEventListener('change', function () { S.vib = this.checked; sv('vib', S.vib); });
   $('usSens').value = String(S.sens); $('usSens').addEventListener('change', function () { S.sens = +this.value; sv('sens', S.sens); $('usTh').style.left = (th() / 45 * 100) + '%'; });
