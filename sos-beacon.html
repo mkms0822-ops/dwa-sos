@@ -1041,6 +1041,10 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>🎙 音声操作（オン・オフ）：</b>ドライブモードの画面の「音声操作」をオンにすると、おしゃべりなしで、話しかけるだけで操作と読み上げができます。「京都駅まで行きたい」「○○を検索」でルートを調べ（別の場所なら「違う」）、「リルート」「ルートを探し直して」で探し直します。「次はどっち？」で次に曲がる場所を、「今の気温は？」「路面の様子は？」「雪は積もってる？」「雨は降る？」「制限速度は？」「ここはどこ？」「この先の警報は？」「あと何キロ？」などで、それぞれの情報を読み上げます。「見張りを始めて」「音声案内を止めて」「警報音を消して」「110番」「JAF」もできます。同乗者の会話にまちがえて反応するときは、設定で「『ドライブ』と呼びかけたときだけ反応する」をオンにしてください（「ドライブ、今の気温は？」のように話します）。Androidでは、聞き取りを始めるときに「ピコン」と音が鳴ることがあります。音声操作では聞き取りをなるべく切らずに続けて、鳴る回数を減らしています。それでも気になるときは、設定で「『🎤 押して話す』を押したときだけ聞く」をオンにすると、押したときだけ鳴ります。</p>
         <p><b>🛣 ルートの種類：</b>目的地を検索すると、「🚀 高速道路あり」「💴 有料道路なし」「🛣 高速道路なし」「🏘 下道の最短ルート」から選べます（前回選んだものに枠が付きます）。音声操作では「どのルートにしますか？」と聞くので、「高速あり」「有料なし」「高速なし」「下道最短」のように答えます。走っている途中でも「下道の最短に変えて」「有料道路なしに変えて」のように話すと、ルートを変えます。条件どおりのルートを調べられないときは、通常のルートを出して、そのことを知らせます。</p>
         <p><b>🖥 タブレット・パソコン：</b>横幅の広い画面では、左に操作のボタン、まん中に大きな地図、右に走っている場所・警報・ルート・施設の情報を並べます（横幅が中くらいのときは、左に操作と情報、右に地図）。地図は、下に動かしても見えたままです。上の「⛶ 全画面」で、画面いっぱいに表示できます（iPhoneを除く）。</p>
+        <p><b>🧩 画面のレイアウト：</b>ドライブモードの上の「🧩 表示」で、画面の並べ方を選べます（この端末に保存）。<br>
+        ・<b>おしゃべりモードのときの画面</b>：「おしゃべりだけ（画面いっぱい）」「3画面（Live表示・地図・おしゃべり）」「2画面（地図・おしゃべり）」から選べます。Live表示には、見張りの状態・次の曲がり角・SOS・家族に知らせる・いまの場所・警報だけを出します。縦長のタブレットでは、おしゃべりを画面の下半分に出します。おしゃべり中も「🗺 地図と並べる」「⬜ おしゃべりだけ」ですぐ切り替えられます（2画面・3画面は、横幅900px以上のタブレット・パソコン、または縦長のタブレットで使えます）。<br>
+        ・<b>おしゃべりの幅</b>（せまい・ふつう・ひろい）、<b>ふだんの画面の分け方</b>（自動・1列・2列・3列）、<b>文字とボタンの大きさ</b>（ふつう・大きい・とても大きい）、<b>左右の入れ替え</b>（操作ボタンを右側に）も選べます。<br>
+        ・<b>走っている間は、大事な表示だけにする</b>（はじめからオン）：時速10km以上で走っている間は、マニュアル・施設検索・設定などの欄を隠し、止まると元に戻します。</p>
         <p><b>🗺 地図：</b>ドライブモードの画面に、国土地理院の地図を出します。現在地（進む向きの矢印）、ルートの線、目的地（🏁）、探した施設のマークが出て、施設のマークを押すと「ここに寄る」「Googleでナビ」を選べます。地図は現在地を追いかけて動きます。指で動かすと追いかけるのをやめるので、「📍 現在地」で戻します。「⤢ ルート全体」でルート全体を、「🌙 暗い地図」で夜でもまぶしくない地図にします（夜は自動で暗くなります）。「表示する」のチェックを外すと地図を消せます。地図の表示には通信が必要です。</p>
         <p><b>📲 家族に知らせる：</b>ドライブモードの紫のボタンで、「事故にあいました」「車が故障して止まっています」「体調が悪く、車を止めています」「動けなくなっています」「無事です」「遅れます」から選んで、<b>今いる場所の地図のリンク</b>といっしょに家族のスマホへ通知します（「📲 別のスマホに知らせる」＝ntfy の設定が必要です）。音声操作・おしゃべりでも「家族に知らせて」「家族に故障を知らせて」と話し、「はい」と答えると送ります。電波がないときは、つながったときに自動で送り直します。</p>
         <p><b>🆘 SOSビーコン・🚨 サイレン：</b>ドライブモードの画面の上にあるボタンで、音と光のSOSビーコンや、大きなサイレンをすぐ始められます（事故・立ち往生・閉じ込めのときなど）。音声操作・おしゃべりモードでも「サイレンを鳴らして」「SOSビーコン」で始まり、「サイレンを止めて」で止まります。「📍 近くを探す」ボタン（施設を探す欄の横）では、避難場所・病院・AED・交番などを探せます。</p>
@@ -6872,7 +6876,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.19';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.20';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7712,10 +7716,37 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* タブレット・パソコン（横幅900px以上）：左に操作、まん中に大きな地図、右に情報（1280px以上） */
   #sosDriveP .dv-col{ min-width:0; } #sosDriveP.wide .pn-in{ max-width:none; display:flex; align-items:flex-start; gap:14px; padding-left:14px; padding-right:14px; }
   #sosDriveP.wide .dv-colL{ flex:0 0 360px; } #sosDriveP.wide .dv-colR{ flex:0 0 400px; } #sosDriveP.wide .dv-colM{ flex:1 1 auto; position:sticky; top:8px; }
-  #sosDriveP.wide .dv-colM .dv-mapsec{ margin:0; display:flex; flex-direction:column; height:calc(100vh - 86px); height:calc(100dvh - 86px); }
+  #sosDriveP.wide .dv-colM .dv-mapsec{ margin:0; display:flex; flex-direction:column; height:calc(100vh - 86px); height:calc(100dvh - 86px); height:calc(var(--bh, 100dvh) - 26px); }
   #sosDriveP.wide .dv-colM #dvMapBox{ flex:1; display:flex; flex-direction:column; min-height:0; } #sosDriveP.wide .dv-colM #dvMap{ flex:1; height:auto; min-height:300px; }
   #sosDriveP.wide .dv-st b{ font-size:26px; } #sosDriveP.wide .dv-next{ font-size:21px; }
   #sosDriveP.wide.two .dv-colL{ flex-basis:400px; }
+  /* レイアウトの設定 */
+  #sosDriveP #dvLay{ font-size:14px; white-space:nowrap; } @media (max-width:599px){ #sosDriveP #dvLay span{ display:none; } } @media (max-width:420px){ #sosDriveP .dv-tl{ display:none; } }
+  #sosDriveP.swap.wide .pn-in{ flex-direction:row-reverse; }
+  #sosDriveP.tk3 .dv-nl{ display:none !important; } #sosDriveP.tk3 .dv-colL{ flex:0 1 340px; } #sosDriveP.tk3 .dv-colM{ min-width:280px; }
+  #sosDriveP.tk2 .dv-colL{ display:none; } #sosDriveP.tk2 .dv-colM{ flex-basis:100%; }
+  #sosDriveP.fz1 .pn-in > :not(.dv-mapsec):not(.dv-col), #sosDriveP.fz1 .dv-colL, #sosDriveP.fz1 .dv-colR{ zoom:1.13; }
+  #sosDriveP.fz2 .pn-in > :not(.dv-mapsec):not(.dv-col), #sosDriveP.fz2 .dv-colL, #sosDriveP.fz2 .dv-colR{ zoom:1.28; }
+  #sosDriveP.fz1 .dv-mapsec .dv-maph, #sosDriveP.fz1 .dv-maptools{ zoom:1.13; } #sosDriveP.fz2 .dv-mapsec .dv-maph, #sosDriveP.fz2 .dv-maptools{ zoom:1.28; }
+  #sosDriveP.run .dv-run-h{ display:none !important; }
+  #sosDriveP .dv-runnote{ display:none; margin:0 0 12px; padding:8px 12px; border-radius:12px; background:#0d2a45; border:1px solid #1e5a8a; color:#cfe6ff; font-size:14px; line-height:1.5; }
+  #sosDriveP.run .dv-runnote{ display:block; }
+  #sosDvTalkHost.dock{ box-shadow:0 0 0 2px #2c4256; } #sosDvTalkHost.dock #sosTalk{ position:absolute; padding-top:12px; }
+  #dvLayOv{ position:fixed; inset:0; z-index:100026; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.78); font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #dvLayOv.show{ display:flex; }
+  #dvLayOv .bx{ width:min(720px,100%); max-height:100%; overflow:auto; background:#161b22; color:#eef2f5; border-radius:18px; border:2px solid #3d5a73; padding:14px 16px 16px; }
+  #dvLayOv h3{ margin:0 0 4px; font-size:21px; } #dvLayOv h4{ margin:16px 0 6px; font-size:16.5px; } #dvLayOv p{ margin:4px 0; font-size:14px; color:#a9b4bd; line-height:1.55; }
+  #dvLayOv .ch{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+  #dvLayOv .ch button{ display:flex; flex-direction:column; align-items:stretch; gap:6px; min-height:56px; padding:8px; border-radius:12px; border:2px solid #37474f; background:#0d1117; color:#fff; font:inherit; font-size:15px; font-weight:800; cursor:pointer; text-align:center; }
+  #dvLayOv .ch button.on{ border-color:#ffd54f; background:#2a230a; } #dvLayOv .ch button:disabled{ opacity:.4; cursor:default; }
+  #dvLayOv .ch small{ font-size:12px; font-weight:600; color:#b0bec5; }
+  #dvLayOv .pv{ display:flex; gap:3px; height:46px; padding:3px; border-radius:6px; background:#263238; }
+  #dvLayOv .pv i{ flex:1; border-radius:3px; background:#455a64; font-style:normal; font-size:10px; color:#fff; display:flex; align-items:center; justify-content:center; }
+  #dvLayOv .pv i.m{ flex:2.2; background:#2e7d32; } #dvLayOv .pv i.t{ background:#f9a825; color:#3e2723; } #dvLayOv .pv i.l{ background:#1565c0; }
+  #dvLayOv label.ck{ display:flex; align-items:flex-start; gap:10px; min-height:44px; padding:6px 0; font-size:15.5px; line-height:1.5; } #dvLayOv label.ck input{ flex:none; width:24px; height:24px; margin-top:1px; }
+  #dvLayOv .na{ margin:6px 0 0; padding:8px 10px; border-radius:10px; background:#3a2f10; color:#ffe5a1; font-size:13.5px; }
+  #dvLayOv .ft{ display:flex; gap:8px; margin-top:16px; } #dvLayOv .ft button{ flex:1; min-height:52px; border-radius:12px; border:0; font:inherit; font-size:17px; font-weight:900; cursor:pointer; background:#1565c0; color:#fff; } #dvLayOv .ft button.s{ flex:0 0 auto; padding:0 16px; background:transparent; border:2px solid #546e7a; font-size:15px; }
+  .tk-host #sosTalk .tk-drive .tkd-lay{ display:none; } .tk-host #sosTalk .tk-drive.can .tkd-lay{ display:inline-block; }
   #sosDriveP #dvFull{ font-size:14px; }
   @media (max-width:599px){ #sosDriveP #dvFull{ display:none !important; } }
   #sosDriveP .dv-fam{ display:block; width:100%; min-height:60px; margin:0 0 12px; padding:8px 12px; border-radius:14px; border:2px solid #ce93d8; background:#6a1b9a; color:#fff; font:inherit; font-size:18px; font-weight:900; line-height:1.3; cursor:pointer; }
@@ -7785,13 +7816,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   .t-drive{ background:linear-gradient(135deg,#1565c0,#0d2a5c); }
 </style>
 <div class="sos-pnl" id="sosDriveP" role="dialog" aria-label="ドライブモード">
-  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブモード</b><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
+  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブ<span class="dv-tl">モード</span></b><button type="button" id="dvLay" aria-label="画面のレイアウト設定">🧩<span> 表示</span></button><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
   <div class="pn-body"><div class="pn-in">
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
     <div class="dv-next" id="dvNext" hidden></div>
     <div class="dv-sos"><button type="button" id="dvBeacon">🆘 SOSビーコン<small>音と光で居場所を知らせる</small></button><button type="button" id="dvSiren">🚨 サイレン<small>大きな警報音で周りに知らせる</small></button></div>
     <button type="button" class="dv-fam" id="dvFam">📲 家族に知らせる（事故・故障など）<small>今いる場所の地図をつけて、家族のスマホに通知します</small></button>
     <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
+    <div class="dv-runnote" id="dvRunNote">🚗 走行中のため、マニュアル・施設検索などの欄を隠しています。止まると元に戻ります（🧩 表示 で切り替えられます）。</div>
     <button type="button" class="dv-voice" id="dvVoice" aria-pressed="false"><span class="vi">🎙</span><span><b>音声操作：<em>オフ</em></b><small>オンにすると、話しかけるだけでルート検索・リルート・読み上げができます</small></span><span class="sw" aria-hidden="true"></span></button>
     <button type="button" class="dv-ptt" id="dvPtt" hidden>🎤 押して話す</button>
     <div class="dv-vhear" id="dvVHear" hidden></div>
@@ -8295,6 +8327,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function onPos(p) {
     var ll = [p.coords.longitude, p.coords.latitude]; S.prev = S.pos; S.pos = ll;
     var sp = p.coords.speed; $('dvSpd').textContent = sp != null && sp >= 0 ? Math.round(sp * 3.6) + 'km/h' : '−';
+    if (sp != null && sp >= 0) { var kmh = sp * 3.6, nw = Date.now(); if (kmh >= 10) { S.movAt = nw; if (!S.mov) { S.mov = true; runUi(); } } else if (S.mov && kmh < 4 && nw - (S.movAt || 0) > 15000) { S.mov = false; runUi(); } }
     if (!S.hereAt || hav(S.hereAt, ll) > 1) {
       S.hereAt = ll;
       muniAt(ll[1], ll[0]).then(function (m) {
@@ -8339,7 +8372,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var pushed = false, ours = false;
   window.sosDriveOpen = function (ev) {
     var top = !!(ev && ev.currentTarget && ev.currentTarget.closest && ev.currentTarget.closest('#sosPaOverlay'));
-    P.classList.toggle('top', top); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; fit(); draw();
+    P.classList.toggle('top', top); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; fit(); draw(); WL = null; layout();
     try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosDriveP' }, '', location.href); pushed = true; } } catch (e) {}
     try { if (window.sosTrack) window.sosTrack('drive', 'open'); } catch (er) {}
   };
@@ -8403,15 +8436,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (!strip) {
         strip = document.createElement('div'); strip.className = 'tk-drive';
         strip.innerHTML = '<div class="tkd-g"></div><div class="tkd-st"></div><div class="tkd-tel"><a class="r" href="#" data-sos="beacon">🆘</a><a class="r" href="#" data-sos="siren">🚨</a><a href="#" data-fam="1" style="background:#6a1b9a">📲家族</a><a class="r" href="tel:110">110</a><a class="r" href="tel:119">119</a><a class="b" href="tel:%239910">#9910</a><a href="tel:%238139">JAF</a></div>'
-          + '<div class="tkd-ch">' + ['今の気温は？', '路面の様子は？', 'この先の警報は？', '事故を起こした', '車が故障した', 'マニュアル'].map(function (x) { return '<button type="button" data-q="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+          + '<div class="tkd-ch"><button type="button" class="tkd-lay" data-lay="1" style="background:#1b5e20;border-color:#66bb6a">🗺 地図と並べる</button>' + ['今の気温は？', '路面の様子は？', 'この先の警報は？', '事故を起こした', '車が故障した', 'マニュアル'].map(function (x) { return '<button type="button" data-q="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+        [].forEach.call(strip.querySelectorAll('[data-lay]'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); lay.talk = lay.talk === 'full' ? (lay.last || 'split3') : 'full'; if (lay.talk !== 'full') lay.last = lay.talk; sv('drive_lay', lay); dock(); }); });
         [].forEach.call(strip.querySelectorAll('[data-fam]'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); famOpen('acc'); }); });
         [].forEach.call(strip.querySelectorAll('[data-sos]'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); sosStart(a.getAttribute('data-sos')); }); });
         [].forEach.call(strip.querySelectorAll('[data-q]'), function (b) { b.addEventListener('click', function () { if (window.sosTalkTap) window.sosTalkTap(b.getAttribute('data-q')); }); });
         var top = tk.querySelector('.tk-top'); tk.insertBefore(strip, top ? top.nextSibling : tk.firstChild);
       }
-      stripDraw(); clearInterval(stripT); stripT = setInterval(stripDraw, 3000);
+      stripDraw(); clearInterval(stripT); stripT = setInterval(stripDraw, 3000); dock();
     } else {
-      clearInterval(stripT); host.classList.remove('show'); callOv.classList.remove('show');
+      clearInterval(stripT); host.classList.remove('show'); callOv.classList.remove('show'); dock();
       if (tkHome && tkHome[0]) tkHome[0].insertBefore(tk, tkHome[1] && tkHome[1].parentNode === tkHome[0] ? tkHome[1] : null);
     }
   };
@@ -8576,29 +8610,97 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   document.addEventListener('visibilitychange', function () { if (!document.hidden && V.on) { V.t = setTimeout(vListen, 500); } });
   S.voice = V;
 
-  /* ---------- タブレット・パソコンの広い画面 ---------- */
-  var PIN = P.querySelector('.pn-in'), ORDER = [].slice.call(PIN.children), WL = null;
+  /* ---------- タブレット・パソコンの広い画面とレイアウトの設定 ---------- */
+  var LAYD = { cols: 'auto', talk: 'split3', last: 'split3', tw: 36, swap: false, fz: 0, run: true };
+  var lay = ld('drive_lay', null) || {}; Object.keys(LAYD).forEach(function (k) { if (lay[k] == null) lay[k] = LAYD[k]; });
+  var PIN = P.querySelector('.pn-in'), PB = P.querySelector('.pn-body'), ORDER = [].slice.call(PIN.children), WL = null, DK = '';
   function colOf(e) {
     if (e.classList.contains('dv-mapsec')) return 'M';
     var h = e.querySelector && e.querySelector('h3'), t = h ? h.textContent : '';
     if (/いま走っている場所|ルート上の警報|目的地とルート|近くの施設|知らせ方|2画面/.test(t) || e.classList.contains('pn-foot')) return 'R';
     return 'L';
   }
+  // 「Live」＝走っている間に見る情報（状態・次の曲がり角・SOS・家族・見張り・いまの場所・警報）。おしゃべりと並べるときは、これだけを出す
+  ORDER.forEach(function (e) {
+    var h = e.querySelector && e.querySelector('h3'), t = h ? h.textContent : '';
+    var live = e.id === 'dvSt' || e.id === 'dvNext' || e.id === 'dvGo' || e.id === 'dvFam' || e.id === 'dvRunNote' || e.classList.contains('dv-sos') || e.classList.contains('dv-mapsec') || /いま走っている場所|ルート上の警報/.test(t);
+    if (!live) e.classList.add('dv-nl');
+    if (e.id === 'dvAdd' || /近くの施設|緊急対応マニュアル|知らせ方|2画面/.test(t) || e.classList.contains('pn-foot')) e.classList.add('dv-run-h');
+  });
+  function runUi() { P.classList.toggle('run', !!(lay.run && S.on && S.mov)); }
+  function canDock() { var w = window.innerWidth, h = window.innerHeight; return w >= 900 || (h > w && w >= 600 && h >= 800); }
+  // おしゃべりの画面を、ドライブモードの横（縦長の画面では下）に並べる
+  function dock() {
+    var on = host.classList.contains('show') && lay.talk !== 'full' && canDock(), w = window.innerWidth, h = window.innerHeight;
+    var side = !on ? '' : (h > w && w < 1100 ? 'b' : lay.swap ? 'l' : 'r'), tw = Math.max(320, Math.round(w * lay.tw / 100)), th = Math.round(h * 0.5);
+    host.style.cssText = ''; P.style.left = P.style.right = P.style.bottom = '';
+    host.classList.toggle('dock', !!on);
+    if (side === 'r') { host.style.cssText = 'left:auto;right:0;width:' + tw + 'px'; P.style.right = tw + 'px'; }
+    if (side === 'l') { host.style.cssText = 'right:auto;left:0;width:' + tw + 'px'; P.style.left = tw + 'px'; }
+    if (side === 'b') { host.style.cssText = 'top:auto;bottom:0;height:' + th + 'px'; P.style.bottom = th + 'px'; }
+    DK = on ? lay.talk + side : ''; if (strip) { strip.classList.toggle('can', canDock()); var a = strip.querySelector('[data-lay]'); if (a) a.textContent = on ? '⬜ おしゃべりだけ' : '🗺 地図と並べる'; }
+    WL = null; layout();
+  }
   function layout() {
-    var w = window.innerWidth, mode = w >= 1280 ? 3 : w >= 900 ? 2 : 1;
-    if (mode === WL) return; WL = mode;
-    P.classList.toggle('wide', mode > 1); P.classList.toggle('two', mode === 2);
+    var w = P.clientWidth || window.innerWidth, mode;
+    if (DK) mode = (DK.indexOf('split3') === 0 && w >= 700) ? 'T3' : 'T2';
+    else {
+      var c = lay.cols === 'auto' ? (w >= 1280 ? 3 : w >= 900 ? 2 : 1) : +lay.cols;
+      mode = w < 600 ? 1 : (c === 3 && w < 1000 ? 2 : c);
+    }
+    P.style.setProperty('--bh', (PB.clientHeight || window.innerHeight - 60) + 'px');
+    P.classList.toggle('swap', !!lay.swap); P.classList.remove('fz1', 'fz2'); if (lay.fz) P.classList.add('fz' + lay.fz); runUi();
+    var key = mode + '|' + w; if (key === WL) return; var same = WL && WL.split('|')[0] === String(mode); WL = key;
+    if (same) { try { if (MP.m) MP.m.invalidateSize(); } catch (e) {} return; }
+    P.classList.toggle('wide', mode !== 1); P.classList.toggle('two', mode === 2 || mode === 'T3'); P.classList.toggle('tk3', mode === 'T3'); P.classList.toggle('tk2', mode === 'T2');
     [].forEach.call(PIN.querySelectorAll(':scope > .dv-col'), function (c) { c.remove(); });
     if (mode === 1) { ORDER.forEach(function (e) { PIN.appendChild(e); }); }
     else {
       var C = { L: document.createElement('div'), M: document.createElement('div'), R: document.createElement('div') };
       C.L.className = 'dv-col dv-colL'; C.M.className = 'dv-col dv-colM'; C.R.className = 'dv-col dv-colR';
-      ORDER.forEach(function (e) { var k = colOf(e); (mode === 2 && k === 'R' ? C.L : C[k]).appendChild(e); });
+      ORDER.forEach(function (e) { var k = colOf(e); (mode !== 3 && k === 'R' ? C.L : C[k]).appendChild(e); });
       PIN.appendChild(C.L); PIN.appendChild(C.M); if (mode === 3) PIN.appendChild(C.R);
     }
     try { if (MP.m) setTimeout(function () { MP.m.invalidateSize(); }, 80); } catch (e) {}
   }
-  var lt = null; window.addEventListener('resize', function () { clearTimeout(lt); lt = setTimeout(layout, 150); });
+  window.addEventListener('resize', function () { if (host.classList.contains('dock') || DK) setTimeout(dock, 160); });
+
+  // 設定の画面
+  var layOv = document.createElement('div'); layOv.id = 'dvLayOv'; layOv.setAttribute('role', 'dialog'); layOv.setAttribute('aria-label', '画面のレイアウト'); document.body.appendChild(layOv);
+  function pv(a) { return '<span class="pv">' + a.map(function (x) { return '<i class="' + x[0] + '">' + x[1] + '</i>'; }).join('') + '</span>'; }
+  function layDraw() {
+    var wd = canDock(), w3 = window.innerWidth >= 1000, w2 = window.innerWidth >= 600;
+    var ch = function (k, v, label, sub, pic, dis) { return '<button type="button" data-k="' + k + '" data-v="' + v + '"' + (String(lay[k]) === String(v) ? ' class="on"' : '') + (dis ? ' disabled' : '') + '>' + (pic || '') + label + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; };
+    var L = lay.swap ? function (a) { return a.slice().reverse(); } : function (a) { return a; };
+    layOv.innerHTML = '<div class="bx"><h3>🧩 画面のレイアウト</h3><p>選ぶと、すぐに画面に反映されます。この端末に保存されます。</p>'
+      + (!wd ? '<div class="na">📱 この画面の幅では、おしゃべりは画面いっぱいに、ふだんの画面は1列で表示します。タブレット・パソコン（横幅900px以上、または縦長のタブレット）では、地図・Live表示・おしゃべりを並べる「3画面」なども選べます。</div>' : '<h4>💬 おしゃべりモードのときの画面</h4><div class="ch">'
+      + ch('talk', 'full', 'おしゃべりだけ', '画面いっぱいに表示', pv([['t', 'おしゃべり']]))
+      + ch('talk', 'split3', '3画面', 'Live・地図・おしゃべり', pv(L([['l', 'Live'], ['m', '地図'], ['t', '話す']])), !wd)
+      + ch('talk', 'split2', '2画面', '地図・おしゃべり', pv(L([['m', '地図'], ['t', '話す']])), !wd) + '</div>'
+      + '<p>縦長の画面では、おしゃべりを画面の下半分に出します。おしゃべり中も、上の「🗺 地図と並べる」ですぐ切り替えられます。</p>'
+      + '<h4>↔️ おしゃべりの幅（2画面・3画面のとき）</h4><div class="ch">' + ch('tw', 30, 'せまい', '地図を広く') + ch('tw', 36, 'ふつう') + ch('tw', 45, 'ひろい', 'キャラを大きく') + '</div>')
+      + (!w2 ? '' : '<h4>🗂 ふだんの画面の分け方</h4><div class="ch">'
+      + ch('cols', 'auto', '自動', '画面の幅に合わせる')
+      + ch('cols', 1, '1列', 'スマホと同じ', pv([['l', '操作']]))
+      + ch('cols', 2, '2列', '操作・地図', pv(L([['l', '操作'], ['m', '地図']])), !w2)
+      + ch('cols', 3, '3列', '操作・地図・情報', pv(L([['l', '操作'], ['m', '地図'], ['', '情報']])), !w3) + '</div>')
+      + '<h4>🔠 文字とボタンの大きさ</h4><div class="ch">' + ch('fz', 0, 'ふつう') + ch('fz', 1, '大きい') + ch('fz', 2, 'とても大きい', '離れた所から見る') + '</div>'
+      + '<h4>⚙️ そのほか</h4>'
+      + (!w2 ? '' : '<label class="ck"><input type="checkbox" data-c="swap"' + (lay.swap ? ' checked' : '') + '><span><b>左右を入れ替える</b><br><small style="color:#a9b4bd">操作ボタンを右側に、おしゃべりを左側にします。運転席側に操作を寄せたいときに。</small></span></label>')
+      + '<label class="ck"><input type="checkbox" data-c="run"' + (lay.run ? ' checked' : '') + '><span><b>走っている間は、大事な表示だけにする</b><br><small style="color:#a9b4bd">時速10km以上で走っている間は、マニュアル・施設検索・設定などの欄を隠します。止まると元に戻ります。</small></span></label>'
+      + '<div class="ft"><button type="button" class="s" data-reset>元に戻す</button><button type="button" data-ok>閉じる</button></div></div>';
+  }
+  function layApply() { sv('drive_lay', lay); if (lay.talk !== 'full') lay.last = lay.talk; WL = null; dock(); layDraw(); }
+  layOv.addEventListener('click', function (e) {
+    var b = e.target.closest('button'), c = e.target.closest('input[data-c]');
+    if (e.target === layOv || (b && b.hasAttribute('data-ok'))) { layOv.classList.remove('show'); return; }
+    if (c) { lay[c.getAttribute('data-c')] = c.checked; layApply(); return; }
+    if (b && b.hasAttribute('data-reset')) { Object.keys(LAYD).forEach(function (k) { lay[k] = LAYD[k]; }); layApply(); return; }
+    if (b && b.hasAttribute('data-k') && !b.disabled) { var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); lay[k] = /^\d+$/.test(v) ? +v : v; layApply(); try { if (window.sosTrack) window.sosTrack('drive', 'lay_' + k + '_' + v); } catch (er) {} }
+  });
+  $('dvLay').addEventListener('click', function () { layDraw(); layOv.classList.add('show'); });
+  window.sosDriveLayout = function () { layDraw(); layOv.classList.add('show'); };
+  var lt = null; window.addEventListener('resize', function () { clearTimeout(lt); lt = setTimeout(function () { WL = null; layout(); }, 150); });
   // 全画面（タブレット・パソコン）
   var FS = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
   if (FS && !/iPhone|iPod/.test(navigator.userAgent)) {
