@@ -863,7 +863,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>ドライブモード</b>（国土地理院・Valhalla・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（FOSSGIS e.V. が運営する Valhalla。つながらないときは OSRM）、地図の表示（国土地理院の地図。表示している範囲の地図の画像を受け取ります）、制限速度の確認と近くの施設の検索（OpenStreetMap の Overpass API）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地は、お使いの端末の中にだけ保存します。</li>
         <li><b>外出モード</b>（国土地理院・Valhalla）：家の場所を登録するときと、家までの道を調べるときに限り、現在地と家の位置（緯度・経度）を、住所の割り出し・住所の検索（国土地理院）と、歩く道の検索（FOSSGIS e.V. が運営する Valhalla）のために送ります。地図の表示では、表示している範囲の地図の画像を国土地理院から受け取ります。歩数・外出時間・家の場所は、お使いの端末の中にだけ保存します。</li>
         <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
-        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、外出モードの外出・休憩・帰宅、ドライブモードの「家族に知らせる」（事故・故障などの内容と、今いる場所の地図のリンク）、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、外出モードの外出・休憩・帰宅、ドライブモードの「家族に知らせる」（事故・故障などの内容と、今いる場所の地図のリンク）、SOSビーコン・サイレン・聞こえない音のビーコンを押して鳴らしたこと（今いる場所の地図のリンク。「鳴らしたら家族に知らせる」をオフにすると送りません）、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -985,7 +985,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 
       <h4 id="man-use">3. 各機能の使い方</h4>
       <details><summary>🆘 SOSビーコン（音・光で居場所を知らせる）</summary>
-        <p>画面をSOSのモールス信号で点滅させ、高音アラームを鳴らします。電波は不要です。「サイレン」は2種類の高音を交互に鳴らす連続警報音です。画面の明るさと音量を最大にしてください。光の点滅が体質に合わない方は「光」をオフにしてください。</p></details>
+        <p>画面をSOSのモールス信号で点滅させ、高音アラームを鳴らします。電波は不要です。「サイレン」は2種類の高音を交互に鳴らす連続警報音です。画面の明るさと音量を最大にしてください。光の点滅が体質に合わない方は「光」をオフにしてください。</p>
+        <p><b>📲 家族に知らせる：</b>「鳴らしたら家族に知らせる（今いる場所の地図つき）」がオン（はじめからオン）で、「📲 別のスマホに知らせる」を設定していると、ビーコン開始・サイレン開始・聞こえない音を出し始めるボタンを<b>押したとき</b>に、家族のスマホへ「鳴らしたこと」と今いる場所の地図のリンクを通知します。同じ種類の通知は3分に1回までです。ほかのモードで自動的に鳴る警報からは、この通知は送りません（それぞれのモードの通知が届きます）。</p></details>
       <details><summary>🔇 聞こえない音のビーコン（家族・仲間で探し合う）</summary>
         <p>「🆘 SOSビーコン」のページから開きます。人にはほとんど聞こえない高い音（18〜19.5kHz）で合図を出し、このアプリを入れた別のスマホで、近づいたときに探せます。電波は不要です。</p>
         <p><b>🔇 知らせる（音を出す側）：</b>音の高さと番号（1〜6）を選んで「出し始める」を押します。番号の数だけ短い音を鳴らしたあと少し長い音を鳴らし、約2秒ごとにくり返します。家族で「お父さん＝1、お母さん＝2」のように決めておくと区別できます。「この端末で出せる高さを調べる」を押すと、自分のスピーカーとマイクで試して、届きやすい高さを自動で選びます。ほかの画面に移っても鳴り続け、画面の下の「止める」で止められます。</p>
@@ -6886,7 +6887,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.22';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.23';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -6990,7 +6991,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       if (k === 'night' || k === 'chikan') { try { window.sosPaStart(k); } catch (e) {} return; }   // 警報の画面はログイン画面より上に出る
       try { sessionStorage.setItem('dwa_sos_emg', '1'); } catch (e) {}
       hideLogin(); if (window.sosGo) window.sosGo(k === 'beacon' ? 'beacon' : 'home');
-      if (k === 'beacon') setTimeout(function () { try { window.sosBeaconStart(); } catch (e) {} }, 150);
+      if (k === 'beacon') setTimeout(function () { try { window.sosBeaconStart(); } catch (e) {} try { if (window.sosSosNotify) window.sosSosNotify('beacon'); } catch (e) {} }, 150);
     });
   });
 
@@ -8764,6 +8765,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (kind === 'beacon') { var o = $('sosOptSound'), l = $('sosOptLight'); if (o && l && !o.checked && !l.checked) { o.checked = true; l.checked = true; } if (window.sosBeaconStart) window.sosBeaconStart(); }
     else if (window.sosSirenStart) window.sosSirenStart();
     try { if (window.sosTrack) window.sosTrack('drive', kind); } catch (e) {}
+    try { if (window.sosSosNotify) window.sosSosNotify(kind, 'ドライブモードから鳴らしました。'); } catch (e) {}
   }
   function sosStop() { try { if (window.sosBeaconStop) window.sosBeaconStop(); } catch (e) {} try { if (window.sosSirenStop) window.sosSirenStop(); } catch (e) {} }
   $('dvNear').addEventListener('click', function (e) { if (window.sosNearOpen) { window.sosNearOpen(e); var np = $('sosNearP'); if (np) np.classList.add('top'); } });
@@ -10364,6 +10366,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosUsP details{ margin:8px 0 0; border-radius:12px; border:1px solid #30363d; background:#0d1117; } #sosUsP summary{ min-height:48px; display:flex; align-items:center; padding:8px 12px; cursor:pointer; font-weight:800; }
   #sosUsP details > div{ padding:0 12px 12px; font-size:15px; line-height:1.7; }
   #sosUsPill{ position:fixed; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:99998; display:none; align-items:center; gap:10px; padding:8px 10px 8px 16px; border-radius:24px; background:#4a148c; color:#fff; font:800 15px system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; box-shadow:0 4px 18px rgba(0,0,0,.5); }
+  #sosSosToast{ position:fixed; left:50%; top:calc(14px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:100045; display:none; max-width:min(92vw,520px); padding:10px 16px; border-radius:14px; background:#1b5e20; color:#fff; font:800 15.5px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; box-shadow:0 4px 18px rgba(0,0,0,.5); text-align:center; }
+  #sosSosToast.show{ display:block; } #sosSosToast.ng{ background:#7f1d1d; }
+  .sos-fam-opt{ display:flex; align-items:flex-start; gap:10px; margin:8px 0 4px; font-size:15px; line-height:1.5; } .sos-fam-opt input{ flex:none; width:22px; height:22px; margin-top:1px; }
+  .sos-fam-hint{ font-size:13.5px; line-height:1.55; margin:2px 0 8px; opacity:.9; }
   #sosUsPill.show{ display:flex; } #sosUsPill button{ min-height:38px; padding:4px 12px; border-radius:18px; border:0; background:#fff; color:#4a148c; font:inherit; cursor:pointer; }
   .sos-light #sosUsP .us-sec{ background:#fff; border-color:#cbd6d0; color:#14211b; }
 </style>
@@ -10459,6 +10465,27 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function unwake() { try { if (S.wk) S.wk.release(); } catch (e) {} S.wk = null; }
   function fname(f) { return (f / 1000).toFixed(1) + 'kHz'; }
 
+  /* ---------- SOSを鳴らしたら、家族に知らせる（「別のスマホに知らせる」＝ntfy・今いる場所の地図つき） ---------- */
+  // 押した人が自分で鳴らしたときだけ送る（自動で鳴る警報からは送らない）。同じ種類は3分に1回まで
+  var FAM = { beacon: ['🆘 SOSビーコンが鳴らされました', 'SOSビーコン（大きな音と光）を鳴らしました。助けが必要かもしれません。', 5, 'sos'],
+              siren: ['🚨 サイレンが鳴らされました', 'サイレン（大きな警報音）を鳴らしました。助けが必要かもしれません。', 5, 'rotating_light'],
+              us: ['🔇 聞こえない音のビーコンを出し始めました', '人に聞こえない高い音の合図を出しています。あなたのスマホの緊急SOSビーコンで「🆘 SOSビーコン」→「📡 聞こえない音を探す」を開くと、近くで探せます。', 4, 'sos'] };
+  var famAt = {}, toastT = null, toast = document.createElement('div'); toast.id = 'sosSosToast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast);
+  function toastMsg(t, ng) { toast.textContent = t; toast.className = 'show' + (ng ? ' ng' : ''); clearTimeout(toastT); toastT = setTimeout(function () { toast.className = ''; }, 5000); }
+  function famOn() { return ld('fam', true) !== false; }
+  window.sosSosNotify = function (kind, extra) {
+    var f = FAM[kind]; if (!f || !famOn() || !(window.sosNtfyIsOn && window.sosNtfyIsOn()) || !window.sosNtfyLine) return;
+    var now = Date.now(); if (famAt[kind] && now - famAt[kind] < 180000) return; famAt[kind] = now;
+    var sent = false, send = function (c) {
+      if (sent) return; sent = true;
+      var u = c ? 'https://www.google.com/maps/search/?api=1&query=' + c.latitude.toFixed(6) + ',' + c.longitude.toFixed(6) : '';
+      var msg = f[1] + (extra ? '\n' + extra : '') + (u ? '\n現在地（押すと地図が開きます・誤差 約' + Math.round(c.accuracy) + 'm）：' + u : '\n（現在地は分かりませんでした）') + '\nまず電話で無事を確かめてください。つながらないときは、110番・119番もご検討ください。';
+      window.sosNtfyLine('sos', f[0], msg, f[2], f[3], function (r) { toastMsg(r === true ? '📲 家族のスマホに、地図つきで知らせました' : r === false ? '📲 電波がつながると、家族に自動で知らせます' : '📲 家族に知らせられませんでした', r !== true && r !== false); }, u ? { click: u } : null);
+    };
+    try { navigator.geolocation.getCurrentPosition(function (p) { send(p.coords); }, function () { send(null); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }); setTimeout(function () { send(null); }, 14000); } catch (e) { send(null); }
+    try { if (window.sosTrack) window.sosTrack('beacon', 'family_' + kind); } catch (e) {}
+  };
+
   /* ---------- 出す側：合図の音を作って、くり返し鳴らす ---------- */
   // 音の始まりと終わりをなめらかにする（急に始まると「プチッ」という聞こえる音が出るため）
   function makeWav(f, id, m) {
@@ -10499,7 +10526,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (!keep && !S.mic) unwake(); if (!keep) sendUi();
   }
   window.sosUsSendStop = function () { sendStop(); };
-  $('usSendGo').addEventListener('click', function () { if (S.au) sendStop(); else sendStart(); });
+  $('usSendGo').addEventListener('click', function () { if (S.au) sendStop(); else { sendStart(); window.sosSosNotify('us', fname(S.f) + '・番号' + S.id + (S.mode === 'far' ? '・遠く探索' : '')); } });
   $('usFreq').value = String(S.f); $('usFreq').addEventListener('change', function () { S.f = +this.value; sv('f', S.f); if (S.au) sendStart(); });
   $('usMode').value = S.mode; $('usMode').addEventListener('change', function () { S.mode = this.value; sv('mode', S.mode); if (S.au) sendStart(); });
   $('usId').value = String(S.id); $('usId').addEventListener('change', function () { S.id = +this.value; sv('id', S.id); if (S.au) sendStart(); });
@@ -10775,6 +10802,21 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- 入口：SOSビーコンのページ ---------- */
   var pg = document.getElementById('pg-beacon');
+  if (pg && !pg.querySelector('.sos-fam-opt')) {
+    [].forEach.call(pg.querySelectorAll('button[onclick]'), function (b) {
+      var oc = b.getAttribute('onclick') || '';
+      if (/sosBeaconStart\(\)/.test(oc)) b.addEventListener('click', function () { window.sosSosNotify('beacon'); });
+      if (/sosSirenStart\(\)/.test(oc)) b.addEventListener('click', function () { window.sosSosNotify('siren'); });
+    });
+    var sb = pg.querySelector('button[onclick*="sosBeaconStart"]');
+    if (sb) {
+      var op = document.createElement('div'); op.innerHTML = '<label class="sos-fam-opt"><input type="checkbox" id="sosFamOpt"' + (famOn() ? ' checked' : '') + '><span><b>📲 鳴らしたら家族に知らせる（今いる場所の地図つき）</b></span></label><div class="sos-fam-hint" id="sosFamHint"></div>';
+      sb.parentNode.insertBefore(op, sb);
+      var hint = function () { var e = $('sosFamHint'); if (!e) return; var ok = window.sosNtfyIsOn && window.sosNtfyIsOn(); e.innerHTML = ok ? 'ビーコン・サイレン・聞こえない音を<b>押して鳴らしたとき</b>に、「別のスマホに知らせる」で登録した家族へ通知します。' : '⚠️ 家族に知らせるには、先に <a href="#" id="sosFamSet">「📲 別のスマホに知らせる」</a> を設定してください。'; var a = $('sosFamSet'); if (a) a.addEventListener('click', function (ev) { ev.preventDefault(); if (window.sosGo) window.sosGo('notifyset'); }); };
+      $('sosFamOpt').addEventListener('change', function () { sv('fam', this.checked); });
+      hint(); document.addEventListener('visibilitychange', hint); var mo = new MutationObserver(function () { if (pg.classList.contains('on')) hint(); }); mo.observe(pg, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
   if (pg && !pg.querySelector('.us-entry')) {
     var box = document.createElement('div'); box.className = 'sos-sec us-entry';
     box.innerHTML = '<h3>聞こえない音のビーコン（家族・仲間で探し合う）</h3><div class="sos-note">人にはほとんど聞こえない高い音で居場所を知らせ、このアプリを入れた家族や仲間のスマホで、近づいたときに探せます。声や音を出したくない場面の補助にも。</div>'
