@@ -6896,7 +6896,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11375,7 +11375,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <label class="tg"><input type="checkbox" id="hubWarnV"><span>⚠️ 気象警報を声で知らせる<small>大雨・暴風などの警報が出たら、知らせ音と声で</small></span></label>
         <div class="st" id="hubMonSt"></div>
         <p class="note" id="hubWakeNote">話しかけの聞き取りには、ブラウザの音声認識を使います。Chromeでは、聞き取った音声がGoogleのサーバーに送られます。住所・暗証番号・口座番号などは話さないでください。返事はこの端末の中で作ります。</p>
-        <div class="row"><input type="text" id="hubWakeW" maxlength="10" placeholder="呼びかけの言葉（任意。例：ねえ）" aria-label="呼びかけの言葉"></div>
+        <div class="row"><input type="text" id="hubWakeW" maxlength="30" placeholder="呼びかけの言葉（任意。例：ねえ、おーい）" aria-label="呼びかけの言葉"></div>
+        <p class="note">キャラクターの名前のほかに、呼びかけの言葉を足せます。「、」で区切ると、いくつも登録できます。漢字に聞き取られやすい名前は、ひらがな・漢字の両方を入れると確実です（例：はなこ、花子）。</p>
+        <div class="row"><button type="button" class="bt gn" id="hubWakeTest">🎤 呼びかけを試す</button></div>
+        <div class="st" id="hubWakeTestR" aria-live="polite"></div>
       </div>
       <div class="hs-sec"><h4>🎨 見た目</h4>
         <div class="seg" data-k="theme"><span>配色</span><button data-v="navy">紺（標準）</button><button data-v="black">黒（くっきり）</button><button data-v="light">白（明るい）</button><button data-v="warm">茶（やさしい）</button><button data-v="green">緑</button></div>
@@ -11458,7 +11461,19 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('hubEmRes').addEventListener('change', function () { C.emResume = this.checked; keep(); });
   $('hubHold').addEventListener('change', function () { C.hold = this.checked; keep(); look(); });
   $('hubWarnV').addEventListener('change', function () { C.warnV = this.checked; keep(); });
-  $('hubWakeW').addEventListener('change', function () { C.wakeW = this.value.trim(); keep(); callTxt(); });
+  function wakeWSave() { var v = $('hubWakeW').value.trim(); if (v === (C.wakeW || '')) return; C.wakeW = v; keep(); callTxt(); if (v && !C.wake) { MON.wake.set(true); live(); $('hubMonSt').textContent = '✅ 呼びかけの言葉を使うため、「話しかけ」をオンにしました。'; } }
+  $('hubWakeW').addEventListener('change', wakeWSave); $('hubWakeW').addEventListener('input', function () { clearTimeout(wakeWSave.t); wakeWSave.t = setTimeout(wakeWSave, 800); });
+  // 呼びかけを試す：聞き取った言葉と、反応できるかを表示する
+  function wakeTestShow(t, ok) { var e = $('hubWakeTestR'); e.innerHTML = '聞き取った言葉：<b>' + esc(t) + '</b><br>' + (ok ? '✅ 呼びかけとして反応できます' : '…まだ呼びかけの言葉が聞こえていません（「' + esc(words().join('」「')) + '」）'); if (ok) { clearTimeout(W.testT); W.testT = setTimeout(wakeTestEnd, 2500); } }
+  function wakeTestEnd() { W.test = false; $('hubWakeTest').textContent = '🎤 呼びかけを試す'; }
+  $('hubWakeTest').addEventListener('click', function () {
+    if (W.test) { wakeTestEnd(); return; }
+    if (!SR) { $('hubWakeTestR').textContent = '⚠️ このブラウザは声の聞き取りに対応していません（Chromeでお使いください）。'; return; }
+    wakeWSave(); if (!C.wake) { MON.wake.set(true); live(); }
+    W.test = true; $('hubWakeTest').textContent = '■ 試すのをやめる'; $('hubWakeTestR').textContent = '👂 呼びかけの言葉を言ってみてください…';
+    clearTimeout(W.testT); W.testT = setTimeout(function () { if (W.test) { $('hubWakeTestR').textContent = W.err ? '⚠️ 聞き取れません：' + W.err : '⚠️ 何も聞き取れませんでした。マイクの近くで、はっきり言ってみてください。'; wakeTestEnd(); } }, 20000);
+    wakeStop(true); W.fails = 0; W.err = ''; wakeStart();
+  });
 
   /* ---------- 時計 ---------- */
   var WD = '日月火水木金土';
@@ -11769,12 +11784,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ---------- キャラクター ---------- */
   function pet() { return window.sosTalkPet ? window.sosTalkPet() : null; }
   var ALIAS = { 'コロ': ['ころ', 'コロ'], 'ミケ': ['みけ', 'ミケ', '三毛'], 'ミミ': ['みみ', 'ミミ'], 'クマ吉': ['くまきち', 'クマキチ', 'クマ吉', '熊吉', 'くま吉'], 'ペン太': ['ぺんた', 'ペンタ', 'ペン太'], 'ハルト': ['はると', 'ハルト'], 'ミサキ': ['みさき', 'ミサキ', '岬'] };
-  function words() { var p = pet(), w = p ? (ALIAS[p.name] || [p.name]).slice() : []; if (C.wakeW) w.push(C.wakeW); return w; }
+  function words() { var p = pet(), w = p ? (ALIAS[p.name] || [p.name]).slice() : []; String(C.wakeW || '').split(/[、,，・\s]+/).forEach(function (x) { if (x) w.push(x); }); return w; }
   function callTxt() {
     var p = pet(); if (p && $('hubAv').getAttribute('data-k') !== p.k) { $('hubAv').innerHTML = p.svg; $('hubAv').setAttribute('data-k', p.k); }
     var nm = p ? p.name : '';
     if (M && M.on) { $('hubCall').innerHTML = '🎵 音楽を流しています<br><small>止めるときは「■ 止める」を押してください</small>'; return; }
-    $('hubCall').innerHTML = C.wake ? '「<b>' + esc(nm) + '</b>」' + (C.wakeW ? 'か「<b>' + esc(C.wakeW) + '</b>」' : '') + 'と呼んでね' : '🎤を押して話しかけてね';
+    var ex = String(C.wakeW || '').split(/[、,，・\s]+/).filter(function (x) { return x; });
+    $('hubCall').innerHTML = !C.wake ? '🎤を押して話しかけてね'
+      : W && W.err ? '⚠️ 呼びかけを聞き取れません<br><small>' + esc(W.err) + '。🎤を押すと話せます</small>'
+      : '「<b>' + esc(nm) + '</b>」' + ex.map(function (x) { return 'か「<b>' + esc(x) + '</b>」'; }).join('') + 'と呼んでね' + (W && W.rec ? '<br><small>👂 聞いています</small>' : '');
   }
   var avT = null;
   function avIdle() {
@@ -11810,23 +11828,42 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- 話しかけ（名前を呼ばれたら、おしゃべりを開く） ---------- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, W = { rec: null, t: null, err: '', fails: 0 };
-  function kana(s) { return String(s || '').replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/[\s、。！？!?「」]/g, ''); }
+  function kana(s) {   // 聞き取りの表記ゆれをそろえる：カタカナ→ひらがな、小さい字→大きい字、伸ばす音・記号を消す
+    return String(s || '').replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
+      .replace(/[ぁぃぅぇぉっゃゅょゎ]/g, function (c) { return { 'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お', 'っ': 'つ', 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ', 'ゎ': 'わ' }[c]; })
+      .replace(/[〜～\s、。！？!?「」・,.]/g, '').toLowerCase().replace(/([ぁ-ん])(ー+|[あいうえお])/g, function (m, c, v) { var vw = VOW(c); return v.charAt(0) === 'ー' || v === vw ? c : m; }).replace(/ー/g, '');   // 伸ばす音（ねー・ねえ）をそろえる
+  }
+  var VROW = { 'あ': 'あかさたなはまやらわがざだばぱ', 'い': 'いきしちにひみりぎじぢびぴ', 'う': 'うくすつぬふむゆるぐずづぶぷ', 'え': 'えけせてねへめれげぜでべぺ', 'お': 'おこそとのほもよろをごぞどぼぽ' };
+  function VOW(c) { for (var v in VROW) if (VROW[v].indexOf(c) >= 0) return v; return ''; }
+  function ed1(a, b) {   // 1文字ちがい（置きかえ・抜け・多い）まで同じとみなす
+    if (a === b) return true; var la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
+    var i = 0, j = 0, d = 0; while (i < la && j < lb) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (la > lb) i++; else if (lb > la) j++; else { i++; j++; } }
+    return d + (la - i) + (lb - j) <= 1;
+  }
+  function findWake(t) {   // 呼びかけの言葉を探す。見つかれば、そのあとの言葉を返す
+    var raw = String(t).replace(/[\s、。！？!?「」]/g, ''), n = kana(t), best = null;
+    words().forEach(function (w) {
+      var i1 = raw.indexOf(w); if (i1 >= 0 && (!best || i1 < best.i)) best = { i: i1, rest: raw.slice(i1 + w.length) };
+      var k = kana(w); if (!k) return; var i2 = n.indexOf(k); if (i2 >= 0 && (!best || i2 < best.i)) best = { i: i2, rest: n.slice(i2 + k.length) };
+      if (k.length >= 3 && !best) for (var p = 0; p + k.length - 1 <= n.length; p++) { [k.length - 1, k.length, k.length + 1].some(function (L) { if (p + L <= n.length && ed1(n.substr(p, L), k)) { best = { i: p, rest: n.slice(p + L) }; return true; } }); if (best) break; }
+    });
+    return best;
+  }
   function wakeStop(keepOn) { clearTimeout(W.t); var r = W.rec; W.rec = null; if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} }
   function wakeKick() { clearTimeout(W.t); W.t = setTimeout(wakeStart, 700); }
   function wakeStart() {
     clearTimeout(W.t); if (!S.on || !C.wake || !SR || W.rec || S.speaking || S.alarming || M.on || document.hidden || H.style.display === 'none') return;
     if (window.sosTalkIsOpen && window.sosTalkIsOpen()) return;
     var r = W.rec = new SR(); r.lang = 'ja-JP'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-    r.onstart = function () { W.err = ''; $('hubTalkB').classList.add('listen'); };
+    r.onstart = function () { W.err = ''; $('hubTalkB').classList.add('listen'); callTxt(); };
     r.onresult = function (e) {
       if (W.rec !== r) return; var t = ''; for (var i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript;
-      var fin = e.results[e.results.length - 1].isFinal, n = kana(t), hit = -1, wl = 0;
-      var raw = t.replace(/[\s、。！？!?「」]/g, ''), rest = null;
-      words().forEach(function (w) { var i1 = raw.indexOf(w); if (i1 >= 0 && (hit < 0 || i1 < hit)) { hit = i1; rest = raw.slice(i1 + w.length); } });
-      if (hit < 0) words().forEach(function (w) { var k = kana(w); if (!k) return; var i2 = n.indexOf(k); if (i2 >= 0 && (hit < 0 || i2 < hit)) { hit = i2; wl = k.length; rest = n.slice(i2 + wl); } });
-      if (musicOn() && /(止め|とめ|すとっぷ|消して|けして|静かに|しずかに)/.test(n) && fin) { musicStop(); say('音楽を止めました。'); return; }
-      if (hit < 0) return;
-      rest = rest.replace(/^(ちゃん|くん|さん)/, '');
+      var fin = e.results[e.results.length - 1].isFinal, n = kana(t), f = findWake(t);
+      W.heard = t; W.heardAt = Date.now(); if (W.test) wakeTestShow(t, !!f);
+      if (musicOn() && /(止め|とめ|すとつぷ|消して|けして|静かに|しずかに)/.test(n) && fin) { musicStop(); say('音楽を止めました。'); return; }
+      if (!f) { if (fin) $('hubHeard').textContent = ''; return; }
+      if (W.test) return;   // 試しているときは、おしゃべりを開かない
+      var rest = f.rest.replace(/^(ちゃん|くん|さん)/, '');
       if (!fin && rest.length < 2) { $('hubHeard').textContent = '👂 ' + t; return; }   // 名前だけなら、続きを少し待つ
       wakeStop(true); $('hubHeard').textContent = '';
       talkOpen(rest.length >= 2 ? rest : null);
@@ -11839,7 +11876,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     };
     r.onend = function () {
       if (W.rec !== r) return; W.rec = null; $('hubTalkB').classList.remove('listen');
-      W.fails = W.err ? W.fails + 1 : 0; W.t = setTimeout(wakeStart, W.err ? Math.min(60000, 5000 * W.fails) : 400);
+      W.fails = W.err ? W.fails + 1 : 0; W.t = setTimeout(wakeStart, W.err ? Math.min(60000, 5000 * W.fails) : 400); callTxt();
     };
     try { r.start(); } catch (e) { W.rec = null; W.t = setTimeout(wakeStart, 3000); }
   }
