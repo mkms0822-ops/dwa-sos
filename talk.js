@@ -644,63 +644,30 @@
     bear: { f: '#b98255', d: '#8a5a35', b: '#f0d9bd', e: 'M36 54a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM122 54a21 21 0 1 0 42 0a21 21 0 1 0 -42 0Z', ec: '#b98255', t: 'M144 172a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z' },
     penguin: { f: '#3f5f92', d: '#2d4670', b: '#ffffff', e: 'M92 38C86 20 98 14 102 26C108 12 120 22 108 40Z', ec: '#3f5f92', t: 'M140 188L168 196L142 204Z' }
   };
-  // ---------- 人のキャラクター（ハルト・ミサキ。オリジナル） ----------
-  // 人のキャラクター（オリジナル）：アニメーションの部品（av-head, av-eye, av-mouth, av-aL/aR, av-lL/lR, av-all）は動物と同じ位置に置く
+  // ---------- 人のキャラクター（ハルト・ミサキ） ----------
+  // 絵を「からだ」「頭」「まぶた」「開いた口」に分け、頭のゆれ・まばたき・口の動きを別々に動かす
+  var HRM = {"man":{"W":1122,"H":1200,"piv":[545,485],"lids":[[438,246,68,34],[553,234,73,36]],"mouth":[499.0,366.0,58,30],"mc":[528,381],"eye":[530.75,257.5]},"woman":{"W":1122,"H":1200,"piv":[548,470],"lids":[[442,247,62,32],[576,218,64,32]],"mouth":[520.0,347.0,92,40],"mc":[566,367],"eye":[540.5,248.5]}};
+  var IBASE = /(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/img/talk/' : new URL('img/talk/', document.baseURI).href;
+  (function () {
+    if (document.getElementById('sosHrCss')) return; var st = document.createElement('style'); st.id = 'sosHrCss';
+    st.textContent = '.av svg.hr{overflow:visible}.av svg.hr .av-eye{opacity:0;animation:hrBlink 4.6s infinite}@keyframes hrBlink{0%,93%,100%{opacity:0}95%,97%{opacity:1}}'
+      + '.av svg.hr .av-all{animation:hrBreath 3.6s ease-in-out infinite}@keyframes hrBreath{50%{transform:scaleY(1.008)}}'
+      + '.av.talk svg.hr .av-all{animation:hrBob 1.6s ease-in-out infinite}@keyframes hrBob{50%{transform:translateY(-6px) scaleY(1.006)}}'
+      + '.av.talk svg.hr .av-head,.av.look svg.hr .av-head{animation:hrTilt 3.2s ease-in-out infinite}@keyframes hrTilt{25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}'
+      + '.av.hear svg.hr .av-head{transform:rotate(1.8deg)}.av.nod svg.hr .av-head{animation:hrNod .5s ease-in-out 2}@keyframes hrNod{50%{transform:translateY(10px) rotate(.8deg)}}'
+      + '.av.walk svg.hr .av-all{animation:hrWalk .6s ease-in-out infinite}@keyframes hrWalk{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) translateY(-10px)}}'
+      + '.av.jump svg.hr .av-all{animation:hrJump .8s ease-in-out infinite}@keyframes hrJump{40%{transform:translateY(-40px)}}'
+      + '.av.sleep svg.hr .av-eye{animation:none;opacity:1}.av.sleep svg.hr .av-head{transform:translateY(12px) rotate(2deg)}';
+    document.head.appendChild(st);
+  })();
   function hsvg(k) {
-    var man = k === 'man', o = ' stroke="#2b2230" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
-    var skin = '#f6d3b8', skinS = '#e8b896', hair = man ? '#22283a' : '#5a3424', hairH = man ? '#3b4766' : '#8a5236';
-    var top = man ? '#1f3554' : '#2f6f73', top2 = man ? '#2b4a74' : '#3f8a8f', inner = man ? '#eef3f8' : '#fbf3ea', pants = man ? '#2a2f3a' : '#3a3346', shoe = man ? '#3b2a22' : '#7a3b3b';
-    var s = '<svg viewBox="14 14 172 216" aria-hidden="true"><defs>'
-      + '<linearGradient id="hg' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + hairH + '"/><stop offset="1" stop-color="' + hair + '"/></linearGradient>'
-      + '<radialGradient id="ig' + k + '" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="' + (man ? '#6fa3e0' : '#c98a5a') + '"/><stop offset="1" stop-color="' + (man ? '#132a4a' : '#3e1f10') + '"/></radialGradient>'
-      + '<linearGradient id="tg' + k + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + top2 + '"/><stop offset="1" stop-color="' + top + '"/></linearGradient></defs>'
-      + '<ellipse class="av-sh" cx="100" cy="222" rx="46" ry="6.5" fill="#000" opacity=".25"/><g class="av-all">';
-    // 足
-    s += '<g class="av-lL"><path d="M80 186L78 208" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="76" cy="212" rx="13" ry="7" fill="' + shoe + '"' + o + '/></g>'
-       + '<g class="av-lR"><path d="M120 186L122 208" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="124" cy="212" rx="13" ry="7" fill="' + shoe + '"' + o + '/></g>';
-    // 長い髪（後ろ）
-    if (!man) s += '<path d="M48 92C40 126 50 150 46 170C54 184 68 186 74 176C70 160 80 146 76 124L124 124C120 146 130 160 126 176C132 186 146 184 154 170C150 150 160 126 152 92Z" fill="url(#hg' + k + ')"' + o + '/><path d="M58 140C56 154 60 166 56 176M144 140C146 154 142 166 146 176" stroke="#7a4630" stroke-width="2" fill="none" stroke-linecap="round"/>';
-    // からだ
-    s += '<g class="av-body"><path d="M62 150C64 134 80 126 100 126C120 126 136 134 138 150L142 192C128 198 72 198 58 192Z" fill="url(#tg' + k + ')"' + o + '/>'
-       + (man ? '<path d="M88 128L100 152L112 128Z" fill="' + inner + '"' + o + '/><path d="M100 152L95 160L100 176L105 160Z" fill="#9c2f3a"/><path d="M84 128L96 160M116 128L104 160" stroke="#16263f" stroke-width="2"/>'
-              : '<path d="M86 128Q100 146 114 128Z" fill="' + inner + '"' + o + '/><circle cx="100" cy="146" r="3" fill="#e9c46a"/><path d="M76 140L80 190M124 140L120 190" stroke="#25595c" stroke-width="2" opacity=".6"/>')
-       + '</g>';
-    // 腕
-    s += '<g class="av-aL"><path d="M66 142C54 152 50 168 54 182" stroke="url(#tg' + k + ')" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="54" cy="184" r="7" fill="' + skin + '"' + o + '/></g>'
-       + '<g class="av-aR"><path d="M134 142C146 152 150 168 146 182" stroke="url(#tg' + k + ')" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="146" cy="184" r="7" fill="' + skin + '"' + o + '/></g>';
-    // 頭
-    s += '<g class="av-head"><path d="M90 118L90 130Q100 136 110 130L110 118Z" fill="' + skinS + '"/>'
-       + '<ellipse cx="54" cy="96" rx="7" ry="10" fill="' + skin + '"' + o + '/><ellipse cx="146" cy="96" rx="7" ry="10" fill="' + skin + '"' + o + '/>'
-       + '<path d="M57 86C57 58 76 44 100 44C124 44 143 58 143 86C143 106 132 122 112 128Q100 132 88 128C68 122 57 106 57 86Z" fill="' + skin + '"' + o + '/>';
-    if (!man) s += '<circle cx="54" cy="108" r="3.4" fill="#e9c46a"/><circle cx="146" cy="108" r="3.4" fill="#e9c46a"/>';
-    // 前髪
-    s += man
-      ? '<path d="M50 96C42 60 64 30 102 32C140 32 160 58 150 96C148 84 144 74 138 68L136 80C130 70 124 64 116 60L112 74C106 64 98 60 88 58L84 72C80 66 74 62 68 62C62 70 56 82 50 96Z" fill="url(#hg' + k + ')"' + o + '/>'
-        + '<path d="M54 92C52 80 54 70 60 62" stroke="' + hair + '" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M146 92C148 82 146 72 142 66" stroke="' + hair + '" stroke-width="5" fill="none" stroke-linecap="round"/>'
-        + '<path d="M84 40C104 34 126 38 140 52" stroke="#6b7fa8" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".75"/><path d="M96 46L110 62M118 46L128 62" stroke="#3b4766" stroke-width="2" stroke-linecap="round" opacity=".8"/>'
-      : '<path d="M48 104C40 62 66 34 100 34C136 34 160 62 152 104C150 90 146 80 140 70C132 62 120 56 108 56C98 64 82 72 64 76C58 84 52 94 48 104Z" fill="url(#hg' + k + ')"' + o + '/>'
-        + '<path d="M90 40C110 36 130 44 142 58" stroke="#c48a5e" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".75"/><path d="M104 58C92 66 80 70 70 72" stroke="#7a4630" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
-    // まゆ
-    s += man ? '<path d="M64 81Q74 75 86 78L85 80.5Q75 79 65 83Z M136 81Q126 75 114 78L115 80.5Q125 79 135 83Z" fill="' + hair + '"/>' : '<path d="M66 81Q76 75 86 79M114 79Q124 75 134 81" stroke="' + hair + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    // 目（まばたき：中心 100,92）
-    var iris = man ? '#2d5d9a' : '#8a4b2a', irisD = man ? '#132a4a' : '#3e1f10';
-    s += '<g class="av-eye">'
-       + '<path d="M64 93Q74 85 87 91Q76 99 64 93Z" fill="#fff"/><path d="M113 91Q126 85 136 93Q124 99 113 91Z" fill="#fff"/>'
-       + '<ellipse cx="76" cy="92.5" rx="5.8" ry="6.6" fill="url(#ig' + k + ')"/><ellipse cx="124" cy="92.5" rx="5.8" ry="6.6" fill="url(#ig' + k + ')"/>'
-       + '<circle cx="76" cy="93" r="2.6" fill="#0d0a12"/><circle cx="124" cy="93" r="2.6" fill="#0d0a12"/>'
-       + '<circle cx="78.2" cy="90" r="2" fill="#fff"/><circle cx="126.2" cy="90" r="2" fill="#fff"/><circle cx="74" cy="95.5" r=".9" fill="#fff" opacity=".8"/><circle cx="122" cy="95.5" r=".9" fill="#fff" opacity=".8"/>'
-       + '<path d="M62 92Q74 82 89 90" stroke="#1b1420" stroke-width="' + (man ? 3.2 : 3.6) + '" fill="none" stroke-linecap="round"/><path d="M111 90Q126 82 138 92" stroke="#1b1420" stroke-width="' + (man ? 3.2 : 3.6) + '" fill="none" stroke-linecap="round"/>'
-       + '<path d="M67 97Q76 100 85 96M115 96Q124 100 133 97" stroke="#b98a78" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
-       + (man ? '' : '<path d="M62 92L58 89M63.5 89.5L60.5 85.5M138 92L142 89M136.5 89.5L139.5 85.5" stroke="#1b1420" stroke-width="1.8" stroke-linecap="round"/>')
-       + '</g>';
-    // 鼻・ほお
-    s += '<path d="M99 98Q97 106 101 107" stroke="' + skinS + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
-       + (man ? '' : '<ellipse cx="66" cy="106" rx="8" ry="4.5" fill="#ff9aa8" opacity=".45"/><ellipse cx="134" cy="106" rx="8" ry="4.5" fill="#ff9aa8" opacity=".45"/>');
-    // 口（開閉：中心 100,112）
-    s += '<path d="M90 113Q100 119 110 113" stroke="#8a3b3b" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
-       + '<g class="av-mouth"><path d="M91 112Q100 126 109 112Z" fill="#a33a44"' + o + '/><path d="M95 119Q100 122 105 119" stroke="#ff9aa8" stroke-width="2.4" fill="none"/></g>';
-    s += '</g></g></svg>';
-    return s;
+    var M = HRM[k], u = function (n) { return IBASE + k + '_' + n + '.webp'; };
+    return '<svg class="hr" viewBox="40 -10 1042 1210" aria-hidden="true"><g class="av-all" style="transform-origin:561px 1200px">'
+      + '<image href="' + u('body') + '" x="0" y="0" width="' + M.W + '" height="' + M.H + '"/>'
+      + '<g class="av-head" style="transform-origin:' + M.piv[0] + 'px ' + M.piv[1] + 'px"><image href="' + u('head') + '" x="0" y="0" width="' + M.W + '" height="' + M.H + '"/>'
+      + '<g class="av-eye">' + M.lids.map(function (l, i) { return '<image href="' + u('lid' + i) + '" x="' + l[0] + '" y="' + l[1] + '" width="' + l[2] + '" height="' + l[3] + '"/>'; }).join('') + '</g>'
+      + '<g class="av-mouth" style="transform-origin:' + M.mc[0] + 'px ' + M.mc[1] + 'px"><image href="' + u('mouth') + '" x="' + M.mouth[0] + '" y="' + M.mouth[1] + '" width="' + M.mouth[2] + '" height="' + M.mouth[3] + '"/></g>'
+      + '</g></g></svg>';
   }
   function svg(k) {
     if (H[k]) return hsvg(k);
