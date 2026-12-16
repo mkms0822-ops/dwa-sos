@@ -837,7 +837,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <tr><th>情報</th><th>使う機能</th><th>扱い</th></tr>
         <tr><td>位置情報（GPS）</td><td>現在地の表示・家族への通知</td><td>画面に表示するために使います。住所に変換するときに限り、緯度・経度を下記3の地図サービスに送ります。「別のスマホに知らせる」の「現在地の地図リンクも送る」をオンにした場合は、助けを呼んだとき・転倒したとき・通知テストのときに、緯度・経度を下記3の通知サービスで家族のスマホに送ります。運営者は受け取らず、保存もしません。</td></tr>
         <tr><td>カメラ</td><td>写真・動画の撮影、検知時の自動録画、防犯モード（人・動きの検知）</td><td>撮影したものは<b>端末内にのみ</b>保存します（記録の一覧）。自動で送信することはありません。防犯モードのカメラ検知は、映像を<b>端末内でその場で判定するだけ</b>で、録画・保存・送信はしません。なお、人を見分けるAIのプログラムとモデルは、初回に限り外部の配信サービス（jsDelivr・Google）から読み込みます（映像は送りません）。</td></tr>
-        <tr><td>マイク</td><td>防犯モード（音の検知）・固定電話の見守り（着信音の聞き取り）</td><td>ガラスが割れるような音か、電話の着信音かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
+        <tr><td>マイク</td><td>防犯モード（音の検知）・固定電話の見守り（着信音の聞き取り）・聞こえない音のビーコン（合図を探す・出せる音の高さを調べる）</td><td>ガラスが割れるような音か、電話の着信音か、聞こえない音の合図かどうかを<b>端末内でその場で判定するだけ</b>で、録音・保存・送信はしません。</td></tr>
+<tr><td>向きのセンサー（コンパス）</td><td>聞こえない音のビーコン（方角を測る）</td><td>合図がいちばん強く聞こえた向きを調べるために<b>端末内でのみ</b>使い、記録・送信はしません。</td></tr>
         <tr><td>マイク（音声）・会話の言葉</td><td>見守りモード・夜道モード・ドライブモードのおしゃべり（ドライブモードの声での操作を含む）</td><td>「マイクで話す」を選んだ場合に限り、おしゃべり中の音声を<b>ブラウザの音声認識</b>で文字にします。Chromeでは音声がGoogleのサーバーに送られ、同社の方針に従って扱われます。返事は端末内の会話データから作ります。好きなもの・行った場所・やりたいことの言葉だけを端末内に保存し、設定からいつでも消せます。会話の全文や録音は保存しません。体調やつらい気持ちの言葉が出て、本人が「はい」を押すか2分間返事がない場合は、そのことを通知サービス（ntfy）で家族に知らせます。</td></tr>
         <tr><td>加速度センサー</td><td>転倒検知・地震検知・防犯モード・外出モード（歩数計）</td><td>揺れや衝撃の判定に<b>端末内でのみ</b>使い、測定値の記録・送信はしません。</td></tr>
         <tr><td>外出の記録・歩数カレンダー（日時・外出時間・帰宅時間・歩数・消費カロリー・達成スタンプ）、年齢・体重・目標</td><td>外出モード</td><td>すべて<b>端末内にのみ</b>保存します。<b>地図・家の場所・歩いた道は記録しません</b>（家までの道を調べるときに使った位置も残しません）。運営者のサーバー（スプレッドシート）には送りません。ただし、「利用状況の送信」がオンのときに限り、<b>1日の目標・月間目標を達成したかどうか（達成／未達成）だけ</b>を、匿名の利用状況として送ります。歩数・時間・カロリー・年齢・体重・場所は送りません。</td></tr>
@@ -985,6 +986,12 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <h4 id="man-use">3. 各機能の使い方</h4>
       <details><summary>🆘 SOSビーコン（音・光で居場所を知らせる）</summary>
         <p>画面をSOSのモールス信号で点滅させ、高音アラームを鳴らします。電波は不要です。「サイレン」は2種類の高音を交互に鳴らす連続警報音です。画面の明るさと音量を最大にしてください。光の点滅が体質に合わない方は「光」をオフにしてください。</p></details>
+      <details><summary>🔇 聞こえない音のビーコン（家族・仲間で探し合う）</summary>
+        <p>「🆘 SOSビーコン」のページから開きます。人にはほとんど聞こえない高い音（18〜19.5kHz）で合図を出し、このアプリを入れた別のスマホで、近づいたときに探せます。電波は不要です。</p>
+        <p><b>🔇 知らせる（音を出す側）：</b>音の高さと番号（1〜6）を選んで「出し始める」を押します。番号の数だけ短い音を鳴らしたあと少し長い音を鳴らし、約2秒ごとにくり返します。家族で「お父さん＝1、お母さん＝2」のように決めておくと区別できます。「この端末で出せる高さを調べる」を押すと、自分のスピーカーとマイクで試して、届きやすい高さを自動で選びます。ほかの画面に移っても鳴り続け、画面の下の「止める」で止められます。</p>
+        <p><b>📡 探す（音を聞く側）：</b>「探し始める」を押すと、4つの高さを同時に聞いて合図を探します。強さのメーター、近さの目安、「近づいています／遠ざかっています」を表示し、合図が聞こえるたびに「ピッ」と鳴らして振動します（強いほど高い音）。見つけた合図には名前を付けられます。</p>
+        <p><b>🧭 方角を測る：</b>スマホを体の前に持って、その場でゆっくり1周します（約20秒）。体が音をさえぎるので、音の来る方を向いたときに強くなります。いちばん強かった向きを矢印で示します（向きのセンサーが使える端末）。その方向へ少し進んで、また測ってください。</p>
+        <p class="warnbox">届く距離は、見通しのよい所で十数〜30m程度が目安で、壁やがれき越しでは数mまで短くなります。機種によっては高い音がほとんど出ません。画面を消すと音が止まる機種もあるため、できれば画面をつけたままにしてください。子どもや若い人、ペットには聞こえることがあります。救助の人はふつうこのアプリを持っていないため、災害で救助を待つときは、聞こえる「SOSビーコン」「サイレン」も使ってください。マイクの音は端末の中で調べるだけで、録音・送信はしません。</p></details>
       <details><summary>📕 緊急対応マニュアル／🔎 近くを探す</summary>
         <p>ホーム画面の一番上のボタンから、防災情報センターの「緊急対応マニュアル」と「近くを探す」を開けます。<b>どちらも通信が必要です。</b>別ページを開いている間は、転倒検知・地震検知・防犯モードなどの<b>監視が止まることがあります</b>。戻ったら監視中か確認してください。</p></details>
       <details><summary>🕒 いまの犯罪リスク（時間と場所から危険度を見る）</summary>
@@ -6877,7 +6884,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.20';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.16.21';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10322,6 +10329,378 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 })();
 </script>
 <!-- ===== /外出モード ===== -->
+
+<!-- ===== 聞こえない音のビーコン（高い周波数の合図を出す・探す） ===== -->
+<style>
+  #sosUsP .us-tabs{ display:flex; gap:6px; margin:0 0 12px; } #sosUsP .us-tabs button{ flex:1; min-height:54px; border-radius:14px; border:2px solid #37474f; background:#0d1117; color:#eef2f5; font:inherit; font-size:16px; font-weight:900; cursor:pointer; line-height:1.25; }
+  #sosUsP .us-tabs button.sel{ border-color:#64b5f6; background:#0d47a1; color:#fff; }
+  #sosUsP .us-st{ border-radius:16px; padding:14px 16px; margin:0 0 12px; color:#fff; background:#263238; border:3px solid transparent; }
+  #sosUsP .us-st b{ display:block; font-size:22px; line-height:1.3; } #sosUsP .us-st span{ display:block; font-size:15px; margin-top:4px; line-height:1.55; }
+  #sosUsP .us-st.on{ background:#1b5e20; } #sosUsP .us-st.hit{ background:#0d47a1; border-color:#64b5f6; } #sosUsP .us-st.ng{ background:#7f1d1d; }
+  #sosUsP .us-go{ width:100%; min-height:64px; border:0; border-radius:16px; font:inherit; font-size:21px; font-weight:900; color:#fff; background:#6a1b9a; cursor:pointer; margin:0 0 12px; }
+  #sosUsP .us-go.find{ background:#1565c0; } #sosUsP .us-go.on{ background:#455a64; }
+  #sosUsP .us-sec{ margin:0 0 14px; padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; }
+  #sosUsP .us-sec h3{ margin:0 0 8px; font-size:17px; }
+  #sosUsP .us-small{ font-size:13.5px; color:#a9b4bd; line-height:1.6; margin:6px 0 0; }
+  #sosUsP .us-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  #sosUsP .us-row label{ font-size:15px; } #sosUsP select{ min-height:46px; padding:6px 10px; border-radius:10px; border:2px solid #37474f; background:#0d1117; color:#eef2f5; font:inherit; font-size:16px; }
+  #sosUsP .us-btn{ min-height:48px; padding:8px 14px; border-radius:12px; border:0; background:#37474f; color:#fff; font:inherit; font-size:15.5px; font-weight:800; cursor:pointer; }
+  #sosUsP .us-btn.p{ background:#1565c0; } #sosUsP .us-btn.o{ background:#e65100; }
+  #sosUsP .us-chk{ display:flex; align-items:center; gap:10px; min-height:44px; font-size:15.5px; } #sosUsP .us-chk input{ width:22px; height:22px; }
+  #sosUsP .us-meter{ position:relative; height:30px; border-radius:15px; background:#0d1117; border:1px solid #37474f; overflow:hidden; }
+  #sosUsP .us-meter i{ position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(90deg,#1e88e5,#43a047,#fdd835,#e53935); transition:width .1s; }
+  #sosUsP .us-meter s{ position:absolute; top:0; bottom:0; width:3px; background:#fff; opacity:.7; }
+  #sosUsP .us-big{ display:flex; gap:10px; margin-top:10px; } #sosUsP .us-big div{ flex:1; border-radius:12px; background:#0d1117; border:1px solid #30363d; padding:8px 10px; }
+  #sosUsP .us-big small{ display:block; font-size:12.5px; color:#a9b4bd; } #sosUsP .us-big b{ display:block; font-size:24px; line-height:1.3; }
+  #sosUsP .us-list > div{ display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px dashed #30363d; font-size:15px; } #sosUsP .us-list > div:first-child{ border-top:0; }
+  #sosUsP .us-list .nm{ flex:1; min-width:0; } #sosUsP .us-list .nm small{ display:block; color:#a9b4bd; font-size:12.5px; }
+  #sosUsP .us-list .lv{ font-weight:900; font-size:18px; min-width:64px; text-align:right; }
+  #sosUsP .us-cmp{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; } #sosUsP canvas{ width:220px; height:220px; flex:none; border-radius:50%; background:#0d1117; }
+  #sosUsP .us-cmp .tx{ flex:1; min-width:180px; font-size:15px; line-height:1.6; }
+  #sosUsP .us-tr{ font-size:20px; font-weight:900; }
+  #sosUsP .warnbox{ border-left:5px solid #ffb300; padding:8px 10px; background:#2a2208; border-radius:6px; margin:8px 0 0; font-size:14px; line-height:1.6; }
+  #sosUsP details{ margin:8px 0 0; border-radius:12px; border:1px solid #30363d; background:#0d1117; } #sosUsP summary{ min-height:48px; display:flex; align-items:center; padding:8px 12px; cursor:pointer; font-weight:800; }
+  #sosUsP details > div{ padding:0 12px 12px; font-size:15px; line-height:1.7; }
+  #sosUsPill{ position:fixed; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:99998; display:none; align-items:center; gap:10px; padding:8px 10px 8px 16px; border-radius:24px; background:#4a148c; color:#fff; font:800 15px system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; box-shadow:0 4px 18px rgba(0,0,0,.5); }
+  #sosUsPill.show{ display:flex; } #sosUsPill button{ min-height:38px; padding:4px 12px; border-radius:18px; border:0; background:#fff; color:#4a148c; font:inherit; cursor:pointer; }
+  .sos-light #sosUsP .us-sec{ background:#fff; border-color:#cbd6d0; color:#14211b; }
+</style>
+<div class="sos-pnl" id="sosUsP" role="dialog" aria-label="聞こえない音のビーコン">
+  <div class="pn-bar"><button type="button" data-uclose>◀ 戻る</button><b>🔇 聞こえない音</b><button type="button" data-uhome>🏠 ホーム</button></div>
+  <div class="pn-body"><div class="pn-in">
+    <div class="us-tabs" role="tablist"><button type="button" data-ut="send" class="sel">🔇 知らせる<br><small style="font-weight:700">（音を出す側）</small></button><button type="button" data-ut="find">📡 探す<br><small style="font-weight:700">（音を聞く側）</small></button></div>
+
+    <!-- 出す側 -->
+    <div data-up="send">
+      <div class="us-st" id="usSendSt" role="status" aria-live="polite"><b>止まっています</b><span>人にはほとんど聞こえない高い音で、数秒おきに合図を出します。家族や仲間が、このアプリの「📡 探す」で居場所を探せます。</span></div>
+      <button type="button" class="us-go" id="usSendGo">🔇 聞こえない音を出し始める</button>
+      <div class="us-sec">
+        <h3>① 音の高さ（チャンネル）と番号</h3>
+        <div class="us-row"><label for="usFreq">高さ</label><select id="usFreq"><option value="18000">18.0kHz（届きやすい）</option><option value="18500">18.5kHz</option><option value="19000">19.0kHz（おすすめ）</option><option value="19500">19.5kHz（聞こえにくい）</option></select>
+          <label for="usId">番号</label><select id="usId"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <p class="us-small">番号は、何人かが同時に音を出しても区別するためのものです。家族で「お父さん＝1、お母さん＝2」のように決めておくと便利です。「📡 探す」側は、4つの高さをすべて同時に聞くので、高さを合わせる必要はありません。</p>
+        <div class="us-row" style="margin-top:8px"><button type="button" class="us-btn p" id="usAuto">🔎 この端末で出せる高さを調べる</button></div>
+        <p class="us-small" id="usAutoRes">スマホによっては、高い音がほとんど出ないことがあります。調べると、いちばん届きやすい高さを自動で選びます（マイクを数秒使います。音は録音しません）。</p>
+      </div>
+      <div class="us-sec">
+        <h3>② 使うときのこつ</h3>
+        <ul style="margin:0;padding-left:1.3em;font-size:15px;line-height:1.7">
+          <li><b>音量を最大</b>にしてください。マナーモード・消音でも音が出ない機種があります。</li>
+          <li>スピーカーを<b>ふさがない</b>ように置いてください（ポケットやかばんの奥では届きにくくなります）。</li>
+          <li>画面を消すと、機種によっては音が止まります。<b>できれば画面をつけたまま</b>にしてください（この画面を開いている間は、画面が自動で消えないようにします）。</li>
+          <li>届く距離は、見通しのよい所で十数〜30m程度が目安です。壁やがれき越しでは数mまで短くなります。</li>
+        </ul>
+        <div class="warnbox">⚠️ 子どもや若い人、犬などのペットには聞こえることがあります。耳に近づけて鳴らさないでください。<br>救助の人はふつうこのアプリを持っていません。<b>災害で救助を待つときは、聞こえる「SOSビーコン」や「サイレン」も使ってください。</b></div>
+      </div>
+    </div>
+
+    <!-- 探す側 -->
+    <div data-up="find" hidden>
+      <div class="us-st" id="usFindSt" role="status" aria-live="polite"><b>止まっています</b><span>「探し始める」を押すと、マイクで聞こえない音の合図を探します。音は録音せず、この端末の中だけで調べます。</span></div>
+      <button type="button" class="us-go find" id="usFindGo">📡 探し始める</button>
+      <div class="us-sec">
+        <h3>🎚 合図の強さ</h3>
+        <div class="us-meter" aria-hidden="true"><i id="usLv"></i><s id="usTh"></s></div>
+        <div class="us-big"><div><small>強さ</small><b id="usLvT">−</b></div><div><small>近さの目安</small><b id="usNear">−</b></div><div><small>変化</small><b id="usTrend" class="us-tr">−</b></div></div>
+        <p class="us-small">強さが大きいほど近くにいます。少し歩いては止まり、強くなる方へ進んでください。</p>
+        <label class="us-chk"><input type="checkbox" id="usBeep" checked> 合図が聞こえるたびに「ピッ」と鳴らす（強いほど高い音）</label>
+        <label class="us-chk"><input type="checkbox" id="usVib" checked> 合図が聞こえるたびに振動する</label>
+        <div class="us-row"><label for="usSens">感度</label><select id="usSens"><option value="0">ふつう</option><option value="-3">高い（遠くの音も拾う）</option><option value="4">低い（まちがいを減らす）</option></select></div>
+      </div>
+      <div class="us-sec">
+        <h3>🧭 方角を測る</h3>
+        <div class="us-cmp"><canvas id="usCv" width="440" height="440" aria-label="方角の図"></canvas>
+          <div class="tx" id="usDirT">スマホを体の前に持って、<b>その場でゆっくり1周</b>してください（約20秒）。体が音をさえぎるので、音の来る方を向いたときに強くなります。いちばん強かった向きを矢印で示します。</div></div>
+        <div class="us-row" style="margin-top:8px"><button type="button" class="us-btn p" id="usSweep">🔄 1周して方角を測る</button><button type="button" class="us-btn" id="usSweepClr" hidden>矢印を消す</button></div>
+        <p class="us-small">方角は目安です。壁や車で音がはね返ると、ちがう向きが強くなることがあります。何回か場所を変えて測ってください。</p>
+      </div>
+      <div class="us-sec">
+        <h3>📋 見つけた合図</h3>
+        <div class="us-list" id="usList"><p class="us-small" style="margin:0">まだ見つかっていません。</p></div>
+        <p class="us-small">名前を付けておくと、次から名前で表示します（この端末にだけ保存）。</p>
+      </div>
+    </div>
+
+    <details><summary>❔ しくみと注意</summary><div>
+      <p>18〜19.5kHzの、おとなにはほとんど聞こえない高い音を使います。「知らせる」側は、番号の数だけ短い音を鳴らしたあと、少し長い音を鳴らし、これを約2秒ごとにくり返します。「探す」側は、マイクの音をこの端末の中で周波数ごとに分けて、合図の音だけを拾います。音の録音や、外への送信はしません。</p>
+      <p>スマホのマイクは向きを測れないため、方角は「1周したときに、いちばん強かった向き」で調べます。方位を測るため、スマホの向きのセンサー（コンパス）を使います。</p>
+      <p>届く距離や、出せる音の高さは機種によって大きく変わります。ふだんのうちに、家族の端末どうしで「届くか」を試しておいてください。</p>
+    </div></details>
+  </div></div>
+</div>
+<div id="sosUsPill" role="status"><span>🔇 聞こえない音を出しています</span><button type="button" id="usPillOpen">開く</button><button type="button" id="usPillStop">止める</button></div>
+<script>
+(function () {
+  var P = document.getElementById('sosUsP'); if (!P) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var ld = function (k, d) { try { var v = localStorage.getItem('dwa_sos_us_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var sv = function (k, v) { try { localStorage.setItem('dwa_sos_us_' + k, JSON.stringify(v)); } catch (e) {} };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var CH = [18000, 18500, 19000, 19500];
+  var ON = 0.1, OFF = 0.12, LOC = 0.6, GAP = 0.9;   // 合図の形：番号の数だけ短い音 → 長い音 → 休み
+  var S = { f: ld('f', 19000), id: ld('id', 1), names: ld('names', {}), beep: ld('beep', true), vib: ld('vib', true), sens: ld('sens', 0), tab: 'send', ctx: null };
+  function track(a) { try { if (window.sosTrack) window.sosTrack('beacon', a); } catch (e) {} }
+  function actx() { if (!S.ctx) { var C = window.AudioContext || window.webkitAudioContext; S.ctx = new C(); } if (S.ctx.state === 'suspended') S.ctx.resume(); return S.ctx; }
+  function wake() { try { if (navigator.wakeLock && !S.wk) navigator.wakeLock.request('screen').then(function (l) { S.wk = l; l.addEventListener('release', function () { S.wk = null; }); }).catch(function () {}); } catch (e) {} }
+  function unwake() { try { if (S.wk) S.wk.release(); } catch (e) {} S.wk = null; }
+  function fname(f) { return (f / 1000).toFixed(1) + 'kHz'; }
+
+  /* ---------- 出す側：合図の音を作って、くり返し鳴らす ---------- */
+  // 音の始まりと終わりをなめらかにする（急に始まると「プチッ」という聞こえる音が出るため）
+  function makeWav(f, id) {
+    var sr = 48000, segs = [], t = 0, i;
+    for (i = 0; i < id; i++) { segs.push([t, ON]); t += ON + OFF; }
+    t += 0.08; segs.push([t, LOC]); t += LOC + GAP;
+    var n = Math.round(t * sr), pcm = new Int16Array(n), rp = 0.015;
+    segs.forEach(function (s) {
+      var a = Math.round(s[0] * sr), len = Math.round(s[1] * sr), r = rp * sr;
+      for (var k = 0; k < len; k++) { var e = k < r ? 0.5 - 0.5 * Math.cos(Math.PI * k / r) : k > len - r ? 0.5 - 0.5 * Math.cos(Math.PI * (len - k) / r) : 1; pcm[a + k] = Math.round(Math.sin(2 * Math.PI * f * k / sr) * e * 32000); }
+    });
+    var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = function (o, s) { for (var j = 0; j < s.length; j++) v.setUint8(o + j, s.charCodeAt(j)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    new Int16Array(buf, 44).set(pcm);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  function sendUi() {
+    var on = !!S.au;
+    $('usSendGo').textContent = on ? '■ 音を止める' : '🔇 聞こえない音を出し始める'; $('usSendGo').classList.toggle('on', on);
+    var st = $('usSendSt'); st.className = 'us-st' + (on ? ' on' : '');
+    st.innerHTML = on ? '<b>🔇 合図を出しています</b><span>' + fname(S.f) + '・番号' + S.id + '。約' + (S.id * (ON + OFF) + LOC + GAP + 0.1).toFixed(1) + '秒ごとに合図を出します。音量を最大にして、スピーカーをふさがないでください。</span>'
+      : '<b>止まっています</b><span>人にはほとんど聞こえない高い音で、数秒おきに合図を出します。家族や仲間が、このアプリの「📡 探す」で居場所を探せます。</span>';
+    $('sosUsPill').classList.toggle('show', on && !P.classList.contains('show'));
+  }
+  function sendStart() {
+    sendStop(true);
+    var a = new Audio(); a.loop = true; a.src = S.url = makeWav(S.f, S.id); a.volume = 1;
+    try { a.setAttribute('playsinline', ''); } catch (e) {}
+    S.au = a;
+    a.play().then(function () { wake(); }).catch(function () { sendStop(); var st = $('usSendSt'); st.className = 'us-st ng'; st.innerHTML = '<b>音を出せませんでした</b><span>もう一度ボタンを押してください。消音になっていないかも確かめてください。</span>'; });
+    try { if (navigator.mediaSession) navigator.mediaSession.metadata = new MediaMetadata({ title: '聞こえない音のビーコン（' + fname(S.f) + '・番号' + S.id + '）', artist: '緊急SOSビーコン' }); } catch (e) {}
+    sendUi(); track('us_send');
+  }
+  function sendStop(keep) {
+    if (S.au) { try { S.au.pause(); S.au.removeAttribute('src'); S.au.load(); } catch (e) {} S.au = null; }
+    if (S.url) { try { URL.revokeObjectURL(S.url); } catch (e) {} S.url = null; }
+    if (!keep && !S.mic) unwake(); if (!keep) sendUi();
+  }
+  window.sosUsSendStop = function () { sendStop(); };
+  $('usSendGo').addEventListener('click', function () { if (S.au) sendStop(); else sendStart(); });
+  $('usFreq').value = String(S.f); $('usFreq').addEventListener('change', function () { S.f = +this.value; sv('f', S.f); if (S.au) sendStart(); });
+  $('usId').value = String(S.id); $('usId').addEventListener('change', function () { S.id = +this.value; sv('id', S.id); if (S.au) sendStart(); });
+  $('usPillStop').addEventListener('click', function () { sendStop(); });
+  $('usPillOpen').addEventListener('click', function () { window.sosUsOpen('send'); });
+
+  /* ---------- マイクを開いて、周波数ごとの強さを測る ---------- */
+  function micOpen() {
+    if (S.mic) return Promise.resolve();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject({ name: 'NoMic' });
+    var c = actx();
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
+      S.mic = st; var src = c.createMediaStreamSource(st); S.an = c.createAnalyser(); S.an.fftSize = 1024; S.an.smoothingTimeConstant = 0; src.connect(S.an);
+      S.fd = new Float32Array(S.an.frequencyBinCount); S.bw = c.sampleRate / S.an.fftSize;
+    });
+  }
+  function micClose() { try { S.mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.mic = null; S.an = null; }
+  // 合図の4つの高さの強さ（まわりの雑音との差 dB）
+  function measure() {
+    var fd = S.fd; S.an.getFloatFrequencyData(fd);
+    var lo = Math.floor(16500 / S.bw), hi = Math.min(fd.length - 1, Math.ceil(21000 / S.bw)), ex = {}, nz = [];
+    CH.forEach(function (f) { var b = Math.round(f / S.bw); for (var k = b - 3; k <= b + 3; k++) ex[k] = 1; });
+    for (var i = lo; i <= hi; i++) if (!ex[i] && isFinite(fd[i])) nz.push(fd[i]);
+    nz.sort(function (a, b) { return a - b; }); var floor = nz.length ? nz[Math.floor(nz.length * 0.6)] : -120;
+    return CH.map(function (f) { var b = Math.round(f / S.bw), m = -200; for (var k = b - 1; k <= b + 1; k++) if (k < fd.length && fd[k] > m) m = fd[k]; return Math.max(0, m - floor); });
+  }
+
+  /* ---------- この端末で出せる高さを調べる（自分のスピーカーの音を自分のマイクで聞く） ---------- */
+  $('usAuto').addEventListener('click', function () {
+    var btn = this, out = $('usAutoRes'), was = !!S.au; if (was) sendStop(true);
+    btn.disabled = true; out.textContent = '調べています…（数秒かかります）';
+    micOpen().then(function () {
+      var c = actx(), res = [], i = 0;
+      (function next() {
+        if (i >= CH.length) return done();
+        var f = CH[i++], o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(0.9, c.currentTime + 0.03);
+        o.connect(g); g.connect(c.destination); o.start(); var mx = 0, n = 0;
+        var t = setInterval(function () { if (++n > 4) { var v = measure()[CH.indexOf(f)]; if (v > mx) mx = v; } }, 30);
+        setTimeout(function () { clearInterval(t); g.gain.linearRampToValueAtTime(0, c.currentTime + 0.03); setTimeout(function () { try { o.stop(); } catch (e) {} res.push([f, mx]); setTimeout(next, 150); }, 60); }, 600);
+      })();
+      function done() {
+        if (!S.finding) micClose();
+        var ok = res.filter(function (r) { return r[1] >= 18; }), best = ok.length ? ok.sort(function (a, b) { return b[0] - a[0]; })[0] : res.slice().sort(function (a, b) { return b[1] - a[1]; })[0];
+        if (ok.length) { var pref = ok.filter(function (r) { return r[0] === 19000; })[0]; if (pref && best[0] === 19500 && best[1] < pref[1] - 6) best = pref; }
+        S.f = best[0]; sv('f', S.f); $('usFreq').value = String(S.f);
+        out.innerHTML = res.map(function (r) { return fname(r[0]) + '：' + (r[1] >= 25 ? '◎ よく出ます' : r[1] >= 18 ? '○ 出ます' : r[1] >= 10 ? '△ 弱い' : '× ほとんど出ません'); }).join('<br>') + '<br><b>→ ' + fname(S.f) + ' を選びました。</b>' + (ok.length ? '' : '<br>⚠️ この端末は高い音があまり出ないようです。届く距離が短くなります。');
+        btn.disabled = false; if (was) sendStart(); track('us_auto');
+      }
+    }).catch(function (e) { btn.disabled = false; out.textContent = e && e.name === 'NotAllowedError' ? 'マイクの利用を許可してください（ブラウザの設定 → サイトの設定 → マイク）。' : 'マイクが使えないため、調べられませんでした。'; if (was) sendStart(); });
+  });
+
+  /* ---------- 探す側 ---------- */
+  var TH0 = 12, D = {}, CS = CH.map(function () { return { on: false, t0: 0, tOff: 0, p: 0, sum: 0, n: 0 }; });
+  function th() { return TH0 + (+S.sens || 0); }
+  function findUi(txt) {
+    var on = !!S.finding; $('usFindGo').textContent = on ? '■ 探すのを止める' : '📡 探し始める'; $('usFindGo').classList.toggle('on', on);
+    if (txt) { var st = $('usFindSt'); st.className = 'us-st ' + txt[0]; st.innerHTML = '<b>' + txt[1] + '</b><span>' + txt[2] + '</span>'; }
+  }
+  function findStart() {
+    micOpen().then(function () {
+      S.finding = true; S.lastHit = 0; CS.forEach(function (c) { c.on = false; c.p = 0; });
+      S.tm = setInterval(tick, 20); wake(); compassOn();
+      findUi(['on', '📡 合図を探しています', 'まだ合図は聞こえていません。音が出ている場所に近づくか、感度を「高い」にしてください。']);
+      $('usTh').style.left = (th() / 45 * 100) + '%'; track('us_find');
+    }).catch(function (e) { findUi(['ng', 'マイクが使えません', e && e.name === 'NotAllowedError' ? 'マイクの利用を許可してください（ブラウザの設定 → サイトの設定 → マイク）。' : 'マイクが使えないブラウザです。Chrome か Safari で開いてください。']); });
+  }
+  function findStop() { S.finding = false; clearInterval(S.tm); S.tm = null; micClose(); if (!S.au) unwake(); sweepEnd(true); findUi(['', '止まっています', '「探し始める」を押すと、マイクで聞こえない音の合図を探します。音は録音せず、この端末の中だけで調べます。']); $('usLv').style.width = '0'; }
+  $('usFindGo').addEventListener('click', function () { if (S.finding) findStop(); else { compassOn(); findStart(); } });   // 向きのセンサーの許可は、ボタンを押したその場で聞く（iPhone）
+  function tick() {
+    if (!S.an) return;
+    var now = performance.now(), v = measure(), T = th(), best = 0, bi = -1;
+    v.forEach(function (x, i) { if (x > best) { best = x; bi = i; } });
+    S.cur = best; $('usLv').style.width = Math.min(100, best / 45 * 100) + '%';
+    if (S.sw && best >= T) sweepAdd(best);
+    v.forEach(function (x, i) {
+      var c = CS[i], hit = x >= (c.on ? T - 4 : T);   // 一度聞こえたら、少し弱くなっても続けて数える
+      if (hit && !c.on) { c.on = true; c.t0 = now; c.sum = 0; c.n = 0; }
+      if (hit) { c.sum += x; c.n++; }
+      if (!hit && c.on) {
+        c.on = false; var d = (now - c.t0) / 1000; c.tOff = now;
+        if (d >= 0.04 && d < 0.24) c.p++;
+        else if (d >= 0.38 && d < 1.2) { found(i, c.p, c.sum / Math.max(1, c.n)); c.p = 0; }
+        else c.p = 0;
+      }
+      if (!c.on && c.p && now - c.tOff > 600) c.p = 0;
+    });
+    if (S.lastHit && now - S.lastHit > 8000 && !S.lost) { S.lost = true; findUi(['on', '📡 合図が聞こえなくなりました', '少し戻るか、向きを変えてみてください。最後に強かった場所の近くにいる可能性があります。']); }
+  }
+  function nearTxt(lv) { return lv >= 34 ? 'とても近い' : lv >= 26 ? '近い' : lv >= 19 ? 'やや遠い' : '遠い'; }
+  function found(ci, id, lv) {
+    if (id < 1 || id > 6) return;
+    var key = CH[ci] + '-' + id, d = D[key] || (D[key] = { f: CH[ci], id: id, lv: [], at: 0, ts: [] }), now = performance.now();
+    // まちがいを減らすため、同じ合図が15秒以内に2回聞こえてから「見つけた」とする
+    d.ts.push(now); d.ts = d.ts.filter(function (x) { return now - x < 15000; });
+    d.lv.push(lv); if (d.lv.length > 12) d.lv.shift();
+    // 同じ高さで別の番号がよく聞こえているときは、聞きまちがい（音が途切れて数をまちがえた）とみなす
+    var mxn = 0; Object.keys(D).forEach(function (k) { var x = D[k]; if (x.f === d.f) { var c2 = x.ts.filter(function (y) { return now - y < 15000; }).length; if (c2 > mxn) mxn = c2; } });
+    if (d.ts.length < 2 || d.ts.length < mxn * 0.5) { if (!d.ok) return; }
+    d.ok = true; d.at = Date.now(); S.lastHit = now; S.lost = false; S.key = key;
+    var L = d.lv, tr = '−', av = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
+    if (L.length >= 4) { var k = Math.min(3, Math.floor(L.length / 2)), a = av(L.slice(-k)), b = av(L.slice(-2 * k, -k)); tr = a - b >= 2.5 ? '⬆ 近づいています' : b - a >= 2.5 ? '⬇ 遠ざかっています' : '→ 変わらない'; }
+    $('usLvT').textContent = Math.round(lv); $('usNear').textContent = nearTxt(lv); $('usTrend').textContent = tr;
+    findUi(['hit', '📡 合図を見つけました：' + esc(nm(key)), fname(d.f) + '・番号' + id + '　強さ ' + Math.round(lv) + '（' + nearTxt(lv) + '）　' + (tr !== '−' ? tr : '少し動いて、強くなる方へ進んでください。')]);
+    if (S.beep) beep(lv); if (S.vib) { try { navigator.vibrate && navigator.vibrate(lv >= 30 ? [60, 40, 60] : 60); } catch (e) {} }
+    drawList();
+    if (!S.seen) { S.seen = 1; track('us_found'); }
+  }
+  function nm(key) { var d = D[key]; return S.names[key] || (d ? fname(d.f) + '・番号' + d.id : key); }
+  function beep(lv) {
+    try { var c = actx(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 500 + Math.min(40, lv) * 30; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(0.25, c.currentTime + 0.01); g.gain.linearRampToValueAtTime(0, c.currentTime + 0.12); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.14); } catch (e) {}
+  }
+  function drawList() {
+    var ks = Object.keys(D).filter(function (k) { return D[k].ok && (Date.now() - D[k].at < 90000 || S.names[k]); }).sort(function (a, b) { return D[b].at - D[a].at; });
+    $('usList').innerHTML = ks.length ? ks.map(function (k) { var d = D[k], lv = d.lv[d.lv.length - 1], ago = Math.round((Date.now() - d.at) / 1000);
+      return '<div><span class="nm"><b>' + esc(nm(k)) + '</b><small>' + fname(d.f) + '・番号' + d.id + '　' + (ago < 3 ? 'いま' : ago + '秒前') + '</small></span><span class="lv">' + Math.round(lv) + '</span><button type="button" class="us-btn" data-nm="' + k + '">名前</button></div>'; }).join('') : '<p class="us-small" style="margin:0">まだ見つかっていません。</p>';
+  }
+  $('usList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nm]'); if (!b) return; var k = b.getAttribute('data-nm'), v = prompt('この合図の名前（例：お母さん）', S.names[k] || ''); if (v == null) return;
+    v = v.trim().slice(0, 20); if (v) S.names[k] = v; else delete S.names[k]; sv('names', S.names); drawList();
+  });
+  setInterval(function () { if (S.finding && Object.keys(D).length) drawList(); }, 5000);
+  window.sosUsFound = function () { return Object.keys(D).filter(function (k) { return D[k].ok; }).map(function (k) { return { key: k, name: nm(k), lv: D[k].lv[D[k].lv.length - 1], at: D[k].at }; }); };
+  $('usBeep').checked = !!S.beep; $('usBeep').addEventListener('change', function () { S.beep = this.checked; sv('beep', S.beep); });
+  $('usVib').checked = !!S.vib; $('usVib').addEventListener('change', function () { S.vib = this.checked; sv('vib', S.vib); });
+  $('usSens').value = String(S.sens); $('usSens').addEventListener('change', function () { S.sens = +this.value; sv('sens', S.sens); $('usTh').style.left = (th() / 45 * 100) + '%'; });
+
+  /* ---------- 方角（コンパス）と1周の測定 ---------- */
+  S.hd = null;
+  function onOri(e) {
+    var h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null;
+    if (h == null) return; var so = (screen.orientation && screen.orientation.angle) || window.orientation || 0; S.hd = (h + so + 360) % 360;
+  }
+  function compassOn() {
+    if (S.cmp) return; S.cmp = true;
+    var go = function () { if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOri); else window.addEventListener('deviceorientation', onOri); };
+    try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(function () {}); } catch (e) {}
+    go();
+  }
+  var NB = 24;
+  function sweepAdd(v) { if (S.hd == null) return; var b = Math.floor(S.hd / (360 / NB)) % NB; if (v > S.sw.m[b]) S.sw.m[b] = v; S.sw.cov[b] = 1; }
+  $('usSweep').addEventListener('click', function () {
+    compassOn();
+    if (!S.finding) { findStart(); setTimeout(function () { $('usSweep').click(); }, 900); return; }
+    if (S.sw) { sweepEnd(); return; }
+    compassOn(); S.best = null;
+    S.sw = { t0: Date.now(), m: [], cov: [] }; for (var i = 0; i < NB; i++) { S.sw.m.push(0); S.sw.cov.push(0); }
+    this.textContent = '■ 測るのを終える'; $('usDirT').innerHTML = '<b>ゆっくり1周してください…</b>　スマホを体の前に持ったまま、20秒くらいかけて回ります。';
+    S.swT = setTimeout(sweepEnd, 25000); track('us_sweep');
+    setTimeout(function () { if (S.sw && S.hd == null) $('usDirT').innerHTML = '⚠️ この端末では向きのセンサー（コンパス）が使えません。代わりに、回りながら「ピッ」の音がいちばん高くなる向きを探してください。'; }, 2500);
+  });
+  function sweepEnd(quiet) {
+    clearTimeout(S.swT); var sw = S.sw; S.sw = null; $('usSweep').textContent = '🔄 1周して方角を測る'; if (!sw || quiet) return;
+    var cov = sw.cov.reduce(function (a, b) { return a + b; }, 0), sm = sw.m.map(function (x, i) { return x * 0.6 + (sw.m[(i + NB - 1) % NB] + sw.m[(i + 1) % NB]) * 0.2; }), bi = 0;
+    sm.forEach(function (x, i) { if (x > sm[bi]) bi = i; });
+    var sorted = sm.slice().sort(function (a, b) { return b - a; }), contrast = sorted[0] - sorted[Math.floor(NB / 2)];
+    S.poly = sw.m;
+    if (!sorted[0]) { $('usDirT').innerHTML = '合図が聞こえなかったため、方角を測れませんでした。近づいてから、もう一度測ってください。'; return; }
+    if (S.hd == null) { $('usDirT').innerHTML = '向きのセンサーが使えないため、方角は出せません。回りながら「ピッ」の音が高くなる向きへ進んでください。'; return; }
+    S.best = (bi + 0.5) * (360 / NB); $('usSweepClr').hidden = false;
+    $('usDirT').innerHTML = '<b>➡ 矢印の方向がいちばん強く聞こえました。</b>（北から時計回りに約' + Math.round(S.best) + '°）' + (cov < NB * 0.6 ? '<br>⚠️ 1周しきれていないようです。もう一度ゆっくり回ると、より確かになります。' : '') + (contrast < 4 ? '<br>⚠️ どの向きもあまり差がありません。音源が近いか、音がはね返っています。少し移動して、もう一度測ってください。' : '') + '<br>その方向へ少し進んで、また測ってください。';
+    track('us_dir');
+  }
+  $('usSweepClr').addEventListener('click', function () { S.best = null; S.poly = null; this.hidden = true; $('usDirT').textContent = 'スマホを体の前に持って、その場でゆっくり1周してください（約20秒）。'; });
+  // 方角の図：外の点＝各向きの強さ、矢印＝いちばん強かった向き（スマホの向きに合わせて回る）
+  function drawCmp() {
+    var cv = $('usCv'); if (!cv || !P.classList.contains('show') || S.tab !== 'find') return;
+    var g = cv.getContext('2d'), W = cv.width, R = W / 2, hd = S.hd || 0, m = (S.sw && S.sw.m) || S.poly;
+    g.clearRect(0, 0, W, W); g.save(); g.translate(R, R);
+    g.strokeStyle = '#37474f'; g.lineWidth = 3; [0.95, 0.65, 0.35].forEach(function (k) { g.beginPath(); g.arc(0, 0, R * k, 0, Math.PI * 2); g.stroke(); });
+    g.rotate(-hd * Math.PI / 180);
+    g.fillStyle = '#ef5350'; g.font = 'bold 34px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('北', 0, -R * 0.8);
+    if (m) { var nz = m.filter(function (x) { return x > 0; }), mx = Math.max.apply(null, nz.concat([1])), mn = nz.length ? Math.min.apply(null, nz) : 0; m.forEach(function (x, i) { if (!x) return; var a = (i + 0.5) * (2 * Math.PI / NB) - Math.PI / 2, r = R * (0.15 + 0.77 * (mx > mn ? (x - mn) / (mx - mn) : 1)); g.fillStyle = 'rgba(100,181,246,.85)'; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 11, 0, Math.PI * 2); g.fill(); }); }
+    if (S.best != null) { g.rotate(S.best * Math.PI / 180); g.fillStyle = '#ffd54f'; g.beginPath(); g.moveTo(0, -R * 0.9); g.lineTo(30, -R * 0.45); g.lineTo(11, -R * 0.45); g.lineTo(11, R * 0.3); g.lineTo(-11, R * 0.3); g.lineTo(-11, -R * 0.45); g.lineTo(-30, -R * 0.45); g.closePath(); g.fill(); }
+    g.restore();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(R, 6); g.lineTo(R + 14, 30); g.lineTo(R - 14, 30); g.closePath(); g.fill();   // 上＝スマホの向いている方向
+  }
+  (function loop() { drawCmp(); setTimeout(function () { requestAnimationFrame(loop); }, 80); })();
+
+  /* ---------- タブ・開く・閉じる ---------- */
+  function tab(t) {
+    S.tab = t; [].forEach.call(P.querySelectorAll('[data-ut]'), function (b) { b.classList.toggle('sel', b.getAttribute('data-ut') === t); });
+    [].forEach.call(P.querySelectorAll('[data-up]'), function (d) { d.hidden = d.getAttribute('data-up') !== t; });
+  }
+  [].forEach.call(P.querySelectorAll('[data-ut]'), function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-ut')); }); });
+  var pushed = false, ours = false;
+  window.sosUsOpen = function (t) {
+    if (t) tab(t); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; sendUi();
+    try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosUsP' }, '', location.href); pushed = true; } } catch (e) {}
+    track('us_open');
+  };
+  function close(home) {
+    P.classList.remove('show'); if (S.finding) findStop(); sendUi();
+    if (pushed && history.state && history.state.sosPnl === 'sosUsP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
+    if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+  }
+  P.querySelector('[data-uclose]').addEventListener('click', function () { close(false); });
+  P.querySelector('[data-uhome]').addEventListener('click', function () { close(true); });
+  window.addEventListener('popstate', function (e) {
+    if (ours) { ours = false; e.stopImmediatePropagation(); return; }
+    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); if (S.finding) findStop(); sendUi(); pushed = false; e.stopImmediatePropagation(); }
+  }, true);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && (S.au || S.finding)) wake(); });
+
+  /* ---------- 入口：SOSビーコンのページ ---------- */
+  var pg = document.getElementById('pg-beacon');
+  if (pg && !pg.querySelector('.us-entry')) {
+    var box = document.createElement('div'); box.className = 'sos-sec us-entry';
+    box.innerHTML = '<h3>聞こえない音のビーコン（家族・仲間で探し合う）</h3><div class="sos-note">人にはほとんど聞こえない高い音で居場所を知らせ、このアプリを入れた家族や仲間のスマホで、近づいたときに探せます。声や音を出したくない場面の補助にも。</div>'
+      + '<button class="sos-btn" type="button" data-us="send" style="background:#6a1b9a;color:#fff">🔇 聞こえない音で知らせる</button><button class="sos-btn" type="button" data-us="find" style="background:#1565c0;color:#fff">📡 聞こえない音を探す</button>';
+    [].forEach.call(box.querySelectorAll('[data-us]'), function (b) { b.addEventListener('click', function () { window.sosUsOpen(b.getAttribute('data-us')); }); });
+    var secs = pg.querySelectorAll('.sos-sec'), last = secs[secs.length - 1]; if (last) last.parentNode.insertBefore(box, last.nextSibling); else pg.appendChild(box);
+  }
+  window.__sosUs = { S: S, makeWav: makeWav, measure: measure, found: found, CS: CS, tick: tick };   // 動作確認用
+})();
+</script>
+<!-- ===== /聞こえない音のビーコン ===== -->
 
 </body>
 </html>
