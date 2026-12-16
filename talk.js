@@ -817,6 +817,7 @@
   function mic(t, on) { var b = $('sosTalkMic'); b.textContent = t; b.classList.toggle('on', !!on); }
   function hush() { var r = rec; rec = null; if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} }
   function say(text, next) {
+    if (emActive()) { if (open) emStop(); return; }   // 警報中は話さない
     var my = ++gen, fin = false, vo = brain.voice; hush();
     if ((drive && window.__sosDrive && window.__sosDrive.alarming) || (hub && window.__sosHub && window.__sosHub.alarming)) { say.phone = false; setTimeout(function () { if (my === gen && open) say(text, next); }, 1200); return; } stopClips(); try { if (tts) tts.cancel(); } catch (e) {}
     clearTimeout(guard); clearTimeout(idle); $('sosTalkMe').textContent = text; mic('🔊 話しています', false); pose('talk');
@@ -945,7 +946,7 @@
 
   // ---------- 開く・閉じる ----------
   window.sosTalkOpen = function (mode, first) {
-    if (open) return; walk = mode === 'walk'; drive = mode === 'drive'; hub = mode === 'hub'; wkTurn = 0; dvAt = heardAt = Date.now(); $('sosTalk').classList.toggle('walk', walk); $('sosTalk').classList.toggle('drive', drive); $('sosTalk').classList.toggle('hub', hub);
+    if (open || emActive()) return;   // 地震・防犯などの警報中は開かない walk = mode === 'walk'; drive = mode === 'drive'; hub = mode === 'hub'; wkTurn = 0; dvAt = heardAt = Date.now(); $('sosTalk').classList.toggle('walk', walk); $('sosTalk').classList.toggle('drive', drive); $('sosTalk').classList.toggle('hub', hub);
     if (drive && window.sosDvTalking) window.sosDvTalking(true); if (hub && window.sosHubTalking) window.sosHubTalking(true); var f = !walk && window.sosMmFace ? window.sosMmFace() : null;
     whoId = f && f.id ? 'p' + f.id : 'x'; who = f && f.name ? f.name : ''; M.mem[whoId] = M.mem[whoId] || {}; brain = new Brain(M.mem[whoId], M.pet);
     open = true; silent = 0; $('sosTalk').classList.add('show'); $('sosTalkYou').textContent = ''; if (walk) { if (window.sosWkTalking) window.sosWkTalking(true); } else if (!hub && window.sosMmTalking) window.sosMmTalking(true);
@@ -955,11 +956,19 @@
   var HOPEN = ['はい、何でしょう？', 'はーい、ここにいますよ。何でも聞いてくださいね。', 'はい、お呼びですか？', 'はい、聞いていますよ。'];
   function hopen() { brain.mem.last = Date.now(); brain.lastSay = ''; return brain.sayPlain(brain.pick('hopen', HOPEN)); }
   window.sosTalkAgreeSet = function (v) { M.ok = v; keep(); $('sosTalkAgree').style.display = 'none'; showMic(); start(null); };
-  window.sosTalkClose = function () {
-    if (!open) return; open = false; gen++; stopClips(); hush(); clearTimeout(guard); clearTimeout(idle); try { if (tts) tts.cancel(); } catch (e) {}
+  window.sosTalkClose = function (keepVoice) {
+    if (!open) return; open = false; gen++; stopClips(); hush(); clearTimeout(guard); clearTimeout(idle); if (keepVoice !== true) try { if (tts) tts.cancel(); } catch (e) {}
     $('sosTalk').classList.remove('show'); keep(); if (drive) { drive = false; $('sosTalk').classList.remove('drive'); if (window.sosDvTalking) window.sosDvTalking(false); } else if (hub) { hub = false; $('sosTalk').classList.remove('hub'); if (window.sosHubTalking) window.sosHubTalking(false); } else if (walk) { if (window.sosWkTalking) window.sosWkTalking(false); } else if (window.sosMmTalking) window.sosMmTalking(false); roam();
   };
   window.sosTalkIsOpen = function () { return open; };
+  // ---------- 警報が出たら、おしゃべりをすぐ止める（地震検知・地震速報・防犯・転倒・サイレン・SOSビーコン・ドライブの衝撃検知） ----------
+  // おしゃべりの声と聞き取り（マイク）が、警報の音や案内の声のじゃまをしないように。案内の声は消さない（keepVoice）
+  var EMS = ['sosEqOverlay', 'sosEqwOv', 'sosSecOverlay', 'sosFallOverlay', 'sosFallAct', 'sosPaOverlay', 'sosFlash', 'dvImpOv', 'dvImpAct'];
+  function emActive() { return EMS.some(function (id) { var e = document.getElementById(id); return e && e.classList.contains('show'); }); }
+  function emStop() { if (!open) return; var a = $('sosTalkMe'); if (a) a.textContent = ''; window.sosTalkClose(true); }
+  window.addEventListener('sos:detect', emStop);
+  try { new MutationObserver(function () { if (open && emActive()) emStop(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+  window.sosTalkEmActive = emActive;
   window.sosTalkPet = function () { var p = Brain.PET[M.pet] || {}; return { k: M.pet, name: p.name || '', svg: svg(M.pet) }; };   // 見守りパネルの待機中のキャラクター
   window.sosTalkTap = function (t) { if ($('sosTalkAgree').style.display === 'flex') return; hear(t); };
   window.sosTalkMicTap = function () { if (M.ok !== 1) { $('sosTalkAgree').style.display = 'flex'; hush(); return; } gen++; stopClips(); try { if (tts) tts.cancel(); } catch (e) {} silent = 0; listen(); };

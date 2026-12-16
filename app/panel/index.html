@@ -6896,7 +6896,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11853,6 +11853,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function wakeKick() { clearTimeout(W.t); W.t = setTimeout(wakeStart, 700); }
   function wakeStart() {
     clearTimeout(W.t); if (!S.on || !C.wake || !SR || W.rec || S.speaking || S.alarming || M.on || document.hidden || H.style.display === 'none') return;
+    if (emOn()) { W.t = setTimeout(wakeStart, 3000); return; }   // 警報中はマイクを使わない（警報の音と案内を優先）
     if (window.sosTalkIsOpen && window.sosTalkIsOpen()) return;
     var r = W.rec = new SR(); r.lang = 'ja-JP'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     r.onstart = function () { W.err = ''; $('hubTalkB').classList.add('listen'); callTxt(); };
@@ -12055,7 +12056,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function emCheck() {
     var e = S.on && emOn(); if (e === DK.em) return; DK.em = e;
     if (e) { wakeStop(true); try { if (window.sosTrack) window.sosTrack('hub', 'em_duck'); } catch (er) {} }
-    else if (!C.emResume && M.on) { musicStop(); return; }   // 「再開しない」設定：警報が終わったら音楽は止めたまま
+    else { wakeKick(); if (!C.emResume && M.on) { musicStop(); return; } }   // 「再開しない」設定：警報が終わったら音楽は止めたまま
     vol();
   }
   // 地震・防犯・転倒などの警報画面が出たら、すぐに音楽を下げる
