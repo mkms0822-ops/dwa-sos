@@ -864,7 +864,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>24時間見守りパネル</b>（Open-Meteo・国土地理院・気象庁・P2P地震情報・DWAニュースデスク・Googleニュース）：パネルを表示している間に限り、設定した場所の位置（緯度・経度。市区町村程度の場所）を、天気予報といまの天気の取得（Open-Meteo）と、住所・市区町村の割り出し（国土地理院）のために送ります。気象庁の警報・観測、P2P地震情報、DWAニュースデスク（運営者のニュースサイト）のニュースは、データを受け取るだけで、位置は送りません。「話しかけ」をオンにすると、名前を呼ばれるのを待つため、パネルの表示中はブラウザの音声認識で聞き取りを続けます（Chromeでは音声がGoogleのサーバーに送られます）。会話の全文や録音は保存しません。「地域のニュースも流す」をオンにしているとき（初期設定はオン）は、設定した場所の市区町村名と都道府県名を運営者のサーバー（Google Apps Script）に送り、運営者のサーバーがGoogleニュースから見出しを受け取ってパネルに返します。緯度・経度や端末を見分ける情報は送らず、運営者のサーバーは市区町村名を保存しません（見出しは20分だけ一時保存します）。収録曲は運営者のサイト（bousai0111.net）から読み込みます。登録した音楽ファイルと設定は、お使いの端末の中にだけ保存します。</li>
         <li><b>外出モード</b>（国土地理院・Valhalla）：家の場所を登録するときと、家までの道を調べるときに限り、現在地と家の位置（緯度・経度）を、住所の割り出し・住所の検索（国土地理院）と、歩く道の検索（FOSSGIS e.V. が運営する Valhalla）のために送ります。地図の表示では、表示している範囲の地図の画像を国土地理院から受け取ります。歩数・外出時間・家の場所は、お使いの端末の中にだけ保存します。</li>
         <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
-        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：通知は、運営者の通知サーバー（ntfy.bousai0111.net。ConoHa VPS・日本国内）に送ります。このサーバーにつながらないときだけ、運営者のサーバー（Google Apps Script）を通して ntfy.sh に送ります（ntfy.sh がブラウザからの直接の送信を受け付けないため）。運営者の通知サーバーは、受け取る側に届けるため通知を最長24時間保存し、送りすぎを防ぐために接続元ごとの送信回数を数えます。iPhoneへ届けるため、新しい通知があったことだけを ntfy.sh に知らせます（通知の内容は送りません）。Google Apps Script は通知の内容を保存せず、合言葉ごとの送信回数だけを10分間一時的に数えます。「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、外出モードの外出・休憩・帰宅、ドライブモードの「家族に知らせる」（事故・故障などの内容と、今いる場所の地図のリンク）、SOSビーコン・サイレン・聞こえない音のビーコンを押して鳴らしたこと（今いる場所の地図のリンク。「鳴らしたら家族に知らせる」をオフにすると送りません）、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：通知は、運営者の通知サーバー（ntfy.bousai0111.net。ConoHa VPS・日本国内）に送ります。このサーバーにつながらないときだけ、運営者のサーバー（Google Apps Script）を通して ntfy.sh に送ります（ntfy.sh がブラウザからの直接の送信を受け付けないため）。運営者の通知サーバーは、受け取る側に届けるため通知を最長24時間保存し、送りすぎを防ぐために接続元ごとの送信回数を数えます。iPhoneへ届けるため、新しい通知があったことだけを ntfy.sh に知らせます（通知の内容は送りません）。Google Apps Script は通知の内容を保存せず、合言葉ごとの送信回数だけを10分間一時的に数えます。「固定電話の見守り」で「スマホからの合図を受け取る」をオンにした場合は、スマホ（MacroDroid）から、電話帳にない番号からの着信があったことと、かけてきた電話番号が、運営者の通知サーバーを通ってこの端末に届きます。この合図はサーバーに保存しない設定（cache=no）で送られ、そのときつながっている端末にだけ届きます。届いた番号は、その日の記録として端末の中にだけ保存します。「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、外出モードの外出・休憩・帰宅、ドライブモードの「家族に知らせる」（事故・故障などの内容と、今いる場所の地図のリンク）、SOSビーコン・サイレン・聞こえない音のビーコンを押して鳴らしたこと（今いる場所の地図のリンク。「鳴らしたら家族に知らせる」をオフにすると送りません）、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -1046,6 +1046,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>使い方：</b>①流す声を選ぶ（男性の声10種類・女性の声10種類。▶で試し聞きできます）→ ②「🎧 覚える」を押して、携帯電話から家の電話にかけて10秒ほど鳴らす（おすすめ）→ ③「▶ 見守りを始める」を押し、画面を開いたまま充電しながら置く。</p>
         <p>鳴ると、画面が赤く点滅して声が流れ、今日鳴った時刻が記録されます。声は「3回まで」などの設定に合わせて流れ、電話が鳴りやむと止まります。「🔔 テスト」で、鳴ったときの知らせ方を確かめられます。</p>
         <p><b>ご注意：</b>かけてきた番号はわからないため、家族からの電話でも声が流れます。テレビの音などをまちがえるときは「うちの電話の音を覚える」を使うか、感度を「低い」にしてください。画面を消したり別のアプリに切り替えたりすると止まることがあります。マイクの音は<b>端末の中だけで</b>聞き分けに使い、録音・送信はしません。</p>
+        <p><b>スマホの着信も知らせる（Android）：</b>見守りの画面の「📱 スマホの着信も知らせる」をオンにし、スマホに無料のアプリ「MacroDroid」を入れて、「電話帳にない番号から着信したら、合図の送り先にHTTPリクエストを送る」と設定します（くわしい手順は画面にあります）。スマホはマナーモード・バイブのままで、知らない番号から電話が来ると、この端末に番号が大きく出て、注意の声が流れます。</p>
         <p>スマホの着信音そのものを注意の声にしたいときは、「詐欺電話 注意の着信音」（Android用 mp3・iPhone用 m4r）をお使いください。</p></details>
       <details><summary>🚗 ドライブモード（ルート上の警報・地震を音声で）</summary>
         <p>ホームの「🚗 ドライブモード」から開きます。目的地を入れてルートを検索し、「▶ 見張りを始める」を押すと、<b>今いる場所とこの先のルート上</b>の特別警報・危険警報・警報（気象庁）、緊急地震速報・震度・津波警報を見張り、危険なときは<b>警報音と音声</b>で「約○km先の○○市に大雨特別警報」のように知らせます。</p>
@@ -6981,7 +6982,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.31';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.32';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10120,6 +10121,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosRingP .rg-sec{ margin:0 0 14px; padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; }
   #sosRingP .rg-sec h3{ margin:0 0 8px; font-size:17px; }
   body.hub-on #sosRingP{ z-index:99985; }
+  #sosRingP .rg-num{ font-size:40px; font-weight:900; letter-spacing:.04em; margin:0; }
+  #sosRingP .rg-url{ width:100%; box-sizing:border-box; font-size:14px; padding:8px; border-radius:8px; border:1px solid #546e7a; background:#0d1117; color:#fff; }
+  #sosRingP .rg-lamp{ display:inline-block; width:12px; height:12px; border-radius:50%; background:#78909c; margin-right:6px; vertical-align:middle; }
+  #sosRingP .rg-lamp.ok{ background:#2ecc71; } #sosRingP .rg-lamp.ng{ background:#e53935; }
+  #sosRingHit .rg-hnum{ font-size:min(44px, 10.5vw); font-weight:900; letter-spacing:.03em; white-space:nowrap; }
   #sosRingP .rg-meter{ position:relative; height:22px; border-radius:11px; background:#0d1117; border:1px solid #37474f; overflow:hidden; }
   #sosRingP .rg-meter i{ position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(90deg,#43a047,#fdd835,#e53935); transition:width .08s; }
   #sosRingP .rg-meter s{ position:absolute; top:0; bottom:0; width:3px; background:#fff; opacity:.8; }
@@ -10180,30 +10186,30 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <p class="rg-small" id="rgLearnSt">まだ覚えていません。覚えるまでは「ふつうの着信音（鳴る・止まるのくり返し）」で聞き分けます。</p>
     </div>
 
-    <div class="rg-sec" id="rgMkSec">
-      <h3>📱 スマホの着信もキャッチする（目印の音）</h3>
-      <p class="rg-small" style="margin-top:0">スマホの着信音を、<b>人にはほとんど聞こえない高い「目印の音」</b>が入った着信音にしておくと、スマホに電話がかかってきたときも、この端末が気づいて注意の声を流します（Android向け）。</p>
-      <label class="rg-tg"><input type="checkbox" id="rgMkOn"> スマホの目印の音も聞き取る</label>
-      <label class="rg-tg" style="display:block;margin-top:6px">目印の高さ <select id="rgMkF"><option value="18000">18kHz（ふつう・聞こえにくい）</option><option value="17000">17kHz（届きにくいとき）</option></select></label>
-      <div class="rg-row" style="margin-top:8px"><button type="button" class="rg-btn p" id="rgMkTest">🔍 届くか試す（20秒）</button></div>
-      <div class="rg-meter" style="margin-top:6px" aria-hidden="true"><i id="rgMkLv" style="background:#7e57c2"></i></div>
-      <p class="rg-small" id="rgMkSt" aria-live="polite">「届くか試す」を押してから、スマホで目印入りの着信音を鳴らしてください（電話をかけるか、着信音の設定画面で試聴）。聞こえたら、自動でオンになります。目印入りの着信音を使わないときは、オフのままにしてください。</p>
-      <details class="rg-small" style="margin-top:6px"><summary style="cursor:pointer;font-weight:800">📥 目印入りの着信音と、Androidでの設定のしかた（タップで開く）</summary>
-        <p style="margin:6px 0">スマホのブラウザでこのページを開き、使いたい着信音を押して保存します（音が鳴るのは、ふつうのチャイムやベルの音です）。</p>
-        <div class="rg-row" style="flex-wrap:wrap">
-          <a class="rg-btn" href="https://bousai0111.net/ring/sos-ring-chime-18k.ogg" download>🎵 チャイム（18kHz）</a>
-          <a class="rg-btn" href="https://bousai0111.net/ring/sos-ring-bell-18k.ogg" download>🔔 ベル（18kHz）</a>
-          <a class="rg-btn" href="https://bousai0111.net/ring/sos-ring-chime-17k.ogg" download>🎵 チャイム（17kHz）</a>
-          <a class="rg-btn" href="https://bousai0111.net/ring/sos-ring-bell-17k.ogg" download>🔔 ベル（17kHz）</a>
-        </div>
-        <ol style="margin:8px 0;padding-left:1.3em">
-          <li>保存したファイルは「ダウンロード」フォルダに入ります。「Files」アプリなどで、「Ringtones（着信音）」フォルダに移すと、選びやすくなります。</li>
-          <li>「設定」→「音とバイブレーション」→「着信音」→（「端末」や「＋」）から、保存した着信音を選びます（機種によって名前が少しちがいます）。</li>
-          <li><b>知らない番号のときだけ注意したいとき：</b>ここで選んだ着信音（はじめの着信音）は、電話帳に入っていない人からの電話で鳴ります。電話帳の家族や友だちには、「連絡先」アプリでその人を開き、「着信音」をふつうの音に変えておくと、その人からの電話では注意の声が流れません。</li>
-          <li>着信音の音量は、ふつうか大きめにします。<b>マナーモードやバイブのときは、目印も鳴りません。</b></li>
-        </ol>
-        <p style="margin:6px 0">高い音は、高齢の方にはほとんど聞こえませんが、子どもや若い人、犬や猫には聞こえることがあります。目印が届かないときは、スマホとこの端末を近づけるか、17kHzの着信音にしてください。</p>
-      </details>
+    <div class="rg-sec" id="rgCallSec">
+      <h3>📱 スマホの着信も知らせる（Android）</h3>
+      <p class="rg-small" style="margin-top:0">スマホに<b>電話帳にない番号</b>から電話がかかってくると、スマホから「合図」がこの端末に届き、<b>かけてきた番号</b>を大きく出して、注意の声を流します。スマホはマナーモード・バイブのままで大丈夫です。合図には、無料のアプリ「MacroDroid」を使います。</p>
+      <label class="rg-tg"><input type="checkbox" id="rgClOn"> スマホからの合図を受け取る</label>
+      <p class="rg-small" id="rgClSt" aria-live="polite"><span class="rg-lamp"></span>オフ</p>
+      <div id="rgClBox" hidden>
+        <p class="rg-small" style="margin:6px 0 4px"><b>合図の送り先</b>（スマホの MacroDroid に入れます。人に教えないでください）</p>
+        <input type="text" class="rg-url" id="rgClUrl" readonly aria-label="合図の送り先">
+        <div class="rg-row" style="flex-wrap:wrap;margin-top:6px"><button type="button" class="rg-btn" id="rgClCopy">📋 コピー</button><button type="button" class="rg-btn" id="rgClShare">📤 スマホに送る</button><button type="button" class="rg-btn p" id="rgClTest">🔔 合図を試す</button></div>
+        <details class="rg-small" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800">📱 スマホ（Android）の設定のしかた（タップで開く）</summary>
+          <ol style="margin:8px 0;padding-left:1.3em">
+            <li>「📤 スマホに送る」で、上の送り先をスマホに送ります（LINE・メールなど）。</li>
+            <li>スマホに Play ストアから「<b>MacroDroid</b>」を入れて開きます（無料）。</li>
+            <li>「マクロを追加」→ トリガーの「＋」→「通話/SMS」→「<b>着信</b>」→「連絡先を選択」で「<b>連絡先にない番号</b>（Non Contact）」を選びます。<br>（家族からの電話でも知らせたいときは「任意の番号」）</li>
+            <li>アクションの「＋」→「Web操作（コネクティビティ）」→「<b>HTTPリクエスト</b>」を選び、
+              <ul style="padding-left:1.1em"><li>方法：<b>POST</b></li><li>URL：送られてきた<b>送り先</b>をそのまま貼り付け</li><li>本文（Body）：「<b>{call_number}</b>」（右の「…」から「マジックテキスト」→「着信番号」でも入れられます）</li></ul></li>
+            <li>名前（例：電話の見守り）を付けて保存します。MacroDroidが「電話」「連絡先」の許可を求めたら、許可します。</li>
+            <li>スマホの「設定」→「アプリ」→「MacroDroid」→「電池」で、<b>制限しない（最適化しない）</b>にします。止められると合図が送れません。</li>
+            <li>この画面の「見守り」をオンにしたまま、マクロの「テスト（▶）」を押すか、電話帳にない番号から電話をかけて試します。</li>
+          </ol>
+          <p style="margin:6px 0">メニューの名前は、MacroDroidの版によって少しちがいます。<br>合図は運営者の通知サーバー（ntfy.bousai0111.net）を通りますが、送り先の末尾の「cache=no」により、<b>サーバーには保存されず</b>、そのときつながっているこの端末にだけ届きます。そのため、この端末の見守りが止まっているときの電話は、あとから届きません。</p>
+        </details>
+        <div class="rg-row" style="margin-top:6px"><button type="button" class="rg-btn" id="rgClNew">🔁 送り先を作り直す</button></div>
+      </div>
     </div>
 
     <div class="rg-sec rg-opt">
@@ -10242,7 +10248,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     </div>
   </div></div>
 </div>
-<div id="sosRingHit" role="alertdialog" aria-label="電話が鳴っています"><b id="rgHitH">☎ 電話が鳴っています</b><p id="rgHitT"></p><button type="button" id="rgHitStop">止める</button><button type="button" id="rgHitNo" style="background:transparent;color:#fff;min-height:52px;font-size:18px">🙅 電話じゃなかった</button></div>
+<div id="sosRingHit" role="alertdialog" aria-label="電話が鳴っています"><b id="rgHitH">☎ 電話が鳴っています</b><div class="rg-hnum" id="rgHitN" hidden></div><p id="rgHitT"></p><button type="button" id="rgHitStop">止める</button><button type="button" id="rgHitNo" style="background:transparent;color:#fff;min-height:52px;font-size:18px">🙅 電話じゃなかった</button></div>
 <script>
 /* ============================================================
    固定電話の見守り
@@ -10260,9 +10266,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_ring_' + k, JSON.stringify(v)); } catch (e) {} };
   var VL = [{"id":"m01","g":"m","n":1,"th":"知らない番号","v":"青山龍星","t":"知らない番号です。ご注意ください。","s":3.0},{"id":"m02","g":"m","n":2,"th":"名前と用件","v":"玄野武宏","t":"名前と用件を、確かめてください。","s":4.1},{"id":"m03","g":"m","n":3,"th":"警察や役所","v":"青山龍星 熱血","t":"警察や役所を名のれば、切ってください。","s":4.5},{"id":"m04","g":"m","n":4,"th":"還付金詐欺","v":"剣崎雌雄","t":"還付金詐欺の可能性。注意！","s":4.3},{"id":"m05","g":"m","n":5,"th":"国際電話","v":"青山龍星","t":"国際電話は、出ないでください。","s":3.9},{"id":"m06","g":"m","n":6,"th":"息子や孫","v":"玄野武宏","t":"息子や孫を名のれば、注意です。","s":3.9},{"id":"m07","g":"m","n":7,"th":"暗証番号","v":"玄野武宏 ツンギレ","t":"暗証番号は、教えないで！","s":3.8},{"id":"m08","g":"m","n":8,"th":"未払い料金・裁判","v":"剣崎雌雄","t":"未払い料金、裁判は、詐欺です。","s":4.8},{"id":"m09","g":"m","n":9,"th":"留守番電話","v":"青山龍星 しっとり","t":"留守番電話で、確かめて！","s":3.8},{"id":"m10","g":"m","n":10,"th":"ストップ詐欺","v":"青山龍星 熱血","t":"ストップ詐欺。ひゃくとおばんに相談。","s":4.1},{"id":"f01","g":"f","n":1,"th":"知らない番号","v":"No.7 アナウンス","t":"知らない番号です。ご注意ください。","s":4.3},{"id":"f02","g":"f","n":2,"th":"名前と用件","v":"九州そら","t":"名前と用件を、確かめてください。","s":5.9},{"id":"f03","g":"f","n":3,"th":"警察や役所","v":"冥鳴ひまり","t":"警察や役所を名のれば、切ってください。","s":4.6},{"id":"f04","g":"f","n":4,"th":"還付金詐欺","v":"四国めたん","t":"還付金詐欺の可能性。注意！","s":4.4},{"id":"f05","g":"f","n":5,"th":"国際電話","v":"No.7 アナウンス","t":"国際電話は、出ないでください。","s":3.9},{"id":"f06","g":"f","n":6,"th":"息子や孫","v":"波音リツ","t":"息子や孫を名のれば、注意です。","s":4.3},{"id":"f07","g":"f","n":7,"th":"暗証番号","v":"春日部つむぎ","t":"暗証番号は、教えないで！","s":3.9},{"id":"f08","g":"f","n":8,"th":"未払い料金・裁判","v":"No.7","t":"未払い料金、裁判は、詐欺です。","s":4.7},{"id":"f09","g":"f","n":9,"th":"留守番電話","v":"もち子さん","t":"留守番電話で、確かめて！","s":3.9},{"id":"f10","g":"f","n":10,"th":"ストップ詐欺","v":"四国めたん ツンツン","t":"ストップ詐欺。ひゃくとおばんに相談。","s":4.2}];
   var VB = (/(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/voice/' : new URL('voice/', document.baseURI).href) + 'ring/';
-  var S = { on: false, sel: ld('sel', 'm01'), rot: ld('rot', false), sens: ld('sens', 1), rep: ld('rep', 3), flash: ld('flash', true), fp: ld('fp', null), log: ld('log', []), rotI: 0,
-            ctx: null, stream: null, an: null, buf: null, fl: null, fr: [], timer: null, mute: 0, busy: false, ep: null, learn: null, wake: null, bufs: {},
-            mk: ld('mk2', false), mkf: ld('mkf', 18000), mkq: [], mkTest: 0, mkSeen: 0 };
+  var S = { on: false, sel: ld('sel', 'm01'), rot: ld('rot', false), sens: ld('sens', 1), rep: ld('rep', 3), flash: ld('flash', true), fp: ld('fp', null), log: ld('log', []), rotI: 0, cl: ld('cl', false), ct: ld('ct', ''), es: null, clOk: false,
+            ctx: null, stream: null, an: null, buf: null, fl: null, fr: [], timer: null, mute: 0, busy: false, ep: null, learn: null, wake: null, bufs: {} };
   var LO = 350, HI = 5000, NB = 46;     // 350Hz〜5000Hz を 1/6 オクターブずつ 46 の帯に分ける
   var TH = [20, 15, 11];                // 感度ごとの「まわりの音より何dB大きいか」
 
@@ -10302,7 +10307,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     stopPlay();
     return getBuf(id).then(function (b) {
       return new Promise(function (ok) {
-        var c = actx(), s = c.createBufferSource(), g = c.createGain(); s.__sosRing = 1; g.gain.value = 1; s.buffer = b; s.connect(g); g.connect(c.destination);
+        var c = actx(), s = c.createBufferSource(), g = c.createGain(); g.gain.value = 1; s.buffer = b; s.connect(g); g.connect(c.destination);
         s.onended = function () { if (cur === s) cur = null; ok(); }; cur = s; s.start();
       });
     }).catch(function () {
@@ -10327,7 +10332,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
       S.stream = st; var src = c.createMediaStreamSource(st); S.an = c.createAnalyser(); S.an.fftSize = 4096; S.an.smoothingTimeConstant = 0; src.connect(S.an);
       S.buf = new Float32Array(S.an.frequencyBinCount); S.fl = null; S.fr = []; S.on = true; S.mute = 0; S.ep = null;
-      S.timer = setInterval(tick, 50); wake();
+      S.timer = setInterval(tick, 50); wake(); try { clStart(); } catch (e) {}
       $('rgGo').textContent = '■ 見守りを止める'; $('rgGo').classList.add('on'); idle();
       $('rgInfo').textContent = '白い線をこえた音を、電話の音の候補として調べます。電話が鳴ったときにメーターが白い線をこえない場合は、感度を上げるか、端末を電話に近づけてください。';
       try { if (window.sosTrack) window.sosTrack('ring', 'start'); } catch (e) {}
@@ -10336,7 +10341,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     });
   }
   function stop() {
-    S.on = false; clearInterval(S.timer); S.timer = null; S.learn = null;
+    S.on = false; clearInterval(S.timer); S.timer = null; S.learn = null; try { clStop(); if (S.cl) clLamp('', '見守りを始めると、合図を受け取ります'); } catch (e) {}
     try { S.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.stream = null; S.an = null;
     try { if (S.wake) S.wake.release(); } catch (e) {} S.wake = null; endHit();
     $('rgGo').textContent = '▶ 見守りを始める'; $('rgGo').classList.remove('on'); $('rgLv').style.width = '0'; $('rgInfo').textContent = '見守りを始めると、マイクの音の大きさがここに出ます。';
@@ -10364,86 +10369,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var f = bi > 0 ? bi * hz : 0, band = f ? Math.max(0, Math.min(NB - 1, Math.round(6 * Math.log(f / LO) / Math.LN2))) : -1;
     var on = best >= TH[S.sens];
     // まわりの音（背景）の大きさをゆっくり覚える。鳴っている間はほとんど変えない
-    S.onRun = on ? (S.onRun || 0) + 1 : 0;   // 6秒以上ずっと鳴りっぱなしの音は、電話ではなく「まわりの音」（エアコン・換気扇など）として覚える
-    var r = on ? (S.onRun > 120 ? 0.03 : 0.003) : 0.04; for (var k2 = a - 2; k2 < z + 2; k2++) { var x = isFinite(d[k2]) ? d[k2] : -120; S.fl[k2] += (x - S.fl[k2]) * r; }
+    var r = on ? 0.003 : 0.04; for (var k2 = a - 2; k2 < z + 2; k2++) { var x = isFinite(d[k2]) ? d[k2] : -120; S.fl[k2] += (x - S.fl[k2]) * r; }
     return { t: Date.now(), on: on, e: best, bi: bi, b: band, top: top };
-  }
-  /* スマホの目印の音：f と f+600Hz が 150ミリ秒ずつ交互に鳴る。交互の切りかわりが続けて6回以上あれば、スマホの着信とみなす */
-  function mkLv(d, f) {
-    var hz = S.ctx.sampleRate / S.an.fftSize, c = Math.round(f / hz), m = -200;
-    for (var i = c - 2; i <= c + 2; i++) { var v = d[i]; if (isFinite(v) && v > m) m = v; } return m;
-  }
-  function mkFloor(d, lo, hi) {
-    var hz = S.ctx.sampleRate / S.an.fftSize, a = [], i; for (i = Math.round(lo / hz); i <= Math.round(hi / hz); i++) a.push(isFinite(d[i]) ? d[i] : -140);
-    a.sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : -140;
-  }
-  // 細い1本の音か（その周り 90〜300Hz より 10dB 以上大きい）。広い雑音（物音・鍵・せきなど）は、周りも大きいので外れる
-  function mkPeak(d, f, fl) {
-    var hz = S.ctx.sampleRate / S.an.fftSize, c = Math.round(f / hz), p = mkLv(d, f), sd = -200, k;
-    for (k = Math.round(90 / hz); k <= Math.round(300 / hz); k++) { var x = d[c - k], y = d[c + k]; if (isFinite(x) && x > sd) sd = x; if (isFinite(y) && y > sd) sd = y; }
-    return { e: p - fl, ok: p - fl >= 15 && p - sd >= 10 };
-  }
-  /* 目印の並び：A（f）と B（f+600Hz）が 150ミリ秒ずつ交互に8回 → 0.3秒休み、をくり返す。
-     ・切りかわりの間かくが 100〜230ミリ秒で、交互に6回以上続くこと（1回分の並び）
-     ・その並びが、1.1〜2.2秒あけて2回聞こえること
-     の両方がそろったときだけ、スマホの着信とみなす */
-  function mkStep() {
-    if (!(S.mk || S.mkTry) || !S.an || S.ctx.sampleRate < 40000) return false;
-    var d = S.buf, f1 = +S.mkf, f2 = f1 + 600, fl = Math.max(mkFloor(d, f1 - 900, f1 - 300), mkFloor(d, f2 + 300, f2 + 900));
-    var A = mkPeak(d, f1, fl), B = mkPeak(d, f2, fl), now = Date.now();
-    var st = A.ok && A.e > B.e + 8 ? 'A' : B.ok && B.e > A.e + 8 ? 'B' : '';
-    if (S.mkTest > now) $('rgMkLv').style.width = (st ? Math.max(0, Math.min(100, Math.max(A.e, B.e) * 2.5)) : 0) + '%';
-    var R = S.mkR || (S.mkR = []), r = R[R.length - 1];
-    if (st) {
-      if (r && r.s === st && now - r.t1 <= 120) r.t1 = now;
-      else R.push({ s: st, t0: now, t1: now });
-    }
-    while (R.length && now - R[0].t1 > 6000) R.shift();
-    // いちばん新しい「交互の並び」を数える
-    var n = 0, i;
-    for (i = R.length - 1; i > 0; i--) {
-      var x = R[i], y = R[i - 1], dt = x.t0 - y.t0;
-      if (x.s === y.s || dt < 100 || dt > 230 || y.t1 - y.t0 > 260 || x.t0 - y.t1 > 160) break;
-      n++;
-    }
-    var last = R.length ? R[R.length - 1] : null;
-    if (n >= 5 && last && now - last.t1 > 200) {   // 並びが終わった（休みに入った）ところで1回と数える
-      var at = R[R.length - 1 - n].t0; R.length = 0;
-      var C = S.mkC || (S.mkC = []); C.push(at); while (C.length && now - C[0] > 6000) C.shift();
-      for (var j = 0; j < C.length - 1; j++) { var g = at - C[j]; if (g >= 1100 && g <= 2200) { S.mkC = []; S.mkSeen = now; return true; } }
-    }
-    return false;
-  }
-  /* この端末が自分で音を出しているか（音楽・読み上げ・おしゃべり・知らせ音）。自分の音を電話の音とまちがえないため */
-  var SELF = { media: [], until: 0 };
-  (function () {
-    try {
-      var pl = HTMLMediaElement.prototype.play;
-      HTMLMediaElement.prototype.play = function () { if (SELF.media.indexOf(this) < 0) { SELF.media.push(this); if (SELF.media.length > 40) SELF.media.shift(); } return pl.apply(this, arguments); };
-    } catch (e) {}
-    try {
-      var P = window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype, st0 = P && P.start;
-      if (st0) P.start = function () {
-        if (!this.__sosRing) { var dur = this.buffer ? this.buffer.duration : 1.5; if (!this.buffer && this.loop === undefined) dur = 1.5; SELF.until = Math.max(SELF.until, Date.now() + Math.min(dur, 600) * 1000 + 500); }
-        return st0.apply(this, arguments);
-      };
-    } catch (e) {}
-  })();
-  function selfSound() {
-    if (Date.now() < SELF.until) return true;
-    try { if (window.speechSynthesis && speechSynthesis.speaking) return true; } catch (e) {}
-    return SELF.media.some(function (m) { return !m.paused && !m.ended && !m.muted && m.volume > 0.02 && m.readyState > 2; });
   }
   function tick() {
     if (!S.an) return;
     var fr = frame();
-    var mk = mkStep();
-    if (mk && S.mkTest > Date.now()) { S.mkTest = 0; S.mkTry = false; S.mute = Date.now() + 10000; if (!S.mk) { S.mk = true; sv('mk2', true); $('rgMkOn').checked = true; } $('rgMkSt').innerHTML = '✅ <b>目印の音が聞こえました。</b>スマホに電話がかかってきたときも、注意の声を流せます。'; $('rgMkTest').textContent = '🔍 届くか試す（20秒）'; mk = false; }
-    if (mk && !S.learn && !S.busy && Date.now() >= S.mute) { hit('mobile'); return; }
     $('rgLv').style.width = Math.max(0, Math.min(100, (fr.e + 5) * 2.5)) + '%'; $('rgTh').style.left = Math.min(98, (TH[S.sens] + 5) * 2.5) + '%';
     if (S.learn) { learnStep(fr); return; }
-    if (S.busy || Date.now() < S.mute) { S.fr = []; return; }
-    if (selfSound()) { S.fr = []; S.mt = 0; S.mute = Date.now() + 800; return; }   // 自分の音が出ている間とその直後は、固定電話の聞き取りを休む（目印の音は聞き取る）     // 自分の声を聞き取らないように、声の間とその直後は止める
+    if (S.busy || Date.now() < S.mute) { S.fr = []; return; }     // 自分の声を聞き取らないように、声の間とその直後は止める
     S.fr.push(fr); while (S.fr.length && fr.t - S.fr[0].t > 9000) S.fr.shift();
     if (S.ep && fr.t - S.ep.last > 9000) endHit();                 // 9秒間鳴らなければ、鳴りやんだとみなす
     if (judge()) hit();
@@ -10473,61 +10407,62 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (S.fp) {
       // 覚えた音と、直近3秒の音の高さの分かれ方を比べる
       var w = F.filter(function (f) { return now - f.t <= 3000; }), on = w.filter(function (f) { return f.on; });
-      var ok = on.length >= 16 && cos(hist(on), S.fp.h) >= [0.9, 0.84, 0.77][S.sens] && steady(on) >= 0.7;
+      var ok = on.length >= 12 && cos(hist(on), S.fp.h) >= [0.82, 0.74, 0.66][S.sens];
       S.mt = ok ? (S.mt || 0) + 1 : 0;
-      return S.mt >= 24;                                            // 1.2秒続けて似ていたら着信
+      return S.mt >= 16;                                            // 0.8秒続けて似ていたら着信
     }
     // ふつうの着信音：0.25〜4秒鳴って、0.3秒以上止まる、をくり返す。どの回も同じような高さ
-    var B = bursts(F).filter(function (b) { var d = b.e - b.s; return d >= 250 && (d <= 4000 || b.open) && b.fr.length >= 5 && steady(b.fr) >= 0.8; });
+    var B = bursts(F).filter(function (b) { var d = b.e - b.s; return d >= 250 && (d <= 4000 || b.open) && b.fr.length >= 5 && steady(b.fr) >= 0.7; });
     // 着信中と分かっているとき（2回目以降の声）は、1回鳴れば十分
     if (S.ep && B.some(function (b) { return !b.open && b.e - b.s >= 400; })) return true;
-    // 同じ長さ・同じ間かく・同じ高さで、くり返し鳴ったときだけ（感度：低い 4回／ふつう 3回／高い 3回・ゆるめ）
-    var need = S.sens === 0 ? 4 : 3, tg = S.sens === 2 ? 0.45 : 0.3, td = S.sens === 2 ? 0.5 : 0.35, tc = S.sens === 2 ? 0.65 : 0.72;
-    var C = B.filter(function (b) { return !b.open; });
-    for (var j = C.length - 1; j >= need - 1; j--) {
-      var ok = true, G = [], D = [];
-      for (var m = j; m > j - need + 1; m--) { var p = C[m], q = C[m - 1]; G.push(p.s - q.e); if (cos(hist(p.fr), hist(q.fr)) < tc) { ok = false; break; } }
-      if (!ok) continue;
-      for (m = j; m > j - need; m--) D.push(C[m].e - C[m].s);
-      var gx = Math.max.apply(null, G), gn = Math.min.apply(null, G), dx = Math.max.apply(null, D), dn = Math.min.apply(null, D);
-      var span = C[j].e - C[j - need + 1].s;   // 電子レンジの「ピッピッピッ」（短い間かく）と分けるため、0.6秒以上の間かく・全体で2.5秒以上
-      if (gn >= 600 && gx <= 5000 && span >= 2500 && (gx - gn) <= gx * tg && (dx - dn) <= dx * td) return true;
+    // 感度「低い」：3回、同じ間かくで鳴ったときだけ（音楽とまちがえにくい）
+    if (S.sens === 0) {
+      for (var j = B.length - 1; j > 1; j--) {
+        var p = B[j], q = B[j - 1], r = B[j - 2]; if (q.open || r.open) continue;
+        var g1 = p.s - q.e, g2 = q.s - r.e, d1 = q.e - q.s, d2 = r.e - r.s;
+        if (g1 >= 300 && g2 >= 300 && Math.abs(g1 - g2) <= Math.max(g1, g2) * 0.3 && Math.abs(d1 - d2) <= Math.max(d1, d2) * 0.35 && cos(hist(p.fr), hist(q.fr)) >= 0.6 && cos(hist(q.fr), hist(r.fr)) >= 0.6 && p.e - p.s >= 250) return true;
+      }
+      return false;
+    }
+    for (var i = B.length - 1; i > 0; i--) {
+      var x = B[i], y = B[i - 1];
+      if (y.open || (y.e - y.s) > 4000) continue;
+      var cc = cos(hist(x.fr), hist(y.fr));
+      S.dbg = [y.e - y.s, x.s - y.e, x.e - x.s, +cc.toFixed(2), +steady(y.fr).toFixed(2), +steady(x.fr).toFixed(2)];
+      var dy = y.e - y.s, dx = x.e - x.s;
+      // 着信音は毎回ほぼ同じ長さで鳴る（音楽はばらばら）
+      var even = x.open ? dx >= Math.min(400, dy * 0.4) : Math.max(dx, dy) / Math.max(1, Math.min(dx, dy)) <= 2.5;
+      if (x.s - y.e >= 300 && x.s - y.e <= 5000 && cc >= 0.6 && dx >= 250 && even) return true;
     }
     return false;
   }
 
   /* ---------- 着信とみなしたとき ---------- */
-  function hit(kind) {
+  function hit(kind, num) {
     var now = Date.now(); S.mt = 0; S.fr = [];
     if (S.ep) { S.ep.last = now; if (S.ep.n >= S.rep) return; }
-    else { S.ep = { at: now, last: now, n: 0, k: kind || 'phone' }; addLog(now, kind); try { if (window.sosTrack) window.sosTrack('ring', 'detect'); } catch (e) {} }
+    else { S.ep = { at: now, last: now, n: 0, k: kind || 'phone', num: num || '' }; addLog(now, kind, num); try { if (window.sosTrack) window.sosTrack('ring', 'detect'); } catch (e) {} }
     S.ep.n++;
     var id = pick(), v = VL.filter(function (x) { return x.id === id; })[0];
-    status('hit', kind === 'mobile' ? '📱 スマホに電話がかかっています' : '☎ 電話が鳴っています', v ? v.t : '');
-    $('rgHitH').textContent = kind === 'mobile' ? '📱 スマホに電話です' : '☎ 電話が鳴っています';
-    if (S.flash) { $('rgHitT').textContent = v ? v.t : ''; $('sosRingHit').classList.add('show'); }
+    var mob = S.ep.k === 'mobile', nm = S.ep.num;
+    status('hit', mob ? '📱 スマホに電話です' + (nm ? '（' + nm + '）' : '') : '☎ 電話が鳴っています', v ? v.t : '');
+    $('rgHitH').textContent = mob ? '📱 スマホに電話です' : '☎ 電話が鳴っています'; $('rgHitN').textContent = mob && nm ? nm : (mob ? '番号は非通知です' : ''); $('rgHitN').hidden = !mob;
+    if (mob || S.flash) { $('rgHitT').textContent = v ? v.t : ''; $('sosRingHit').classList.add('show'); }
     try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {}
-    try { document.dispatchEvent(new CustomEvent('sos:ring', { detail: { kind: kind || 'phone' } })); } catch (e) {}
     S.busy = true;
-    play(id).then(function () { S.busy = false; S.mute = Date.now() + 700; if (S.ep) S.ep.last = Date.now(); });
+    try { document.dispatchEvent(new CustomEvent('sos:ring', { detail: { kind: S.ep.k, num: nm } })); } catch (e) {}
+    play(id).then(function () {
+      S.busy = false; S.mute = Date.now() + 700; if (S.ep) S.ep.last = Date.now();
+      // スマホの合図は1回だけ届くので、決めた回数まで、少しあけて声をくり返す
+      if (mob && S.ep && S.ep.k === 'mobile' && S.ep.n < S.rep) setTimeout(function () { if (S.ep && S.ep.k === 'mobile' && S.ep.n < S.rep && !S.busy) hit('mobile', nm); }, 1500);
+    });
   }
   function endHit() { S.ep = null; S.busy = false; stopPlay(); $('sosRingHit').classList.remove('show'); idle(); }
-  $('rgHitNo').addEventListener('click', function () {
-    var k = S.ep && S.ep.k; if (S.ep) S.ep.n = 99; stopPlay(); S.busy = false; S.mute = Date.now() + 4000; $('sosRingHit').classList.remove('show');
-    if (!k) return;   // テストのとき
-    if (S.log.length) { S.log.shift(); sv('log', S.log); } drawLog();
-    S.fa = (S.fa || 0) + 1; var msg;
-    if (k === 'mobile') msg = 'まちがいを記録しました。くり返すときは「スマホの目印の音も聞き取る」をオフにしてください。';
-    else if (S.sens > 0 && S.fa >= 2) { S.sens--; sv('sens', S.sens); $('rgSens').value = String(S.sens); msg = 'まちがいが続いたので、聞き取りの感度を1つ下げました。'; }
-    else msg = 'まちがいを記録しました。' + (S.fp ? '' : '「うちの電話の音を覚える」をすると、まちがいがぐっと減ります。');
-    status('on', '👂 電話の音を聞いています', msg);
-    try { if (window.sosTrack) window.sosTrack('ring', 'false'); } catch (e) {}
-  });
   $('rgHitStop').addEventListener('click', function () { if (S.ep) S.ep.n = 99; stopPlay(); S.busy = false; S.mute = Date.now() + 1500; $('sosRingHit').classList.remove('show'); });
   $('rgTest').addEventListener('click', function () {
     actx(); var id = pick(), v = VL.filter(function (x) { return x.id === id; })[0];
     status('hit', '🔔 テスト：電話が鳴ったときの知らせ方', v ? v.t : '');
-    $('rgHitH').textContent = '☎ 電話が鳴っています';
+    $('rgHitH').textContent = '☎ 電話が鳴っています'; $('rgHitN').hidden = true;
     if (S.flash) { $('rgHitT').textContent = v ? v.t : ''; $('sosRingHit').classList.add('show'); }
     S.busy = true;
     play(id).then(function () {
@@ -10535,13 +10470,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (!S.ep) { $('sosRingHit').classList.remove('show'); if (S.on) idle(); else status('', '見守りは止まっています', '家の電話のそばにこの端末を置いて、「見守りを始める」を押してください。'); }
     });
   });
-  function addLog(t, kind) {
+  function lt(x) { return typeof x === 'object' && x ? x.t : x; }
+  function addLog(t, kind, num) {
     var d = new Date(t), day = d.toDateString();
-    S.log = S.log.filter(function (x) { return new Date(+x || x.t).toDateString() === day; }); S.log.unshift(kind === 'mobile' ? { t: t, k: 'm' } : t); S.log = S.log.slice(0, 30); sv('log', S.log); drawLog();
+    S.log = S.log.filter(function (x) { return new Date(lt(x)).toDateString() === day; }); S.log.unshift(kind === 'mobile' ? { t: t, k: 'm', n: num || '' } : t); S.log = S.log.slice(0, 30); sv('log', S.log); drawLog();
   }
   function drawLog() {
-    var day = new Date().toDateString(), l = S.log.filter(function (x) { return new Date(typeof x === 'object' ? x.t : x).toDateString() === day; });
-    $('rgLog').innerHTML = l.length ? l.map(function (x) { var m = typeof x === 'object', d = new Date(m ? x.t : x); return '<div>' + (m ? '📱 ' : '☎ ') + d.getHours() + '時' + ('0' + d.getMinutes()).slice(-2) + '分 に' + (m ? 'スマホに電話がかかってきました' : '電話が鳴りました') + '</div>'; }).join('') : '<div class="rg-small">まだありません。</div>';
+    var day = new Date().toDateString(), l = S.log.filter(function (x) { return new Date(lt(x)).toDateString() === day; });
+    $('rgLog').innerHTML = l.length ? l.map(function (x) { var m = typeof x === 'object' && x, d = new Date(lt(x)), hm = d.getHours() + '時' + ('0' + d.getMinutes()).slice(-2) + '分 '; return '<div>' + (m ? '📱 ' + hm + 'スマホに電話（' + esc(x.n || '非通知') + '）' : '☎ ' + hm + 'に電話が鳴りました') + '</div>'; }).join('') : '<div class="rg-small">まだありません。</div>';
   }
   drawLog();
 
@@ -10551,21 +10487,6 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     $('rgLearnSt').textContent = S.fp ? '✅ うちの電話の音を覚えています（' + new Date(S.fp.at).toLocaleDateString('ja-JP') + '）。この音に近いときだけ声を流します。' : 'まだ覚えていません。覚えるまでは「ふつうの着信音（鳴る・止まるのくり返し）」で聞き分けます。';
   }
   learnUI();
-  $('rgMkOn').checked = !!S.mk; $('rgMkF').value = String(S.mkf);
-  $('rgMkOn').addEventListener('change', function () { S.mk = this.checked; sv('mk2', S.mk); });
-  $('rgMkF').addEventListener('change', function () { S.mkf = +this.value; sv('mkf', S.mkf); S.mkq = []; });
-  $('rgMkTest').addEventListener('click', function () {
-    var b = this;
-    if (S.mkTest > Date.now()) { S.mkTest = 0; b.textContent = '🔍 届くか試す（20秒）'; return; }
-    var go = function () {
-      if (S.ctx && S.ctx.sampleRate < 40000) { $('rgMkSt').textContent = '⚠️ この端末のマイクでは、高い音を聞き取れません（' + S.ctx.sampleRate + 'Hz）。'; return; }
-      S.mkTry = true;
-      S.mkTest = Date.now() + 20000; S.mkq = []; b.textContent = '■ 試すのをやめる';
-      $('rgMkSt').textContent = '👂 聞いています…スマホで目印入りの着信音を鳴らしてください。紫のメーターが動けば、目印が届いています。';
-      setTimeout(function () { if (S.mkTest && S.mkTest <= Date.now() + 50) { S.mkTest = 0; b.textContent = '🔍 届くか試す（20秒）'; $('rgMkSt').textContent = '⚠️ 目印の音が聞き取れませんでした。スマホの音量を上げる・この端末に近づける・17kHzの着信音にする、を試してください。'; $('rgMkLv').style.width = '0'; } }, 20100);
-    };
-    if (S.on) go(); else { start(); var w = setInterval(function () { if (S.on) { clearInterval(w); go(); } }, 200); setTimeout(function () { clearInterval(w); }, 15000); }
-  });
   $('rgForget').addEventListener('click', function () { S.fp = null; sv('fp', null); learnUI(); idle(); });
   $('rgLearn').addEventListener('click', function () {
     if (S.learn) return;
@@ -10586,6 +10507,73 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- 開く・閉じる ---------- */
   var pushed = false, ours = false;
+  $('rgHitNo').addEventListener('click', function () {
+    var had = !!S.ep; if (S.ep) S.ep.n = 99; stopPlay(); S.busy = false; S.mute = Date.now() + 4000; $('sosRingHit').classList.remove('show');
+    if (!had) return;   // テストのとき
+    if (S.log.length) { S.log.shift(); sv('log', S.log); } drawLog();
+    S.fa = (S.fa || 0) + 1;
+    var msg = 'まちがいを記録から消しました。' + (S.fp ? '' : '「うちの電話の音を覚える」をすると、まちがいが減ります。');
+    if (S.sens > 0 && S.fa >= 2) { S.sens--; sv('sens', S.sens); $('rgSens').value = String(S.sens); msg = 'まちがいが続いたので、聞き取りの感度を1つ下げました。'; S.fa = 0; }
+    status('on', '👂 電話の音を聞いています', msg);
+  });
+
+  /* ---------- スマホからの合図（SOSビーコンと同じ通知サーバー ntfy を使う） ---------- */
+  var NT = 'https://ntfy.bousai0111.net/';
+  function newTopic() { var c = 'abcdefghijkmnpqrstuvwxyz23456789', t = 'dwasoscall', a = new Uint8Array(22); try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 22; i++) a[i] = Math.random() * 256; } for (var j = 0; j < 22; j++) t += c.charAt(a[j] % c.length); return t; }
+  function clUrl() { return NT + S.ct + '?cache=no'; }
+  function clNum(m) {   // 電話番号として読める文字だけ（MacroDroidのマジックテキストが入らなかったときは空）
+    m = String(m || '').trim(); if (/\{|\}|call_number/i.test(m)) return '';
+    m = m.replace(/[^0-9+\-() ]/g, '').trim().slice(0, 20); return /\d{3,}/.test(m.replace(/\D/g, '')) ? m : '';
+  }
+  function clLamp(cls, t) { $('rgClSt').innerHTML = '<span class="rg-lamp' + (cls ? ' ' + cls : '') + '"></span>' + esc(t); }
+  function clStop() { if (S.es) { try { S.es.close(); } catch (e) {} S.es = null; } S.clOk = false; }
+  function clStart() {
+    clStop(); if (!S.cl || !S.ct) { clLamp('', 'オフ'); return; }
+    if (!S.on) { clLamp('', '見守りを始めると、合図を受け取ります'); return; }
+    if (!window.EventSource) { clLamp('ng', 'このブラウザでは受け取れません（Chromeでお使いください）'); return; }
+    clLamp('', 'つないでいます…');
+    var es = S.es = new EventSource(NT + S.ct + '/sse');
+    es.onopen = function () { S.clOk = true; clLamp('ok', '合図を待っています（つながっています）'); };
+    es.onerror = function () { S.clOk = false; clLamp('ng', 'つながっていません。自動でつなぎ直します…'); };
+    es.onmessage = function (e) {
+      var d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (!d || d.event !== 'message' || (d.time && Date.now() / 1000 - d.time > 120)) return;
+      var m = String(d.message || '').trim();
+      if (m === 'dwasos-test') { clLamp('ok', '✅ 合図を受け取れました（' + new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + '）'); $('rgTest').click(); return; }
+      if (S.learn) return;
+      if (S.ep && S.ep.k === 'mobile') return;                     // 同じ着信の合図が重なったとき
+      if (S.ep) endHit();
+      hit('mobile', clNum(m));
+    };
+  }
+  function clUI() {
+    $('rgClOn').checked = !!S.cl; $('rgClBox').hidden = !S.cl;
+    if (S.cl && !S.ct) { S.ct = newTopic(); sv('ct', S.ct); }
+    if (S.ct) $('rgClUrl').value = clUrl();
+  }
+  clUI(); if (!S.cl) clLamp('', 'オフ');
+  $('rgClOn').addEventListener('change', function () { S.cl = this.checked; sv('cl', S.cl); clUI(); clStart(); });
+  $('rgClCopy').addEventListener('click', function () {
+    var u = clUrl(), b = this, ok = function () { b.textContent = '✅ コピーしました'; setTimeout(function () { b.textContent = '📋 コピー'; }, 2000); };
+    try { navigator.clipboard.writeText(u).then(ok, function () { $('rgClUrl').select(); document.execCommand('copy'); ok(); }); } catch (e) { $('rgClUrl').select(); try { document.execCommand('copy'); ok(); } catch (x) {} }
+  });
+  $('rgClShare').addEventListener('click', function () {
+    var u = clUrl(), t = '電話の見守り（MacroDroidのHTTPリクエストのURLに貼り付け）\n' + u;
+    if (navigator.share) navigator.share({ title: '電話の見守りの送り先', text: t }).catch(function () {});
+    else location.href = 'mailto:?subject=' + encodeURIComponent('電話の見守りの送り先') + '&body=' + encodeURIComponent(t);
+  });
+  $('rgClTest').addEventListener('click', function () {
+    if (!S.on) { clLamp('', '先に「見守りを始める」を押してください'); return; }
+    if (!S.clOk) { clLamp('ng', 'まだつながっていません。少し待ってから試してください'); return; }
+    clLamp('ok', '合図を送りました。届くのを待っています…');
+    fetch(clUrl(), { method: 'POST', body: 'dwasos-test' }).catch(function () { clLamp('ng', '合図を送れませんでした。インターネットにつながっているか確かめてください'); });
+    setTimeout(function () { if (/待っています…/.test($('rgClSt').textContent)) clLamp('ng', '合図が届きませんでした。少し待ってから、もう一度試してください'); }, 8000);
+  });
+  $('rgClNew').addEventListener('click', function () {
+    if (!confirm('送り先を作り直すと、スマホの MacroDroid に入れた送り先も入れ直しが必要です。作り直しますか？')) return;
+    S.ct = newTopic(); sv('ct', S.ct); clUI(); clStart();
+  });
+
   window.sosRingIsOn = function () { return !!S.on; };
   window.sosRingSet = function (v) { if (v && !S.on) start(); else if (!v && S.on) stop(); };
   window.sosRingOpen = function () {
@@ -10932,19 +10920,19 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     ring: function () {
       var P = $('sosRingP'); if (!P) throw 0;
       var sc = function (id) { var e = $(id); return e && e.closest('.rg-sec'); };
-      var info = qa(P, '.rg-sec').filter(function (x) { return x.id !== 'rgMkSec' && x.querySelector('details'); })[0];
+      var info = qa(P, '.rg-sec').filter(function (x) { return x.id !== 'rgCallSec' && x.querySelector('details'); })[0];
       return {
         at: $('rgSt'), secs: [], notes: [info],
         name: '固定電話の見守り', done: function () { return false; },
         steps: [
           { t: '流す声を選ぶ', big: '家の電話が鳴ったとき、この端末から流す注意の声を選びます。\n▶ で聞いてから選べます。', els: [sc('rgList')], opt: true },
           { t: 'うちの電話の音を覚える', big: '一度覚えさせると、テレビや話し声とまちがえにくくなります（おすすめ）。\nあとからでもできます。', els: [sc('rgLearn')], opt: true },
-          { t: 'スマホの着信もキャッチする', big: 'スマホの着信音を「目印入り」にすると、スマホに電話がかかってきたときも注意の声を流せます（Android）。\n使わないときは、そのまま「次へ」。', els: [$('rgMkSec')], opt: true },
+          { t: 'スマホの着信も知らせる', big: 'スマホ（Android）に知らない番号から電話が来たとき、ここに番号を出して注意の声を流せます。\n使わないときは、そのまま「次へ」。', els: [$('rgCallSec')], opt: true },
           { t: '聞き取りの感度と回数', big: '迷ったら、そのままで大丈夫です。\n「テスト」で、鳴ったときの動きを試せます。', els: [sc('rgSens')], opt: true }
         ],
         main: [$('rgSt'), $('rgGo'), sc('rgLv'), sc('rgLog')],
         imp: ['🔌 電話のそばに置き、充電しながら、この画面を開いたままにします', '⚠️ 聞き取りは目安です。鳴っても気づかないことがあります'],
-        tools: [$('rgMkSec')], toolsT: 'スマホの着信（目印の音）', toolsI: '📱'
+        tools: [$('rgCallSec')], toolsT: 'スマホの着信を知らせる', toolsI: '📱'
       };
     },
     out: function () {
@@ -12705,8 +12693,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <label class="tg"><input type="checkbox" data-mon="eqw"><span>📡 地震速報の受信<small>登録した地域の緊急地震速報・震度でお知らせ（地点の登録が必要）</small></span></label>
         <label class="tg"><input type="checkbox" data-mon="sec"><span>🛡 防犯<small>ガラスが割れる音・物音などで警報（防犯モードの設定が必要）</small></span></label>
         <label class="tg"><input type="checkbox" data-mon="mm"><span>👪 見守り<small>朝・昼・夜に顔と体調を確認し、家族に知らせる（顔の登録が必要）</small></span></label>
-        <label class="tg"><input type="checkbox" data-mon="ring"><span>📞 電話の見守り<small>電話の着信音を聞いて、詐欺に注意する声を流します。スマホの着信音を「目印入り」にすると、スマホの電話にも気づきます</small></span></label>
-        <div class="row" id="hubRingRow"><button type="button" class="bt" id="hubRingSet">⚙ 電話の見守りの設定・目印入りの着信音</button></div>
+        <label class="tg"><input type="checkbox" data-mon="ring"><span>📞 電話の見守り<small>家の電話の着信音を聞いて、詐欺に注意する声を流します。スマホ（Android）の知らない番号からの電話も、番号を出して知らせます（設定が必要）</small></span></label>
+        <div class="row" id="hubRingRow"><button type="button" class="bt" id="hubRingSet">⚙ 電話の見守りの設定・スマホとつなぐ</button></div>
         <label class="tg"><input type="checkbox" data-mon="wake"><span>💬 話しかけ（おしゃべり）<small>名前を呼ぶと返事をします。呼ばれたときだけ話します</small></span></label>
         <label class="tg"><input type="checkbox" id="hubCallFam"><span>📞 119番・110番に電話するとき、家族にも知らせる<small>電話ができないタブレットでも、家族のスマホには届きます（「別のスマホに知らせる」の設定が必要）</small></span></label>
         <label class="tg"><input type="checkbox" id="hubWarnV"><span>⚠️ 気象警報を声で知らせる<small>大雨・暴風などの警報が出たら、知らせ音と声で</small></span></label>
@@ -13121,7 +13109,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     [].forEach.call($('hubSet').querySelectorAll('[data-mon]'), function (c) { if (document.activeElement !== c) c.checked = MON[c.getAttribute('data-mon')].on(); });
   }
   (function () { var b = $('hubRingSet'); if (!b) return; if (!window.sosRingOpen) { $('hubRingRow').hidden = true; var c = $('hubSet').querySelector('[data-mon="ring"]'); if (c) c.closest('label').hidden = true; return; }
-    b.addEventListener('click', function () { window.sosRingOpen(); var e = document.getElementById('rgMkSec'); if (e) setTimeout(function () { try { if (window.sosWzShow) window.sosWzShow('ring', e); else { var d = e.closest('details'); if (d) d.open = true; if (e.offsetParent) e.scrollIntoView({ block: 'start' }); } } catch (x) {} }, 200); }); })();
+    b.addEventListener('click', function () { window.sosRingOpen(); var e = document.getElementById('rgCallSec'); if (e) setTimeout(function () { try { if (window.sosWzShow) window.sosWzShow('ring', e); else { var d = e.closest('details'); if (d) d.open = true; if (e.offsetParent) e.scrollIntoView({ block: 'start' }); } } catch (x) {} }, 200); }); })();
   [].forEach.call($('hubSet').querySelectorAll('[data-mon]'), function (c) {
     c.addEventListener('change', function () {
       var k = c.getAttribute('data-mon'), v = c.checked, m = MON[k], st = $('hubMonSt'); st.textContent = '';
