@@ -6980,7 +6980,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.23';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.24';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -9457,8 +9457,65 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       return L;
     }).catch(function () { return L; });
   }
+  /* Photon（OpenStreetMap のデータを、近い順にすばやく返す検索）。Overpass が止まっているときも使える */
+  var PTAG = { fuel: ['amenity:fuel'], conv: ['shop:convenience'], fam: ['amenity:restaurant'], food: ['amenity:restaurant'], fast: ['amenity:fast_food'], cafe: ['amenity:cafe'],
+    rest: ['highway:services', 'highway:rest_area'], toilet: ['amenity:toilets', 'shop:convenience'], park: ['amenity:parking'], ev: ['amenity:charging_station'], hosp: ['amenity:hospital'],
+    police: ['amenity:police'], super: ['shop:supermarket'], drug: ['shop:chemist', 'amenity:pharmacy'], hotel: ['tourism:hotel', 'tourism:motel'] };
+  var FAMRE = new RegExp(FAM);
+  function photonFind(kind, name, me) {
+    var bk = '', key = String(name || '').replace(/[\s・ー－-]/g, '');
+    if (!kind && name) for (var k in POI) if (PTAG[k] && POI[k][3].test(name)) { bk = k; break; }   // 「セブン」「マクド」など → その種類の中から名前で選ぶ
+    var tags = PTAG[kind || bk], mk = function (f) {
+      var p = f.properties || {}, c = f.geometry && f.geometry.coordinates; if (!c) return null;
+      var tg = { name: p.name || '' }; tg[p.osm_key] = p.osm_value;
+      return { n: p.name || '', ll: [c[0], c[1]], km: hav(me, c), tg: tg };
+    };
+    if (!tags) {   // 名前で探す
+      return J('https://photon.komoot.io/api/?q=' + encodeURIComponent(name) + '&lat=' + me[1].toFixed(5) + '&lon=' + me[0].toFixed(5) + '&zoom=12&location_bias_scale=0.1&limit=30').then(function (o) {
+        return ((o && o.features) || []).map(mk).filter(function (x) { return x && x.km <= 20; });
+      });
+    }
+    var radii = [2, 5, 12, 20], i = 0, got = [];
+    var go = function () {
+      var r = radii[i++]; if (r == null) return got;
+      var u = 'https://photon.komoot.io/reverse?lat=' + me[1].toFixed(5) + '&lon=' + me[0].toFixed(5) + '&radius=' + r + '&limit=50&' + tags.map(function (t) { return 'osm_tag=' + encodeURIComponent(t); }).join('&');
+      return J(u).then(function (o) {
+        var L = ((o && o.features) || []).map(mk).filter(function (x) {
+          if (!x || x.km > r + 0.2) return false;
+          if (kind === 'fam' && !FAMRE.test(x.n)) return false;
+          if (bk && key && x.n.replace(/[\s・ー－-]/g, '').indexOf(key) < 0 && !(BRN[name] && x.n.indexOf(BRN[name]) >= 0)) return false;
+          return true;
+        });
+        got = L; if (L.length >= 3 || i >= radii.length) return L; return go();
+      });
+    };
+    return go();
+  }
   function poiFind(kind, name) {
     return getPos().then(function (me) {
+      return photonFind(kind, name, me).then(function (L) {
+        if (!L || !L.length) throw new Error('none');
+        return poiFinish(kind, name, me, L.map(function (x) { x.named = !!x.n; x.n = x.n || POI[kind || 'conv'][1]; if (kind === 'toilet' && x.tg.shop === 'convenience') x.n += '（コンビニのトイレ）'; return x; }), false);
+      }).catch(function () { return poiFindOvp(kind, name, me); });   // 見つからない・つながらないときは、Overpass で調べる
+    });
+  }
+  // 並べ方：近い順（名前のないもの・後ろにあるものは後回し）→ 上位を車での時間で並べ直す
+  function poiFinish(kind, name, me, L, along) {
+    var mv = S.prev && S.pos && S.kmh != null && S.kmh >= 15 && hav(S.prev, S.pos) > 0.005 ? bearing(S.prev, S.pos) : null, seen = {};
+    L = L.filter(function (x) { var k = x.n + Math.round(x.ll[0] * 2000) + Math.round(x.ll[1] * 2000); if (seen[k]) return false; seen[k] = 1; return true; });
+    L.forEach(function (x) {
+      x.sc = x.km + (x.named ? 0 : 0.5) + (kind === 'toilet' && x.tg.amenity !== 'toilets' ? 0.3 : 0);
+      if (mv != null && !along && x.km > 0.3) { var df = Math.abs(((bearing(me, x.ll) - mv) + 540) % 360 - 180); if (df > 100) { x.sc += x.km * 1.5; x.back = true; } }
+    });
+    L.sort(function (a, b) { return a.sc - b.sc; });
+    var r = { me: me, list: L.slice(0, 8), along: along, q: name };
+    return driveTimes(me, r.list).then(function (L2) {
+      if (L2.some(function (x) { return x.min != null; })) L2.sort(function (a, b) { return (a.min != null ? a.min + (a.named ? 0 : 1) : 1e9) - (b.min != null ? b.min + (b.named ? 0 : 1) : 1e9); });
+      r.list = L2; return r;
+    });
+  }
+  function poiFindOvp(kind, name, me) {
+    return Promise.resolve(me).then(function (me) {
       var sel = kind ? POI[kind][2] : 'nwr["name"~"' + name.replace(/["\\]/g, '') + '"]';
       if (kind === 'hosp') sel += ';nwr[healthcare=hospital]';
       var line = aheadLine(), tries = [];
