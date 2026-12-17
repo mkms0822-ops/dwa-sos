@@ -6980,7 +6980,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.24';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.25';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10329,7 +10329,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   var P = { mode: load('dwa_sos_pw') || 'auto', bat: null, last: Date.now(), on: false };
+  // ドライブモードと見守りパネルは、画面と案内が大事なので、節約の対象にしない
+  function exempt() { var d = document.getElementById('sosDriveP'); return document.body.classList.contains('hub-on') || !!(d && d.classList.contains('show')); }
   function saving() {
+    if (exempt()) return false;
     if (P.mode === 'on') return true;
     if (P.mode === 'off') return false;
     return !!(P.bat && !P.bat.charging);
@@ -10353,7 +10356,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     return w;
   }
   function blocked() {
-    if (document.body.classList.contains('hub-on')) return true;                     // 見守りパネル
+    if (exempt()) return true;                                                      // 見守りパネル・ドライブモード
     var mm = $('sosMmStand'); if (mm && mm.classList.contains('show')) return true;   // 見守りモードの画面
     return false;
   }
@@ -10386,7 +10389,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var NAMES = { auto: '自動（充電していないとき）', on: 'いつも節約', off: '節約しない' };
   function nowTxt() {
     var b = P.bat, t = b ? '電池 ' + Math.round(b.level * 100) + '%・' + (b.charging ? '充電中' : '充電していません') : '電池の状態は、この端末では分かりません';
-    return (saving() ? '🔋 いま節約中' : '⚡ いまは節約していません') + '（' + t + '）';
+    return (exempt() ? '⚡ ドライブモード・見守りパネルの間は節約しません' : saving() ? '🔋 いま節約中' : '⚡ いまは節約していません') + '（' + t + '）';
   }
   function box(cls) {
     var d = document.createElement('div'); d.className = 'sos-pw-box' + (cls ? ' ' + cls : '');
@@ -10395,7 +10398,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       + '<details class="pw-more"><summary style="cursor:pointer;font-weight:800;margin-top:8px">ℹ️ 節約すると、どうなる？（タップで開く）</summary><ul>'
       + '<li>見張り中（地震・転倒・防犯・固定電話・地震速報）に<b>1分さわらないと、画面を黒くします</b>。ふれると戻ります。警報や案内が出たら、すぐ元に戻ります。見張りは止まりません。</li>'
       + '<li>カメラのこま数と、顔や人を調べる回数を減らします（見守り・防犯のカメラ）。</li>'
-      + '<li>見守りパネルのテロップの書きかえを減らします。</li>'
+      + '<li><b>ドライブモードと見守りパネルを使っている間は、節約しません</b>（画面と音声の案内を優先します）。</li>'
       + '<li>画面の明るさは、Webページからは変えられません。<b>端末の明るさを下げる</b>と、もっと長持ちします。長く見張るときは、充電しながら使ってください。</li>'
       + '</ul></details>';
     [].forEach.call(d.querySelectorAll('[data-pw]'), function (b) { b.onclick = function () { P.mode = b.getAttribute('data-pw'); save('dwa_sos_pw', P.mode); fire(); draw(); }; });
