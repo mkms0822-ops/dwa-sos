@@ -6980,7 +6980,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.22';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.23';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7816,7 +7816,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-rcov .r{ flex:1 1 30%; min-height:38px; padding:2px 6px; gap:5px; white-space:nowrap; } #sosDriveP .dv-rcov .r b{ font-size:14px; } #sosDriveP .dv-rcov .r i{ width:22px; height:22px; line-height:22px; font-size:13px; } #sosDriveP .dv-rcov .r small{ margin-left:auto; font-size:13px; color:#b0bec5; white-space:nowrap; } #sosDriveP #dvMap{ height:min(42vh,320px); border-radius:12px; overflow:hidden; background:#1c2430; z-index:0; }
   #sosDriveP.compact #dvMap{ height:180px; }
   #sosDriveP .dv-maptools{ display:flex; gap:6px; margin-top:6px; } #sosDriveP .dv-maptools button{ flex:1; min-height:44px; border-radius:10px; border:0; background:#37474f; color:#fff; font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
-  #sosDriveP .dv-maptools button.on{ background:#1565c0; }
+  #sosDriveP .dv-maptools button.on{ background:#1565c0; } #sosDriveP .dv-maptools{ flex-wrap:wrap; } #sosDriveP #dvDestRs{ flex-basis:100%; background:#5d2a1a; }
+  #sosDriveP .dv-poirs{ display:block; width:100%; min-height:40px; margin:0 0 8px; border-radius:10px; border:1px solid #8d4a32; background:#2a1712; color:#ffccbc; font:inherit; font-size:14.5px; font-weight:800; cursor:pointer; }
   #sosDriveP #dvMap.dark .leaflet-tile-pane{ filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.8); }
   #sosDriveP .dv-me{ width:34px; height:34px; display:grid; place-items:center; } #sosDriveP .dv-me i{ display:block; width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-bottom:26px solid #1e88e5; filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
   #sosDriveP .dv-me.dot i{ width:18px; height:18px; border:3px solid #fff; border-radius:50%; background:#1e88e5; filter:none; box-shadow:0 0 0 6px rgba(30,136,229,.25); }
@@ -7973,7 +7974,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <div class="dv-sec dv-mapsec">
       <div class="dv-maph"><h3>🗺 地図</h3><label><input type="checkbox" id="dvMapOn" checked> 表示する</label></div>
       <div id="dvMapBox"><div id="dvMap" role="img" aria-label="現在地とルートの地図"></div>
-        <div class="dv-maptools"><button type="button" id="dvMapMe">📍 現在地</button><button type="button" id="dvMapAll">⤢ ルート全体</button><button type="button" id="dvMapDark">🌙 暗い地図</button></div></div>
+        <div class="dv-maptools"><button type="button" id="dvMapMe">📍 現在地</button><button type="button" id="dvMapAll">⤢ ルート全体</button><button type="button" id="dvMapDark">🌙 暗い地図</button><button type="button" id="dvDestRs">🧹 目的地リセット</button></div></div>
     </div>
     <button type="button" class="dv-talk" id="dvTalk" hidden>💬 おしゃべりモード<small>動物とおしゃべりしながら運転。気温・路面・事故などにも答えます</small></button>
     <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
@@ -9401,6 +9402,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('dvMapMe').addEventListener('click', function () { MP.follow = true; mapUi(); if (MP.m && S.pos) MP.m.setView([S.pos[1], S.pos[0]], Math.max(15, MP.m.getZoom())); else if (!S.pos) getPos().then(function (ll) { if (MP.m) MP.m.setView([ll[1], ll[0]], 15); }).catch(function () {}); });
   $('dvMapAll').addEventListener('click', function () { if (MP.m && MP.line) { MP.follow = false; mapUi(); MP.m.fitBounds(MP.line.getBounds(), { padding: [24, 24] }); } });
   $('dvMapDark').addEventListener('click', function () { mopt.dark = !dark(); sv('drive_map', mopt); mapUi(); });
+  // 目的地リセット：目的地のルート、地図に出したお店・施設の印、ルートの候補をまとめて消す
+  window.sosDriveDestReset = function () {
+    S.route = null; S.base = null; S.poi = null; S.cand = null; S.nav = null; if (S.vq && /^(poi|rtn|rt)$/.test(S.vq.k)) S.vq = null;
+    sv('drive_route', null); try { rcClear(); } catch (e) {} try { mapPois(null, null); } catch (e) {}
+    var pr = $('dvPoiRes'); if (pr) pr.innerHTML = ''; [].forEach.call(document.querySelectorAll('#dvPoiCh button'), function (b) { b.classList.remove('on'); });
+    $('dvRes').innerHTML = ''; showRoute(); if (S.on) checkWarn();
+    if (MP.m && S.pos) { MP.follow = true; mapUi(); MP.m.setView([S.pos[1], S.pos[0]], Math.max(14, MP.m.getZoom())); }
+  };
+  $('dvDestRs').addEventListener('click', function () { window.sosDriveDestReset(); var b = this; b.textContent = '✅ 消しました'; setTimeout(function () { b.textContent = '🧹 目的地リセット'; }, 1500); });
   mapUi();
   if (window.MutationObserver) new MutationObserver(function () { if (P.classList.contains('show')) mapInit(); }).observe(P, { attributes: true, attributeFilter: ['class'] });
   if (P.classList.contains('show')) mapInit();
@@ -9424,7 +9434,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     drug: ['💊', 'ドラッグストア', 'nwr[shop=chemist];nwr[amenity=pharmacy]', /ドラッグストア|薬局|薬屋/],
     hotel: ['🏨', 'ホテル', 'nwr[tourism~"^(hotel|motel)$"]', /ホテル|宿|泊まる/]
   };
-  var OVP = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  var OVP = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
   function ovp(q) { var i = 0; var go = function () { return J(OVP[i] + '?data=' + encodeURIComponent(q)).catch(function (e) { if (++i < OVP.length) return go(); throw e; }); }; return go(); }
   function aheadLine() {   // この先のルート（約20km分・1kmごと）
     var g = S.route && S.route.geo; if (!g || !S.pos || g.length < 2) return null;
@@ -9433,31 +9443,58 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     for (var k = bi + 1; k < g.length && acc < 20; k++) { acc += hav(g[k - 1], g[k]); if (acc - lastK >= 1) { out.push(g[k]); lastK = acc; } }
     if (out.length < 2) out.push(g[Math.min(g.length - 1, bi + 1)]); return out;
   }
-  function poiQuery(sel, around) { return '[out:json][timeout:20];(' + sel.split(';').map(function (x) { return x + '(around:' + around + ');'; }).join('') + ');out center 60;'; }
+  // 範囲を絞って全部を取る（広い範囲で件数を区切ると、近いものが抜け落ちるため）
+  function poiQuery(sel, around) { return '[out:json][timeout:20];(' + sel.split(';').map(function (x) { return x + '(around:' + around + ');'; }).join('') + ');out center 300;'; }
   function poiName(t) { var n = t['name:ja'] || t.name || t.brand || ''; if (t.branch && n.indexOf(t.branch) < 0) n += ' ' + t.branch; return n; }
+  function bearing(a, b) { return (Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI + 360) % 360; }
+  // 車での時間（OSRM の表）。近い順の候補を、道のりで並べ直す
+  function driveTimes(me, L) {
+    if (!L.length) return Promise.resolve(L);
+    var c = [me].concat(L.map(function (x) { return x.ll; })).map(function (p) { return (+p[0]).toFixed(5) + ',' + (+p[1]).toFixed(5); }).join(';');
+    return J('https://router.project-osrm.org/table/v1/driving/' + c + '?sources=0&annotations=duration,distance').then(function (o) {
+      var du = o && o.durations && o.durations[0], di = o && o.distances && o.distances[0]; if (!du) return L;
+      L.forEach(function (x, i) { var d = du[i + 1]; if (d != null) { x.min = d / 60; x.rkm = di && di[i + 1] != null ? di[i + 1] / 1000 : null; } });
+      return L;
+    }).catch(function () { return L; });
+  }
   function poiFind(kind, name) {
     return getPos().then(function (me) {
       var sel = kind ? POI[kind][2] : 'nwr["name"~"' + name.replace(/["\\]/g, '') + '"]';
+      if (kind === 'hosp') sel += ';nwr[healthcare=hospital]';
       var line = aheadLine(), tries = [];
       if (line) tries.push([line.map(function (c) { return c[1].toFixed(5) + ',' + c[0].toFixed(5); }).join(','), 600, true]);
-      var ll = me[1].toFixed(5) + ',' + me[0].toFixed(5); tries.push([ll, 5000, false], [ll, 15000, false]);
-      var k = 0;
+      var ll = me[1].toFixed(5) + ',' + me[0].toFixed(5); [1500, 4000, 10000, 20000].forEach(function (r) { tries.push([ll, r, false]); });
+      // 走っているときは、進む向き（後ろにあるものは遠い扱い）
+      var mv = S.prev && S.pos && S.kmh != null && S.kmh >= 15 && hav(S.prev, S.pos) > 0.005 ? bearing(S.prev, S.pos) : null;
+      var k = 0, best = null;
       var go = function () {
-        var t = tries[k++]; if (!t) return { me: me, list: [], along: false, q: name };
+        var t = tries[k++]; if (!t) return best || { me: me, list: [], along: false, q: name };
         return ovp(poiQuery(sel, t[1] + ',' + t[0])).then(function (o) {
           var seen = {}, L = (o.elements || []).map(function (e) {
             var c = e.center || e, tg = e.tags || {}; if (c.lat == null) return null;
-            var nm = poiName(tg) || POI[kind || 'conv'][1]; if (kind === 'toilet' && tg.shop === 'convenience') nm += '（コンビニのトイレ）';
-            return { n: nm, ll: [c.lon, c.lat], km: hav(me, [c.lon, c.lat]), tg: tg };
+            if (/^(private|no)$/.test(tg.access || '') || tg.disused || tg['disused:amenity']) return null;              // 使えないもの
+            if (kind === 'park' && /^(street_side|lane)$/.test(tg.parking || '')) return null;                           // 路上の駐車枠
+            var nm = poiName(tg), named = !!nm; nm = nm || POI[kind || 'conv'][1];
+            if (kind === 'toilet' && tg.shop === 'convenience') nm += '（コンビニのトイレ）';
+            var x = { n: nm, ll: [c.lon, c.lat], km: hav(me, [c.lon, c.lat]), tg: tg, named: named };
+            x.sc = x.km + (named ? 0 : 0.5) + (kind === 'toilet' && tg.amenity !== 'toilets' ? 0.3 : 0);
+            if (mv != null && !t[2] && x.km > 0.3) { var df = Math.abs(((bearing(me, x.ll) - mv) + 540) % 360 - 180); if (df > 100) x.sc += x.km * 1.5; x.back = df > 100; }
+            return x;
           }).filter(function (x) { if (!x) return false; var key = x.n + Math.round(x.ll[0] * 2000) + Math.round(x.ll[1] * 2000); if (seen[key]) return false; seen[key] = 1; return true; });
-          // ルート沿いは、進む先にあるもの（前回より近づく向き）を優先して、近い順に
-          L.sort(function (a, b) { return a.km - b.km; });
-          if (kind === 'toilet') L.sort(function (a, b) { return (a.tg.amenity === 'toilets' ? 0 : 0.3) + a.km - ((b.tg.amenity === 'toilets' ? 0 : 0.3) + b.km); });
-          if (!L.length) return go();
-          return { me: me, list: L.slice(0, 8), along: t[2], q: name };
-        });
+          L.sort(function (a, b) { return a.sc - b.sc; });
+          var r = { me: me, list: L.slice(0, 8), along: t[2], q: name };
+          if (L.length) best = best || r;
+          if (L.length < (t[2] ? 1 : 3) && k < tries.length) { if (L.length && !best) best = r; return go(); }   // 少ないときは範囲を広げる
+          return r;
+        }, function (e) { if (best) return best; throw e; });   // つながらないときは、範囲を広げずに知らせる（遠いものを近いと出さないため）
       };
-      return go();
+      return Promise.resolve(go()).then(function (r) {
+        // 上位を、車で行くときの時間で並べ直す（行き止まりや川向こうを後ろに）
+        return driveTimes(me, r.list.slice(0, 8)).then(function (L) {
+          if (L.some(function (x) { return x.min != null; })) L.sort(function (a, b) { return (a.min != null ? a.min + (a.named ? 0 : 1) : 1e9) - (b.min != null ? b.min + (b.named ? 0 : 1) : 1e9); });
+          r.list = L; return r;
+        });
+      });
     });
   }
   function dirOf(me, ll) { var b = Math.atan2((ll[0] - me[0]) * Math.cos(me[1] * Math.PI / 180), ll[1] - me[1]) * 180 / Math.PI; return ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][Math.round(((b + 360) % 360) / 45) % 8]; }
@@ -9471,12 +9508,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function poiDraw(kind, r) {
     try { mapPois(kind, r.list); } catch (e) {}
     var box = $('dvPoiRes'), gs = gSearchBtn(kind, r.me, r.q);
-    if (!r.list.length) { box.innerHTML = '<p class="dv-src">近く（15km以内）に見つかりませんでした。</p>' + gs; return; }
-    box.innerHTML = gs + r.list.map(function (x, i) {
-      return '<div class="it"><b>' + (kind ? POI[kind][0] + ' ' : '📍 ') + esc(x.n) + '</b><small>' + (r.along ? '<span class="ar">ルート沿い</span>' : '') + '約' + esc(kmTxt(x.km)) + '・' + dirOf(r.me, x.ll) + 'の方向'
+    if (!r.list.length) { box.innerHTML = '<p class="dv-src">近く（20km以内）に見つかりませんでした。</p>' + gs; return; }
+    box.innerHTML = '<button type="button" class="dv-poirs">🧹 目的地リセット（地図の印とルートを消す）</button>' + gs + r.list.map(function (x, i) {
+      return '<div class="it"><b>' + (kind ? POI[kind][0] + ' ' : '📍 ') + esc(x.n) + '</b><small>' + (r.along ? '<span class="ar">ルート沿い</span>' : '') + (x.min != null ? '車で約' + Math.max(1, Math.round(x.min)) + '分（道のり' + esc(kmTxt(x.rkm != null ? x.rkm : x.km)) + '）' : '約' + esc(kmTxt(x.km))) + '・' + dirOf(r.me, x.ll) + 'の方向' + (x.back ? '（後ろ）' : '')
         + (x.tg.opening_hours ? '・営業時間：' + esc(x.tg.opening_hours) : '') + '</small><div class="bt"><button type="button" data-i="' + i + '">🚗 ここに寄る</button><a href="' + gNav(x.ll) + '" target="_blank" rel="noopener">🧭 Googleでナビ</a></div><a class="gchk" href="' + gPlace(x.n, x.ll) + '" target="_blank" rel="noopener">🔎 Googleマップで確かめる（営業時間・口コミ）</a></div>';
     }).join('');
     [].forEach.call(box.querySelectorAll('[data-i]'), function (b) { b.addEventListener('click', function () { goPoi(r.list[+b.getAttribute('data-i')]); box.innerHTML = ''; }); });
+    var rs = box.querySelector('.dv-poirs'); if (rs) rs.addEventListener('click', function () { window.sosDriveDestReset(); });
   }
   // Googleマップ（料金のかからないリンクで開く）
   function gNav(ll) { return 'https://www.google.com/maps/dir/?api=1&destination=' + (+ll[1]).toFixed(6) + ',' + (+ll[0]).toFixed(6) + '&travelmode=driving&dir_action=navigate'; }
@@ -9496,9 +9534,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var BRN = { 'セブン': 'セブン', 'セブン-イレブン': 'セブン', 'ファミマ': 'ファミリーマート', 'マクド': 'マクドナルド', 'マック': 'マクドナルド', 'スタバ': 'スターバックス', 'エネオス': 'ENEOS' };
   function kindOf(n) { for (var k in POI) if (POI[k][3].test(n) && !BRAND.test(n)) return k; return ''; }
   function sayPoi(kind, r, label) {
-    var L = r.list; if (!L.length) return label + 'は、近く（15キロ以内）に見つかりませんでした。';
+    var L = r.list; if (!L.length) return label + 'は、近く（20キロ以内）に見つかりませんでした。';
     S.poi = { l: L, i: 0, at: Date.now() }; S.vq = { k: 'poi', at: Date.now() };
-    var x = L[0]; return (r.along ? 'この先のルート沿いで、' : '') + 'いちばん近い' + label + 'は、' + x.n + 'です。約' + kmTxt(x.km) + '、' + dirOf(r.me, x.ll) + 'の方向です。' + (L.length > 1 ? 'ほかに' + (L.length - 1) + '件あります。' : '') + '寄りますか？「はい」「次」「いいえ」で答えてください。Googleマップで向かうときは、「グーグルでナビ」と言ってください。';
+    var x = L[0]; return (r.along ? 'この先のルート沿いで、' : '') + 'いちばん近い' + label + 'は、' + x.n + 'です。' + (x.min != null ? '車で約' + Math.max(1, Math.round(x.min)) + '分、' : '約' + kmTxt(x.km) + '、') + dirOf(r.me, x.ll) + 'の方向です。' + (L.length > 1 ? 'ほかに' + (L.length - 1) + '件あります。' : '') + '寄りますか？「はい」「次」「いいえ」で答えてください。Googleマップで向かうときは、「グーグルでナビ」と言ってください。';
   }
   function voicePoi(kind, name) {
     var label = kind ? POI[kind][1] : name;
@@ -9653,7 +9691,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (q && q.k === 'bd') { S.vq = null; var h2 = /高速/.test(n) || (YES.test(n) && !NO.test(n)); return { t: askCall(h2 ? '9910' : '8139', readMan(h2 ? 3 : 2, (h2 ? '高速道路で止まったときの対応を読みます。' : '車が止まったときの対応を読みます。'))) }; }
     if (q && q.k === 'poi' && S.poi) {
       var P1 = S.poi;
-      if (/^(次|つぎ|ほか|他|別の|違う|ちがう)/.test(n)) { if (P1.i + 1 >= P1.l.length) { S.vq = null; return { t: 'ほかには見つかりませんでした。' }; } P1.i++; q.at = Date.now(); var y = P1.l[P1.i]; return { t: P1.i + 1 + '件目は、' + y.n + 'です。約' + kmTxt(y.km) + 'です。寄りますか？' }; }
+      if (/^(次|つぎ|ほか|他|別の|違う|ちがう)/.test(n)) { if (P1.i + 1 >= P1.l.length) { S.vq = null; return { t: 'ほかには見つかりませんでした。' }; } P1.i++; q.at = Date.now(); var y = P1.l[P1.i]; return { t: P1.i + 1 + '件目は、' + y.n + 'です。' + (y.min != null ? '車で約' + Math.max(1, Math.round(y.min)) + '分です。' : '約' + kmTxt(y.km) + 'です。') + '寄りますか？' }; }
       if (YES.test(n) || /寄る|行く|そこ|お願い/.test(n)) { S.vq = null; goPoi(P1.l[P1.i]); return { t: P1.l[P1.i].n + 'までのルートを調べます。' }; }
       if (NO.test(n)) { S.vq = null; return { t: 'わかりました。' }; }
     }
@@ -9719,7 +9757,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       }
       if (/読み上げ|しゃべるの|話すの|アナウンス/.test(n) && /(止め|とめ|やめ|キャンセル|ストップ|消して)/.test(n)) { window.sosDriveMute(); return { t: '読み上げを止めました。' }; }
       if (/読み込み直|再読み込み|読みなおし|情報を(更新|新しく)|最新の情報/.test(n)) { reload($('dvReload')); return { t: '情報を読み込み直します。' }; }
-      if (/エラー|リセット|つなぎ直|繋ぎ直/.test(n) && /(リセット|消|直|なおし)/.test(n)) { $('dvReset').click(); return { t: 'エラーをリセットして、つなぎ直しました。' }; }
+      if (/エラー|つなぎ直|繋ぎ直/.test(n) && /(リセット|消|直|なおし)/.test(n)) { $('dvReset').click(); return { t: 'エラーをリセットして、つなぎ直しました。' }; }
       if (/暗い地図|地図を暗く|夜の地図|明るい地図|地図を明るく/.test(n)) { $('dvMapDark').click(); return { t: '地図の明るさを切り替えました。' }; }
       if (/ルート全体|全体(を|の)(地図|表示|見せ)|ルートを(全部|ぜんぶ)/.test(n)) { $('dvMapAll').click(); return { t: 'ルート全体を地図に出しました。' }; }
       if (/地図/.test(n) && /(現在地|今いる|いまいる|今の場所|自分の場所)/.test(n)) { $('dvMapMe').click(); return { t: '地図を、今いる場所に戻しました。' }; }
@@ -9767,7 +9805,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       // ---- 操作 ----
       if (/(見張り|監視|見守り|ドライブモード).*(始め|開始|スタート|オン|して)|^(スタート|出発|出発します|出発する)$/.test(n)) { if (S.on) return { t: 'もう見張っていますよ。' }; start(true); return { t: '見張りを始めました。' + (S.route ? S.route.name + 'までのルートも見張ります。' : '今いる場所の周りを見張ります。') + '危険があれば、音と声で知らせます。' }; }
       if (/(見張り|監視).*(止め|停止|終了|やめ|オフ)/.test(n)) { if (!S.on) return { t: '見張りは、もう止まっています。' }; stop(); return { t: '見張りを止めました。' }; }
-      if (/(目的地|ルート).*(消|取り消|やめ|削除|なし)/.test(n)) { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); return { t: '目的地を消しました。今いる場所の周りを見張ります。' }; }
+      if (/(目的地|ルート|お店|店|施設|地図の印).*(消|取り消|やめ|削除|なし|リセット)|^リセット$/.test(n)) { window.sosDriveDestReset(); return { t: '目的地と、地図に出したお店の印を消しました。今いる場所の周りを見張ります。' }; }
       var dq = destOf(n);
       if (dq && !/(トイレ|休憩|病院)$/.test(dq) && !BRAND.test(dq) && !kindOf(dq)) { voiceDest(dq); return { t: qNorm(dq).replace(/-/g, 'の') + 'までのルートを調べます。少し待ってくださいね。' }; }
       if (/(警報音|お知らせの音|音)(を)?(消|オフ|止|切)/.test(n)) { opt.snd = false; $('dvOptSound').checked = false; sv('drive_opt', opt); return { t: '警報音と音声のお知らせを止めました。もとに戻すときは、「警報音をつけて」と言ってください。' }; }
