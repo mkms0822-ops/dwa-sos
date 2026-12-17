@@ -6980,7 +6980,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.21';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.22';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8917,12 +8917,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       try { speechSynthesis.speak(u); } catch (e) { nx(); }
     })();
   }
+  // こちらから聞いている質問（はい・いいえ、番号など）があるか。聞き終わってから1分は「ドライブ」なしで答えられる
+  window.sosDriveHear = function (t) { vDo(t); return $('dvVHear').textContent; };   // 確認用
+  function vqOpen() { return !!(S.vq && Date.now() - Math.max(S.vq.at || 0, V.endAt || 0) < 60000); }
   function vDo(t) {
     var n = String(t).replace(/[\s、。！？!?]/g, '');
     if (opt.wake) {
       var m = /^(ねえ|ねぇ|ヘイ|おい|オーケー|OK)?(ドライブ|どらいぶ)(さん|モード)?(.*)$/i.exec(n);
       // こちらから聞いたことへの答え（ルートの番号・はい／いいえなど）は、1分以内なら「ドライブ」なしでも受け付ける
-      if (!m && !(S.vq && Date.now() - S.vq.at < 60000)) { vHear('🗣 ' + esc(t) + '<br><small>（「ドライブ」と呼びかけてから話してください）</small>'); V.t = setTimeout(vListen, 300); return; }
+      if (!m && !vqOpen()) { vHear('🗣 ' + esc(t) + '<br><small>（「ドライブ」と呼びかけてから話してください）</small>'); V.t = setTimeout(vListen, 300); return; }
       if (m) { n = m[4]; if (!n) { vSpeak('はい。どうぞ。'); return; } }
     }
     var c = window.sosDriveCmd(t, n);
@@ -9634,7 +9637,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     n = n || String(raw).replace(/[\s、。！？!?]/g, '');
     // おしゃべり中など、「ドライブ」を付けて話したときは、呼びかけの部分を外す
     var wk = /^(?:ねえ|ねぇ)?(?:ドライブ|どらいぶ)(?:さん)?(.+)$/.exec(n); if (wk && !/^(モード)?(を|は)?(終|閉|やめ|終了|始め|開始)/.test(wk[1])) n = wk[1];
-    var q = S.vq; if (q && Date.now() - q.at > 90000) q = S.vq = null;
+    var q = S.vq; if (q && Date.now() - Math.max(q.at || 0, V.endAt || 0) > 90000) q = S.vq = null;
     // ---- 前の質問への答え ----
     if (q && q.k === 'call') {
       if (YES.test(n)) { S.vq = null; callShow(q.n); setTimeout(function () { try { location.href = 'tel:' + TELS[q.n][0].replace('#', '%23'); } catch (e) {} }, 1200); return { t: '電話の画面を出します。大きな赤いボタンを押すと、' + TELS[q.n][0].replace('#', 'シャープ') + 'に電話がかかります。' }; }
