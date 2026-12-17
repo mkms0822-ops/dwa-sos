@@ -3167,7 +3167,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   function startCam() {
     var face = ($('sosSecCamFace') || {}).value || 'user';
     camFallback = false; camHits = 0; camPrev = null; camRef = parseFloat(load(refKey())) || 0;
-    return navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(function (st) {
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: (window.sosPowerSave && window.sosPowerSave()) ? 5 : 10 } }, audio: false }).then(function (st) {
       camStream = st; camVideo = $('sosSecCamVideo'); camCv = $('sosSecCamCv');
       camVideo.srcObject = st; camVideo.muted = true; camVideo.setAttribute('playsinline', '');
       $('sosSecCamBox').style.display = 'block';
@@ -3178,7 +3178,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       return loadModel().catch(function () { camFallback = true; });
     }).then(function () {
       if (camTimer) clearInterval(camTimer);
-      camTimer = setInterval(camTick, 400);
+      camTimer = setInterval(camTick, (window.sosPowerSave && window.sosPowerSave()) ? 800 : 400);   // 電池の節約中は、調べる回数を半分に
     });
   }
   function stopCam() {
@@ -4260,7 +4260,9 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   // ---------- カメラ ----------
   function openCam(v) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('この端末・ブラウザはカメラに対応していません'));
-    return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(function (s) {
+    // 顔を調べるのは1秒に1〜2回なので、カメラのこま数を下げて電池と発熱を抑える
+    var fr = (window.sosPowerSave && window.sosPowerSave()) ? 5 : 10;
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: fr } }, audio: false }).then(function (s) {
       v.srcObject = s; return v.play().catch(function () {}).then(function () { return s; });
     });
   }
@@ -4462,7 +4464,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         h.t = now; h.b.push(f.bad); face = { id: p.id, name: call(p), hap: f.hap, t: now };
       });
       // 発熱を抑えるため、定時以外はゆっくり調べる
-      gap = w.length || seen ? 700 : 2500;
+      gap = w.length || seen ? 700 : (window.sosPowerSave && window.sosPowerSave() ? 5000 : 2500);
       // おしゃべり中は声をかけず、無事の時刻だけを更新する
       if (talking) { gap = 5000; S.people.forEach(function (p) { var h = hits[p.id]; if (h && h.t === now) passing(p, -1); }); return; }
       for (var i = 0; i < S.people.length; i++) {
@@ -4677,7 +4679,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     var ib = document.getElementById('sosInstallBtn'), it = document.getElementById('sosInstallTile');
     if (ib && it) it.style.display = (ib.style.display === 'none') ? 'none' : '';
   }
-  setInterval(badges, 1000);
+  setInterval(function () { if (!document.hidden) badges(); }, 1000);
   var start = fromHash();
   try { if (new URLSearchParams(location.search).get('install') === '1') start = 'settings'; } catch (e) {}
   if (MODE) { document.body.classList.add('sos-modeapp'); var mp = document.getElementById('pg-' + MODE); if (mp) mp.classList.add('sos-modehome'); }
@@ -6979,7 +6981,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.17';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.18';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8887,7 +8889,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function camStart() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('dvCamSt').textContent = 'この端末・ブラウザでは、カメラが使えません。'; return; }
     ac(); CAM.on = true; camUi(); $('dvCamR').className = 'dv-camr'; $('dvCamR').textContent = 'カメラを準備しています…';
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (st) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: (window.sosPowerSave && window.sosPowerSave()) ? 10 : 15 } }, audio: false }).then(function (st) {
       if (!CAM.on) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       CAM.st = st; var v = $('dvCamV'); v.srcObject = st; try { v.play(); } catch (e) {}
       $('dvCamR').textContent = '車を見つけるしくみを読み込んでいます…（はじめてのときは少し時間がかかります）';
@@ -9850,6 +9852,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- 開く・閉じる ---------- */
   var pushed = false, ours = false;
+  window.sosRingIsOn = function () { return !!S.on; };
   window.sosRingOpen = function () {
     P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; drawLog();
     try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosRingP' }, '', location.href); pushed = true; } } catch (e) {}
@@ -9881,6 +9884,129 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 </script>
 <!-- ===== /固定電話の見守り ===== -->
 
+<!-- ===== 電池の節約（節電画面・処理を減らす） ===== -->
+<style>
+  #sosPwDim{ position:fixed; inset:0; z-index:99999; display:none; background:#000; color:#5f6b73; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; cursor:pointer; touch-action:manipulation; }
+  #sosPwDim.show{ display:block; }
+  #sosPwDim .pd{ position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); text-align:center; white-space:nowrap; line-height:1.6; transition:left 1s, top 1s; }
+  #sosPwDim .pd b{ display:block; font-size:44px; font-weight:700; color:#6f7c85; letter-spacing:.04em; }
+  #sosPwDim .pd span{ display:block; font-size:15px; }
+  #sosPwDim .pd i{ display:inline-block; width:8px; height:8px; border-radius:50%; background:#2e7d32; margin-right:6px; vertical-align:middle; animation:pwb 4s ease-in-out infinite; }
+  @keyframes pwb{ 0%,100%{ opacity:.25; } 50%{ opacity:.9; } }
+  .sos-pw-box{ margin:12px 0; padding:12px; border-radius:14px; border:1px solid #2f5f8f; background:#10263d; }
+  .sos-pw-box h3{ margin:0 0 6px; font-size:18px; } .sos-pw-box .pw-now{ font-size:15px; font-weight:700; margin:4px 0 8px; color:#a5d6a7; }
+  .sos-pw-box .pw-seg{ display:flex; gap:6px; flex-wrap:wrap; } .sos-pw-box .pw-seg button{ flex:1 1 30%; min-height:48px; border-radius:12px; border:2px solid #5d8fbf; background:transparent; color:#cfe3f7; font:inherit; font-size:15.5px; font-weight:800; cursor:pointer; }
+  .sos-pw-box .pw-seg button.on{ background:#1e88e5; border-color:#1e88e5; color:#fff; }
+  .sos-pw-box ul{ margin:8px 0 0; padding-left:1.2em; font-size:14px; line-height:1.6; }
+  .sos-light .sos-pw-box{ background:#e8f1fb; border-color:#90b8e0; } .sos-light .sos-pw-box .pw-now{ color:#1b5e20; } .sos-light .sos-pw-box .pw-seg button{ color:#0d47a1; border-color:#0d47a1; }
+</style>
+<script>
+/* ============================================================
+   電池の節約
+   ・「自動」：充電していないときだけ節約する（電池の状態が分からない端末では節約しない）／「いつも」／「しない」
+   ・節約中は：
+     - 見張り中（地震・転倒・防犯・固定電話・地震速報）に1分さわらないと、画面を黒い「節電画面」にする（有機ELの画面は黒い部分ほど電池を使わない）
+       ふれると戻る。警報・案内が出たらすぐ消す。見守りモードと見守りパネルの表示中は使わない（顔の確認や表示が必要なため）
+     - カメラのこま数・顔や人を調べる回数・テロップの書きかえを減らす（各機能の側で window.sosPowerSave() を見る）
+   ============================================================ */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  var P = { mode: load('dwa_sos_pw') || 'auto', bat: null, last: Date.now(), on: false };
+  function saving() {
+    if (P.mode === 'on') return true;
+    if (P.mode === 'off') return false;
+    return !!(P.bat && !P.bat.charging);
+  }
+  window.sosPowerSave = saving;
+  function fire() { var v = saving(); if (v !== P.on) { P.on = v; try { document.dispatchEvent(new CustomEvent('sos:power', { detail: { save: v } })); } catch (e) {} } draw(); }
+  try { if (navigator.getBattery) navigator.getBattery().then(function (b) { P.bat = b; ['chargingchange', 'levelchange'].forEach(function (ev) { b.addEventListener(ev, fire); }); fire(); }); } catch (e) {}
+
+  // ---------- 節電画面 ----------
+  var ALARM = ['sosEqOverlay', 'sosEqwOv', 'sosSecOverlay', 'sosFallOverlay', 'sosFallAct', 'sosPaOverlay', 'sosFlash', 'dvImpOv', 'dvImpAct', 'sosRingHit', 'sosOutAsk', 'sosNtfyMig'];
+  function vis(e) { if (!e) return false; var cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && e.getClientRects().length > 0; }
+  function alarm() { return (window.sosTalkEmActive && window.sosTalkEmActive()) || ALARM.some(function (id) { return vis($(id)); }); }
+  function watching() {
+    var w = [];
+    var a = function (id) { var b = $(id); return !!(b && b.classList.contains('armed')); };
+    if (a('sosEqArmBtn')) w.push('地震');
+    if (a('sosFallArmBtn')) w.push('転倒');
+    if (typeof window.sosSecState === 'function' && window.sosSecState() !== 'off') w.push('防犯');
+    if (window.sosRingIsOn && window.sosRingIsOn()) w.push('固定電話');
+    if (window.sosEqwIsOn && window.sosEqwIsOn()) w.push('地震速報');
+    return w;
+  }
+  function blocked() {
+    if (document.body.classList.contains('hub-on')) return true;                     // 見守りパネル
+    var mm = $('sosMmStand'); if (mm && mm.classList.contains('show')) return true;   // 見守りモードの画面
+    return false;
+  }
+  var D = document.createElement('div'); D.id = 'sosPwDim'; D.setAttribute('role', 'button'); D.setAttribute('aria-label', '節電画面。ふれると戻ります');
+  D.innerHTML = '<div class="pd"><b id="sosPwClk"></b><span><i></i><span id="sosPwW" style="display:inline"></span></span><span>🔋 節電中・画面にふれると戻ります</span></div>';
+  function hideDim() { D.classList.remove('show'); }
+  function wake() { P.last = Date.now(); if (D.classList.contains('show')) hideDim(); }
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { document.addEventListener(ev, wake, { capture: true, passive: true }); });
+  D.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); wake(); });
+  document.addEventListener('sos:detect', hideDim);
+  var IDLE = 60000;
+  function tick() {
+    if (D.classList.contains('show')) {
+      if (!saving() || alarm() || blocked() || !watching().length) { hideDim(); return; }
+      var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+      $('sosPwClk').textContent = z(d.getHours()) + ':' + z(d.getMinutes());
+      $('sosPwW').textContent = watching().join('・') + 'を見張っています';
+      var pd = D.querySelector('.pd'), m = d.getMinutes();   // 焼き付きを防ぐため、1分ごとに位置をずらす
+      pd.style.left = (30 + (m * 37) % 40) + '%'; pd.style.top = (25 + (m * 53) % 50) + '%';
+      return;
+    }
+    if (document.hidden || !saving() || blocked() || alarm()) return;
+    if (!watching().length) { P.last = Date.now(); return; }
+    if (Date.now() - P.last >= IDLE) { D.classList.add('show'); tick(); }
+  }
+  setInterval(tick, 2000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+
+  // ---------- 設定（設定の画面と、見守りパネルの「そのほか」） ----------
+  var NAMES = { auto: '自動（充電していないとき）', on: 'いつも節約', off: '節約しない' };
+  function nowTxt() {
+    var b = P.bat, t = b ? '電池 ' + Math.round(b.level * 100) + '%・' + (b.charging ? '充電中' : '充電していません') : '電池の状態は、この端末では分かりません';
+    return (saving() ? '🔋 いま節約中' : '⚡ いまは節約していません') + '（' + t + '）';
+  }
+  function box(cls) {
+    var d = document.createElement('div'); d.className = 'sos-pw-box' + (cls ? ' ' + cls : '');
+    d.innerHTML = '<h3>🔋 電池の節約</h3><div class="pw-now"></div><div class="pw-seg">'
+      + ['auto', 'on', 'off'].map(function (k) { return '<button type="button" data-pw="' + k + '">' + NAMES[k] + '</button>'; }).join('') + '</div>'
+      + '<details class="pw-more"><summary style="cursor:pointer;font-weight:800;margin-top:8px">ℹ️ 節約すると、どうなる？（タップで開く）</summary><ul>'
+      + '<li>見張り中（地震・転倒・防犯・固定電話・地震速報）に<b>1分さわらないと、画面を黒くします</b>。ふれると戻ります。警報や案内が出たら、すぐ元に戻ります。見張りは止まりません。</li>'
+      + '<li>カメラのこま数と、顔や人を調べる回数を減らします（見守り・防犯のカメラ）。</li>'
+      + '<li>見守りパネルのテロップの書きかえを減らします。</li>'
+      + '<li>画面の明るさは、Webページからは変えられません。<b>端末の明るさを下げる</b>と、もっと長持ちします。長く見張るときは、充電しながら使ってください。</li>'
+      + '</ul></details>';
+    [].forEach.call(d.querySelectorAll('[data-pw]'), function (b) { b.onclick = function () { P.mode = b.getAttribute('data-pw'); save('dwa_sos_pw', P.mode); fire(); draw(); }; });
+    return d;
+  }
+  var boxes = [];
+  function draw() {
+    boxes.forEach(function (d) {
+      d.querySelector('.pw-now').textContent = nowTxt();
+      [].forEach.call(d.querySelectorAll('[data-pw]'), function (b) { b.classList.toggle('on', b.getAttribute('data-pw') === P.mode); });
+    });
+  }
+  function mount() {
+    if (!D.parentNode) document.body.appendChild(D);   // ほかの画面（固定電話の見守りなど）より後ろに置き、上に重ねられるようにする
+    var st = document.querySelector('#pg-settings .sos-tools');
+    if (st && !document.querySelector('#pg-settings .sos-pw-box')) { var d = box(); st.parentNode.insertBefore(d, st.nextSibling); boxes.push(d); }
+    var hs = $('hubTest'), sc = hs && hs.closest('.hs-sec');
+    if (sc && !sc.querySelector('.sos-pw-box')) { var d2 = box(); sc.insertBefore(d2, sc.querySelector('h4') ? sc.querySelector('h4').nextSibling : sc.firstChild); boxes.push(d2); }
+    draw();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  setInterval(function () { if (!document.hidden) draw(); }, 30000);
+})();
+</script>
+<!-- ===== /電池の節約 ===== -->
 <!-- ===== 設定の手順（1ページずつ進む設定画面） ===== -->
 <style>
   .wz{ margin:6px 0 14px; }
@@ -10227,7 +10353,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     w.next.setAttribute('aria-disabled', ok ? 'false' : 'true');
     if (w.need) w.need.textContent = ok ? '' : '👉 ' + (s.need || 'この設定を済ませてください。');
   }
-  setInterval(function () { Object.keys(W).forEach(function (k) { if (k !== 'pageOf') upd(k); }); }, 1500);
+  setInterval(function () { if (document.hidden) return; Object.keys(W).forEach(function (k) { if (k !== 'pageOf' && W[k].mode === 'wz') upd(k); }); }, 1500);
   window.sosWzReset = function (k) { save('dwa_sos_wz_' + k, '0'); if (W[k]) { W[k].mode = 'wz'; W[k].i = 0; draw(k); } };
   // 「見やすい画面」の並べ替えより先に、対象の区画に印を付けておく（並べ替えは、あとから入る部品がそろってから行う）
   ['mimamori', 'fall', 'quake', 'sec', 'night', 'chikan', 'beacon', 'notifyset'].forEach(function (k) { secs(k).forEach(function (s) { s.setAttribute('data-tidy', '1'); }); });
@@ -12194,6 +12320,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function tkFill() { var vw = TT.parentNode.clientWidth || 1000, tot = TK.x; for (var k = 0; k < TK.w.length; k++) tot += TK.w[k]; var n = 0; while (tot < vw + 200 && n++ < 20 && tkAppend()) tot += TK.w[TK.w.length - 1]; }
   function tkFrame(t) {
     TK.raf = 0; if (!S.on || document.hidden || H.style.display === 'none') { TK.last = 0; return; }
+    // 電池の節約中は、1秒に30こまに抑える（画面の書きかえを半分にする）
+    if (TK.last && window.sosPowerSave && window.sosPowerSave() && t - TK.last < 30) { TK.raf = requestAnimationFrame(tkFrame); return; }
     var dt = TK.last ? Math.min(.1, (t - TK.last) / 1000) : 0; TK.last = t; TK.x -= tkSpeed() * dt;
     while (TK.w.length && TK.x + TK.w[0] < 0) { TK.x += TK.w.shift(); TT.removeChild(TT.firstChild); }   // 左に出きったものを消す
     tkFill(); TT.style.transform = 'translate3d(' + TK.x.toFixed(2) + 'px,0,0)';
