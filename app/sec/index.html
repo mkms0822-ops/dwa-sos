@@ -6981,7 +6981,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.28';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.29';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7807,6 +7807,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-maph label{ display:flex; align-items:center; gap:6px; font-size:14.5px; } #sosDriveP .dv-maph input{ width:20px; height:20px; }
   #sosDriveP #dvMapBox{ margin-top:8px; position:relative; }
   #sosDriveP .dv-talk[hidden]{ display:none; }
+  #sosDriveP .dv-rinfo{ margin:8px 0 2px; padding:8px 10px; border-radius:10px; background:#0d1a2a; border:1px solid #2f5f8f; font-size:14.5px; line-height:1.6; } #sosDriveP .dv-rinfo > b{ display:block; margin-bottom:4px; }
+  #sosDriveP .dv-rinfo .rd{ display:inline-block; padding:2px 8px; margin:2px 0; border-radius:8px; background:#263238; font-weight:800; } #sosDriveP .dv-rinfo .rd.t{ background:#1b3a5c; } #sosDriveP .dv-rinfo .rd small{ margin-left:4px; font-weight:600; color:#b0bec5; }
+  #sosDriveP .dv-rinfo i{ font-style:normal; margin:0 4px; color:#90a4ae; } #sosDriveP .dv-rinfo > small{ display:block; font-size:12.5px; color:#a9b4bd; } #sosDriveP .dv-rinfo a{ color:#90caf9; }
   #sosDriveP .dv-eta{ margin:0 0 12px; padding:10px 12px; border-radius:14px; background:#10263d; border:1px solid #2f5f8f; } #sosDriveP .dv-eta[hidden]{ display:none; }
   #sosDriveP .dv-eta .e1{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; } #sosDriveP .dv-eta .e1 b{ font-size:30px; font-weight:900; letter-spacing:.02em; } #sosDriveP .dv-eta .e1 span{ font-size:15px; color:#b3cde8; }
   #sosDriveP .dv-eta .e2{ margin-top:4px; font-size:15.5px; font-weight:800; } #sosDriveP .dv-eta .e2.j{ color:#ffcc80; } #sosDriveP .dv-eta .e2.ok{ color:#a5d6a7; }
@@ -8341,9 +8344,52 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         var jn = /\bat ([^\/.]*[぀-ヿ一-鿿][^\/.]*)/.exec(mv.instruction || ''), nm = (mv.street_names || []).filter(function (x) { return /[぀-ヿ一-鿿]/.test(x); });
         st.push({ t: v[0], m: v[1], ll: [+at[0].toFixed(5), +at[1].toFixed(5)], n: nm[0] || '', ref: '', j: jn ? jn[1].trim() : '', ex: mv.roundabout_exit_count || 0 });
       });
-      return { cs: cs, km: o.trip.summary.length, min: o.trip.summary.time / 60, steps: st, toll: !!o.trip.summary.has_toll, hw: !!o.trip.summary.has_highway };
+      var rd = roadsOf(lg.maneuvers || []);
+      return { cs: cs, km: o.trip.summary.length, min: o.trip.summary.time / 60, steps: st, toll: !!o.trip.summary.has_toll, hw: !!o.trip.summary.has_highway, roads: rd.roads, fee: rd.fee, tollKm: rd.tollKm };
     }
   }
+  /* 通る主な道（高速・国道など）と、高速料金の目安
+     料金は、走る距離から計算した目安（普通車・ETC・割引なし）。
+     NEXCO：(150円＋24.6円×km)×1.1（普通区間）。阪神高速・首都高・名古屋高速などの都市高速は、距離に応じたおおよその料金。 */
+  var JP = /[぀-ヿ一-鿿]/;
+  function rdName(names) {
+    var l = (names || []).filter(function (x) { return typeof x === 'string'; }), jp = l.filter(function (x) { return JP.test(x); });
+    var best = jp.filter(function (x) { return /高速|自動車道|有料|道路$|バイパス/.test(x); })[0] || jp.filter(function (x) { return /^国道\d+号/.test(x); })[0];
+    if (!best) { var ref = l.filter(function (x) { return /^\d{1,3}$/.test(x); })[0], kn = jp[0] || ''; if (ref && !/(府道|県道|都道|道道|市道)/.test(kn) && /国道|号/.test(kn + l.join(''))) best = '国道' + ref + '号'; }
+    return best || jp[0] || '';
+  }
+  function opOf(n) {
+    if (/阪神高速/.test(n)) return 'hanshin'; if (/首都高/.test(n)) return 'shuto'; if (/名古屋高速|名古屋都市高速/.test(n)) return 'nagoya';
+    if (/福岡高速|北九州高速|福岡北九州/.test(n)) return 'fk'; if (/広島高速/.test(n)) return 'hiro';
+    if (/有料/.test(n)) return 'other';
+    if (/高速|自動車道|外環|環状|縦貫|連絡道|道路|バイパス/.test(n)) return 'nexco'; return 'other';
+  }
+  function roadsOf(mvs) {
+    var roads = [], tk = { nexco: 0, hanshin: 0, shuto: 0, nagoya: 0, fk: 0, hiro: 0, other: 0 }, pend = 0;
+    mvs.forEach(function (mv) {
+      var n = rdName(mv.street_names), len = +mv.length || 0, toll = !!mv.toll;
+      if (toll) { if (n) { tk[opOf(n)] += len + pend; pend = 0; } else pend += len; }
+      if (!n) return; var last = roads[roads.length - 1];
+      if (last && last.n === n) { last.km += len; last.toll = last.toll || toll; } else roads.push({ n: n, km: len, toll: toll });
+    });
+    if (pend) tk.nexco += pend;
+    // 主な道：高速・有料・国道で1km以上、またはそのほかで3km以上（同じ名前は1つに）
+    var seen = {}, major = roads.filter(function (r) { return (r.toll || /国道|高速|自動車道|バイパス/.test(r.n)) ? r.km >= 1 : r.km >= 3; })
+      .filter(function (r) { if (seen[r.n]) { seen[r.n].km += r.km; return false; } seen[r.n] = r; return true; })
+      .map(function (r) { return { n: r.n, km: Math.round(r.km * 10) / 10, toll: r.toll }; });
+    var fee = 0, rough = false, R10 = function (y) { return Math.round(y / 10) * 10; };
+    if (tk.nexco > 0.5) fee += R10((150 + 24.6 * tk.nexco) * 1.1);
+    if (tk.hanshin > 0.3) fee += R10(Math.min(1320, Math.max(300, 230 + 36 * tk.hanshin)));
+    if (tk.shuto > 0.3) fee += R10(Math.min(1950, Math.max(300, 160 + 41 * tk.shuto)));
+    if (tk.nagoya > 0.3) fee += R10(Math.min(1320, Math.max(380, 300 + 38 * tk.nagoya)));
+    if (tk.fk > 0.3) fee += R10(Math.min(1260, Math.max(360, 290 + 35 * tk.fk)));
+    if (tk.hiro > 0.3) fee += R10(Math.min(670, Math.max(350, 320 + 20 * tk.hiro)));
+    if (tk.other > 0.5) rough = true;   // ほかの有料道路は料金が分からない
+    var tollKm = Object.keys(tk).reduce(function (a, k) { return a + tk[k]; }, 0);
+    return { roads: major, fee: fee ? { y: fee, rough: rough } : (rough ? { y: 0, rough: true } : null), tollKm: Math.round(tollKm * 10) / 10 };
+  }
+  function feeTxt(f) { if (!f) return '無料'; return (f.y ? '約' + f.y.toLocaleString() + '円' : '') + (f.rough ? (f.y ? '＋ほかの有料道路' : '有料道路あり（料金不明）') : ''); }
+  function roadsTxt(rs, max) { return (rs || []).slice(0, max || 4).map(function (r) { return r.n; }).join(' → ') + ((rs || []).length > (max || 4) ? ' →…' : ''); }
   function viaOsrm(from, to) {
     return J('https://router.project-osrm.org/route/v1/driving/' + from[0].toFixed(5) + ',' + from[1].toFixed(5) + ';' + (+to[0]).toFixed(5) + ',' + (+to[1]).toFixed(5) + '?overview=full&geometries=geojson&steps=true').then(function (o) {
       var r = o.routes && o.routes[0]; if (!r) throw new Error('noroute'); var st = [];
@@ -8371,7 +8417,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
           // 道すじ（ルートを外れたかを調べる用・約20mごと）
           var geo = [cs[0]]; for (var g = 1; g < cs.length; g++) if (hav(geo[geo.length - 1], cs[g]) >= 0.02) geo.push(cs[g]);
           if (geo[geo.length - 1] !== last) geo.push(last);
-          S.route = { name: name, dest: ll, km: r.km, min: r.min, mode: mode, lbl: r.lbl || '', fell: fell && mode !== 'fast', pts: pts.filter(function (p) { return p.m; }).map(function (p) { return { m: p.m, km: Math.round(p.km), ll: [+p.ll[0].toFixed(4), +p.ll[1].toFixed(4)] }; }), at: Date.now(),
+          S.route = { name: name, dest: ll, km: r.km, min: r.min, mode: mode, lbl: r.lbl || '', roads: r.roads || [], fee: r.fee || null, toll: !!r.toll, fell: fell && mode !== 'fast', pts: pts.filter(function (p) { return p.m; }).map(function (p) { return { m: p.m, km: Math.round(p.km), ll: [+p.ll[0].toFixed(4), +p.ll[1].toFixed(4)] }; }), at: Date.now(),
             geo: geo.map(function (c) { return [+c[0].toFixed(5), +c[1].toFixed(5)]; }), steps: r.steps };
           S.nav = null; ETA.samp = []; ETA.last = 0; ETA.arrived = false;
           sv('drive_route', S.route); showRoute(); if (S.on) checkWarn(); try { etaDraw(); } catch (e) {}
@@ -8457,7 +8503,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (my !== S.rcGen) return;
       S.rc = { name: name, ll: ll, list: list, at: Date.now() };
       $('dvRes').innerHTML = '<div class="dv-rt"><b>「' + esc(name) + '」までのルート（地図の色と番号）</b>' + list.map(function (r, i) {
-        return '<button type="button" data-rc="' + i + '" style="border-left:10px solid ' + RC_COL[i] + '"><span style="color:' + RC_COL[i] + '">' + RC_NO[i] + '</span><span><b>' + (i + 1) + '. ' + esc(r.lbl) + '　約' + Math.max(1, Math.round(r.min)) + '分</b><small>約' + Math.round(r.km) + 'km・' + esc(r.note) + (r.toll ? '・💴有料' : '') + '</small></span></button>';
+        return '<button type="button" data-rc="' + i + '" style="border-left:10px solid ' + RC_COL[i] + '"><span style="color:' + RC_COL[i] + '">' + RC_NO[i] + '</span><span><b>' + (i + 1) + '. ' + esc(r.lbl) + '　約' + Math.max(1, Math.round(r.min)) + '分</b><small>約' + Math.round(r.km) + 'km・' + (r.toll ? '💴 ' + esc(feeTxt(r.fee)) : '無料') + (r.roads && r.roads.length ? '<br>🛣 ' + esc(roadsTxt(r.roads, 3)) : '') + '</small></span></button>';
       }).join('') + '<button type="button" data-rc="" class="cx">やめる</button></div>';
       // 地図を出しているときは、地図の上に番号つきの候補を重ねて出す（下の一覧は短くする）
       if (mopt.on) {
@@ -8503,15 +8549,22 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       var k = b.getAttribute('data-rt'); $('dvRes').innerHTML = ''; if (!k) return; opt.rt = k; sv('drive_opt', opt); setDest(name, ll, k);
     }); });
   }
+  function rInfo(r) {
+    var rs = r.roads || [], h = '';
+    if (rs.length) h += '<div class="dv-rinfo"><b>🛣 通る主な道</b>' + rs.slice(0, 8).map(function (x) { return '<span class="rd' + (x.toll ? ' t' : '') + '">' + esc(x.n) + '<small>約' + (x.km >= 10 ? Math.round(x.km) : x.km) + 'km' + (x.toll ? '・有料' : '') + '</small></span>'; }).join('<i>→</i>') + '</div>';
+    h += '<div class="dv-rinfo"><b>💴 高速・有料道路の料金の目安：' + esc(r.toll ? feeTxt(r.fee) : '無料（有料道路を通りません）') + '</b>'
+      + (r.toll ? '<small>普通車・ETC・割引なしで、走る距離から計算した目安です。深夜・休日割引や、出入口によって変わります。<a href="https://www.driveplaza.com/dp/SearchTop" target="_blank" rel="noopener">正確な料金（ドラぷら）</a></small>' : '') + '</div>';
+    return h;
+  }
   function showRoute() {
     try { mapRoute(); } catch (e) {}
     var r = S.route; if (!r) { $('dvRoute').innerHTML = '目的地はまだありません。目的地がなくても、今いる場所の周りは見張れます。'; return; }
     area().then(function (a) {
       var seen = {}, names = []; r.pts.forEach(function (p) { if (!seen[p.m]) { seen[p.m] = 1; var n = muniName(a, p.m); if (n && names.indexOf(n) < 0) names.push(n); } });
-      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）<br><span class="dv-rtag">' + (r.lbl ? esc(r.lbl) : RT[r.mode] ? RT[r.mode][0] + ' ' + RT[r.mode][1] : '') + '</span>' + (r.fell ? '<span class="dv-src">（条件どおりのルートを調べられなかったため、通常のルートです）</span>' : '') + '<br><span class="dv-src">通る市区町村（' + names.length + '）：' + esc(names.slice(0, 30).join('・')) + (names.length > 30 ? ' ほか' : '') + '</span><a class="dv-rgn" href="' + gNav(r.dest) + '" target="_blank" rel="noopener">🧭 Googleマップでナビ（' + esc(r.name) + '）</a><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
+      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）<br><span class="dv-rtag">' + (r.lbl ? esc(r.lbl) : RT[r.mode] ? RT[r.mode][0] + ' ' + RT[r.mode][1] : '') + '</span>' + rInfo(r) + (r.fell ? '<span class="dv-src">（条件どおりのルートを調べられなかったため、通常のルートです）</span>' : '') + '<br><span class="dv-src">通る市区町村（' + names.length + '）：' + esc(names.slice(0, 30).join('・')) + (names.length > 30 ? ' ほか' : '') + '</span><a class="dv-rgn" href="' + gNav(r.dest) + '" target="_blank" rel="noopener">🧭 Googleマップでナビ（' + esc(r.name) + '）</a><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
       $('dvClr').addEventListener('click', function () { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); }); favBtn();
     }).catch(function () {
-      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）<a class="dv-rgn" href="' + gNav(r.dest) + '" target="_blank" rel="noopener">🧭 Googleマップでナビ（' + esc(r.name) + '）</a><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
+      $('dvRoute').innerHTML = '🏁 <b>' + esc(r.name) + '</b>まで 約' + Math.round(r.km) + 'km（約' + Math.max(1, Math.round(r.min)) + '分）' + rInfo(r) + '<a class="dv-rgn" href="' + gNav(r.dest) + '" target="_blank" rel="noopener">🧭 Googleマップでナビ（' + esc(r.name) + '）</a><button type="button" class="dv-btn" id="dvClr" style="margin-top:6px">ルートを消す</button>';
       $('dvClr').addEventListener('click', function () { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); }); favBtn();
     });
   }
@@ -9781,7 +9834,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     time: function () { var d = new Date(); return '今は、' + d.getHours() + '時' + d.getMinutes() + '分です。'; },
     route: function () {
       var r = S.route; if (!r) return '目的地は、まだ決まっていません。「○○まで行きたい」と言うと、ルートを調べます。';
-      var x = etaCalc(); if (x) { var dl = Math.round(x.est - x.base); return r.name + 'には、' + hm(x.eta).replace(':', '時') + '分ごろに着く見こみです。あと約' + fmtMin(x.est) + '、残りは約' + Math.round(x.left) + 'キロです。' + (x.jam ? 'いま渋滞していて、渋滞がなければ' + dl + '分ほど早く着きます。' : dl >= 3 ? '混みやすい時間帯なので、' + dl + '分ほど遅れるかもしれません。' : ''); }
+      var rd = (r.roads || []).slice(0, 3).map(function (q) { return q.n; }).join('、'), fe = r.toll ? '高速・有料道路の料金は、' + feeTxt(r.fee).replace('円', '円の目安') + 'です。' : '有料道路は通りません。';
+      var x = etaCalc(); if (x) { var dl = Math.round(x.est - x.base); return (rd ? '主に、' + rd + 'を通ります。' : '') + fe + r.name + 'には、' + hm(x.eta).replace(':', '時') + '分ごろに着く見こみです。あと約' + fmtMin(x.est) + '、残りは約' + Math.round(x.left) + 'キロです。' + (x.jam ? 'いま渋滞していて、渋滞がなければ' + dl + '分ほど早く着きます。' : dl >= 3 ? '混みやすい時間帯なので、' + dl + '分ほど遅れるかもしれません。' : ''); }
       var rest = S.pos ? hav(S.pos, r.dest) : null;
       return r.name + 'までのルートは、全部で約' + Math.round(r.km) + 'キロ、約' + Math.round(r.min) + '分です。' + (rest != null ? '目的地までは、まっすぐの距離で、あと約' + Math.round(rest) + 'キロです。' : '');
     },
