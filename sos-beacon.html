@@ -6901,7 +6901,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.11';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.12';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11405,6 +11405,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       </div>
       <div class="hs-sec"><h4>📲 家族への通知（ntfy）の設定・再設定</h4>
         <p class="note">家族のスマホに通知を届ける設定です。通知が届かなくなったとき・受け取るスマホを変えたときは、ここで設定し直せます（QRコードの読み取り、登録用リンクの送信、通知テスト、合言葉の作り直し）。<br>今の状態：<b id="hubNtfySt"></b></p>
+        <div class="row" style="margin:.2em 0 .6em"><button type="button" class="bt gn" id="hubNtChk">🔍 通知が届くか調べる</button></div>
+        <div class="st" id="hubNtChkR" aria-live="polite" style="white-space:pre-line"></div>
         <div id="hubNtfyHost"></div>
         <p class="note">※見守りモード・防犯モードが動いている間は、オン・オフと合言葉の作り直しはできません（先に止めてください）。</p>
       </div>
@@ -12169,6 +12171,37 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function ntfySt() { var on = !!(window.sosNtfyIsOn && window.sosNtfyIsOn()); $('hubNtfySt').textContent = on ? '✅ オン（家族に届く設定）' : '⚠️ オフ（家族には届きません）'; $('hubNtfySt').style.color = on ? '' : '#ff8a80'; }
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sosNtfyOn') setTimeout(ntfySt, 100); }, true);
   function setOpen() { look(); locTxt(); mList(); live(); ntfyIn(); $('hubSet').classList.add('show'); }
+  // 通知が届くか調べる：①設定 ②ntfyのサーバーにつながるか ③確認の通知を送る ④サーバーに届いたか読み返す
+  $('hubNtChk').addEventListener('click', function () {
+    var R = $('hubNtChkR'), lines = [], put = function (t) { lines.push(t); R.textContent = lines.join('\n'); }, b = this; b.disabled = true;
+    var done = function () { b.disabled = false; };
+    var topic = ''; try { topic = localStorage.getItem('dwa_sos_ntfy_topic') || ''; } catch (e) {}
+    lines = []; put('調べています…');
+    if (!(window.sosNtfyIsOn && window.sosNtfyIsOn())) { lines = []; put('⚠️ 「別のスマホに知らせる」がオフです。下の設定でオンにしてから、もう一度調べてください。'); done(); return; }
+    if (!/^dwasos[a-z0-9]{24}$/.test(topic)) { lines = []; put('⚠️ 合言葉が見つかりません。下の「合言葉を作り直す」を押してください。'); done(); return; }
+    lines = []; put('① 設定：オン（合言葉の最後の6文字：' + topic.slice(-6) + '）');
+    var T = function (u, o) { var ab = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ab) ab.abort(); }, 10000); o = o || {}; o.cache = 'no-store'; o.credentials = 'omit'; if (ab) o.signal = ab.signal; return fetch(u, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; }); };
+    T('https://ntfy.sh/v1/health').then(function (r) { return r.json(); }).then(function (o) {
+      put('② ntfyのサーバー：' + (o && o.healthy ? 'つながりました' : '応答が変です'));
+      var since = Math.floor(Date.now() / 1000) - 5, title = '【確認】見守りパネルからの通知テスト';
+      return T('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: topic, title: title, message: 'この通知が見えていれば、家族のスマホで受け取れています。', priority: 4, tags: ['white_check_mark'] }) }).then(function (r) {
+        if (r.status === 429) throw { busy: 1 }; if (!r.ok) throw { http: r.status };
+        put('③ 確認の通知を送りました');
+        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return T('https://ntfy.sh/' + topic + '/json?poll=1&since=' + since); }).then(function (r) { return r.text(); }).then(function (tx) {
+          var hit = tx.split('\n').some(function (l) { try { return JSON.parse(l).title === title; } catch (e) { return false; } });
+          put('④ サーバーに届いたか：' + (hit ? '届いています ✅' : '確かめられませんでした'));
+          put(hit ? '\n✅ このタブレットからの送信は正常です。\n家族のスマホに届かないときは、受け取る側を確かめてください：\n・ntfyアプリに登録した名前（合言葉）の最後が「' + topic.slice(-6) + '」になっているか（違えば、下のQRコードで登録し直す）\n・スマホの設定で、ntfyアプリの通知が「許可」になっているか\n・Android：ntfyで登録した名前を開き、右上のメニュー →「即時配信（Instant delivery）」をオン。省電力（電池の最適化）の対象から外す'
+            : '\n⚠️ 送信はできましたが、サーバーで確かめられませんでした。少し待って、もう一度調べてください。');
+          done();
+        });
+      });
+    }).catch(function (e) {
+      put(e && e.busy ? '⚠️ 送信回数の上限です（同じ回線を使う人の分も数えられます）。時間をおいて調べてください。'
+        : e && e.http ? '⚠️ サーバーが受け付けませんでした（' + e.http + '）。時間をおいて調べてください。'
+        : '⚠️ ntfyのサーバー（ntfy.sh）につながりません。\nタブレットのネット接続を確かめてください。つながっているのにこうなるときは、広告ブロック・VPN・フィルタリングのアプリ、プライベートDNS、ブラウザの広告ブロック機能が、ntfy.sh への通信を止めています。');
+      done();
+    });
+  });
   gear.addEventListener('pointerdown', function () { if (!C.hold) return; gear.classList.add('hold'); holdT = setTimeout(function () { gear.classList.remove('hold'); setOpen(); }, 1600); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { gear.addEventListener(ev, function () { clearTimeout(holdT); gear.classList.remove('hold'); }); });
   gear.addEventListener('click', function () { if (!C.hold) setOpen(); else if (!$('hubSet').classList.contains('show')) msg('設定は、ボタンを2秒ほど押したままにすると開きます。', 3000); });
