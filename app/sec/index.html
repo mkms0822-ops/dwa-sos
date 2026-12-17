@@ -6981,7 +6981,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.19';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.20';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -9433,7 +9433,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       return r.name + 'までのルートは、全部で約' + Math.round(r.km) + 'キロ、約' + Math.round(r.min) + '分です。' + (rest != null ? '目的地までは、まっすぐの距離で、あと約' + Math.round(rest) + 'キロです。' : '');
     },
     all: function () { return A.place() + A.temp() + A.road() + A.hz(); },
-    help: function () { return '「今の気温は？」「路面は？」「雪は？」「雨は？」「制限速度は？」「ここはどこ？」「この先の警報は？」のように聞いてください。「近くのコンビニ」「ガソリンスタンドを探して」「見張りを始めて」「○○まで行きたい」「下道の最短に変えて」「リルート」「次はどっち？」「音声案内を止めて」「110番」もできます。事故や故障のときは、「事故を起こした」「車が故障した」のように話しかけてください。'; }
+    help: function () { return '画面のボタンも、「おしゃべりモードオン」「おしゃべりモードオフ」「読み上げを止めて」「読み込み直して」「エラーをリセット」「地図を隠して」「ルート全体」「車間距離カメラをつけて」「衝撃検知オン」「注意報も知らせて」のように言うと操作できます。行き先は「ルート検索、京都駅」「ルート、長岡京市開田1丁目」「清水寺に行きたい」のように、地名・施設の名前・住所で言えます。「今の気温は？」「路面は？」「雪は？」「雨は？」「制限速度は？」「ここはどこ？」「この先の警報は？」のように聞いてください。「近くのコンビニ」「ガソリンスタンドを探して」「見張りを始めて」「○○まで行きたい」「下道の最短に変えて」「リルート」「次はどっち？」「音声案内を止めて」「110番」もできます。事故や故障のときは、「事故を起こした」「車が故障した」のように話しかけてください。'; }
   };
   function readMan(i, head, tail) { return (head || '') + manText(i) + (tail || ''); }
   var RTQ = 'どのルートにしますか？「高速あり」「有料なし」「高速なし」「下道最短」から選んでください。';
@@ -9451,14 +9451,59 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     afterRoute(t0, function () { if (!S.on) start(true); tell(routeMsg(SP[mode] + 'ルートを設定しました。' + (S.route.fell ? 'ただし、条件どおりのルートは調べられなかったため、通常のルートです。' : '')) + 'ルート上の警報も見張ります。' + (S.cand && S.cand.l.length > S.cand.i + 1 ? '別の場所なら、「違う」と言ってください。' : '')); },
       function () { tell('ルートを調べられませんでした。電波の良いところで、もう一度言ってください。'); });
   }
+  // 目的地を探す：住所は国土地理院の住所検索、駅・お寺・施設などの名前は OpenStreetMap（Nominatim）で探す
+  var ADDR = /(都|道|府|県|市|区|町|村|郡)[^、]*(\d|丁目|番地|番|号)|\d+丁目|\d+番地?|\d+号|\d+-\d+/;
+  function qNorm(q) {
+    var K = { '〇': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+    q = String(q).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[ー－―‐]/g, function (c, i, s) { return /\d/.test(s.charAt(i - 1)) && /\d/.test(s.charAt(i + 1)) ? '-' : c; });
+    // 「3の5の2」→「3-5-2」、「二十三番」などの漢数字（番地の数）→ 数字
+    q = q.replace(/(\d)の(?=\d)/g, '$1-').replace(/([一二三四五六七八九十〇]+)(?=(丁目|番地|番|号))/g, function (m) {
+      var n = 0, t = 0; m.split('').forEach(function (ch) { if (ch === '十') { t = (n || 1) * 10; n = 0; } else n = n * 10 + K[ch]; }); return String(t + n);
+    });
+    return q.replace(/^(住所(は|が)?|場所(は|が)?)/, '').replace(/(です|ですか|まで|へ|に)$/, '');
+  }
+  function gsiFind(q) {
+    var tries = [q, q.replace(/-?\d+号?$/, ''), q.replace(/(\d+丁目|\d+)[-\d番地号]*$/, '$1'), q.replace(/\d+丁目.*$|[\d-]+$/, '')].filter(function (x, i, l) { return x && x.length >= 2 && l.indexOf(x) === i; });
+    return tries.reduce(function (p, t) {
+      return p.then(function (a) { return a && a.length ? a : J('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(t)).then(function (r) { return (r || []).slice(0, 5); }, function () { return []; }); });
+    }, Promise.resolve([]));
+  }
+  function osmFind(q) {
+    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=jp&accept-language=ja&limit=6&q=' + encodeURIComponent(q);
+    return J(u).then(function (a) {
+      var l = (a || []).map(function (x) {
+        var p = String(x.display_name || '').split(/,\s*/), city = p.filter(function (s) { return /(市|区|町|村|郡)$/.test(s); }).reverse().slice(0, 2).join(''), pref = p.filter(function (s) { return /(都|道|府|県)$/.test(s); })[0] || '';
+        return { geometry: { coordinates: [+x.lon, +x.lat] }, properties: { title: p[0] + (pref || city ? '（' + pref + city + '）' : '') } };
+      });
+      // 近く（50km以内）にあるものがあれば、近い順に並べる（同じ名前のお寺や駅が各地にあるため）
+      if (S.pos && l.length) { var d = function (x) { return hav(S.pos, x.geometry.coordinates); }; if (Math.min.apply(null, l.map(d)) < 50) l.sort(function (a, b) { return d(a) - d(b); }); }
+      return l.slice(0, 5);
+    }, function () { return []; });
+  }
   function voiceDest(q) {
-    J('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q)).then(function (a) {
-      a = (a || []).slice(0, 5); if (!a.length) { tell('「' + q + '」が見つかりませんでした。市区町村の名前などで、もう一度言ってください。'); return; }
+    q = qNorm(q); var addr = ADDR.test(q);
+    (addr ? gsiFind(q).then(function (a) { return a.length ? a : osmFind(q); }) : osmFind(q).then(function (a) { return a.length ? a : gsiFind(q); })).then(function (a) {
+      if (!a.length) { tell('「' + q + '」が見つかりませんでした。市区町村の名前や住所で、もう一度言ってください。'); return; }
       S.cand = { l: a, i: 0 }; pickCand(a[0]);
     }).catch(function () { tell('目的地を調べられませんでした。電波の状態を確かめてください。'); });
   }
+  window.sosDriveFind = function (q) { q = qNorm(q); return ADDR.test(q) ? gsiFind(q) : osmFind(q); };   // 確認用
+  // 話した言葉から目的地を取り出す：「ルート検索○○」「ルート○○」「目的地○○」「○○に行きたい」「○○まで」「○○を検索」など
+  var NOTDEST = /警報|注意報|天気|気温|路面|雪|雨|速度|渋滞|通行止め|リルート|探し直|変え|変更|消し|消して|取り消|やめ|削除|全体|上の|沿い|残り|あと何|案内を|音声|声|一般道|下道|高速|有料/;
+  function destOf(n) {
+    var m = /^(?:ルート|るーと|道順|みちじゅん)(?:を)?(?:検索|けんさく|探して|さがして|調べて|しらべて|案内|設定)?(?:して)?(?:で|は|を|、)?(.{2,40})$/.exec(n)
+      || /^(?:目的地|行き先|行先|いきさき|ナビ|なび|案内|あんない)(?:を|は|で)?(?:検索|設定|して)?(?:して)?(.{2,40})$/.exec(n)
+      || /^(.{2,40}?)(?:まで|に|へ)(?:の)?(?:行きたい|いきたい|行く|いく|行って|いって|向かう|向かって|ルート|案内|ナビ|連れて行って|つれていって|お願い)/.exec(n)
+      || /^目的地(?:を|は)(.{2,40}?)(?:に(?:して|する|設定))?$/.exec(n)
+      || /^(.{2,40}?)(?:を|の|まで|へ)?(?:ルート)?(?:検索|けんさく|探して|さがして)(?:して)?$/.exec(n)
+      || /^(.{2,40}?)(?:まで|へ)$/.exec(n);
+    var d = m && m[1].replace(/^(?:の|は|を|まで|へ)/, '').replace(/(?:まで|へ|に)$/, '');
+    return d && d.length >= 2 && !NOTDEST.test(d) ? d : null;
+  }
   window.sosDriveCmd = function (raw, n) {
     n = n || String(raw).replace(/[\s、。！？!?]/g, '');
+    // おしゃべり中など、「ドライブ」を付けて話したときは、呼びかけの部分を外す
+    var wk = /^(?:ねえ|ねぇ)?(?:ドライブ|どらいぶ)(?:さん)?(.+)$/.exec(n); if (wk && !/^(モード)?(を|は)?(終|閉|やめ|終了|始め|開始)/.test(wk[1])) n = wk[1];
     var q = S.vq; if (q && Date.now() - q.at > 90000) q = S.vq = null;
     // ---- 前の質問への答え ----
     if (q && q.k === 'call') {
@@ -9521,6 +9566,40 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       // ---- マニュアル ----
       if (/マニュアル|どうしたら|対処法|対応方法/.test(n)) { for (var i = 0; i < MAN.length; i++) if (MAN[i][1].test(n)) return { t: readMan(i) }; S.vq = { k: 'man', at: Date.now() }; return { t: 'どのマニュアルを読みますか？地震、冠水、故障、高速道路、事故、雪、火災、土砂災害から、選んで言ってください。' }; }
       // ---- 音声操作・おしゃべりの切り替え ----
+      // ---- 画面のボタンを声で操作する ----
+      var OFF = /(オフ|おふ|off|止め|とめ|消し|けし|消して|やめ|終わ|おわ|切っ|きっ|切る|停止|しない|いらない|外し|隠)/i, ON = /(オン|おん|on|つけ|付け|始め|はじめ|開始|スタート|使う|入れ|表示|出して|見せ)/i;
+      var ck = function (id, v) { var e = $(id); if (!e) return; if (e.checked !== v) { e.checked = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
+      var tk = function () { return !!(window.sosTalkIsOpen && window.sosTalkIsOpen()); };
+      if (/おしゃべり|会話モード|話し相手モード/.test(n) && (OFF.test(n) || ON.test(n) || /モード$/.test(n))) {
+        if (OFF.test(n)) return tk() ? { t: 'おしゃべりモードを終わります。見張りは続けますね。', close: true } : { t: 'おしゃべりモードは、もうオフになっています。' };
+        return tk() ? { t: 'もう、おしゃべりモードになっています。' } : { t: 'おしゃべりモードにします。', talk: true };
+      }
+      if (/読み上げ|しゃべるの|話すの|アナウンス/.test(n) && /(止め|とめ|やめ|キャンセル|ストップ|消して)/.test(n)) { window.sosDriveMute(); return { t: '読み上げを止めました。' }; }
+      if (/読み込み直|再読み込み|読みなおし|情報を(更新|新しく)|最新の情報/.test(n)) { reload($('dvReload')); return { t: '情報を読み込み直します。' }; }
+      if (/エラー|リセット|つなぎ直|繋ぎ直/.test(n) && /(リセット|消|直|なおし)/.test(n)) { $('dvReset').click(); return { t: 'エラーをリセットして、つなぎ直しました。' }; }
+      if (/暗い地図|地図を暗く|夜の地図|明るい地図|地図を明るく/.test(n)) { $('dvMapDark').click(); return { t: '地図の明るさを切り替えました。' }; }
+      if (/ルート全体|全体(を|の)(地図|表示|見せ)|ルートを(全部|ぜんぶ)/.test(n)) { $('dvMapAll').click(); return { t: 'ルート全体を地図に出しました。' }; }
+      if (/地図/.test(n) && /(現在地|今いる|いまいる|今の場所|自分の場所)/.test(n)) { $('dvMapMe').click(); return { t: '地図を、今いる場所に戻しました。' }; }
+      if (/地図/.test(n) && (OFF.test(n) || ON.test(n))) { var mv = !OFF.test(n); ck('dvMapOn', mv); return { t: mv ? '地図を表示しました。' : '地図を隠しました。' }; }
+      if (/全画面/.test(n)) return { t: '全画面は、安全のため、止まっているときに画面の「全画面」ボタンを押してください。' };
+      if (/(表示|画面)(の|を)?(切り替|切りかえ|並び|レイアウト)|レイアウト/.test(n)) { $('dvLay').click(); return { t: '画面の並びを選ぶ画面を開きました。止まっているときに選んでください。' }; }
+      if (/近づきすぎ|車間.{0,6}(警告|知らせ|注意)/.test(n)) { var cw = !/(ない|オフ|おふ|止め|とめ|やめ|消)/.test(n); ck('dvCamWarn', cw); return { t: cw ? '近づきすぎたら、音と声で知らせます。' : '近づきすぎのお知らせを止めました。' }; }
+      if (/距離(を)?合わせ/.test(n)) { $('dvCamCal').click(); return { t: '距離を合わせます。止まっているときに行ってください。' }; }
+      if (/車間|カメラ/.test(n)) {
+        if (OFF.test(n)) { if (CAM.on) $('dvCamGo').click(); return { t: CAM.on ? '車間距離カメラを止めました。' : '車間距離カメラは止まっています。' }; }
+        if (ON.test(n) || /カメラ$/.test(n)) { if (!CAM.on) $('dvCamGo').click(); return { t: '車間距離カメラを始めます。前が映るように置いてください。' }; }
+      }
+      if (/衝撃/.test(n)) {
+        if (/試|テスト/.test(n)) { $('dvImpTest').click(); return { t: '衝撃検知を試します。20秒後に警報が鳴ります。' }; }
+        if (OFF.test(n) || ON.test(n)) { var iv = !OFF.test(n); ck('dvImpOn', iv); return { t: iv ? '衝撃検知をオンにしました。' : '衝撃検知をオフにしました。' }; }
+      }
+      if (/近く(を|の施設を?)(探|さが)|避難場所|交番|AED/.test(n)) { $('dvNear').click(); return { t: '近くの避難場所・病院・AED・交番を探します。' }; }
+      if (/注意報(も|は)?.{0,4}(知らせ|読み上げ|声で|音声で)/.test(n)) { var l2 = !/(ない|オフ|おふ|止め|とめ|やめ|消)/.test(n); ck('dvOptL2', l2); return { t: l2 ? '注意報も、声で知らせます。' : '注意報は、声で知らせないようにしました。' }; }
+      if (/(レベル3|レベルさん|警報)(も|は)?.{0,4}(知らせ|読み上げ|声で|音声で)/.test(n) && !/注意報/.test(n)) { var l3 = !/(ない|オフ|おふ|止め|とめ|やめ|消)/.test(n); ck('dvOptL3', l3); return { t: l3 ? 'レベル3の警報も、声で知らせます。' : 'レベル3の警報は、声で知らせないようにしました。' }; }
+      if (/自動(で|の)?(リルート|探し直)/.test(n) && (OFF.test(n) || ON.test(n))) { var rr = !OFF.test(n); ck('dvOptRr', rr); return { t: rr ? 'ルートを外れたら、自動で探し直します。' : 'ルートを外れても、自動では探し直しません。' }; }
+      if (/(音と声|音声|音|声)の?テスト/.test(n)) { setTimeout(function () { $('dvTest').click(); }, 1500); return { t: '音と声のテストをします。' }; }
+      if (/^(モード)?(を|は)?(終わ|おわ|閉じ|とじ|終了|やめ)/.test(n) || /ドライブモード(を)?(終わ|閉じ|終了|やめ)/.test(n)) { setTimeout(function () { P.querySelector('[data-dclose]').click(); }, 1500); return { t: 'ドライブモードを閉じます。' }; }
+      if (/ホーム(画面)?(に|へ)?(戻|もど)/.test(n)) { setTimeout(function () { P.querySelector('[data-dhome]').click(); }, 1500); return { t: 'ホームに戻ります。' }; }
       if (/(音声操作|音声検知|声の操作|音声認識|マイク).*(止め|オフ|終|やめ|切)/.test(n)) return { t: '音声操作をオフにします。', voff: true };
       if (/おしゃべり(しよう|したい|して|モード)|話し相手|雑談/.test(n) && !(window.sosTalkIsOpen && window.sosTalkIsOpen())) return { t: 'おしゃべりモードにします。', talk: true };
       // ---- ルート ----
@@ -9538,8 +9617,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (/(見張り|監視|見守り|ドライブモード).*(始め|開始|スタート|オン|して)|^(スタート|出発|出発します|出発する)$/.test(n)) { if (S.on) return { t: 'もう見張っていますよ。' }; start(true); return { t: '見張りを始めました。' + (S.route ? S.route.name + 'までのルートも見張ります。' : '今いる場所の周りを見張ります。') + '危険があれば、音と声で知らせます。' }; }
       if (/(見張り|監視).*(止め|停止|終了|やめ|オフ)/.test(n)) { if (!S.on) return { t: '見張りは、もう止まっています。' }; stop(); return { t: '見張りを止めました。' }; }
       if (/(目的地|ルート).*(消|取り消|やめ|削除|なし)/.test(n)) { S.route = null; sv('drive_route', null); showRoute(); if (S.on) checkWarn(); return { t: '目的地を消しました。今いる場所の周りを見張ります。' }; }
-      var m = /^(?:目的地(?:を|は)?)?(.{2,20}?)(?:まで|に|へ)(?:行きたい|いきたい|行く|いく|行って|向かう|ルート|案内|ナビ)/.exec(n) || /^目的地(?:を|は)(.{2,20}?)(?:に(?:して|する|設定))?$/.exec(n) || /^(.{2,20}?)(?:を|の)?(?:ルート)?(?:検索|けんさく|探して|さがして)(?:して)?$/.exec(n);
-      if (m && !/(トイレ|休憩|病院)/.test(m[1]) && !BRAND.test(m[1]) && !kindOf(m[1])) { voiceDest(m[1]); return { t: m[1] + 'までのルートを調べます。少し待ってくださいね。' }; }
+      var dq = destOf(n);
+      if (dq && !/(トイレ|休憩|病院)$/.test(dq) && !BRAND.test(dq) && !kindOf(dq)) { voiceDest(dq); return { t: qNorm(dq).replace(/-/g, 'の') + 'までのルートを調べます。少し待ってくださいね。' }; }
       if (/(警報音|お知らせの音|音)(を)?(消|オフ|止|切)/.test(n)) { opt.snd = false; $('dvOptSound').checked = false; sv('drive_opt', opt); return { t: '警報音と音声のお知らせを止めました。もとに戻すときは、「警報音をつけて」と言ってください。' }; }
       if (/(警報音|お知らせの音|音)(を)?(つけ|オン|鳴らし|戻)/.test(n)) { opt.snd = true; $('dvOptSound').checked = true; sv('drive_opt', opt); return { t: '警報音と音声のお知らせを、つけました。' }; }
       if (/渋滞|通行止め|道路情報|交通情報|混んで/.test(n)) return { t: '渋滞や通行止めは、ドライブモードの画面の「道路交通情報」で確かめられます。運転中は画面を操作せず、同乗者に見てもらうか、止まってから確かめてくださいね。' };
@@ -9572,6 +9651,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (/あと(何|なん)キロ|あとどれ|到着|着く|目的地|何分(で|く)/.test(n)) return { t: A.route() };
       if (/何時|時刻|時間を教/.test(n)) return { t: A.time() };
       if (/状況|まとめ|全部教え|ぜんぶ教え|様子を教え|今の様子/.test(n)) return { t: A.all() };
+      // 住所や地名だけを言ったとき（「ドライブ、京都府長岡京市開田1丁目」など）も、目的地として探す
+      if (n.length >= 3 && n.length <= 40 && ADDR.test(qNorm(n)) && !NOTDEST.test(n) && !/[？?]|何|どこ|どう|教えて/.test(n)) { voiceDest(n); return { t: qNorm(n).replace(/-/g, 'の') + 'までのルートを調べます。少し待ってくださいね。' }; }
       return null;
     })();
     if (r) { r.t = yomi(r.t).replace(/-(\d)/g, 'マイナス$1').replace(/℃/g, '度').replace(/km\/h/g, 'キロ').replace(/(\d)\s*km/g, '$1キロ').replace(/(\d)\s*mm/g, '$1ミリ').replace(/(\d)\s*cm/g, '$1センチ'); S.vlast = r.t; }
