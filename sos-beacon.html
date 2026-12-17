@@ -1435,6 +1435,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     <div class="sos-sec">
       <h3>このスマホで通知を受け取る</h3>
       <div id="sosNtfyRecv">
+        <div class="sos-note" style="border:2px solid #ffb300;border-radius:8px;padding:8px"><b>以前に登録したことがある方へ</b>（2026年12月17日に通知サーバーを変えました）<br>先に、ntfyアプリで今の登録を削除してください。<br>・Android：一覧で「SOSビーコン」（または dwasos〜）を長押し → 右上のゴミ箱 → 「購読解除」<br>・iPhone：一覧でその登録を左にスワイプ → 「削除」<br>そのあと、下の②で<b>2つとも</b>登録し直します（①は不要です）。</div>
         <div class="sos-note"><b>① 無料アプリ「ntfy」を入れます</b>（通知を許可してください）</div>
         <div class="sos-row">
           <a class="sos-btn green" style="text-align:center;text-decoration:none" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a>
@@ -3807,6 +3808,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   var SERVER = 'https://ntfy.sh/';
+  var MIG = 'dwa_sos_ntfy_mig1';   // 通知サーバー切りかえのお知らせを見て、登録し直したか
   var OWN = 'https://ntfy.bousai0111.net/';   // 運営者の通知サーバー（2026年12月〜）。受け取る側は、こことntfy.shの両方に登録する
   window.sosNtfyOwn = OWN;
   var RETRY = [3, 5, 10, 20, 30];   // 秒。以降は30秒ごと
@@ -4009,7 +4011,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.sosNtfyToggle = function (v) {
     if (window.sosMmIsOn && window.sosMmIsOn()) { refresh(); st('⚠️ 見守りモードを停止してから変更してください。'); return; }
     if (window.sosSecState && window.sosSecState() !== 'off') { refresh(); st('⚠️ 防犯モードを停止してから変更してください。'); return; }
-    if (v && !valid(load('dwa_sos_ntfy_topic'))) make();
+    if (v && !valid(load('dwa_sos_ntfy_topic'))) { make(); save(MIG, '1'); }
     if (!v) { plan = {}; keepPlan(); }
     save('dwa_sos_ntfy_on', v ? '1' : '0'); st(v ? '' : '別のスマホへの通知をオフにしました。'); refresh();
     if (v && !on()) st('⚠️ 設定を保存できませんでした。プライベートブラウズでは使えません。');
@@ -4045,6 +4047,46 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   }
   window.addEventListener('popstate', recv);
   recv(); refresh(); setTimeout(sync, 2000);
+
+  // ---------- 通知サーバーの切りかえ（2026.12.17.14）のお知らせ ----------
+  // 切りかえ前から「別のスマホに知らせる」を使っている端末にだけ出す。「登録し直した」を押すまで、開くたびに出す
+  function migShow() {
+    if (!on() || load(MIG) === '1' || /^#\/notify/.test(location.hash || '') || document.getElementById('sosNtfyMig')) return;
+    if (window.sosTalkEmActive && window.sosTalkEmActive()) { setTimeout(migShow, 30000); return; }
+    var d = document.createElement('div'); d.id = 'sosNtfyMig'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
+    d.innerHTML = '<div style="background:#fff;color:#1a1a1a;max-width:520px;width:100%;max-height:92vh;overflow:auto;border-radius:14px;padding:18px 18px 14px;box-sizing:border-box;font-size:15px;line-height:1.6">'
+      + '<div style="font-size:19px;font-weight:700;margin-bottom:6px">📲 家族のスマホの登録をし直してください</div>'
+      + '<div>家族への通知を、より確実に届けるため、<b>運営者の通知サーバー</b>から送るようにしました。今のままでも予備の経路で届きますが、<b>家族のスマホ（ntfyアプリ）で、一度だけ登録し直してください</b>。</div>'
+      + '<div style="margin-top:10px;font-weight:700">① 家族のスマホで、今の登録を削除する</div>'
+      + '<div>・<b>Android</b>：ntfyアプリの一覧で「SOSビーコン」（または dwasos〜 の合言葉）を<b>長押し</b> → 右上の<b>ゴミ箱</b> → 「購読解除（Unsubscribe）」</div>'
+      + '<div>・<b>iPhone</b>：ntfyアプリの一覧で、その登録を<b>左にスワイプ</b> → 「削除（Delete）」</div>'
+      + '<div style="margin-top:10px;font-weight:700">② このスマホのQRコードを、家族のスマホで読み取る</div>'
+      + '<div>下の「QRコードを出す」を押すと表示されます。</div>'
+      + '<div style="margin-top:10px;font-weight:700">③ 開いた画面で、2つとも登録する</div>'
+      + '<div>・<b>Android</b>：「🔔 1つ目を登録する」と「🔔 2つ目（予備）を登録する」を、<b>両方</b>押す</div>'
+      + '<div>・<b>iPhone</b>：ntfyアプリの「＋」で合言葉を貼り付け、<b>「別のサーバーを使う（Use another server）」をオン</b>にして <b>https://ntfy.bousai0111.net</b> を入れて登録。もう一度「＋」で、同じ合言葉を<b>サーバーを変えずに</b>登録</div>'
+      + '<div style="margin-top:10px;font-weight:700">④ このスマホで「📲 通知テストを送る」を押し、届くか確かめる</div>'
+      + '<div style="font-size:13px;color:#555;margin-top:6px">※合言葉（QRコード）は変わりません。家族のスマホが複数あるときは、それぞれで行ってください。</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">'
+      + '<button type="button" id="sosNtfyMigQr" style="flex:1 1 100%;padding:12px;font-size:16px;font-weight:700;border:0;border-radius:10px;background:#1565c0;color:#fff">📱 QRコードを出す</button>'
+      + '<button type="button" id="sosNtfyMigLater" style="flex:1 1 40%;padding:10px;font-size:15px;border:1px solid #90a4ae;border-radius:10px;background:#eceff1;color:#1a1a1a">あとで</button>'
+      + '<button type="button" id="sosNtfyMigDone" style="flex:1 1 40%;padding:10px;font-size:15px;border:0;border-radius:10px;background:#2e7d32;color:#fff">✅ 登録し直した</button>'
+      + '</div></div>';
+    document.body.appendChild(d);
+    var close = function () { if (d.parentNode) d.parentNode.removeChild(d); };
+    d.querySelector('#sosNtfyMigLater').onclick = close;
+    d.querySelector('#sosNtfyMigDone').onclick = function () { save(MIG, '1'); close(); };
+    d.querySelector('#sosNtfyMigQr').onclick = function () {
+      close();
+      if (document.body.classList.contains('hub-on') && window.sosHubSettings) window.sosHubSettings();
+      else if (window.sosGo) window.sosGo('notifyset');
+      refresh();
+    };
+    d.querySelector('#sosNtfyMigQr').focus({ preventScroll: true });
+  }
+  window.sosNtfyMigShow = function () { save(MIG, '0'); migShow(); };
+  setTimeout(migShow, 2500);
 })();
 </script>
 <script>
@@ -6935,7 +6977,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.14';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.15';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -12205,6 +12247,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function ntfySt() { var on = !!(window.sosNtfyIsOn && window.sosNtfyIsOn()); $('hubNtfySt').textContent = on ? '✅ オン（家族に届く設定）' : '⚠️ オフ（家族には届きません）'; $('hubNtfySt').style.color = on ? '' : '#ff8a80'; }
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sosNtfyOn') setTimeout(ntfySt, 100); }, true);
   function setOpen() { look(); locTxt(); mList(); live(); ntfyIn(); $('hubSet').classList.add('show'); }
+  window.sosHubSettings = function () { setOpen(); var h = $('hubNtfyHost'); if (h && h.scrollIntoView) setTimeout(function () { h.scrollIntoView({ block: 'start' }); }, 100); };
   // 通知が届くか調べる：①設定 ②ntfyのサーバーにつながるか ③確認の通知を送る ④サーバーに届いたか読み返す
   $('hubNtChk').addEventListener('click', function () {
     var R = $('hubNtChkR'), lines = [], put = function (t) { lines.push(t); R.textContent = lines.join('\n'); }, b = this; b.disabled = true;
