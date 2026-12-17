@@ -6895,7 +6895,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.8';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.9';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11198,7 +11198,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-clock{ font-size:3.4em; font-weight:900; line-height:1; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
   #sosHub .hb-date{ font-size:1.35em; font-weight:800; line-height:1.25; color:var(--sub); }
   #sosHub .hb-date b{ display:block; color:var(--fg); font-size:1.15em; }
-  #sosHub .hb-live{ margin-left:auto; display:flex; align-items:center; gap:.5em; flex-wrap:wrap; justify-content:flex-end; padding:.35em .6em; border-radius:.7em; background:var(--card2); border:2px solid var(--line); max-width:40%; }
+  #sosHub .hb-live{ margin-left:auto; display:flex; align-items:center; gap:.5em; flex-wrap:nowrap; white-space:nowrap; justify-content:flex-end; padding:.35em .6em; border-radius:.7em; background:var(--card2); border:2px solid var(--line); flex:1 1 0; min-width:0; overflow:hidden; }
+  #sosHub .hb-live > *{ flex:none; }   /* LIVEは折り返さず横一列。入らないときは文字を小さくし、それでも入らなければ下の段に出す（fitLive） */
+  #sosHub .hb-live.row2{ order:10; flex:1 1 100%; margin-left:0; justify-content:center; }
   #sosHub .hb-live .lv{ font-weight:900; font-size:1.15em; color:#ff5252; letter-spacing:.06em; display:flex; align-items:center; gap:.3em; }
   #sosHub .hb-live .lv i{ width:.75em; height:.75em; border-radius:50%; background:#ff1744; animation:hbBlink 1.2s ease-in-out infinite; }
   #sosHub .hb-live .it{ display:flex; align-items:center; gap:.3em; font-weight:800; font-size:.95em; white-space:nowrap; }
@@ -11273,7 +11275,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     #sosHub .hb-main, #sosHub.lay-b .hb-main, #sosHub.lay-c .hb-main{ grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr; }
     #sosHub .hb-wx{ grid-column:1 / 3; order:0 !important; } #sosHub .hb-av{ order:2 !important; } #sosHub .hb-out{ order:1; }
     #sosHub.lay-c .hb-main{ grid-template-columns:1fr .7fr; }
-    #sosHub .hb-live{ max-width:100%; margin-left:0; } #sosHub .hb-calls{ order:5; width:100%; } #sosHub .hc{ flex:1; } #sosHub .hb-clock{ font-size:3em; }
+    #sosHub .hb-live{ margin-left:0; } #sosHub .hb-calls{ order:5; width:100%; } #sosHub .hc{ flex:1; } #sosHub .hb-clock{ font-size:3em; }
     #sosHub .wx-days{ grid-template-columns:1fr 1fr; }
   }
   @media (max-height:520px) and (orientation:landscape){ #sosHub .hb-clock{ font-size:2.4em; } #sosHub .wx-ic{ font-size:3em; } }
@@ -11464,6 +11466,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     [].forEach.call($('hubSet').querySelectorAll('.seg'), function (g) { var k = g.getAttribute('data-k'); [].forEach.call(g.querySelectorAll('button'), function (b) { b.classList.toggle('on', String(C[k]) === b.getAttribute('data-v')); }); });
     $('hubLn').checked = !!C.lnews; $('hubBright').checked = !!C.bright; $('hubEmRes').checked = !!C.emResume; $('hubCallFam').checked = !!C.callFam; $('hubDim').checked = !!C.dim; $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
     $('hubGearT').textContent = C.hold ? '長押し' : '';
+    if (S.on) setTimeout(fitLive, 50);
   }
   function night() { var h = new Date().getHours(); return h >= 22 || h < 6; }
   [].forEach.call($('hubSet').querySelectorAll('.seg button'), function (b) {
@@ -11760,6 +11763,17 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     mm: { n: '見守り', on: mmOn, set: function (v) { if (v !== mmOn() && window.sosMmToggle) window.sosMmToggle(); } },
     wake: { n: '話しかけ', on: function () { return !!C.wake; }, set: function (v) { C.wake = v; keep(); if (v) { if (window.sosTalkMicSet) window.sosTalkMicSet(true); wakeStart(); } else wakeStop(); } }
   };
+  function fitLive() {   // LIVEの行を横一列に収める：文字を少しずつ小さく（85%まで）→ それでも入らなければ下の段へ
+    var e = $('hubLive'); if (!e || !S.on) return; e.classList.remove('row2'); e.style.fontSize = '';
+    var over = function () {   // 中身の幅の合計が、箱の中に入るか（右寄せだと左にはみ出した分が scrollWidth に入らないため、自分で数える）
+      var cs = getComputedStyle(e), gap = parseFloat(cs.columnGap || cs.gap) || 0, w = 0, n = 0;
+      [].forEach.call(e.children, function (c) { w += c.getBoundingClientRect().width; n++; });
+      return w + gap * Math.max(0, n - 1) > e.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) + 1;
+    }, f = 1;
+    while (over() && f > .86) { f -= .05; e.style.fontSize = f + 'em'; }
+    if (over()) { e.style.fontSize = ''; e.classList.add('row2'); f = 1; while (over() && f > .7) { f -= .05; e.style.fontSize = f + 'em'; } }
+  }
+  window.addEventListener('resize', function () { clearTimeout(fitLive.t); fitLive.t = setTimeout(fitLive, 200); });
   function live() {
     var h = '<span class="lv"><i></i>LIVE</span>', n = 0;
     var it = function (lab, cls) { n++; return '<span class="it"><span class="lamp' + (cls ? ' ' + cls : '') + '"></span>' + lab + '</span>'; };
@@ -11769,7 +11783,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (C.wake) h += it(W.err ? '話しかけ（停止中）' : '話しかけ', W.err ? 'w' : '');
     h += it(S.wn.some(function (w) { return w.lv >= 4; }) ? '気象警報（発表中）' : '気象・地震情報', S.wn.some(function (w) { return w.lv >= 4; }) ? 'r' : S.wn.some(function (w) { return w.lv >= 3; }) ? 'w' : '');
     if (musicOn()) h += it('🎵 音楽');
-    if ($('hubLive').innerHTML !== h) $('hubLive').innerHTML = h;
+    if ($('hubLive').innerHTML !== h) { $('hubLive').innerHTML = h; fitLive(); }
     // 見守りの待機画面：顔・体調の確認やお知らせのときだけ、パネルの上に出す
     var ms = $('sosMmStand'); if (ms) { var up = [].some.call(ms.querySelectorAll('.mm-dlg'), function (x) { return x.style.display === 'flex'; }); ms.classList.toggle('hub-up', up); }
     [].forEach.call($('hubSet').querySelectorAll('[data-mon]'), function (c) { if (document.activeElement !== c) c.checked = MON[c.getAttribute('data-mon')].on(); });
