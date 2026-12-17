@@ -6980,7 +6980,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.27';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.28';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7806,6 +7806,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-maph label{ display:flex; align-items:center; gap:6px; font-size:14.5px; } #sosDriveP .dv-maph input{ width:20px; height:20px; }
   #sosDriveP #dvMapBox{ margin-top:8px; position:relative; }
   #sosDriveP .dv-talk[hidden]{ display:none; }
+  #sosDriveP .dv-eta{ margin:0 0 12px; padding:10px 12px; border-radius:14px; background:#10263d; border:1px solid #2f5f8f; } #sosDriveP .dv-eta[hidden]{ display:none; }
+  #sosDriveP .dv-eta .e1{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; } #sosDriveP .dv-eta .e1 b{ font-size:30px; font-weight:900; letter-spacing:.02em; } #sosDriveP .dv-eta .e1 span{ font-size:15px; color:#b3cde8; }
+  #sosDriveP .dv-eta .e2{ margin-top:4px; font-size:15.5px; font-weight:800; } #sosDriveP .dv-eta .e2.j{ color:#ffcc80; } #sosDriveP .dv-eta .e2.ok{ color:#a5d6a7; }
+  #sosDriveP .dv-eta .e3{ margin-top:4px; font-size:12.5px; color:#90a4ae; line-height:1.5; } #sosDriveP .dv-eta .e3 a{ color:#90caf9; }
   #sosDriveP .dv-fav{ margin-top:10px; } #sosDriveP .dv-fav-tabs{ display:flex; gap:6px; } #sosDriveP .dv-fav-tabs button{ flex:1; min-height:42px; border-radius:10px 10px 0 0; border:1px solid #37474f; border-bottom:0; background:#161b22; color:#b0bec5; font:inherit; font-size:14.5px; font-weight:800; }
   #sosDriveP .dv-fav-tabs button.on{ background:#1c2a3a; color:#fff; } #sosDriveP .dv-fav-list{ padding:8px; border:1px solid #37474f; border-radius:0 0 10px 10px; background:#1c2a3a; display:grid; gap:6px; }
   #sosDriveP .dv-fav-list .fi{ display:flex; gap:6px; align-items:stretch; } #sosDriveP .dv-fav-list .fi .go{ flex:1; text-align:left; min-height:48px; padding:6px 10px; border-radius:10px; border:1px solid #455a64; background:#0d1117; color:#eef2f5; font:inherit; font-size:15.5px; font-weight:800; }
@@ -7966,6 +7970,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="pn-body"><div class="pn-in">
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
     <div class="dv-next" id="dvNext" hidden></div>
+    <div class="dv-eta" id="dvEta" hidden></div>
     <div class="dv-sos"><button type="button" id="dvBeacon">🆘 SOSビーコン<small>音と光で居場所を知らせる</small></button><button type="button" id="dvSiren">🚨 サイレン<small>大きな警報音で周りに知らせる</small></button></div>
     <button type="button" class="dv-fam" id="dvFam">📲 家族に知らせる（事故・故障など）<small>今いる場所の地図をつけて、家族のスマホに通知します</small></button>
     <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
@@ -8367,8 +8372,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
           if (geo[geo.length - 1] !== last) geo.push(last);
           S.route = { name: name, dest: ll, km: r.km, min: r.min, mode: mode, lbl: r.lbl || '', fell: fell && mode !== 'fast', pts: pts.filter(function (p) { return p.m; }).map(function (p) { return { m: p.m, km: Math.round(p.km), ll: [+p.ll[0].toFixed(4), +p.ll[1].toFixed(4)] }; }), at: Date.now(),
             geo: geo.map(function (c) { return [+c[0].toFixed(5), +c[1].toFixed(5)]; }), steps: r.steps };
-          S.nav = null;
-          sv('drive_route', S.route); showRoute(); if (S.on) checkWarn();
+          S.nav = null; ETA.samp = []; ETA.last = 0; ETA.arrived = false;
+          sv('drive_route', S.route); showRoute(); if (S.on) checkWarn(); try { etaDraw(); } catch (e) {}
           if (!S.noHist) histAdd(name, ll); S.noHist = false;
         });
       }
@@ -8712,7 +8717,66 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     speedLimit();
     try { navStep(ll, sp != null && sp >= 0 ? sp * 3.6 : null, p.coords.accuracy); } catch (e) {}
     try { mapPos(ll, p.coords.heading); } catch (e) {}
+    try { etaTick(); } catch (e) {}
   }
+
+  /* ---------- 到着予想時刻と渋滞（混雑の目安・走っている速さから） ----------
+     ・ルート検索（Valhalla・OSRM）の時間は、渋滞のない場合の目安
+     ・「渋滞を考慮」は、①時間帯・曜日の混みやすさの目安 と ②いま実際に走っている速さ（予定よりのろのろなら渋滞とみなす）から見積もる
+     ・道路全体の生の渋滞情報は、無料で使えるものがないため、JARTIC（日本道路交通情報センター）のサイトで確かめてもらう */
+  function peak(d, hw) {   // 時間帯・曜日の混みやすさ（倍率と理由）
+    var h = d.getHours() + d.getMinutes() / 60, wd = d.getDay(), we = wd === 0 || wd === 6;
+    if (!we && ((h >= 7 && h < 9.5) || (h >= 17 && h < 19.5))) return [hw ? 1.2 : 1.35, '通勤の時間帯'];
+    if (we && h >= 9 && h < 12 && hw) return [1.2, '休日の行きの時間帯'];
+    if (we && h >= 15 && h < 20 && hw) return [1.25, '休日の帰りの時間帯'];
+    if (we && h >= 10 && h < 18) return [1.15, '休日の昼間'];
+    if (h >= 22 || h < 5) return [0.95, ''];
+    return [1.05, ''];
+  }
+  function routeLeft(r, ll) {   // ルート上のいまの位置から目的地までの道のり（km）
+    var g = r.geo; if (!g || g.length < 2) return null;
+    if (!r.cum) { r.cum = [0]; for (var i = 1; i < g.length; i++) r.cum.push(r.cum[i - 1] + hav(g[i - 1], g[i])); }
+    var bi = 0, bd = 1e9; for (var j = 0; j < g.length; j += (g.length > 3000 ? 2 : 1)) { var d = hav(ll, g[j]); if (d < bd) { bd = d; bi = j; } }
+    if (bd > 2) return null; return Math.max(0, r.cum[r.cum.length - 1] - r.cum[bi]);
+  }
+  function hm(t) { var d = new Date(t); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  var ETA = { samp: [], last: 0 };
+  function etaCalc() {
+    var r = S.route; if (!r) return null;
+    var now = Date.now(), left = S.pos ? routeLeft(r, S.pos) : null, tot = r.cum ? r.cum[r.cum.length - 1] : r.km;
+    if (left == null) left = r.km;
+    var vPlan = r.km / Math.max(1, r.min);                 // 予定の平均の速さ（km/分）
+    var base = left / vPlan, pk = peak(new Date(now), r.mode === 'fast' || /高速/.test(r.lbl || ''));
+    var jam = 0, vAct = null, why = [];
+    // いまの走り方：直近8分の進み具合
+    var sm = ETA.samp.filter(function (x) { return now - x.t < 8 * 60000; });
+    if (sm.length >= 2 && now - sm[0].t >= 3 * 60000) {
+      var dk = sm[0].left - left, dm = (now - sm[0].t) / 60000; vAct = Math.max(0, dk / dm);
+      if (vAct < vPlan * 0.55) { var seg = Math.min(left, 3); jam = seg / Math.max(vAct, 0.12) - seg / vPlan; jam = Math.max(1, Math.min(jam, 60)); why.push('この先もしばらく、いまの速さ（時速' + Math.round(vAct * 60) + 'km）が続くとして'); }
+    }
+    var est = base * (jam ? 1 : pk[0]) + jam;
+    if (!jam && pk[1] && pk[0] > 1) why.push(pk[1] + 'の混みやすさを入れて');
+    return { left: left, base: base, est: est, etaBase: now + base * 60000, eta: now + est * 60000, jam: !!jam, slow: vAct != null && vAct < vPlan * 0.55, vAct: vAct, why: why, tot: tot };
+  }
+  function etaDraw() {
+    var e = $('dvEta'); if (!e) return; var x = etaCalc();
+    if (!x) { e.hidden = true; return; } e.hidden = false;
+    var dl = Math.round(x.est - x.base);
+    e.innerHTML = '<div class="e1"><b>🏁 ' + hm(x.eta) + ' 着</b><span>あと約' + fmtMin(x.est) + '・残り約' + Math.round(x.left) + 'km</span></div>'
+      + '<div class="e2 ' + (x.jam ? 'j' : dl >= 3 ? 'j' : 'ok') + '">' + (x.jam ? '🚗 渋滞しています（いまの速さ 時速' + Math.round(x.vAct * 60) + 'km）・渋滞なしなら ' + hm(x.etaBase) + ' 着（約' + dl + '分おくれ）'
+        : dl >= 3 ? '⚠️ 混みやすい時間帯です・渋滞なしなら ' + hm(x.etaBase) + ' 着（約' + dl + '分おくれの見こみ）' : '✅ いまのところ、予定どおりの速さです') + '</div>'
+      + '<div class="e3">渋滞を考えた到着時刻は、' + (x.why.join('、') || '時間帯の混みやすさから') + '見積もった目安です。道路の渋滞情報は <a href="https://www.jartic.or.jp/" target="_blank" rel="noopener">JARTIC（日本道路交通情報センター）</a> で確かめられます（止まっているときに）。</div>';
+  }
+  function fmtMin(m) { m = Math.max(1, Math.round(m)); return m >= 60 ? Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : '') : m + '分'; }
+  function etaTick() {
+    var r = S.route; if (!r || !S.pos) { etaDraw(); return; }
+    var left = routeLeft(r, S.pos), now = Date.now();
+    if (left != null && now - ETA.last >= 20000) { ETA.last = now; ETA.samp.push({ t: now, left: left }); ETA.samp = ETA.samp.filter(function (x) { return now - x.t < 10 * 60000; }); }
+    if (left != null && left < 0.15 && !ETA.arrived) { ETA.arrived = true; }
+    etaDraw();
+  }
+  setInterval(function () { if (!document.hidden && P.classList.contains('show')) etaTick(); }, 15000);
+  window.sosDriveEta = etaCalc; window.sosDriveEtaS = ETA;   // 確認用
 
   /* ---------- 始める・止める ---------- */
   function start(quiet) {
@@ -9040,7 +9104,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   // 「Live」＝走っている間に見る情報（状態・次の曲がり角・SOS・家族・見張り・いまの場所・警報）。おしゃべりと並べるときは、これだけを出す
   ORDER.forEach(function (e) {
     var h = e.querySelector && e.querySelector('h3'), t = h ? h.textContent : '';
-    var live = e.id === 'dvCamSec' || e.id === 'dvSt' || e.id === 'dvNext' || e.id === 'dvGo' || e.id === 'dvFam' || e.id === 'dvRunNote' || e.classList.contains('dv-sos') || e.classList.contains('dv-ctl') || e.classList.contains('dv-mapsec') || /いま走っている場所|ルート上の警報/.test(t);
+    var live = e.id === 'dvCamSec' || e.id === 'dvSt' || e.id === 'dvNext' || e.id === 'dvEta' || e.id === 'dvGo' || e.id === 'dvFam' || e.id === 'dvRunNote' || e.classList.contains('dv-sos') || e.classList.contains('dv-ctl') || e.classList.contains('dv-mapsec') || /いま走っている場所|ルート上の警報/.test(t);
     if (!live) e.classList.add('dv-nl');
     if (e.id === 'dvAdd' || /近くの施設|緊急対応マニュアル|知らせ方|2画面/.test(t) || e.classList.contains('pn-foot')) e.classList.add('dv-run-h');
   });
@@ -9716,6 +9780,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     time: function () { var d = new Date(); return '今は、' + d.getHours() + '時' + d.getMinutes() + '分です。'; },
     route: function () {
       var r = S.route; if (!r) return '目的地は、まだ決まっていません。「○○まで行きたい」と言うと、ルートを調べます。';
+      var x = etaCalc(); if (x) { var dl = Math.round(x.est - x.base); return r.name + 'には、' + hm(x.eta).replace(':', '時') + '分ごろに着く見こみです。あと約' + fmtMin(x.est) + '、残りは約' + Math.round(x.left) + 'キロです。' + (x.jam ? 'いま渋滞していて、渋滞がなければ' + dl + '分ほど早く着きます。' : dl >= 3 ? '混みやすい時間帯なので、' + dl + '分ほど遅れるかもしれません。' : ''); }
       var rest = S.pos ? hav(S.pos, r.dest) : null;
       return r.name + 'までのルートは、全部で約' + Math.round(r.km) + 'キロ、約' + Math.round(r.min) + '分です。' + (rest != null ? '目的地までは、まっすぐの距離で、あと約' + Math.round(rest) + 'キロです。' : '');
     },
