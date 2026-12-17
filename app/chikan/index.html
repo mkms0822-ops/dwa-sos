@@ -6982,7 +6982,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -12622,6 +12622,18 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-call{ font-size:1em; font-weight:800; color:var(--sub); line-height:1.35; }
   #sosHub .hb-call b{ color:var(--fg); font-size:1.15em; }
   #sosHub .hb-heard{ font-size:.85em; color:var(--acc); min-height:1.3em; }
+  #sosHub .hb-tg{ display:flex; align-items:center; gap:.5em; width:100%; box-sizing:border-box; padding:.35em .6em; margin:.2em 0 .35em; border-radius:.7em; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); cursor:pointer; user-select:none; min-height:48px; }
+  #sosHub .hb-tgT{ flex:1; font-weight:900; font-size:.95em; text-align:left; line-height:1.2; }
+  #sosHub .hb-tgT small{ display:block; font-weight:700; font-size:.72em; color:var(--sub); }
+  #sosHub .hb-tg input{ position:absolute; opacity:0; width:1px; height:1px; }
+  #sosHub .hb-sw{ position:relative; flex:0 0 auto; width:3.2em; height:1.75em; border-radius:1em; background:#607d8b; transition:background .2s; }
+  #sosHub .hb-sw::after{ content:''; position:absolute; top:.2em; left:.2em; width:1.35em; height:1.35em; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.4); transition:left .2s; }
+  #sosHub .hb-tg input:checked + .hb-sw{ background:#2ecc71; }
+  #sosHub .hb-tg input:checked + .hb-sw::after{ left:1.65em; }
+  #sosHub .hb-tg input:focus-visible + .hb-sw{ outline:3px solid #4fc3f7; outline-offset:2px; }
+  #sosHub .hb-tg b{ min-width:2.4em; text-align:center; font-size:.9em; }
+  #sosHub .hb-tg.on b{ color:#2ecc71; }
+  @media (max-width:520px){ #sosHub .hb-tgT small{ display:none; } #sosHub .hb-tg{ min-height:44px; padding:.25em .5em; } #sosHub .hb-tg b{ display:none; } }
   #sosHub .hb-btns{ display:grid; grid-template-columns:1fr; gap:.45em; width:100%; }
   #sosHub.lay-c .hb-btns{ grid-template-columns:1fr; }
   #sosHub .hb-b{ min-height:2.6em; border-radius:.7em; border:0; font-weight:900; font-size:1.12em; color:#fff; background:#1565c0; padding:.2em .4em; }
@@ -12717,6 +12729,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <div class="hb-call" id="hubCall"></div>
         <div class="hb-heard" id="hubHeard"></div>
         <div class="hb-nf" id="hubNf" hidden role="status" aria-live="polite"><span id="hubNfT">👂「次のニュース」と言ってください</span><button type="button" id="hubNfGo">▶ 次のニュース</button><button type="button" id="hubNfX" aria-label="閉じる">✕</button></div>
+        <label class="hb-tg" id="hubWakeTgL"><span class="hb-tgT">💬 おしゃべり<small>名前を呼ぶと返事</small></span><input type="checkbox" id="hubWakeTg" role="switch" aria-label="おしゃべり（名前を呼ぶと返事）のオン・オフ"><span class="hb-sw" aria-hidden="true"></span><b id="hubWakeTgS">OFF</b></label>
         <div class="hb-btns" id="hubBtns">
           <button type="button" class="hb-b talk" id="hubTalkB">🎤 話しかける</button>
           <button type="button" class="hb-b music" id="hubMusicB">🎵 音楽</button>
@@ -13149,7 +13162,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     sec: { n: '防犯', on: function () { return secSt() !== 'off'; }, set: function (v) { if (v !== (secSt() !== 'off') && window.sosSecToggle) return window.sosSecToggle(); } },
     mm: { n: '見守り', on: mmOn, set: function (v) { if (v !== mmOn() && window.sosMmToggle) window.sosMmToggle(); } },
     ring: { n: '電話の見守り', on: function () { return !!(window.sosRingIsOn && window.sosRingIsOn()); }, set: function (v) { if (!window.sosRingSet) return false; window.sosRingSet(v); } },
-    wake: { n: '話しかけ', on: function () { return !!C.wake; }, set: function (v) { C.wake = v; keep(); if (v) { if (window.sosTalkMicSet) window.sosTalkMicSet(true); wakeStart(); } else wakeStop(); } }
+    wake: { n: '話しかけ', on: function () { return !!C.wake; }, set: function (v) { C.wake = v; keep(); if (v) { if (window.sosTalkMicSet) window.sosTalkMicSet(true); wakeStart(); } else wakeStop(); try { callTxt(); } catch (e) {} } }
   };
   function fitLive() {   // LIVEの行を横一列に収める：文字を少しずつ小さく（85%まで）→ それでも入らなければ下の段へ
     var e = $('hubLive'); if (!e || !S.on) return; e.classList.remove('row2'); e.style.fontSize = '';
@@ -13188,6 +13201,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     });
   });
 
+  // おしゃべりの画面のスイッチ（設定の「話しかけ」と同じ）
+  $('hubWakeTg').addEventListener('change', function () {
+    var v = this.checked;
+    if (v && !SR) { this.checked = false; msg('このブラウザは声の聞き取りに対応していません（Chromeでお使いください）。🎤ボタンを押すと話せます。', 8000); return; }
+    MON.wake.set(v); var sc = $('hubSet').querySelector('[data-mon="wake"]'); if (sc) sc.checked = !!C.wake;
+    try { live(); } catch (e) {} callTxt();
+    msg(v ? '💬 おしゃべりをオンにしました。名前を呼ぶと返事をします。' : '💬 おしゃべりをオフにしました。🎤を押すと話せます。', 4000);
+  });
   /* ---------- 音と声 ---------- */
   var AC = null;
   function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
@@ -13223,7 +13244,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function pet() { return window.sosTalkPet ? window.sosTalkPet() : null; }
   var ALIAS = { 'コロ': ['ころ', 'コロ'], 'ミケ': ['みけ', 'ミケ', '三毛'], 'ミミ': ['みみ', 'ミミ'], 'クマ吉': ['くまきち', 'クマキチ', 'クマ吉', '熊吉', 'くま吉'], 'ペン太': ['ぺんた', 'ペンタ', 'ペン太'], 'ハルト': ['はると', 'ハルト'], 'ミサキ': ['みさき', 'ミサキ', '岬'] };
   function words() { var p = pet(), w = p ? (ALIAS[p.name] || [p.name]).slice() : []; String(C.wakeW || '').split(/[、,，・\s]+/).forEach(function (x) { if (x) w.push(x); }); return w; }
+  function wakeTgSync() {
+    var on = !!C.wake, c = $('hubWakeTg'); if (!c) return;
+    c.checked = on; $('hubWakeTgS').textContent = on ? 'ON' : 'OFF'; $('hubWakeTgL').classList.toggle('on', on);
+  }
   function callTxt() {
+    wakeTgSync();
     var p = pet(); if (p && $('hubAv').getAttribute('data-k') !== p.k) { $('hubAv').innerHTML = p.svg; $('hubAv').setAttribute('data-k', p.k); }
     var nm = p ? p.name : '';
     if (M && M.on) { $('hubCall').innerHTML = '🎵 音楽を流しています<br><small>止めるときは「■ 止める」を押してください</small>'; return; }
