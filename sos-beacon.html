@@ -4082,6 +4082,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       if (document.body.classList.contains('hub-on') && window.sosHubSettings) window.sosHubSettings();
       else if (window.sosGo) window.sosGo('notifyset');
       refresh();
+      setTimeout(function () { var q = $('sosNtfyQr'), d = q && q.closest('details'); if (d) d.open = true; if (q && q.scrollIntoView) q.scrollIntoView({ block: 'center' }); }, 200);
     };
     d.querySelector('#sosNtfyMigQr').focus({ preventScroll: true });
   }
@@ -6977,7 +6978,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.16';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.17';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -9901,6 +9902,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   .wz-set{ display:block; width:100%; margin-top:10px; min-height:50px; border-radius:14px; border:2px solid #5d8fbf; background:transparent; color:#cfe3f7; font:inherit; font-size:16.5px; font-weight:800; cursor:pointer; }
   .wz-acc{ margin-top:10px; }
   .wz-store{ display:none !important; }
+  .wz-step > .rg-sec > h3, .wz-step > .ot-sec > h3{ display:none; } .wz-step > .rg-sec, .wz-step > .ot-sec{ margin-top:0; }
   .wz-body .sos-status:empty, .wz-body .eqw-log:empty{ display:none; }
   .wz-head{ margin:0 2px 10px; font-size:20px; font-weight:900; color:#b39ddb; } .sos-light .wz-head{ color:#5e35b1; border-color:#cfd8dc; }
   .sos-light .wz-big{ color:#0d2a4a; } .sos-light .wz-prog{ color:#1565c0; } .sos-light .wz-dots i{ background:#cfd8dc; } .sos-light .wz-dots i.on{ background:#1e88e5; } .sos-light .wz-dots i.now{ background:#f9a825; }
@@ -10042,6 +10044,61 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         tools: [q(s, ':scope > .sos-row'), $('sosKmoni')]
       };
     },
+    notifyset: function () {
+      var bx = $('sosNtfyBox'); if (!bx) throw 0;
+      var on = $('sosNtfyOn'), tl = on && on.closest('label'), mo = $('sosNtfyMore');
+      var share = byText(mo, 'button', /登録用リンク/), test = byText(mo, 'button', /通知テスト/), renew = byText(mo, 'button', /作り直す/);
+      var loc = $('sosNtfyLocOn'), ll = loc && loc.closest('label'), ln = ll && ll.nextElementSibling && ll.nextElementSibling.classList.contains('sos-note') ? ll.nextElementSibling : null;
+      return {
+        page: 'notifyset', secs: [bx], inside: true, readyT: '✅ 準備ができました。何かあったとき、家族のスマホに通知が届きます。',
+        name: '家族のスマホに知らせる', done: ntfyOn,
+        steps: [
+          { t: 'オンにする', big: '何かあったとき、家族のスマホに知らせます。\n家族のスマホには、無料のアプリ「ntfy」を入れてもらいます。', els: [tl],
+            ok: ntfyOn, need: '「別のスマホに知らせる」をオンにすると、次へ進めます。' },
+          { t: '家族のスマホで読み取る', big: '家族のスマホのカメラで、このQRコードを読み取ります。\n開いた画面で「1つ目」と「2つ目（予備）」の両方を登録します。', els: [$('sosNtfyQr'), share], opt: true },
+          { t: '届くか試す', big: '「通知テストを送る」を押して、家族のスマホに届くか確かめます。', els: [test, q(bx, ':scope > .sos-ntfy-st')], opt: true }
+        ],
+        main: [tl, test, q(bx, ':scope > .sos-ntfy-st')],
+        imp: ['🔒 QRコードは合言葉と同じです。家族以外に見せないでください'],
+        toolsT: '家族のスマホを追加する・そのほか', toolsI: '📱',
+        tools: [$('sosNtfyQr'), share, ll, ln, renew]
+      };
+    },
+    ring: function () {
+      var P = $('sosRingP'); if (!P) throw 0;
+      var sc = function (id) { var e = $(id); return e && e.closest('.rg-sec'); };
+      var info = qa(P, '.rg-sec').filter(function (x) { return x.querySelector('details'); })[0];
+      return {
+        at: $('rgSt'), secs: [], notes: [info],
+        name: '固定電話の見守り', done: function () { return false; },
+        steps: [
+          { t: '流す声を選ぶ', big: '家の電話が鳴ったとき、この端末から流す注意の声を選びます。\n▶ で聞いてから選べます。', els: [sc('rgList')], opt: true },
+          { t: 'うちの電話の音を覚える', big: '一度覚えさせると、テレビや話し声とまちがえにくくなります（おすすめ）。\nあとからでもできます。', els: [sc('rgLearn')], opt: true },
+          { t: '聞き取りの感度と回数', big: '迷ったら、そのままで大丈夫です。\n「テスト」で、鳴ったときの動きを試せます。', els: [sc('rgSens')], opt: true }
+        ],
+        main: [$('rgSt'), $('rgGo'), sc('rgLv'), sc('rgLog')],
+        imp: ['🔌 電話のそばに置き、充電しながら、この画面を開いたままにします', '⚠️ 聞き取りは目安です。鳴っても気づかないことがあります'],
+        tools: []
+      };
+    },
+    out: function () {
+      var P = $('sosOutP'); if (!P) throw 0;
+      var sc = function (id) { var e = $(id); return e && e.closest('.ot-sec'); };
+      var info = qa(P, '.ot-sec').filter(function (x) { return x.querySelector('details'); })[0];
+      return {
+        at: $('otSt'), secs: [], notes: [info],
+        name: '外出モード', done: function () { var t = $('otHomeT'); return !!(t && !/まだ登録していません/.test(t.textContent)); },
+        steps: [
+          { t: '家の場所', big: '「家までの道」と「家まであと何m」に使います。\n家にいるときに「いまいる場所を家にする」を押すのがかんたんです。', els: [sc('otHomeHere')], opt: true },
+          { t: '目標とからだ', big: '1日の歩く目標と、年齢・体重を入れます（カロリーの目安に使います）。', els: [sc('otGDay')], opt: true },
+          { t: '休憩のお知らせ', big: '歩きすぎないように、休憩をすすめるタイミングを選びます。', els: [sc('otMin')], opt: true },
+          { t: NT.t, big: '出かけたとき・休憩したとき・家に着いたときに、家族のスマホに知らせます。', els: [sc('otNStart')], opt: true }
+        ],
+        main: [$('otSt'), $('otGo'), q(P, '.ot-g'), $('otGoal'), $('otCal'), q(P, '.ot-row'), sc('otMap')],
+        imp: ['📱 スマホを持って歩きます（この画面を開いている間だけ数えます）', '🥤 暑い日・寒い日は、こまめに休憩と水分補給を'],
+        tools: []
+      };
+    },
     beacon: function () {
       var s = secs('beacon')[0], tg = qa(s, ':scope > label.sos-toggle');
       var fam = qa(s, ':scope > div').filter(function (d) { return /家族に知らせる/.test(d.textContent || ''); })[0];
@@ -10072,24 +10129,26 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function build(k) {
     if (W[k]) return;
     var c; try { c = CFG[k](); } catch (e) { return; }
-    var p = pg(c.page || k); if (!p) return;
-    var ss = c.secs || secs(k); if (!ss.length) return;
+    var p = c.at ? c.at.parentNode : pg(c.page || k); if (!p) return;
+    var ss = c.secs || secs(k); if (!ss.length && !c.at) return;
     W.pageOf = W.pageOf || {}; W.pageOf[k] = c.page || k;
     c.steps.forEach(function (s) { s.els = clean(s.els); }); c.main = clean(c.main); c.tools = clean(c.tools);
     var used = []; c.steps.forEach(function (s) { used = used.concat(s.els); }); used = used.concat(c.main, c.tools);
     // 残り（説明・注意など）は「くわしい説明と注意」へ。見出しは手順の見出しに置き換える
     var notes = [];
-    ss.forEach(function (sc) {
-      sc.setAttribute('data-tidy', '1');
-      [].slice.call(sc.children).forEach(function (ch) {
-        if (used.some(function (u) { return u === ch || ch.contains(u); })) return;
-        if (ch.tagName === 'H3') return;
+    (function walk(list) {
+      list.forEach(function (ch) {
+        if (ch.tagName === 'H3' || used.some(function (u) { return u === ch || u.contains(ch); })) return;
+        if (used.some(function (u) { return ch.contains(u); })) { walk([].slice.call(ch.children)); return; }   // 使う部品を含む入れ物は、中を調べる
         notes.push(ch);
       });
-    });
+    })([].concat.apply([], ss.map(function (sc) { sc.setAttribute('data-tidy', '1'); return [].slice.call(sc.children); })));
     var root = el('div', 'wz');
     var store = el('div', 'wz-store'); root.appendChild(store);
-    if (c.inside) {   // 見た目の指定が区画（id）に付いている部品は、区画の中で並べ替える
+    (c.notes || []).forEach(function (n) { if (n) notes.push(n); });
+    if (c.at) {
+      c.at.parentNode.insertBefore(root, c.at);
+    } else if (c.inside) {   // 見た目の指定が区画（id）に付いている部品は、区画の中で並べ替える
       ss[0].insertBefore(root, ss[0].firstChild);
       qa(ss[0], ':scope > h3').forEach(function (h) { h.style.display = 'none'; });
     } else {
@@ -10098,7 +10157,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     }
     var na = acc('ℹ️', 'くわしい説明と注意', 'タップで読めます'), nb = na.querySelector('.ta-body');
     notes.forEach(function (n) { nb.appendChild(n); });
-    var ta = acc('🧪', 'テスト・そのほか', ''), tb = ta.querySelector('.ta-body');
+    var ta = acc(c.toolsI || '🧪', c.toolsT || 'テスト・そのほか', ''), tb = ta.querySelector('.ta-body');
     W[k] = { c: c, root: root, store: store, na: na, ta: ta, tb: tb, i: 0, mode: '', fresh: false };
     var w = W[k];
     w.mode = (load('dwa_sos_wz_' + k) === '1' || (c.done && c.done())) ? 'run' : 'wz';
@@ -10127,7 +10186,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       pr.appendChild(dots); r.appendChild(pr);
       r.appendChild(el('h2', 'wz-t', (w.i + 1) + '. ' + s.t));
       r.appendChild(el('p', 'wz-big', s.big));
-      var body = el('div', 'wz-body'); put(body, s.els); r.appendChild(body);
+      var body = el('div', 'wz-body wz-step'); put(body, s.els); r.appendChild(body);
       w.need = el('div', 'wz-need'); w.need.setAttribute('aria-live', 'polite'); r.appendChild(w.need);
       var nav = el('div', 'wz-nav');
       var bk = el('button', 'wz-back', '◀ 戻る'); bk.type = 'button'; bk.style.visibility = w.i ? '' : 'hidden';
@@ -10147,10 +10206,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (!c.steps.some(function (x) { return x.ok; }) || c.act) r.appendChild(sk);
       r.appendChild(w.na);
     } else {
-      if (w.fresh) { r.appendChild(el('div', 'wz-ready', '✅ 準備ができました。' + (c.act ? '必要なときに、下のボタンを押します。' : '下のボタンで開始します。'))); w.fresh = false; }
+      if (w.fresh) { r.appendChild(el('div', 'wz-ready', c.readyT || ('✅ 準備ができました。' + (c.act ? '必要なときに、下のボタンを押します。' : '下のボタンで開始します。')))); w.fresh = false; }
       var mb = el('div', 'wz-body'); put(mb, c.main); r.appendChild(mb);
       var ul = el('ul', 'wz-imp'); c.imp.forEach(function (t) { ul.appendChild(el('li', '', t)); }); r.appendChild(ul);
-      var nt = ntfyOn() ? null : el('div', 'wz-need', '📲 家族への通知はオフです（「⚙ 設定を変える」から設定できます）');
+      var nt = (ntfyOn() || k === 'notifyset') ? null : el('div', 'wz-need', '📲 家族への通知はオフです（「⚙ 設定を変える」から設定できます）');
       if (nt) r.appendChild(nt);
       var st = el('button', 'wz-set', '⚙ 設定を変える'); st.type = 'button';
       st.onclick = function () { w.mode = 'wz'; w.i = 0; draw(k); top(k); };
@@ -10170,7 +10229,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   setInterval(function () { Object.keys(W).forEach(function (k) { if (k !== 'pageOf') upd(k); }); }, 1500);
   window.sosWzReset = function (k) { save('dwa_sos_wz_' + k, '0'); if (W[k]) { W[k].mode = 'wz'; W[k].i = 0; draw(k); } };
   // 「見やすい画面」の並べ替えより先に、対象の区画に印を付けておく（並べ替えは、あとから入る部品がそろってから行う）
-  ['mimamori', 'fall', 'quake', 'sec', 'night', 'chikan', 'beacon'].forEach(function (k) { secs(k).forEach(function (s) { s.setAttribute('data-tidy', '1'); }); });
+  ['mimamori', 'fall', 'quake', 'sec', 'night', 'chikan', 'beacon', 'notifyset'].forEach(function (k) { secs(k).forEach(function (s) { s.setAttribute('data-tidy', '1'); }); });
   if ($('sosEqwSec')) $('sosEqwSec').setAttribute('data-tidy', '1');
   function all() { Object.keys(CFG).forEach(function (k) { try { build(k); } catch (e) { if (window.console) console.warn('wz', k, e); } }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else setTimeout(all, 0);
@@ -11671,6 +11730,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .em-g small{ display:block; font-size:.6em; font-weight:700; }
   #hubSet .hs-sec{ border-top:2px solid var(--line); padding:.8em 0 .4em; } #hubSet .hs-sec:first-of-type{ border-top:0; padding-top:0; }
   #hubSet h4{ margin:0 0 .5em; font-size:1.15em; color:var(--acc); }
+  #hubSet .hs-nav{ display:flex; flex-wrap:wrap; gap:.35em; margin:0 0 .8em; } #hubSet .hs-nav button{ padding:.35em .7em; border-radius:2em; border:2px solid var(--line); background:var(--card2); color:var(--fg); font-weight:800; font-size:.9em; }
+  #hubSet .hs-nav button.on{ border-color:var(--acc); background:var(--acc); color:#111; }
+  #hubSet .hs-step{ font-weight:800; color:var(--sub, #9fb3c8); margin:0 0 .3em; }
+  #hubSet.paged .hs-sec{ border-top:0; padding-top:0; } #hubSet.paged .hs-sec h4{ font-size:1.45em; }
+  #hubSet .hs-foot{ position:sticky; bottom:0; display:flex; gap:.5em; margin-top:1em; padding:.6em 0 .2em; background:var(--card, #142033); }
+  #hubSet .hs-foot button{ flex:1; min-height:3em; border-radius:.8em; border:0; font:inherit; font-weight:900; font-size:1.1em; } #hubSet .hs-foot .pv{ flex:0 0 28%; background:#455a64; color:#fff; } #hubSet .hs-foot .nx{ background:#1e88e5; color:#fff; } #hubSet .hs-foot .cl{ flex:0 0 28%; background:#2e7d32; color:#fff; }
+  #hubSet details.hs-more{ margin-top:.6em; } #hubSet details.hs-more > summary{ cursor:pointer; font-weight:800; padding:.4em 0; }
   #hubSet .seg{ display:flex; flex-wrap:wrap; gap:.4em; margin:0 0 .6em; } #hubSet .seg > span{ flex-basis:100%; font-weight:800; font-size:.95em; }
   #hubSet .seg button{ min-height:2.4em; padding:.2em .8em; border-radius:.6em; border:2px solid var(--line); background:var(--card2); color:var(--fg); font-weight:800; }
   #hubSet .seg button.on{ border-color:var(--acc); background:var(--acc); color:#111; }
@@ -12545,7 +12611,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function ntfySt() { var on = !!(window.sosNtfyIsOn && window.sosNtfyIsOn()); $('hubNtfySt').textContent = on ? '✅ オン（家族に届く設定）' : '⚠️ オフ（家族には届きません）'; $('hubNtfySt').style.color = on ? '' : '#ff8a80'; }
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sosNtfyOn') setTimeout(ntfySt, 100); }, true);
   function setOpen() { look(); locTxt(); mList(); live(); ntfyIn(); $('hubSet').classList.add('show'); }
-  window.sosHubSettings = function () { setOpen(); var h = $('hubNtfyHost'); if (h && h.scrollIntoView) setTimeout(function () { h.scrollIntoView({ block: 'start' }); }, 100); };
+  window.sosHubSettings = function () { setOpen(); var h = $('hubNtfyHost'), sc = h && h.closest('.hs-sec'); if (sc) hsShow(HS.ss.indexOf(sc)); };
   // 通知が届くか調べる：①設定 ②ntfyのサーバーにつながるか ③確認の通知を送る ④サーバーに届いたか読み返す
   $('hubNtChk').addEventListener('click', function () {
     var R = $('hubNtChkR'), lines = [], put = function (t) { lines.push(t); R.textContent = lines.join('\n'); }, b = this; b.disabled = true;
@@ -12581,6 +12647,35 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { gear.addEventListener(ev, function () { clearTimeout(holdT); gear.classList.remove('hold'); }); });
   gear.addEventListener('click', function () { if (!C.hold) setOpen(); else if (!$('hubSet').classList.contains('show')) msg('設定は、ボタンを2秒ほど押したままにすると開きます。', 3000); });
   $('hubSetX').addEventListener('click', function () { $('hubSet').classList.remove('show'); ntfyOut(); refreshAll(); });
+  // 設定は1ページに1つの項目。上の見出しで飛べる・「次へ」で進む。長い説明は各ページの下にたたむ
+  var HS = { i: 0, ss: [] };
+  (function () {
+    var box = $('hubSet').querySelector('.hb-box'); HS.ss = [].slice.call(box.querySelectorAll(':scope > .hs-sec')); if (!HS.ss.length) return;
+    $('hubSet').classList.add('paged');
+    var nav = document.createElement('div'); nav.className = 'hs-nav'; HS.nav = nav;
+    HS.ss.forEach(function (sc, i) {
+      var h = sc.querySelector('h4'), b = document.createElement('button'); b.type = 'button';
+      b.textContent = (h ? h.textContent : '設定').replace(/（.*?）|の設定・再設定/g, ''); b.onclick = function () { hsShow(i); }; nav.appendChild(b);
+      var ns = [].slice.call(sc.querySelectorAll(':scope > p.note')).filter(function (n) { return !n.id; });
+      if (ns.length) { var d = document.createElement('details'); d.className = 'hs-more'; d.innerHTML = '<summary>ℹ️ くわしい説明（タップで開く）</summary>'; ns.forEach(function (n) { d.appendChild(n); }); sc.appendChild(d); }
+    });
+    var h3 = box.querySelector(':scope > h3'); box.insertBefore(nav, h3 ? h3.nextSibling : box.firstChild);
+    HS.step = document.createElement('div'); HS.step.className = 'hs-step'; box.insertBefore(HS.step, nav.nextSibling);
+    var ft = document.createElement('div'); ft.className = 'hs-foot';
+    ft.innerHTML = '<button type="button" class="pv">◀ 前へ</button><button type="button" class="nx">次へ ▶</button><button type="button" class="cl">✔ 閉じる</button>';
+    ft.querySelector('.pv').onclick = function () { hsShow(HS.i - 1); };
+    ft.querySelector('.nx').onclick = function () { hsShow(HS.i + 1); };
+    ft.querySelector('.cl').onclick = function () { $('hubSetX').click(); };
+    box.appendChild(ft); HS.ft = ft; hsShow(0);
+  })();
+  function hsShow(i) {
+    if (!HS.ss.length) return; i = Math.max(0, Math.min(HS.ss.length - 1, i)); HS.i = i;
+    HS.ss.forEach(function (sc, j) { sc.style.display = j === i ? '' : 'none'; });
+    [].forEach.call(HS.nav.children, function (b, j) { b.classList.toggle('on', j === i); });
+    HS.step.textContent = (i + 1) + ' / ' + HS.ss.length;
+    HS.ft.querySelector('.pv').style.visibility = i ? '' : 'hidden'; HS.ft.querySelector('.nx').style.display = i < HS.ss.length - 1 ? '' : 'none';
+    var bx = $('hubSet').querySelector('.hb-box'); if (bx) bx.scrollTop = 0; try { $('hubSet').scrollTop = 0; } catch (e) {}
+  }
   $('hubPause').addEventListener('click', function () { $('hubSet').classList.remove('show'); ntfyOut(); hide(true); });
   $('sosHubBack').addEventListener('click', function () { hide(false); });
   $('hubQuit').addEventListener('click', function () { if (window.confirm('見守りパネルを終わりますか？（地震検知・防犯・見守りなどの見張りは、そのまま続きます）')) close(); });
