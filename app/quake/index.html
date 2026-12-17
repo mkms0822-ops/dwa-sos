@@ -6981,7 +6981,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.18';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.19';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7887,6 +7887,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #dvImpAct button, #dvImpAct a{ display:block; width:100%; box-sizing:border-box; margin:9px 0 0; padding:13px 10px; border:0; border-radius:13px; font:inherit; font-size:18px; font-weight:800; line-height:1.4; color:#fff; text-decoration:none; cursor:pointer; }
   #dvImpAct .a119{ background:#a31515; font-size:23px; } #dvImpAct .a110{ background:#0d47a1; font-size:21px; } #dvImpAct .by{ background:#6a1b9a; } #dvImpAct .ems{ background:#e65100; } #dvImpAct .ok{ background:#2e7d32; } #dvImpAct .loc, #dvImpAct .end{ background:#546e7a; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
+  #sosDriveP .dv-ctl{ display:flex; gap:8px; margin:0 0 12px; } #sosDriveP .dv-ctl button{ flex:1; min-height:56px; border-radius:14px; border:2px solid #5d4037; background:#2a2118; color:#ffe0b2; font:inherit; font-size:17px; font-weight:900; cursor:pointer; }
+  #sosDriveP .dv-ctl .dv-tk.on{ background:#ffd54f; color:#3e2723; border-color:#ffd54f; } #sosDriveP .dv-ctl .dv-mute{ border-color:#c62828; background:#2a1414; color:#ffcdd2; }
+  #sosDriveP .dv-hzbtn{ display:flex; gap:8px; margin-top:8px; } #sosDriveP .dv-hzbtn button{ flex:1; min-height:48px; border-radius:12px; border:1px solid #455a64; background:#1c2733; color:#eef2f5; font:inherit; font-size:15.5px; font-weight:800; cursor:pointer; }
+  #sosDriveP .dv-err{ margin:0 0 6px; padding:8px 10px; border-radius:10px; background:#3a1d12; color:#ffccbc; font-size:14.5px; font-weight:700; }
   #sosDriveP .dv-talk small{ display:block; font-size:13px; font-weight:700; margin-top:3px; color:#5d4037; }
   /* 運転中のおしゃべり画面（夜でもまぶしくない暗い画面） */
   #sosDvTalkHost{ position:fixed; inset:0; z-index:100005; display:none; background:#0b1118; } #sosDvTalkHost.show{ display:block; }
@@ -7951,15 +7955,18 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <button type="button" class="dv-fam" id="dvFam">📲 家族に知らせる（事故・故障など）<small>今いる場所の地図をつけて、家族のスマホに通知します</small></button>
     <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
     <div class="dv-runnote" id="dvRunNote">🚗 走行中のため、マニュアル・施設検索などの欄を隠しています。止まると元に戻ります（🧩 表示 で切り替えられます）。</div>
-    <button type="button" class="dv-voice" id="dvVoice" aria-pressed="false"><span class="vi">🎙</span><span><b>音声操作：<em>オフ</em></b><small>オンにすると、話しかけるだけでルート検索・リルート・読み上げができます</small></span><span class="sw" aria-hidden="true"></span></button>
-    <button type="button" class="dv-ptt" id="dvPtt" hidden>🎤 押して話す</button>
+    <button type="button" class="dv-voice" id="dvVoice" aria-pressed="false"><span class="vi">🎙</span><span><b>音声操作：<em>オフ</em></b><small>オンにすると「ドライブ、今の気温は？」のように、「ドライブ」と呼びかけてから話すと操作できます</small></span><span class="sw" aria-hidden="true"></span></button>
+    <div class="dv-ctl">
+      <button type="button" class="dv-tk" id="dvTalkSw" aria-pressed="false">💬 おしゃべり：<em>オフ</em></button>
+      <button type="button" class="dv-mute" id="dvMute">🔇 読み上げを止める</button>
+    </div>
     <div class="dv-vhear" id="dvVHear" hidden></div>
     <div class="dv-sec dv-mapsec">
       <div class="dv-maph"><h3>🗺 地図</h3><label><input type="checkbox" id="dvMapOn" checked> 表示する</label></div>
       <div id="dvMapBox"><div id="dvMap" role="img" aria-label="現在地とルートの地図"></div>
         <div class="dv-maptools"><button type="button" id="dvMapMe">📍 現在地</button><button type="button" id="dvMapAll">⤢ ルート全体</button><button type="button" id="dvMapDark">🌙 暗い地図</button></div></div>
     </div>
-    <button type="button" class="dv-talk" id="dvTalk">💬 おしゃべりモード<small>動物とおしゃべりしながら運転。気温・路面・事故などにも答えます</small></button>
+    <button type="button" class="dv-talk" id="dvTalk" hidden>💬 おしゃべりモード<small>動物とおしゃべりしながら運転。気温・路面・事故などにも答えます</small></button>
     <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
 
     <div class="dv-sec" id="dvCamSec">
@@ -8004,6 +8011,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <div class="dv-sec">
       <h3>⚠️ ルート上の警報・地震・津波</h3>
       <div class="dv-hz" id="dvHz"><div>まだ確認していません。</div></div>
+      <div class="dv-hzbtn"><button type="button" id="dvReload">🔄 読み込み直す</button><button type="button" id="dvReset">🧹 エラーをリセット</button></div>
     </div>
 
     <div class="dv-sec dv-hide-c">
@@ -8106,8 +8114,6 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <label><input type="checkbox" id="dvOptL2"> 注意報も音声で知らせる</label>
       <label><input type="checkbox" id="dvOptNav" checked> ルートの音声案内（曲がる場所を声で知らせる）</label>
       <label><input type="checkbox" id="dvOptRr" checked> ルートを外れたら、自動で探し直す（リルート）</label>
-      <label><input type="checkbox" id="dvOptPtt"> 音声操作は「🎤 押して話す」を押したときだけ聞く（聞き取り開始の「ピコン」という音が鳴るのは押したときだけになります）</label>
-      <label><input type="checkbox" id="dvOptWake"> 音声操作は「ドライブ」と呼びかけたときだけ反応する（同乗者の会話にまちがえて反応しにくくなります）</label>
       <button type="button" class="dv-btn" id="dvTest">🔊 音と声のテスト</button>
     </div>
 
@@ -8166,8 +8172,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- 状態 ---------- */
   var S = { on: false, pos: null, prev: null, route: ld('drive_route', null), here: null, hz: [], alerted: {}, wsx: null, timers: [], wake: null, area: null, c20: {}, slAt: null };
-  var opt = ld('drive_opt', { snd: true, l3: true, l2: false }); if (opt.nav == null) opt.nav = true; if (opt.rr == null) opt.rr = true; if (opt.wake == null) opt.wake = false;
-  var OPTS = [['dvOptSound', 'snd'], ['dvOptL3', 'l3'], ['dvOptL2', 'l2'], ['dvOptNav', 'nav'], ['dvOptRr', 'rr'], ['dvOptWake', 'wake'], ['dvOptPtt', 'ptt']];
+  var opt = ld('drive_opt', { snd: true, l3: true, l2: false }); if (opt.nav == null) opt.nav = true; if (opt.rr == null) opt.rr = true; opt.wake = true; opt.ptt = false;   // 音声操作は、いつも「ドライブ」と呼びかけてから（押して話すボタンは使わない）
+  var OPTS = [['dvOptSound', 'snd'], ['dvOptL3', 'l3'], ['dvOptL2', 'l2'], ['dvOptNav', 'nav'], ['dvOptRr', 'rr'], ];
   function optUi() { OPTS.forEach(function (o) { $(o[0]).checked = !!opt[o[1]]; }); }
   optUi(); OPTS.forEach(function (o) { $(o[0]).addEventListener('change', function () { opt[o[1]] = $(o[0]).checked; sv('drive_opt', opt); if (o[1] === 'nav') navUi(); if (o[1] === 'ptt' && V.on) { vAbort(); pttUi(); if (!opt.ptt) vListen(); } }); });
 
@@ -8348,10 +8354,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         var act = {};
         rs.forEach(function (reps) { (reps || []).forEach(function (rep) { ((rep.warning || {}).class20Items || []).forEach(function (it) { if (!T[it.areaCode]) return; (it.kinds || []).forEach(function (k) { if (!k.code) return; if (k.status === '発表' || k.status === '継続' || /から/.test(k.status || '')) act[it.areaCode + '|' + k.code] = 1; }); }); }); });
         var hz = Object.keys(act).map(function (k) { var p = k.split('|'), t = T[p[0]]; return { t: 'w', key: 'w' + k, c20: p[0], code: p[1], lv: lvOf(p[1]), name: nmOf(p[1]), area: c20Name(a, p[0]), km: t.km, here: t.here }; });
-        S.hz = S.hz.filter(function (h) { return h.t !== 'w'; }).concat(hz); S.warnAt = new Date(); draw();
-        hz.forEach(function (h) {
-          if (S.alerted[h.key] || QUIET[h.code]) return; S.alerted[h.key] = Date.now();
-          if (h.lv >= 4 || (h.lv === 3 && opt.l3) || (h.lv === 2 && opt.l2)) {
+        S.hz = S.hz.filter(function (h) { return h.t !== 'w'; }).concat(hz); S.warnAt = new Date(); S.err = ''; draw();
+        // 新しく出たものは、まとめて1回だけ読み上げる（多いときは、ルートを5つに分けた主な場所だけ・5件まで）
+        var fresh = hz.filter(function (h) {
+          if (S.alerted[h.key] || QUIET[h.code]) return false; S.alerted[h.key] = Date.now();
+          return h.lv >= 4 || (h.lv === 3 && opt.l3) || (h.lv === 2 && opt.l2);
+        });
+        if (fresh.length) { var sm = hzSay(fresh, true); alarm(sm.lv, sm.t); }
+        if (false) hz.forEach(function (h) {
+          {
             var where = h.here ? '今いる' + h.area : (h.km > 1 ? '約' + Math.round(h.km) + 'キロ先の' : 'この先の') + h.area;
             var t = where + 'に、' + h.name + 'が出ています。' + (h.lv >= 5 ? '命に危険がある状況です。安全な場所に止まり、ルートを変えるか、移動を見合わせてください。' : h.lv >= 4 ? '危険な状況です。この先に進むのは避け、ルートの変更を考えてください。' : '注意して運転してください。');
             alarm(h.lv, t);
@@ -8360,9 +8371,44 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         // 解除されたものは、また出たときに知らせる
         Object.keys(S.alerted).forEach(function (k) { if (k.charAt(0) === 'w' && !act[k.slice(1)]) delete S.alerted[k]; });
       });
-    }).catch(function () {});
+    }).catch(function () { S.err = '警報の情報を読み込めませんでした（電波の良いところで「🔄 読み込み直す」を押してください）'; draw(); });
+  }
+  // 同じ場所の警報・注意報を1つにまとめ、多いときは「今いる場所」と、ルートを5つに分けた区間ごとのいちばん強いものを選ぶ（最大5件）
+  var HZMAX = 5;
+  function hzGroup(list) {
+    var g = {}, out = [];
+    list.forEach(function (h) {
+      var k = (h.here ? 'here|' : '') + h.area + '|' + Math.round(h.km || 0);
+      if (!g[k]) { g[k] = { here: h.here, area: h.area, km: h.km || 0, t: h.t, lv: h.lv, names: [] }; out.push(g[k]); }
+      g[k].lv = Math.max(g[k].lv, h.lv); if (g[k].names.indexOf(h.name) < 0) g[k].names.push(h.name);
+    });
+    out.forEach(function (x) { x.names.sort(); });
+    return out;
+  }
+  function hzPick(gs) {
+    if (gs.length <= HZMAX) return gs.slice().sort(function (a, b) { return (b.here - a.here) || a.km - b.km; });
+    var by = function (a, b) { return b.lv - a.lv || a.km - b.km; }, pick = [];
+    var here = gs.filter(function (x) { return x.here; }).sort(by); if (here.length) pick.push(here[0]);
+    var rest = gs.filter(function (x) { return pick.indexOf(x) < 0; }), mx = Math.max.apply(null, rest.map(function (x) { return x.km; }).concat([1]));
+    for (var i = 0; i < 5 && pick.length < HZMAX; i++) {
+      var lo = mx * i / 5, hi = mx * (i + 1) / 5;
+      var c = rest.filter(function (x) { return pick.indexOf(x) < 0 && x.km >= lo && (x.km < hi || (i === 4 && x.km <= hi)); }).sort(by)[0];
+      if (c) pick.push(c);
+    }
+    rest.sort(by).forEach(function (x) { if (pick.length < HZMAX && pick.indexOf(x) < 0) pick.push(x); });
+    return pick.sort(function (a, b) { return (b.here - a.here) || a.km - b.km; });
+  }
+  function hzWhere(x) { return x.here ? '今いる' + x.area : x.t === 'w' ? (x.km > 1 ? '約' + Math.round(x.km) + 'キロ先の' : 'この先の') + x.area : x.area; }
+  function hzSay(list, alert) {
+    var gs = hzGroup(list), pk = hzPick(gs), lv = Math.max.apply(null, list.map(function (h) { return h.lv; }));
+    var head = gs.length > HZMAX ? (S.route ? 'ルート上と今いる場所の' : '') + gs.length + 'か所に、警報や注意報が出ています。主な' + pk.length + 'か所をお知らせします。' : '';
+    var body = pk.map(function (x) { return hzWhere(x) + 'に、' + x.names.slice(0, 2).join('と') + (x.names.length > 2 ? 'など' : '') + 'が出ています。'; }).join('');
+    var tail = gs.length > HZMAX ? 'ほかの場所は、画面の一覧で確かめてください。' : '';
+    var adv = !alert ? '' : lv >= 5 ? '命に危険がある状況です。安全な場所に止まり、ルートを変えるか、移動を見合わせてください。' : lv >= 4 ? '危険な状況です。この先に進むのは避け、ルートの変更を考えてください。' : '';
+    return { lv: lv, t: head + body + tail + adv };
   }
 
+  window.sosDriveHzSay = hzSay;   // 確認用
   /* ---------- 地震・津波（P2P地震情報） ---------- */
   function prefsWatched() {
     var ps = {}; if (S.here) ps[PREF[+S.here.c.slice(0, 2)]] = 1;
@@ -8464,9 +8510,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ---------- 表示 ---------- */
   function draw() {
     var hz = S.hz.slice().sort(function (a, b) { return b.lv - a.lv || a.km - b.km; }), top = hz[0];
-    $('dvHz').innerHTML = hz.length ? hz.map(function (h) {
+    $('dvHz').innerHTML = (S.err ? '<div class="dv-err">⚠️ ' + esc(S.err) + '</div>' : '') + (hz.length ? hz.map(function (h) {
       return '<div><span class="lv lv' + h.lv + '">レベル' + h.lv + '相当</span><span><b>' + esc(h.name) + '</b><br>' + esc(h.here ? '今いる ' + h.area : h.t === 'w' ? (h.km > 1 ? '約' + Math.round(h.km) + 'km先 ' : 'この先 ') + h.area : h.area) + '</span></div>';
-    }).join('') : '<div>' + (S.on ? '✅ いまのところ、ルート上に警報・危険な地震・津波の情報はありません。' + (S.warnAt ? '（' + ('0' + S.warnAt.getHours()).slice(-2) + ':' + ('0' + S.warnAt.getMinutes()).slice(-2) + ' 確認）' : '') : 'まだ確認していません。') + '</div>';
+    }).join('') : '<div>' + (S.on ? '✅ いまのところ、ルート上に警報・危険な地震・津波の情報はありません。' + (S.warnAt ? '（' + ('0' + S.warnAt.getHours()).slice(-2) + ':' + ('0' + S.warnAt.getMinutes()).slice(-2) + ' 確認）' : '') : 'まだ確認していません。') + '</div>');
     var st = $('dvSt');
     if (!S.on) { st.className = 'dv-st l0'; st.innerHTML = '<b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span>'; return; }
     if (!top) { st.className = 'dv-st'; st.innerHTML = '<b>✅ 見張っています</b><span>' + (S.route ? esc(S.route.name) + 'までのルートと、' : '') + '今いる場所の周りを確認しています。危険があれば音と声で知らせます。</span>'; return; }
@@ -8516,6 +8562,32 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { S.wake = l; }).catch(function () {}); } catch (e) {} }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.on) { wake(); checkWarn(); quakePoll(); } });
   $('dvGo').addEventListener('click', function () { if (S.on) stop(); else { impPerm(); start(); } });
+  // 読み込み直す：警報・地震・天気・場所を今すぐ取り直す
+  function reload(b) {
+    if (b) { b.disabled = true; b.textContent = '⏳ 読み込んでいます…'; }
+    var done = function () { if (b) { b.disabled = false; b.textContent = '🔄 読み込み直す'; } };
+    if (!S.on) { S.err = '「▶ 見張りを始める」を押すと、情報を読み込みます。'; draw(); done(); return; }
+    S.wxAt = null; S.slAt = null; AMDt = 0;
+    if (S.pos) try { onPos({ coords: { longitude: S.pos[0], latitude: S.pos[1], speed: null } }); } catch (e) {}
+    quakePoll(); Promise.resolve(checkWarn()).then(done, done);
+  }
+  $('dvReload').addEventListener('click', function () { reload(this); });
+  // エラーをリセット：読み上げ・音声の聞き取り・地震の接続・位置情報をつなぎ直し、覚えている失敗を消してから読み込み直す
+  $('dvReset').addEventListener('click', function () {
+    var b = this; S.err = ''; S.area = null; AMT = null; AMD = null; AMDt = 0;
+    window.sosDriveMute();
+    try { if (AC) AC.close(); } catch (e) {} AC = null; ac();
+    if (V.on) { vAbort(); V.t = setTimeout(vListen, 500); }
+    if (S.on) {
+      var w = S.wsx; S.wsx = null; try { if (w) w.close(); } catch (e) {} quakeStart();
+      if (geoId != null) try { navigator.geolocation.clearWatch(geoId); } catch (e) {}
+      geoId = navigator.geolocation.watchPosition(onPos, function () {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+      wake();
+    }
+    $('dvVHear').hidden = !V.on; draw();
+    b.textContent = '✅ リセットしました'; setTimeout(function () { b.textContent = '🧹 エラーをリセット'; }, 1800);
+    reload($('dvReload'));
+  });
 
   // 半分の画面（2画面）のときは、運転中に要らない欄を隠す
   function fit() { P.classList.toggle('compact', S.on && (window.innerHeight < 560 || window.innerWidth < 360)); }
@@ -8753,12 +8825,27 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function vOn() {
     if (!SRC) { alert('この端末のブラウザは、音声の聞き取りに対応していません。AndroidのChrome、またはiPhone・iPadのSafari（iOS 14.5以降）でお使いください。'); return; }
     ac(); V.on = true; vUi(); if (!S.on) start(true);
-    pttUi(); vHear((opt.ptt ? '🎤 「押して話す」を押してから話してください。' : '👂 聞いています。') + (opt.wake ? '「ドライブ、今の気温は？」のように、呼びかけてから話してください。' : '「今の気温は？」「次はどっち？」「京都駅まで行きたい」のように話してください。'));
+    pttUi(); vHear('👂 聞いています。' + (opt.wake ? '「ドライブ、今の気温は？」のように、呼びかけてから話してください。' : '「今の気温は？」「次はどっち？」「京都駅まで行きたい」のように話してください。'));
     vSpeak('音声操作をオンにしました。' + (opt.wake ? '「ドライブ」と呼びかけてから、話してください。' : '話しかけてください。'));
     try { if (window.sosTrack) window.sosTrack('drive', 'voice'); } catch (e) {}
   }
   function vOff() { V.on = false; clearTimeout(V.t); vAbort(); vUi(); pttUi(); }
-  $('dvPtt').addEventListener('click', function () { if (!V.on) return; if (V.rec) { vAbort(); pttUi(); return; } try { speechSynthesis.cancel(); } catch (e) {} V.gen++; V.speaking = false; V.muteTill = 0; V.arm = true; vListen(); });
+  // 読み上げを止める：お知らせの読み上げ・音声操作の返事・おしゃべりの声を止め、待っている読み上げも消す
+  window.sosDriveMute = function () {
+    Q = []; busy = false; S.alarming = false; V.gen++; V.speaking = false; V.muteTill = Date.now() + 800;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    if (window.sosTalkInterrupt) try { window.sosTalkInterrupt(); } catch (e) {}
+    if (V.on && !V.rec) V.t = setTimeout(vListen, 400);
+  };
+  $('dvMute').addEventListener('click', function () { window.sosDriveMute(); var b = this; b.textContent = '✅ 止めました'; setTimeout(function () { b.textContent = '🔇 読み上げを止める'; }, 1500); });
+  // おしゃべりモードのオン・オフ
+  function talkUi() { var on = !!(window.sosTalkIsOpen && window.sosTalkIsOpen()), b = $('dvTalkSw'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.querySelector('em').textContent = on ? 'オン' : 'オフ'; }
+  $('dvTalkSw').addEventListener('click', function () {
+    if (window.sosTalkIsOpen && window.sosTalkIsOpen()) { if (window.sosTalkClose) window.sosTalkClose(); }
+    else if (window.sosTalkOpen) window.sosTalkOpen('drive'); else alert('おしゃべりの準備ができていません。少し待ってから、もう一度押してください。');
+    setTimeout(talkUi, 300);
+  });
+  setInterval(function () { if (!document.hidden && P.classList.contains('show')) talkUi(); }, 1500);
   $('dvVoice').addEventListener('click', function () { if (V.on) { vOff(); vSpeak('音声操作をオフにしました。'); } else vOn(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && V.on) { V.t = setTimeout(vListen, 500); } });
   S.voice = V;
@@ -8776,7 +8863,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   // 「Live」＝走っている間に見る情報（状態・次の曲がり角・SOS・家族・見張り・いまの場所・警報）。おしゃべりと並べるときは、これだけを出す
   ORDER.forEach(function (e) {
     var h = e.querySelector && e.querySelector('h3'), t = h ? h.textContent : '';
-    var live = e.id === 'dvCamSec' || e.id === 'dvSt' || e.id === 'dvNext' || e.id === 'dvGo' || e.id === 'dvFam' || e.id === 'dvRunNote' || e.classList.contains('dv-sos') || e.classList.contains('dv-mapsec') || /いま走っている場所|ルート上の警報/.test(t);
+    var live = e.id === 'dvCamSec' || e.id === 'dvSt' || e.id === 'dvNext' || e.id === 'dvGo' || e.id === 'dvFam' || e.id === 'dvRunNote' || e.classList.contains('dv-sos') || e.classList.contains('dv-ctl') || e.classList.contains('dv-mapsec') || /いま走っている場所|ルート上の警報/.test(t);
     if (!live) e.classList.add('dv-nl');
     if (e.id === 'dvAdd' || /近くの施設|緊急対応マニュアル|知らせ方|2画面/.test(t) || e.classList.contains('pn-foot')) e.classList.add('dv-run-h');
   });
@@ -9336,7 +9423,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (!S.on) return noData('警報');
       var hz = S.hz.slice().sort(function (a, b) { return b.lv - a.lv || a.km - b.km; });
       if (!hz.length) return 'いまのところ、' + (S.route ? 'ルート上と' : '') + '今いる場所の周りに、警報や危険な地震・津波の情報はありません。';
-      return hz.slice(0, 3).map(function (h) { return (h.here ? '今いる' + h.area : h.t === 'w' ? (h.km > 1 ? '約' + Math.round(h.km) + 'キロ先の' : 'この先の') + h.area : h.area) + 'に、' + h.name + 'が出ています。'; }).join('') + (hz.length > 3 ? 'ほかにも' + (hz.length - 3) + '件あります。' : '') + (hz[0].lv >= 5 ? '安全な場所に止まってください。' : hz[0].lv >= 4 ? 'ルートの変更を考えてください。' : '');
+      return hzSay(hz, false).t; return (hz.length > 3 ? 'ほかにも' + (hz.length - 3) + '件あります。' : '') + (hz[0].lv >= 5 ? '安全な場所に止まってください。' : hz[0].lv >= 4 ? 'ルートの変更を考えてください。' : '');
     },
     quake: function () { var q = S.hz.filter(function (h) { return h.t !== 'w'; }); return q.length ? q.map(function (h) { return h.name + '、' + h.area + '。'; }).join('') : (S.on ? 'いまのところ、気をつける地震や津波の情報はありません。' : noData('地震の情報')); },
     time: function () { var d = new Date(); return '今は、' + d.getHours() + '時' + d.getMinutes() + '分です。'; },
