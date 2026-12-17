@@ -6981,7 +6981,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -12636,7 +12636,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-btns{ display:grid; grid-template-columns:1fr; gap:.45em; width:100%; }
   #sosHub.lay-c .hb-btns{ grid-template-columns:1fr; }
   #sosHub .hb-b{ min-height:2.6em; border-radius:.7em; border:0; font-weight:900; font-size:1.12em; color:#fff; background:#1565c0; padding:.2em .4em; }
-  #sosHub .hb-b.talk{ background:#2e7d32; } #sosHub .hb-b.music{ background:#6a1b9a; } #sosHub .hb-b.music.on{ background:#ad1457; animation:hbBlink 2s ease-in-out infinite; }
+  #sosHub .hb-b.talk{ background:#2e7d32; } #sosHub .hb-b.talk.off{ background:#455a64; opacity:.75; } #sosHub .hb-b.music{ background:#6a1b9a; } #sosHub .hb-b.music.on{ background:#ad1457; animation:hbBlink 2s ease-in-out infinite; }
   #sosHub .hb-b.sos{ background:#c62828; font-size:1.3em; min-height:2.4em; box-shadow:0 0 0 .18em #ff8a80 inset; }
   #sosHub .hb-b.listen{ animation:hbMic 1.4s ease-in-out infinite; } @keyframes hbMic{ 50%{ box-shadow:0 0 0 .3em rgba(102,187,106,.5); } }
   /* テロップ */
@@ -12701,6 +12701,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHubTalk.show{ display:block; } #sosHubTalk #sosTalk{ position:absolute; font-size:18px; }
   #sosHubTalk .tk-hubch{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; width:100%; max-width:760px; }
   #sosHubTalk #sosTalk .tk-hubch button{ flex:1 1 30%; min-height:52px; font-size:18px; font-weight:800; border-radius:14px; background:#1565c0; color:#fff; border:0; }
+  #sosHubTalk #sosTalk .tk-hubch .tk-off{ flex:1 1 100%; background:#37474f; display:flex; align-items:center; justify-content:center; gap:12px; }
+  #sosHubTalk #sosTalk .tk-hubch .tk-off i{ display:inline-block; width:52px; height:28px; border-radius:14px; background:#2ecc71; position:relative; }
+  #sosHubTalk #sosTalk .tk-hubch .tk-off i::after{ content:''; position:absolute; top:3px; left:27px; width:22px; height:22px; border-radius:50%; background:#fff; }
   #sosHubTalk #sosTalk .tk-hubch button.r{ background:#c62828; }
   /* 見守りモードの待機画面は、顔や体調の確認が必要なときだけパネルの上に出す */
   body.hub-on #sosMmStand.show:not(.active):not(.hub-up){ display:none; }
@@ -12728,7 +12731,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <div class="hb-call" id="hubCall"></div>
         <div class="hb-heard" id="hubHeard"></div>
         <div class="hb-nf" id="hubNf" hidden role="status" aria-live="polite"><span id="hubNfT">👂「次のニュース」と言ってください</span><button type="button" id="hubNfGo">▶ 次のニュース</button><button type="button" id="hubNfX" aria-label="閉じる">✕</button></div>
-        <label class="hb-tg" id="hubWakeTgL"><span class="hb-tgT">💬 おしゃべり<small>名前を呼ぶと返事</small></span><input type="checkbox" id="hubWakeTg" role="switch" aria-label="おしゃべり（名前を呼ぶと返事）のオン・オフ"><span class="hb-sw" aria-hidden="true"></span><b id="hubWakeTgS">OFF</b></label>
+        <label class="hb-tg" id="hubWakeTgL"><span class="hb-tgT">💬 おしゃべり<small id="hubWakeTgD">名前を呼ぶと返事</small></span><input type="checkbox" id="hubWakeTg" role="switch" aria-label="おしゃべりのオン・オフ"><span class="hb-sw" aria-hidden="true"></span><b id="hubWakeTgS">OFF</b></label>
         <div class="hb-btns" id="hubBtns">
           <button type="button" class="hb-b talk" id="hubTalkB">🎤 話しかける</button>
           <button type="button" class="hb-b music" id="hubMusicB">🎵 音楽</button>
@@ -12850,7 +12853,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
   var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   var JMA = 'https://www.jma.go.jp/bosai/';
-  var C = ld('hub', {}); var DEF = { theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true };
+  var C = ld('hub', {}); var DEF = { talk: true, theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true };
   Object.keys(DEF).forEach(function (k) { if (C[k] == null) C[k] = DEF[k]; });
   function keep() { sv('hub', C); }
   var S = { on: false, wx: null, out: null, wn: [], quake: null, news: [], newsAt: 0, area: null, alerted: {}, kiosk: false, speaking: false };
@@ -13161,7 +13164,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     sec: { n: '防犯', on: function () { return secSt() !== 'off'; }, set: function (v) { if (v !== (secSt() !== 'off') && window.sosSecToggle) return window.sosSecToggle(); } },
     mm: { n: '見守り', on: mmOn, set: function (v) { if (v !== mmOn() && window.sosMmToggle) window.sosMmToggle(); } },
     ring: { n: '電話の見守り', on: function () { return !!(window.sosRingIsOn && window.sosRingIsOn()); }, set: function (v) { if (!window.sosRingSet) return false; window.sosRingSet(v); } },
-    wake: { n: '話しかけ', on: function () { return !!C.wake; }, set: function (v) { C.wake = v; keep(); if (v) { if (window.sosTalkMicSet) window.sosTalkMicSet(true); wakeStart(); } else wakeStop(); try { callTxt(); } catch (e) {} } }
+    wake: { n: '話しかけ', on: function () { return !!C.wake; }, set: function (v) { C.wake = v; if (v) C.talk = true; keep(); if (v) { if (window.sosTalkMicSet) window.sosTalkMicSet(true); wakeStart(); } else wakeStop(); try { callTxt(); } catch (e) {} } }
   };
   function fitLive() {   // LIVEの行を横一列に収める：文字を少しずつ小さく（85%まで）→ それでも入らなければ下の段へ
     var e = $('hubLive'); if (!e || !S.on) return; e.classList.remove('row2'); e.style.fontSize = '';
@@ -13201,13 +13204,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   });
 
   // おしゃべりの画面のスイッチ（設定の「話しかけ」と同じ）
-  $('hubWakeTg').addEventListener('change', function () {
-    var v = this.checked;
-    if (v && !SR) { this.checked = false; msg('このブラウザは声の聞き取りに対応していません（Chromeでお使いください）。🎤ボタンを押すと話せます。', 8000); return; }
-    MON.wake.set(v); var sc = $('hubSet').querySelector('[data-mon="wake"]'); if (sc) sc.checked = !!C.wake;
-    try { live(); } catch (e) {} callTxt();
-    msg(v ? '💬 おしゃべりをオンにしました。名前を呼ぶと返事をします。' : '💬 おしゃべりをオフにしました。🎤を押すと話せます。', 4000);
-  });
+  $('hubWakeTg').addEventListener('change', function () { talkSet(this.checked); });
   /* ---------- 音と声 ---------- */
   var AC = null;
   function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
@@ -13243,15 +13240,28 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function pet() { return window.sosTalkPet ? window.sosTalkPet() : null; }
   var ALIAS = { 'コロ': ['ころ', 'コロ'], 'ミケ': ['みけ', 'ミケ', '三毛'], 'ミミ': ['みみ', 'ミミ'], 'クマ吉': ['くまきち', 'クマキチ', 'クマ吉', '熊吉', 'くま吉'], 'ペン太': ['ぺんた', 'ペンタ', 'ペン太'], 'ハルト': ['はると', 'ハルト'], 'ミサキ': ['みさき', 'ミサキ', '岬'] };
   function words() { var p = pet(), w = p ? (ALIAS[p.name] || [p.name]).slice() : []; String(C.wakeW || '').split(/[、,，・\s]+/).forEach(function (x) { if (x) w.push(x); }); return w; }
+  function talkOn() { return C.talk !== false; }
   function wakeTgSync() {
-    var on = !!C.wake, c = $('hubWakeTg'); if (!c) return;
+    var on = talkOn(), c = $('hubWakeTg'); if (!c) return;
     c.checked = on; $('hubWakeTgS').textContent = on ? 'ON' : 'OFF'; $('hubWakeTgL').classList.toggle('on', on);
+    $('hubWakeTgD').textContent = !on ? '話しません' : C.wake ? '名前を呼ぶと返事' : '🎤を押すと話せます';
+    $('hubTalkB').classList.toggle('off', !on); $('hubTalkB').textContent = on ? '🎤 話しかける' : '🎤 おしゃべりはオフ';
+  }
+  /* おしゃべりの全体スイッチ。オフ：名前を呼んでも返事をしない・🎤でも開かない・話している画面は閉じる */
+  function talkSet(v) {
+    C.talk = !!v; keep();
+    if (v) { if (SR) MON.wake.set(true); }
+    else { MON.wake.set(false); try { if (window.sosTalkIsOpen && window.sosTalkIsOpen() && window.sosTalkClose) window.sosTalkClose(); } catch (e) {} }
+    var sc = $('hubSet').querySelector('[data-mon="wake"]'); if (sc) sc.checked = !!C.wake;
+    try { live(); } catch (e) {} callTxt();
+    msg(v ? '💬 おしゃべりをオンにしました。' + (C.wake ? '名前を呼ぶと返事をします。' : '🎤を押すと話せます。') : '💬 おしゃべりをオフにしました。名前を呼んでも、返事をしません。', 4500);
   }
   function callTxt() {
     wakeTgSync();
     var p = pet(); if (p && $('hubAv').getAttribute('data-k') !== p.k) { $('hubAv').innerHTML = p.svg; $('hubAv').setAttribute('data-k', p.k); }
     var nm = p ? p.name : '';
     if (M && M.on) { $('hubCall').innerHTML = '🎵 音楽を流しています<br><small>止めるときは「■ 止める」を押してください</small>'; return; }
+    if (!talkOn()) { $('hubCall').innerHTML = '💬 おしゃべりはオフです<br><small>スイッチをオンにすると話せます</small>'; return; }
     var ex = String(C.wakeW || '').split(/[、,，・\s]+/).filter(function (x) { return x; });
     $('hubCall').innerHTML = !C.wake ? '🎤を押して話しかけてね'
       : W && W.err ? '⚠️ 呼びかけを聞き取れません<br><small>' + esc(W.err) + '。🎤を押すと話せます</small>'
@@ -13268,6 +13278,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('hubAvBox').addEventListener('click', talkOpen);
   $('hubTalkB').addEventListener('click', talkOpen);
   function talkOpen(first) {
+    if (!talkOn()) { msg('💬 おしゃべりはオフです。「💬 おしゃべり」のスイッチをオンにすると話せます。', 5000); return; }
     ac(); if (!window.sosTalkOpen) { msg('おしゃべりの準備中です。少し待ってから押してください。'); return; }
     wakeStop(true); window.sosTalkOpen('hub', typeof first === 'string' ? first : null);
   }
@@ -13281,6 +13292,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         var ch = document.createElement('div'); ch.className = 'tk-hubch';
         ch.innerHTML = ['☀️ 今日の天気', '🌂 明日の天気', '📰 ニュース', '🌐 地震は？', '⚠️ 警報は？', '🎵 音楽をかけて'].map(function (q) { return '<button type="button" data-q="' + q.replace(/^\S+ /, '') + '">' + q + '</button>'; }).join('');
         [].forEach.call(ch.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { if (window.sosTalkTap) window.sosTalkTap(b.getAttribute('data-q') === '今日の天気' ? '今日の天気は' : b.getAttribute('data-q') === '明日の天気' ? '明日の天気は' : b.getAttribute('data-q')); }); });
+        var off = document.createElement('button'); off.type = 'button'; off.className = 'tk-off'; off.setAttribute('role', 'switch'); off.setAttribute('aria-checked', 'true');
+        off.innerHTML = '💬 おしゃべり <i aria-hidden="true"></i> ON<small style="font-size:14px;font-weight:700;opacity:.85">（押すとオフ）</small>';
+        off.addEventListener('click', function () { talkSet(false); });
+        ch.insertBefore(off, ch.firstChild);
         var top = tk.querySelector('.tk-top'); tk.insertBefore(ch, top ? top.nextSibling : tk.firstChild);
       }
     }
@@ -13315,7 +13330,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function wakeStop(keepOn) { clearTimeout(W.t); var r = W.rec; W.rec = null; if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} }
   function wakeKick() { clearTimeout(W.t); W.t = setTimeout(wakeStart, 700); }
   function wakeStart() {
-    clearTimeout(W.t); if (!S.on || !C.wake || !SR || W.rec || S.nf || S.speaking || S.alarming || M.on || document.hidden || H.style.display === 'none') return;
+    clearTimeout(W.t); if (!S.on || !C.wake || !talkOn() || !SR || W.rec || S.nf || S.speaking || S.alarming || M.on || document.hidden || H.style.display === 'none') return;
     if (emOn()) { W.t = setTimeout(wakeStart, 3000); return; }   // 警報中はマイクを使わない（警報の音と案内を優先）
     if (window.sosTalkIsOpen && window.sosTalkIsOpen()) return;
     var r = W.rec = new SR(); r.lang = 'ja-JP'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;

@@ -946,7 +946,8 @@
 
   // ---------- 開く・閉じる ----------
   window.sosTalkOpen = function (mode, first) {
-    if (open || emActive()) return;   // 地震・防犯などの警報中は開かない walk = mode === 'walk'; drive = mode === 'drive'; hub = mode === 'hub'; wkTurn = 0; dvAt = heardAt = Date.now(); $('sosTalk').classList.toggle('walk', walk); $('sosTalk').classList.toggle('drive', drive); $('sosTalk').classList.toggle('hub', hub);
+    if (open || emActive()) return;   // 地震・防犯などの警報中は開かない
+    walk = mode === 'walk'; drive = mode === 'drive'; hub = mode === 'hub'; wkTurn = 0; dvAt = heardAt = Date.now(); $('sosTalk').classList.toggle('walk', walk); $('sosTalk').classList.toggle('drive', drive); $('sosTalk').classList.toggle('hub', hub);
     if (drive && window.sosDvTalking) window.sosDvTalking(true); if (hub && window.sosHubTalking) window.sosHubTalking(true); var f = !walk && window.sosMmFace ? window.sosMmFace() : null;
     whoId = f && f.id ? 'p' + f.id : 'x'; who = f && f.name ? f.name : ''; M.mem[whoId] = M.mem[whoId] || {}; brain = new Brain(M.mem[whoId], M.pet);
     open = true; silent = 0; $('sosTalk').classList.add('show'); $('sosTalkYou').textContent = ''; if (walk) { if (window.sosWkTalking) window.sosWkTalking(true); } else if (!hub && window.sosMmTalking) window.sosMmTalking(true);
