@@ -863,7 +863,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>24時間見守りパネル</b>（Open-Meteo・国土地理院・気象庁・P2P地震情報・DWAニュースデスク・Googleニュース）：パネルを表示している間に限り、設定した場所の位置（緯度・経度。市区町村程度の場所）を、天気予報といまの天気の取得（Open-Meteo）と、住所・市区町村の割り出し（国土地理院）のために送ります。気象庁の警報・観測、P2P地震情報、DWAニュースデスク（運営者のニュースサイト）のニュースは、データを受け取るだけで、位置は送りません。「話しかけ」をオンにすると、名前を呼ばれるのを待つため、パネルの表示中はブラウザの音声認識で聞き取りを続けます（Chromeでは音声がGoogleのサーバーに送られます）。会話の全文や録音は保存しません。「地域のニュースも流す」をオンにしているとき（初期設定はオン）は、設定した場所の市区町村名と都道府県名を運営者のサーバー（Google Apps Script）に送り、運営者のサーバーがGoogleニュースから見出しを受け取ってパネルに返します。緯度・経度や端末を見分ける情報は送らず、運営者のサーバーは市区町村名を保存しません（見出しは20分だけ一時保存します）。収録曲は運営者のサイト（bousai0111.net）から読み込みます。登録した音楽ファイルと設定は、お使いの端末の中にだけ保存します。</li>
         <li><b>外出モード</b>（国土地理院・Valhalla）：家の場所を登録するときと、家までの道を調べるときに限り、現在地と家の位置（緯度・経度）を、住所の割り出し・住所の検索（国土地理院）と、歩く道の検索（FOSSGIS e.V. が運営する Valhalla）のために送ります。地図の表示では、表示している範囲の地図の画像を国土地理院から受け取ります。歩数・外出時間・家の場所は、お使いの端末の中にだけ保存します。</li>
         <li><b>運営者のサーバー</b>（Google Apps Script・Googleスプレッドシート）：利用状況（匿名）とアンケート（任意）の集計、口コミの掲載とプレゼントの抽選、2段階認証の確認コードの送信、速報メールの登録・配信に使います。Googleのサービス上で動き、送られた情報は運営者が管理します。</li>
-        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：通知は、運営者の通知サーバー（ntfy.bousai0111.net。ConoHa VPS・日本国内）に送ります。このサーバーにつながらないときだけ、運営者のサーバー（Google Apps Script）を通して ntfy.sh に送ります（ntfy.sh がブラウザからの直接の送信を受け付けないため）。運営者の通知サーバーは、受け取る側に届けるため通知を最長24時間保存し、送りすぎを防ぐために接続元ごとの送信回数を数えます。iPhoneへ届けるため、新しい通知があったことだけを ntfy.sh に知らせます（通知の内容は送りません）。Google Apps Script は通知の内容を保存せず、合言葉ごとの送信回数だけを10分間一時的に数えます。「固定電話の見守り」で「スマホからの合図を受け取る」をオンにした場合は、スマホ（MacroDroid）から、電話帳にない番号からの着信があったことと、かけてきた電話番号が、運営者の通知サーバーを通ってこの端末に届きます。この合図はサーバーに保存しない設定（cache=no）で送られ、そのときつながっている端末にだけ届きます。届いた番号は、その日の記録として端末の中にだけ保存します。「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、外出モードの外出・休憩・帰宅、ドライブモードの「家族に知らせる」（事故・故障などの内容と、今いる場所の地図のリンク）、SOSビーコン・サイレン・聞こえない音のビーコンを押して鳴らしたこと（今いる場所の地図のリンク。「鳴らしたら家族に知らせる」をオフにすると送りません）、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
+        <li><b>ntfy</b>（ntfy.sh・別のスマホへの通知）：通知は、運営者の通知サーバー（ntfy.bousai0111.net。ConoHa VPS・日本国内）に送ります。このサーバーにつながらないときだけ、運営者のサーバー（Google Apps Script）を通して ntfy.sh に送ります（ntfy.sh がブラウザからの直接の送信を受け付けないため）。運営者の通知サーバーは、受け取る側に届けるため通知を最長24時間保存し、送りすぎを防ぐために接続元ごとの送信回数を数えます。iPhoneへ届けるため、新しい通知があったことだけを ntfy.sh に知らせます（通知の内容は送りません）。Google Apps Script は通知の内容を保存せず、合言葉ごとの送信回数だけを10分間一時的に数えます。「固定電話の見守り」で「スマホからの合図を受け取る」をオンにした場合は、スマホ（専用アプリ「電話の見守り」または MacroDroid）から、電話帳にない番号からの着信があったことと、かけてきた電話番号が、運営者の通知サーバーを通ってこの端末に届きます。この合図はサーバーに保存しない設定（cache=no）で送られ、そのときつながっている端末にだけ届きます。届いた番号は、その日の記録として端末の中にだけ保存します。「別のスマホに知らせる」をオンにした場合に限り、防犯モード・地震検知・転倒検知・夜道モード・痴漢撃退・見守りモードの作動や検知、外出モードの外出・休憩・帰宅、ドライブモードの「家族に知らせる」（事故・故障などの内容と、今いる場所の地図のリンク）、SOSビーコン・サイレン・聞こえない音のビーコンを押して鳴らしたこと（今いる場所の地図のリンク。「鳴らしたら家族に知らせる」をオフにすると送りません）、押されたボタン（復旧・通行人による停止・救急搬送など）、テストのときに、検知の種類・時刻・推定震度と、端末内で作った合言葉を送ります。見守りモードでは、登録した呼び名、顔を確認した時刻、つらそうな表情に見えたこと、選んだ体調、緊急ボタンの知らせも送ります。夜道の「おしゃべりしながら帰る」では、心配な言葉のあと1分間応答がないことも送ります（話した言葉そのものは送りません）。映像・音声・顔のデータは送りません。「現在地の地図リンクも送る」をオンにした場合に限り（初期設定はオフ）、夜道モードの「助けを呼ぶ」・「痴漢です」・おしゃべり中の心配な言葉への無応答・転倒検知・通知テストのときに、緯度・経度と誤差も送ります。地震と見守りの通知は、あらかじめサーバーに予約し、無事が確認できたら取り消します。IPアドレスなどの接続記録が残る場合があり、通知は受信のため一定時間サーバーに保存されます。合言葉を知っている人は通知を読めます。送られた情報は同サービスの方針に従って扱われます。</li>
         <li><b>GitHub Pages</b>（本アプリの配信）：本アプリのファイルを配信するサーバーです。ページを開いたときに、通常のWebサイトと同様、IPアドレスなどの接続記録が配信元に残る場合があります。</li>
         <li>「端末の設定を開く」ボタンは、端末の設定アプリを開こうとするだけで、情報を送信しません。</li>
         <li>LINE・X・メール・Googleマップなどへのリンクは、利用者が押したときにだけ、その外部サービスが開きます。送る内容は、利用者が画面で確認できます。</li>
@@ -1045,7 +1045,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>使い方：</b>①流す声を選ぶ（男性の声10種類・女性の声10種類。▶で試し聞きできます）→ ②「🎧 覚える」を押して、携帯電話から家の電話にかけて10秒ほど鳴らす（おすすめ）→ ③「▶ 見守りを始める」を押し、画面を開いたまま充電しながら置く。</p>
         <p>鳴ると、画面が赤く点滅して声が流れ、今日鳴った時刻が記録されます。声は「3回まで」などの設定に合わせて流れ、電話が鳴りやむと止まります。「🔔 テスト」で、鳴ったときの知らせ方を確かめられます。</p>
         <p><b>ご注意：</b>かけてきた番号はわからないため、家族からの電話でも声が流れます。テレビの音などをまちがえるときは「うちの電話の音を覚える」を使うか、感度を「低い」にしてください。画面を消したり別のアプリに切り替えたりすると止まることがあります。マイクの音は<b>端末の中だけで</b>聞き分けに使い、録音・送信はしません。</p>
-        <p><b>スマホの着信も知らせる（Android）：</b>見守りの画面の「📱 スマホの着信も知らせる」をオンにし、スマホに無料のアプリ「MacroDroid」を入れて、「電話帳にない番号から着信したら、合図の送り先にHTTPリクエストを送る」と設定します（くわしい手順は画面にあります）。スマホはマナーモード・バイブのままで、知らない番号から電話が来ると、この端末に番号が大きく出て、注意の声が流れます。</p>
+        <p><b>スマホの着信も知らせる（Android）：</b>見守りの画面の「📱 スマホの着信も知らせる」をオンにすると、QRコードが出ます。スマホ（Android 10 以降）のカメラで読み取り、専用アプリ「電話の見守り」を入れてつなぎます（くわしい手順は画面にあります。無料のアプリ「MacroDroid」を使う方法もあります）。スマホはマナーモード・バイブのままで、知らない番号から電話が来ると、この端末に番号が大きく出て、注意の声が流れます。</p>
         <p>スマホの着信音そのものを注意の声にしたいときは、「詐欺電話 注意の着信音」（Android用 mp3・iPhone用 m4r）をお使いください。</p></details>
       <details><summary>🚗 ドライブモード（ルート上の警報・地震を音声で）</summary>
         <p>ホームの「🚗 ドライブモード」から開きます。目的地を入れてルートを検索し、「▶ 見張りを始める」を押すと、<b>今いる場所とこの先のルート上</b>の特別警報・危険警報・警報（気象庁）、緊急地震速報・震度・津波警報を見張り、危険なときは<b>警報音と音声</b>で「約○km先の○○市に大雨特別警報」のように知らせます。</p>
@@ -6981,7 +6981,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10187,14 +10187,24 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
     <div class="rg-sec" id="rgCallSec">
       <h3>📱 スマホの着信も知らせる（Android）</h3>
-      <p class="rg-small" style="margin-top:0">スマホに<b>電話帳にない番号</b>から電話がかかってくると、スマホから「合図」がこの端末に届き、<b>かけてきた番号</b>を大きく出して、注意の声を流します。スマホはマナーモード・バイブのままで大丈夫です。合図には、無料のアプリ「MacroDroid」を使います。</p>
+      <p class="rg-small" style="margin-top:0">スマホに<b>電話帳にない番号</b>から電話がかかってくると、スマホから「合図」がこの端末に届き、<b>かけてきた番号</b>を大きく出して、注意の声を流します。スマホはマナーモード・バイブのままで大丈夫です。スマホには、専用アプリ「電話の見守り」を入れます（Android 10 以降）。</p>
       <label class="rg-tg"><input type="checkbox" id="rgClOn"> スマホからの合図を受け取る</label>
       <p class="rg-small" id="rgClSt" aria-live="polite"><span class="rg-lamp"></span>オフ</p>
       <div id="rgClBox" hidden>
-        <p class="rg-small" style="margin:6px 0 4px"><b>合図の送り先</b>（スマホの MacroDroid に入れます。人に教えないでください）</p>
+        <div style="border:2px solid #4fc3f7;border-radius:12px;padding:10px 12px;margin:8px 0">
+          <p style="margin:0 0 6px;font-weight:900;font-size:17px">📱 スマホのつなぎ方（3つだけ）</p>
+          <ol class="rg-small" style="margin:0;padding-left:1.3em">
+            <li><b>スマホのカメラで、下のQRコードを読み取ります。</b>開いたページから、専用アプリ「電話の見守り」を入れます。</li>
+            <li>アプリを開いて「<b>① 許可する</b>」を押し、「電話の見守り」を選びます。</li>
+            <li>もう一度QRコードを読み取り、ページの「<b>📲 アプリでつなぐ</b>」を押します。アプリの「🔔 テストで合図を送る」で、この端末に声が流れれば完成です。</li>
+          </ol>
+          <div id="rgClQr" style="width:200px;max-width:70%;margin:10px auto;background:#fff;border-radius:8px;padding:4px" aria-label="スマホでつなぐためのQRコード"></div>
+          <p class="rg-small" style="text-align:center;margin:0">QRコードが読めないときは「📤 スマホに送る」で、ページのリンクを送れます。</p>
+        </div>
+        <p class="rg-small" style="margin:6px 0 4px"><b>合図の送り先</b>（人に教えないでください）</p>
         <input type="text" class="rg-url" id="rgClUrl" readonly aria-label="合図の送り先">
         <div class="rg-row" style="flex-wrap:wrap;margin-top:6px"><button type="button" class="rg-btn" id="rgClCopy">📋 コピー</button><button type="button" class="rg-btn" id="rgClShare">📤 スマホに送る</button><button type="button" class="rg-btn p" id="rgClTest">🔔 合図を試す</button></div>
-        <details class="rg-small" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800">📱 スマホ（Android）の設定のしかた（タップで開く）</summary>
+        <details class="rg-small" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800">🔧 専用アプリの代わりに「MacroDroid」を使う方法（タップで開く）</summary>
           <ol style="margin:8px 0;padding-left:1.3em">
             <li>「📤 スマホに送る」で、上の送り先をスマホに送ります（LINE・メールなど）。</li>
             <li>スマホに Play ストアから「<b>MacroDroid</b>」を入れて開きます（無料）。</li>
@@ -10553,6 +10563,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var NT = 'https://ntfy.bousai0111.net/';
   function newTopic() { var c = 'abcdefghijkmnpqrstuvwxyz23456789', t = 'dwasoscall', a = new Uint8Array(22); try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 22; i++) a[i] = Math.random() * 256; } for (var j = 0; j < 22; j++) t += c.charAt(a[j] % c.length); return t; }
   function clUrl() { return NT + S.ct + '?cache=no'; }
+  function pairUrl() { return 'https://bousai0111.net/call/#t=' + S.ct; }
+  function clQr() {   // スマホでつなぐページのQRコード
+    var box = $('rgClQr'); if (!box || !S.ct) return;
+    var draw = function () { try { var q = window.qrcode(0, 'M'); q.addData(pairUrl()); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { box.textContent = ''; } };
+    if (window.qrcode) { draw(); return; }
+    var sc = document.createElement('script'); sc.src = (/(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/' : new URL('./', document.baseURI).href) + 'qrcode.js'; sc.onload = draw; document.head.appendChild(sc);
+  }
   function clNum(m) {   // 電話番号として読める文字だけ（MacroDroidのマジックテキストが入らなかったときは空）
     m = String(m || '').trim(); if (/\{|\}|call_number/i.test(m)) return '';
     m = m.replace(/[^0-9+\-() ]/g, '').trim().slice(0, 20); return /\d{3,}/.test(m.replace(/\D/g, '')) ? m : '';
@@ -10581,7 +10598,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function clUI() {
     $('rgClOn').checked = !!S.cl; $('rgClBox').hidden = !S.cl;
     if (S.cl && !S.ct) { S.ct = newTopic(); sv('ct', S.ct); }
-    if (S.ct) $('rgClUrl').value = clUrl();
+    if (S.ct) { $('rgClUrl').value = clUrl(); if (S.cl) clQr(); }
   }
   clUI(); if (!S.cl) clLamp('', 'オフ');
   $('rgClOn').addEventListener('change', function () { S.cl = this.checked; sv('cl', S.cl); clUI(); clStart(); });
@@ -10590,7 +10607,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     try { navigator.clipboard.writeText(u).then(ok, function () { $('rgClUrl').select(); document.execCommand('copy'); ok(); }); } catch (e) { $('rgClUrl').select(); try { document.execCommand('copy'); ok(); } catch (x) {} }
   });
   $('rgClShare').addEventListener('click', function () {
-    var u = clUrl(), t = '電話の見守り（MacroDroidのHTTPリクエストのURLに貼り付け）\n' + u;
+    var t = '電話の見守り：スマホで開いて、専用アプリとつないでください\n' + pairUrl() + '\n\n（MacroDroidを使うときの送り先）\n' + clUrl();
     if (navigator.share) navigator.share({ title: '電話の見守りの送り先', text: t }).catch(function () {});
     else location.href = 'mailto:?subject=' + encodeURIComponent('電話の見守りの送り先') + '&body=' + encodeURIComponent(t);
   });

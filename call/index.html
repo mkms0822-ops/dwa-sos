@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>電話の見守り｜スマホとつなぐ（緊急SOSビーコン）</title>
+<style>
+  :root{ color-scheme:light; }
+  body{ margin:0; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:#f1f4f8; color:#0d1b2a; line-height:1.7; }
+  main{ max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  h1{ font-size:26px; margin:4px 0 6px; }
+  .lead{ font-size:17px; color:#37474f; margin:0 0 6px; }
+  .card{ background:#fff; border:1px solid #cfd8dc; border-radius:16px; padding:16px; margin-top:14px; }
+  .card h2{ font-size:21px; margin:0 0 6px; color:#0d47a1; }
+  .num{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0d47a1; color:#fff; font-weight:900; margin-right:6px; }
+  .btn{ display:block; width:100%; box-sizing:border-box; text-align:center; text-decoration:none; font-size:20px; font-weight:900; color:#fff; background:#1565c0; border:0; border-radius:14px; padding:16px 12px; margin-top:10px; cursor:pointer; }
+  .btn.g{ background:#00897b; } .btn.o{ background:#e65100; } .btn.s{ background:#78909c; font-size:17px; padding:12px; }
+  .note{ font-size:15px; color:#546e7a; }
+  .ok{ color:#2e7d32; font-weight:900; } .ng{ color:#c62828; font-weight:900; }
+  ol{ padding-left:1.3em; margin:6px 0; } li{ margin:4px 0; }
+  code{ background:#eceff1; padding:1px 5px; border-radius:6px; word-break:break-all; font-size:13px; }
+  details summary{ cursor:pointer; font-weight:800; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📞 電話の見守り</h1>
+  <p class="lead">スマホに<b>電話帳にない番号</b>から電話がかかってくると、監視パネルに番号が大きく出て、詐欺に注意する声が流れます。スマホはマナーモード・バイブのままで大丈夫です。</p>
+  <p class="note" id="pairSt"></p>
+
+  <section class="card">
+    <h2><span class="num">1</span>アプリを入れる</h2>
+    <p>このスマホ（Android 10 以降）に、専用アプリ「電話の見守り」を入れます。</p>
+    <a class="btn g" href="dwa-sos-call.apk" download="dwa-sos-call.apk">📥 アプリをダウンロード（約70KB）</a>
+    <details class="note" style="margin-top:10px"><summary>入れ方（はじめての方はタップ）</summary>
+      <ol>
+        <li>ダウンロードが終わったら、通知か「ファイル」アプリの「ダウンロード」から <b>dwa-sos-call.apk</b> を開きます。</li>
+        <li>「この提供元のアプリを許可」と出たら、「設定」→ <b>この提供元のアプリを許可</b> をオンにして、戻ります。</li>
+        <li>「インストール」を押します。<br>「不明なアプリ」「Play プロテクト」の注意が出たときは、「<b>詳細</b>」→「<b>インストールする</b>」を選びます（Google Play を通さずに配っているため出る注意です）。</li>
+      </ol>
+      <p>アプリの作り方は、すべて公開しています：<a href="https://github.com/mkms0822-ops/dwa-sos-call" rel="noopener">github.com/mkms0822-ops/dwa-sos-call</a><br>
+      SHA-256：<code id="sha">d3ee7a5729eb63b6267648dae577e9e1acacba9cf3a827e6f1489b5c1238882c</code></p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>着信の見守りを許可する</h2>
+    <p>アプリを開いて「<b>① 着信の見守りを許可する</b>」の「許可する」を押し、「<b>電話の見守り</b>」を選びます。</p>
+    <p class="note">「迷惑電話を見分けるアプリ（発信者番号/迷惑電話アプリ）」として選ばれます。電話をつないだり切ったりはしません。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>監視パネルとつなぐ</h2>
+    <div id="hasT" hidden>
+      <p>下のボタンを押すと、アプリが開いて、この監視パネルとつながります。</p>
+      <a class="btn" id="goApp" href="#">📲 アプリでつなぐ</a>
+      <button type="button" class="btn s" id="cp">📋 送り先をコピー（アプリの「貼り付ける」用）</button>
+      <p class="note" id="cpSt"></p>
+    </div>
+    <div id="noT">
+      <p class="ng">このページは、監視パネルのQRコードから開いてください。</p>
+      <p class="note">監視パネル（24時間パネル）の「⚙ 設定」→「見張る機能」→「⚙ 電話の見守りの設定・スマホとつなぐ」、または「固定電話の見守り」の「📱 スマホの着信も知らせる」をオンにすると、QRコードが出ます。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>ためす</h2>
+    <p>アプリの「<b>🔔 テストで合図を送る</b>」を押します。監視パネルに「✅ 合図を受け取れました」と出て、声が流れれば完成です。</p>
+    <p class="note">監視パネルの「電話の見守り」がオンになっていないと、合図は届きません。</p>
+  </section>
+
+  <section class="card note">
+    <h2 style="font-size:18px">プライバシーについて</h2>
+    <p>アプリが送るのは「かけてきた電話番号」だけです。合図は運営者の通知サーバー（ntfy.bousai0111.net）を、<b>保存しない設定</b>で通り、そのときつながっている監視パネルにだけ届きます。アプリの設定は、スマホの中だけに保存します。くわしくは <a href="../privacy/">プライバシーポリシー</a> をご覧ください。</p>
+    <a class="btn s" href="../sos-beacon.html">緊急SOSビーコンへ</a>
+  </section>
+</main>
+<script>
+(function () {
+  var m = /(?:^#|&)t=(dwasos[a-z0-9]{6,60})/.exec(location.hash || ''), t = m ? m[1] : '';
+  if (!t) return;
+  document.getElementById('hasT').hidden = false; document.getElementById('noT').hidden = true;
+  var android = /Android/i.test(navigator.userAgent);
+  var intent = 'intent://pair?t=' + t + '#Intent;scheme=dwasoscall;package=net.bousai0111.soscall;S.browser_fallback_url=' + encodeURIComponent(location.href.split('#')[0] + '#t=' + t + '&need') + ';end';
+  var go = document.getElementById('goApp');
+  go.href = android ? intent : 'dwasoscall://pair?t=' + t;
+  if (!android) document.getElementById('pairSt').innerHTML = '<span class="ng">⚠️ このアプリは Android 専用です。Android のスマホで、このページを開いてください。</span>';
+  var url = 'https://ntfy.bousai0111.net/' + t + '?cache=no';
+  document.getElementById('cp').addEventListener('click', function () {
+    var ok = function () { document.getElementById('cpSt').innerHTML = '<span class="ok">✅ コピーしました。アプリの「📋 コピーした送り先を貼り付ける」を押してください。</span>'; };
+    try { navigator.clipboard.writeText(url).then(ok, function () { prompt('この送り先をコピーしてください', url); }); } catch (e) { prompt('この送り先をコピーしてください', url); }
+  });
+})();
+if (/need/.test(location.hash)) document.getElementById('pairSt').innerHTML = '<span class="ng">⚠️ アプリがまだ入っていないようです。先に「1 アプリを入れる」をしてください。</span>';
+</script>
+</body>
+</html>
