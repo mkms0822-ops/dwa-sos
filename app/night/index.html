@@ -1046,7 +1046,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>使い方：</b>①流す声を選ぶ（男性の声10種類・女性の声10種類。▶で試し聞きできます）→ ②「🎧 覚える」を押して、携帯電話から家の電話にかけて10秒ほど鳴らす（おすすめ）→ ③「▶ 見守りを始める」を押し、画面を開いたまま充電しながら置く。</p>
         <p>鳴ると、画面が赤く点滅して声が流れ、今日鳴った時刻が記録されます。声は「3回まで」などの設定に合わせて流れ、電話が鳴りやむと止まります。「🔔 テスト」で、鳴ったときの知らせ方を確かめられます。</p>
         <p><b>ご注意：</b>かけてきた番号はわからないため、家族からの電話でも声が流れます。テレビの音などをまちがえるときは「うちの電話の音を覚える」を使うか、感度を「低い」にしてください。画面を消したり別のアプリに切り替えたりすると止まることがあります。マイクの音は<b>端末の中だけで</b>聞き分けに使い、録音・送信はしません。</p>
-        <p><b>スマホの着信も知らせる（Android）：</b>見守りの画面の「📱 スマホの着信も知らせる」をオンにすると、QRコードが出ます。スマホ（Android 10 以降）のカメラで読み取り、専用アプリ「電話の見守り」を入れてつなぎます（くわしい手順は画面にあります。無料のアプリ「MacroDroid」を使う方法もあります）。スマホはマナーモード・バイブのままで、知らない番号から電話が来ると、この端末に番号が大きく出て、注意の声が流れます。</p>
+        <p><b>スマホの着信も知らせる（Android）：</b>見守りの画面の「📱 スマホの着信も知らせる」をオンにすると、QRコードが出ます。スマホ（Android 7 以降）のカメラで読み取り、専用アプリ「電話の見守り」を入れてつなぎます（くわしい手順は画面にあります。無料のアプリ「MacroDroid」を使う方法もあります）。スマホはマナーモード・バイブのままで、知らない番号から電話が来ると、この端末に番号が大きく出て、注意の声が流れます。</p>
         <p>スマホの着信音そのものを注意の声にしたいときは、「詐欺電話 注意の着信音」（Android用 mp3・iPhone用 m4r）をお使いください。</p></details>
       <details><summary>🚗 ドライブモード（ルート上の警報・地震を音声で）</summary>
         <p>ホームの「🚗 ドライブモード」から開きます。目的地を入れてルートを検索し、「▶ 見張りを始める」を押すと、<b>今いる場所とこの先のルート上</b>の特別警報・危険警報・警報（気象庁）、緊急地震速報・震度・津波警報を見張り、危険なときは<b>警報音と音声</b>で「約○km先の○○市に大雨特別警報」のように知らせます。</p>
@@ -6982,7 +6982,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.2';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.3';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10188,7 +10188,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
     <div class="rg-sec" id="rgCallSec">
       <h3>📱 スマホの着信も知らせる（Android）</h3>
-      <p class="rg-small" style="margin-top:0">スマホに<b>電話帳にない番号</b>から電話がかかってくると、スマホから「合図」がこの端末に届き、<b>かけてきた番号</b>を大きく出して、注意の声を流します。スマホはマナーモード・バイブのままで大丈夫です。スマホには、専用アプリ「電話の見守り」を入れます（Android 10 以降）。</p>
+      <p class="rg-small" style="margin-top:0">スマホに<b>電話帳にない番号</b>から電話がかかってくると、スマホから「合図」がこの端末に届き、<b>かけてきた番号</b>を大きく出して、注意の声を流します。スマホはマナーモード・バイブのままで大丈夫です。スマホには、専用アプリ「電話の見守り」を入れます（Android 7 以降）。</p>
       <label class="rg-tg"><input type="checkbox" id="rgClOn"> スマホからの合図を受け取る</label>
       <p class="rg-small" id="rgClSt" aria-live="polite"><span class="rg-lamp"></span>オフ</p>
       <div id="rgClBox" hidden>
@@ -10196,7 +10196,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
           <p style="margin:0 0 6px;font-weight:900;font-size:17px">📱 スマホのつなぎ方（3つだけ）</p>
           <ol class="rg-small" style="margin:0;padding-left:1.3em">
             <li><b>スマホのカメラで、下のQRコードを読み取ります。</b>開いたページから、専用アプリ「電話の見守り」を入れます。</li>
-            <li>アプリを開いて「<b>① 許可する</b>」を押し、「電話の見守り」を選びます。</li>
+            <li>アプリを開いて「<b>① 許可する</b>」を押します。Android 10 以降は「電話の見守り」を選び、9 以前は「電話」「通話履歴」「連絡先」を許可します。</li>
             <li>もう一度QRコードを読み取り、ページの「<b>📲 アプリでつなぐ</b>」を押します。アプリの「🔔 テストで合図を送る」で、この端末に声が流れれば完成です。</li>
           </ol>
           <div id="rgClQr" style="width:200px;max-width:70%;margin:10px auto;background:#fff;border-radius:8px;padding:4px" aria-label="スマホでつなぐためのQRコード"></div>
