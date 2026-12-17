@@ -6895,7 +6895,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.7';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.8';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11190,7 +11190,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub.th-light{ --bg:#eef1f5; --card:#fff; --card2:#f6f8fb; --fg:#101418; --sub:#3a4654; --line:#b7c3d1; --acc:#b35900; --ok:#1e8e3e; }
   #sosHub.th-warm{ --bg:#22170f; --card:#3a2718; --card2:#2d1e13; --fg:#fff7e8; --sub:#e8d3b8; --line:#6d4c33; --acc:#ffcc80; }
   #sosHub.th-green{ --bg:#0c1f17; --card:#143427; --card2:#10291f; --fg:#f1fff7; --sub:#bfe3cf; --line:#2f6b51; --acc:#a5d6a7; }
-  #sosHub.dim .hb-in, #sosHub.dim .hb-tick{ filter:brightness(.7); }
+  #sosHub.dim .hb-in{ filter:brightness(.7); } #sosHub.dim .hb-tick::after{ content:""; position:absolute; inset:0; background:rgba(0,0,0,.3); pointer-events:none; }   /* テロップは重ねた影で暗くする（動く部分に filter をかけるとカクカクするため） */
   #sosHub button{ font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   #sosHub .hb-in{ flex:1; min-height:0; display:flex; flex-direction:column; gap:1.1vmin; padding:calc(1.6vmin + env(safe-area-inset-top)) 1.8vmin 1vmin; box-sizing:border-box; transition:transform 1s; }
   /* 上の帯：時計・日付・LIVE */
@@ -11260,14 +11260,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-b.sos{ background:#c62828; font-size:1.3em; min-height:2.4em; box-shadow:0 0 0 .18em #ff8a80 inset; }
   #sosHub .hb-b.listen{ animation:hbMic 1.4s ease-in-out infinite; } @keyframes hbMic{ 50%{ box-shadow:0 0 0 .3em rgba(102,187,106,.5); } }
   /* テロップ */
-  #sosHub .hb-tick{ flex:none; display:flex; align-items:stretch; height:calc(var(--tz, 1) * 2.4em); background:#b71c1c; color:#fff; overflow:hidden; border-top:3px solid rgba(255,255,255,.25); }
+  #sosHub .hb-tick{ position:relative; flex:none; display:flex; align-items:stretch; height:calc(var(--tz, 1) * 2.4em); background:#b71c1c; color:#fff; overflow:hidden; border-top:3px solid rgba(255,255,255,.25); }
   #sosHub.tc-navy .hb-tick{ background:#0d47a1; } #sosHub.tc-black .hb-tick{ background:#000; color:#ffeb3b; } #sosHub.tc-yellow .hb-tick{ background:#ffd600; color:#111; } #sosHub.tc-green .hb-tick{ background:#1b5e20; }
   #sosHub .hb-tl{ flex:none; display:flex; align-items:center; padding:0 .7em; background:rgba(0,0,0,.35); font-weight:900; font-size:calc(var(--tz, 1) * 1em); white-space:nowrap; }
   #sosHub .hb-tw{ flex:1; position:relative; overflow:hidden; }
-  #sosHub .hb-tt{ position:absolute; top:0; bottom:0; left:0; display:flex; align-items:center; white-space:nowrap; font-weight:900; font-size:calc(var(--tz, 1) * 1.25em); will-change:transform; padding-left:100%; }
+  #sosHub .hb-tt{ position:absolute; top:0; bottom:0; left:0; display:flex; align-items:center; white-space:nowrap; font-weight:900; font-size:calc(var(--tz, 1) * 1.25em); will-change:transform; backface-visibility:hidden; }
   #sosHub .hb-tt .wv{ color:#ffeb3b; } #sosHub .hb-tt .lc{ display:inline-block; padding:0 .4em; border-radius:.3em; background:rgba(255,255,255,.22); font-size:.85em; } #sosHub.tc-yellow .hb-tt .wv{ color:#b71c1c; } #sosHub .hb-tt .sep{ opacity:.6; margin:0 1.2em; }
-  #sosHub .hb-tt.run{ animation:hbTick var(--td, 60s) linear 1; }
-  @keyframes hbTick{ from{ transform:translateX(0); } to{ transform:translateX(-100%); } }
+  #sosHub .hb-tt .ti{ flex:none; display:inline-flex; align-items:center; }
   /* 縦長の画面（壁に縦向きで置くとき） */
   @media (orientation:portrait){
     #sosHub{ font-size:calc(var(--k) * clamp(15px, 2.6vmin, 34px)); }
@@ -11703,12 +11702,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var a = S.area, cs = a && C.loc.muni ? c20Of(a, C.loc.muni) : [], muni = cs.length ? c20Name(a, cs[0]).replace(/(北部|南部|東部|西部)$/, '') : (C.loc.name.split(' ')[0].replace(/^.+?[都道府県]/, '') || ''), pref = myPref();
     if (!muni && !pref) return Promise.resolve();
     return fetch(GAS + '?a=lnews&q=' + encodeURIComponent(muni) + '&q2=' + encodeURIComponent(pref), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
-      if (!o || !o.ok) return; var first = !S.lnAt; S.ln = (o.items || []).map(function (x) { return { t: x.t, s: x.s, d: x.d, w: x.w }; }); S.lnAt = Date.now(); tickBuild(); if (first && S.ln.length) tickRestart();
+      if (!o || !o.ok) return; var first = !S.lnAt; S.ln = (o.items || []).map(function (x) { return { t: x.t, s: x.s, d: x.d, w: x.w }; }); S.lnAt = Date.now(); tickBuild();
     }).catch(function () {});
   }
 
   /* ---------- テロップ ---------- */
-  var TT = $('hubTt'), tickHtml = '', tickNext = null;
+  var TT = $('hubTt');
   function tickBuild() {
     var parts = [];
     S.wn.filter(function (w) { return w.lv >= 3; }).forEach(function (w) { parts.push('<span class="wv">⚠️ ' + esc((S.wnArea || '') + '　' + w.name) + '</span>'); });
@@ -11720,15 +11719,33 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     }
     if (S.wx && S.wx.days.length) { var t = S.wx.days[0], m = S.wx.days[1]; parts.push('☀️ ' + esc(C.loc.name.split(' ')[0] + 'の天気　今日 ' + wmo(t.c)[1] + ' ' + tmp(t.hi) + '/' + tmp(t.lo) + (m ? '　明日 ' + wmo(m.c)[1] + ' ' + tmp(m.hi) + '/' + tmp(m.lo) : ''))); }
     if (!parts.length) parts.push('DWAニュースデスクのニュースを読み込んでいます…');
-    var h = parts.join('<span class="sep">◆</span>'); if (h === tickHtml) return; var first = !S.news.length || /読み込んで/.test(tickHtml) || !tickHtml; tickNext = h;
-    if (first || !TT.classList.contains('run')) tickRestart();
+    var key = parts.join('\u0001'); if (key === TK.key) return;
+    var head = parts[0] !== TK.items[0];   // 先頭（警報など）が変わったら、すぐに次から流す
+    TK.key = key; TK.items = parts; if (head) TK.i = 0;
+    if (TK.placeholder && !/読み込んで/.test(parts[0])) tickRestart();
   }
-  function tickRestart() {
-    if (tickNext != null) { tickHtml = tickNext; tickNext = null; } TT.innerHTML = tickHtml; TT.classList.remove('run'); void TT.offsetWidth;
-    var w = TT.scrollWidth || 2000, px = 110 * (+C.ts || 1) * Math.max(1, +C.tz || 1);   // 1秒に進む量
-    TT.style.setProperty('--td', Math.max(12, w / px) + 's'); if (S.on) TT.classList.add('run');
+  /* テロップの動かし方：見えている分だけの短い帯を、少しずつ足しては消す（長い1本の帯を動かすと、タブレットではカクカクするため）
+     1こま（requestAnimationFrame）ごとに、時間に合わせて位置を進める。画面に出ていないときは止める */
+  var TK = { items: [], key: '', i: 0, x: 0, last: 0, raf: 0, w: [], placeholder: true };
+  function tkSpeed() { return 110 * (+C.ts || 1) * Math.max(1, +C.tz || 1); }   // 1秒に進む量（px）
+  function tkAppend() {
+    if (!TK.items.length) return false; var e = document.createElement('span'); e.className = 'ti';
+    e.innerHTML = TK.items[TK.i % TK.items.length] + '<span class="sep">◆</span>'; TK.i = (TK.i + 1) % TK.items.length;
+    TT.appendChild(e); TK.w.push(e.offsetWidth); TK.placeholder = /読み込んで/.test(e.textContent); return true;
   }
-  TT.addEventListener('animationend', function () { TT.classList.remove('run'); setTimeout(tickRestart, 600); });
+  function tkFill() { var vw = TT.parentNode.clientWidth || 1000, tot = TK.x; for (var k = 0; k < TK.w.length; k++) tot += TK.w[k]; var n = 0; while (tot < vw + 200 && n++ < 20 && tkAppend()) tot += TK.w[TK.w.length - 1]; }
+  function tkFrame(t) {
+    TK.raf = 0; if (!S.on || document.hidden || H.style.display === 'none') { TK.last = 0; return; }
+    var dt = TK.last ? Math.min(.1, (t - TK.last) / 1000) : 0; TK.last = t; TK.x -= tkSpeed() * dt;
+    while (TK.w.length && TK.x + TK.w[0] < 0) { TK.x += TK.w.shift(); TT.removeChild(TT.firstChild); }   // 左に出きったものを消す
+    tkFill(); TT.style.transform = 'translate3d(' + TK.x.toFixed(2) + 'px,0,0)';
+    TK.raf = requestAnimationFrame(tkFrame);
+  }
+  function tkRun() { if (!TK.raf && S.on) { TK.last = 0; TK.raf = requestAnimationFrame(tkFrame); } }
+  function tickRestart() {   // 最初から流し直す（文字の大きさ・速さを変えたとき、ニュースが届いたとき）
+    TT.innerHTML = ''; TK.w = []; TK.i = 0; TK.x = TT.parentNode.clientWidth || 1000; tkFill(); TT.style.transform = 'translate3d(' + TK.x + 'px,0,0)'; tkRun();
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tkRun(); });
   $('hubTick').addEventListener('click', function () { readNews(0); });
 
   /* ---------- 見張りの機能（LIVE） ---------- */
@@ -12128,7 +12145,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function hide(v) {   // ほかの画面を使うため、いったん隠す
     H.style.display = v ? 'none' : ''; $('sosHubBack').classList.toggle('show', v); document.body.classList.toggle('hub-on', !v);
     if (v) { wakeStop(true); if (S.kiosk && window.sosKioskIsOn && window.sosKioskIsOn()) window.sosKioskToggle(); }
-    else { kioskOn(); wakeKick(); live(); }
+    else { kioskOn(); wakeKick(); live(); tkRun(); }
   }
 
   /* ---------- 開く・閉じる ---------- */
