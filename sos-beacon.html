@@ -6981,7 +6981,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.32';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.33';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10266,7 +10266,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var VL = [{"id":"m01","g":"m","n":1,"th":"知らない番号","v":"青山龍星","t":"知らない番号です。ご注意ください。","s":3.0},{"id":"m02","g":"m","n":2,"th":"名前と用件","v":"玄野武宏","t":"名前と用件を、確かめてください。","s":4.1},{"id":"m03","g":"m","n":3,"th":"警察や役所","v":"青山龍星 熱血","t":"警察や役所を名のれば、切ってください。","s":4.5},{"id":"m04","g":"m","n":4,"th":"還付金詐欺","v":"剣崎雌雄","t":"還付金詐欺の可能性。注意！","s":4.3},{"id":"m05","g":"m","n":5,"th":"国際電話","v":"青山龍星","t":"国際電話は、出ないでください。","s":3.9},{"id":"m06","g":"m","n":6,"th":"息子や孫","v":"玄野武宏","t":"息子や孫を名のれば、注意です。","s":3.9},{"id":"m07","g":"m","n":7,"th":"暗証番号","v":"玄野武宏 ツンギレ","t":"暗証番号は、教えないで！","s":3.8},{"id":"m08","g":"m","n":8,"th":"未払い料金・裁判","v":"剣崎雌雄","t":"未払い料金、裁判は、詐欺です。","s":4.8},{"id":"m09","g":"m","n":9,"th":"留守番電話","v":"青山龍星 しっとり","t":"留守番電話で、確かめて！","s":3.8},{"id":"m10","g":"m","n":10,"th":"ストップ詐欺","v":"青山龍星 熱血","t":"ストップ詐欺。ひゃくとおばんに相談。","s":4.1},{"id":"f01","g":"f","n":1,"th":"知らない番号","v":"No.7 アナウンス","t":"知らない番号です。ご注意ください。","s":4.3},{"id":"f02","g":"f","n":2,"th":"名前と用件","v":"九州そら","t":"名前と用件を、確かめてください。","s":5.9},{"id":"f03","g":"f","n":3,"th":"警察や役所","v":"冥鳴ひまり","t":"警察や役所を名のれば、切ってください。","s":4.6},{"id":"f04","g":"f","n":4,"th":"還付金詐欺","v":"四国めたん","t":"還付金詐欺の可能性。注意！","s":4.4},{"id":"f05","g":"f","n":5,"th":"国際電話","v":"No.7 アナウンス","t":"国際電話は、出ないでください。","s":3.9},{"id":"f06","g":"f","n":6,"th":"息子や孫","v":"波音リツ","t":"息子や孫を名のれば、注意です。","s":4.3},{"id":"f07","g":"f","n":7,"th":"暗証番号","v":"春日部つむぎ","t":"暗証番号は、教えないで！","s":3.9},{"id":"f08","g":"f","n":8,"th":"未払い料金・裁判","v":"No.7","t":"未払い料金、裁判は、詐欺です。","s":4.7},{"id":"f09","g":"f","n":9,"th":"留守番電話","v":"もち子さん","t":"留守番電話で、確かめて！","s":3.9},{"id":"f10","g":"f","n":10,"th":"ストップ詐欺","v":"四国めたん ツンツン","t":"ストップ詐欺。ひゃくとおばんに相談。","s":4.2}];
   var VB = (/(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/voice/' : new URL('voice/', document.baseURI).href) + 'ring/';
   var S = { on: false, sel: ld('sel', 'm01'), rot: ld('rot', false), sens: ld('sens', 1), rep: ld('rep', 3), flash: ld('flash', true), fp: ld('fp', null), log: ld('log', []), rotI: 0, cl: ld('cl', false), ct: ld('ct', ''), es: null, clOk: false,
-            ctx: null, stream: null, an: null, buf: null, fl: null, fr: [], timer: null, mute: 0, busy: false, ep: null, learn: null, wake: null, bufs: {} };
+            ctx: null, stream: null, an: null, buf: null, fl: null, fr: [], timer: null, mute: 0, busy: false, ep: null, learn: null, wake: null, bufs: {}, blobs: {} };
   var LO = 350, HI = 5000, NB = 46;     // 350Hz〜5000Hz を 1/6 オクターブずつ 46 の帯に分ける
   var TH = [20, 15, 11];                // 感度ごとの「まわりの音より何dB大きいか」
 
@@ -10293,31 +10293,64 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (S.ctx.state === 'suspended') S.ctx.resume();
     return S.ctx;
   }
+  // 声のファイル（一度読んだら端末にしまっておく）
+  function getRes(id) {
+    var u = VB + id + '.mp3';
+    return window.caches ? caches.open('dwa-sos-voice-1').then(function (c) { return c.match(u).then(function (r) { return r || fetch(u).then(function (r2) { if (!r2.ok) throw new Error(r2.status); try { c.put(u, r2.clone()); } catch (e) {} return r2; }); }); }) : fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r; });
+  }
+  function getBlob(id) { if (S.blobs[id]) return Promise.resolve(S.blobs[id]); return getRes(id).then(function (r) { return r.blob(); }).then(function (b) { S.blobs[id] = URL.createObjectURL(b); return S.blobs[id]; }); }
   function getBuf(id) {
     if (S.bufs[id]) return Promise.resolve(S.bufs[id]);
-    var u = VB + id + '.mp3';
-    var get = (window.caches ? caches.open('dwa-sos-voice-1').then(function (c) { return c.match(u).then(function (r) { return r || fetch(u).then(function (r2) { if (!r2.ok) throw new Error(r2.status); try { c.put(u, r2.clone()); } catch (e) {} return r2; }); }); }) : fetch(u));
-    return get.then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+    return getRes(id).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
       return new Promise(function (ok, ng) { actx().decodeAudioData(ab, ok, ng); });
     }).then(function (b) { S.bufs[id] = b; return b; });
   }
-  var cur = null;
+  var cur = null, curA = null;
+  /* 声を流す：①ふつうの音声再生（スピーカー・メディアの音量）→ ②うまくいかなければ Web Audio → ③それもだめなら端末の読み上げ。
+     マイクを使っている間、Androidでは Web Audio の音が通話用の小さい音になったり、止まったままになることがあるため、①を先に使う */
   function play(id) {
     stopPlay();
-    return getBuf(id).then(function (b) {
+    var tok = S.ptok = (S.ptok || 0) + 1, live = function () { return tok === S.ptok; };
+    var v = VL.filter(function (x) { return x.id === id; })[0];
+    var tts = function () {
       return new Promise(function (ok) {
-        var c = actx(), s = c.createBufferSource(), g = c.createGain(); g.gain.value = 1; s.buffer = b; s.connect(g); g.connect(c.destination);
-        s.onended = function () { if (cur === s) cur = null; ok(); }; cur = s; s.start();
+        if (!live()) return ok();
+        try { var u = new SpeechSynthesisUtterance(v ? v.t : '電話です。ご注意ください。'); u.lang = 'ja-JP'; u.rate = 0.95; u.onend = ok; u.onerror = ok; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(ok, 12000); } catch (e) { ok(); }
       });
-    }).catch(function () {
-      // 声のファイルが読めないとき（通信なし・初回）は、端末の読み上げで代わりに知らせる
-      var v = VL.filter(function (x) { return x.id === id; })[0];
-      return new Promise(function (ok) {
-        try { var u = new SpeechSynthesisUtterance(v ? v.t : '電話です。ご注意ください。'); u.lang = 'ja-JP'; u.rate = 0.95; u.onend = ok; u.onerror = ok; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(ok, 8000); } catch (e) { ok(); }
+    };
+    var web = function () {
+      return getBuf(id).then(function (b) {
+        var c = actx(); if (c.state !== 'running') { try { c.resume(); } catch (e) {} }
+        return new Promise(function (ok, ng) {
+          setTimeout(function () {
+            if (!live()) return ok();
+            if (c.state !== 'running') return ng(new Error('ctx ' + c.state));
+            var s = c.createBufferSource(), g = c.createGain(); g.gain.value = 1; s.buffer = b; s.connect(g); g.connect(c.destination);
+            var done = false, fin = function () { if (done) return; done = true; if (cur === s) cur = null; ok(); };
+            s.onended = fin; cur = s; s.start(); setTimeout(fin, b.duration * 1000 + 2000);
+          }, c.state === 'running' ? 0 : 500);
+        });
       });
+    };
+    var media = function () {
+      return getBlob(id).then(function (url) {
+        return new Promise(function (ok, ng) {
+          if (!live()) return ok();
+          var a = new Audio(url); a.volume = 1; curA = a; var done = false, fin = function () { if (done) return; done = true; if (curA === a) curA = null; ok(); };
+          a.onended = fin; a.onerror = function () { if (!done) { done = true; ng(new Error('media')); } };
+          var t = setTimeout(function () { if (!done && a.paused) { done = true; ng(new Error('media stall')); } }, 2500);
+          var p = a.play(); if (p && p.catch) p.catch(function (e) { clearTimeout(t); if (!done) { done = true; ng(e); } });
+          a.addEventListener('playing', function () { clearTimeout(t); setTimeout(fin, (a.duration || 8) * 1000 + 2000); });
+        });
+      });
+    };
+    S.how = '';
+    return media().then(function () { S.how = 'media'; }, function (e1) {
+      if (!live()) return;
+      return web().then(function () { S.how = 'web'; }, function (e2) { if (!live()) return; S.how = 'tts'; return tts(); });
     });
   }
-  function stopPlay() { try { if (cur) cur.stop(); } catch (e) {} cur = null; try { speechSynthesis.cancel(); } catch (e) {} }
+  function stopPlay() { S.ptok = (S.ptok || 0) + 1; try { if (cur) cur.stop(); } catch (e) {} cur = null; try { if (curA) { curA.pause(); curA.src = ''; } } catch (e) {} curA = null; try { speechSynthesis.cancel(); } catch (e) {} }
   function pick() {
     if (!S.rot) return S.sel;
     var g = S.sel.charAt(0), l = VL.filter(function (x) { return x.g === g; }); var v = l[S.rotI % l.length]; S.rotI++; return v.id;
@@ -10327,7 +10360,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function start() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { status('', 'この端末では使えません', 'マイクが使えないブラウザです。Chrome か Safari で開いてください。'); return; }
     var c = actx();
-    getBuf(S.sel).catch(function () {});
+    getBuf(S.sel).catch(function () {}); getBlob(S.sel).catch(function () {});
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
       S.stream = st; var src = c.createMediaStreamSource(st); S.an = c.createAnalyser(); S.an.fftSize = 4096; S.an.smoothingTimeConstant = 0; src.connect(S.an);
       S.buf = new Float32Array(S.an.frequencyBinCount); S.fl = null; S.fr = []; S.on = true; S.mute = 0; S.ep = null;
