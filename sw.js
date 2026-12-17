@@ -1,7 +1,7 @@
 /* SOSビーコン専用 Service Worker（対象は sos/ フォルダ内だけ。サイト本体の sw.js とは別物）
    電波が無くてもアプリを起動できるよう、必要なファイルを端末に保存しておく。
    sos-beacon.html などを更新したら CACHE_NAME の日付を変えると、利用者の端末も新しい版に入れ替わる。 */
-var CACHE_NAME = 'dwa-sos-2026-12-17zc';
+var CACHE_NAME = 'dwa-sos-2026-12-17zd';
 // Windows 11 のウィジェット（対応していない環境では読み込んでも何もしない）
 try { importScripts('widgets/sw-widgets.js'); } catch (e) {}
 var FILES = [
