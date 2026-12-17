@@ -3819,7 +3819,13 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     for (var i = 0; i < a.length; i++) t += c[a[i] % 32];
     save('dwa_sos_ntfy_topic', t);
   }
-  function link() { return (window.__sosMode ? document.baseURI.split('#')[0].split('?')[0] : location.origin + location.pathname) + '#/notify/' + load('dwa_sos_ntfy_topic'); }
+  // 登録用リンク：機能別アプリ（app/〜/）では、基準のアドレスがサイトのトップ（紹介ページ）になるため、本体のページを付ける
+  // （bousai0111.info/sos/ はトップが本体なので付けない）
+  function link() {
+    var b = window.__sosMode ? document.baseURI.split('#')[0].split('?')[0] : location.origin + location.pathname;
+    if (window.__sosMode && !/(^|\.)bousai0111\.info$/.test(location.hostname) && /\/$/.test(b)) b += 'sos-beacon.html';
+    return b + '#/notify/' + load('dwa_sos_ntfy_topic');
+  }
   function clock() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
 
   // ---------- 送信 ----------
@@ -6896,7 +6902,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.10';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.11';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
