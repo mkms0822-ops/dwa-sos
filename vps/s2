@@ -1,0 +1,70 @@
+#!/bin/bash
+# bousai0111 VPS 手順2：Docker・Caddy・ntfy を入れて動かす
+# （パスワードや鍵は含みません）
+set -e
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+apt-get update -q
+apt-get -y -q install docker.io docker-compose-v2
+systemctl enable --now docker
+
+mkdir -p /opt/ntfy/etc /opt/ntfy/cache /opt/ntfy/lib
+cd /opt/ntfy
+
+# ntfy の設定：dwasos で始まるトピックだけ送受信できる。回数に上限あり。
+cat > etc/server.yml <<'Y'
+base-url: "https://ntfy.bousai0111.net"
+listen-http: ":80"
+behind-proxy: true
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "24h"
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "deny-all"
+upstream-base-url: "https://ntfy.sh"
+enable-signup: false
+enable-login: false
+web-root: "disable"
+visitor-request-limit-burst: 60
+visitor-request-limit-replenish: "5s"
+visitor-message-daily-limit: 2000
+visitor-subscription-limit: 30
+Y
+
+# Caddy：HTTPS の証明書を自動で取り、ntfy に振り分ける
+cat > Caddyfile <<'C'
+ntfy.bousai0111.net {
+	reverse_proxy ntfy:80
+}
+C
+
+cat > compose.yml <<'D'
+services:
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    command: serve
+    restart: unless-stopped
+    volumes:
+      - ./etc:/etc/ntfy
+      - ./cache:/var/cache/ntfy
+      - ./lib:/var/lib/ntfy
+    mem_limit: 128m
+    cpus: 0.5
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy_data:/data
+      - ./caddy_config:/config
+    mem_limit: 128m
+    cpus: 0.5
+D
+
+docker compose up -d
+sleep 5
+# だれでも dwasos* のトピックにだけ読み書きできるようにする
+docker compose exec -T ntfy ntfy access everyone 'dwasos*' rw
+docker compose ps
+echo "=== s2 OK ==="
