@@ -6981,7 +6981,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.33';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10373,7 +10373,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     });
   }
   function stop() {
-    S.on = false; clearInterval(S.timer); S.timer = null; S.learn = null; try { clStop(); if (S.cl) clLamp('', '見守りを始めると、合図を受け取ります'); } catch (e) {}
+    S.on = false; S.micP = false; clearInterval(S.timer); S.timer = null; S.learn = null; try { clStop(); if (S.cl) clLamp('', '見守りを始めると、合図を受け取ります'); } catch (e) {}
     try { S.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.stream = null; S.an = null;
     try { if (S.wake) S.wake.release(); } catch (e) {} S.wake = null; endHit();
     $('rgGo').textContent = '▶ 見守りを始める'; $('rgGo').classList.remove('on'); $('rgLv').style.width = '0'; $('rgInfo').textContent = '見守りを始めると、マイクの音の大きさがここに出ます。';
@@ -10607,6 +10607,20 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   });
 
   window.sosRingIsOn = function () { return !!S.on; };
+  /* 声での操作（「次のニュース」など）がマイクを使う間だけ、電話の聞き取りのマイクを休ませる（スマホの合図は受け取りつづける） */
+  window.sosRingMicPause = function (on) {
+    if (on) {
+      if (!S.on || S.micP || !S.stream) return;
+      S.micP = true; clearInterval(S.timer); S.timer = null;
+      try { S.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.stream = null;
+    } else {
+      if (!S.micP) return; S.micP = false; if (!S.on) return;
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
+        if (!S.on || S.micP) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+        S.stream = st; var c = actx(); c.createMediaStreamSource(st).connect(S.an); S.fl = null; S.fr = []; S.timer = setInterval(tick, 50);
+      }).catch(function () { status('', 'マイクを開き直せませんでした', '「見守りを始める」をもう一度押してください。'); });
+    }
+  };
   window.sosRingSet = function (v) { if (v && !S.on) start(); else if (!v && S.on) stop(); };
   window.sosRingOpen = function () {
     P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; drawLog();
@@ -12553,6 +12567,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-main{ flex:1; min-height:0; display:grid; grid-template-columns:1.15fr 1fr .9fr; gap:1.4vmin; }
   #sosHub.lay-b .hb-main{ grid-template-columns:.9fr 1fr 1.15fr; } #sosHub.lay-b .hb-wx{ order:3; } #sosHub.lay-b .hb-av{ order:1; }
   #sosHub.lay-c .hb-main{ grid-template-columns:1.3fr 1fr .62fr; } #sosHub.lay-c .hb-avbox, #sosHub.lay-c .hb-call, #sosHub.lay-c .hb-heard{ display:none; } #sosHub.lay-c .hb-av{ justify-content:center; } #sosHub.lay-c .hb-btns{ height:100%; grid-auto-rows:1fr; }
+  #sosHub .hb-nf{ position:fixed; left:50%; bottom:calc(58px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; background:rgba(13,17,23,.94); color:#fff; border:2px solid #4fc3f7; border-radius:16px; padding:10px 14px; font-size:clamp(16px,2.4vw,22px); font-weight:800; box-shadow:0 6px 24px rgba(0,0,0,.5); max-width:94vw; }
+  #sosHub .hb-nf[hidden]{ display:none; }
+  #sosHub .hb-nf button{ min-height:48px; padding:6px 16px; border-radius:12px; border:0; font-size:inherit; font-weight:900; cursor:pointer; background:#4fc3f7; color:#0d1117; }
+  #sosHub .hb-nf #hubNfX{ background:transparent; color:#fff; border:1px solid #78909c; min-width:48px; }
   #sosHub .hb-card{ min-height:0; background:var(--card); border:2px solid var(--line); border-radius:1.1vmin; padding:1.2vmin 1.5vmin; box-sizing:border-box; display:flex; flex-direction:column; overflow:auto; scrollbar-width:none; }
   #sosHub .hb-h{ display:flex; align-items:baseline; gap:.5em; font-size:1.05em; font-weight:900; color:var(--acc); margin:0 0 .35em; }
   #sosHub .hb-h small{ font-size:.72em; font-weight:700; color:var(--sub); margin-left:auto; text-align:right; }
@@ -12680,6 +12698,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <div class="hb-avbox" id="hubAvBox"><div class="av" id="hubAv"></div></div>
         <div class="hb-call" id="hubCall"></div>
         <div class="hb-heard" id="hubHeard"></div>
+        <div class="hb-nf" id="hubNf" hidden role="status" aria-live="polite"><span id="hubNfT">👂「次のニュース」と言ってください</span><button type="button" id="hubNfGo">▶ 次のニュース</button><button type="button" id="hubNfX" aria-label="閉じる">✕</button></div>
         <div class="hb-btns" id="hubBtns">
           <button type="button" class="hb-b talk" id="hubTalkB">🎤 話しかける</button>
           <button type="button" class="hb-b music" id="hubMusicB">🎵 音楽</button>
@@ -13253,7 +13272,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function wakeStop(keepOn) { clearTimeout(W.t); var r = W.rec; W.rec = null; if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} }
   function wakeKick() { clearTimeout(W.t); W.t = setTimeout(wakeStart, 700); }
   function wakeStart() {
-    clearTimeout(W.t); if (!S.on || !C.wake || !SR || W.rec || S.speaking || S.alarming || M.on || document.hidden || H.style.display === 'none') return;
+    clearTimeout(W.t); if (!S.on || !C.wake || !SR || W.rec || S.nf || S.speaking || S.alarming || M.on || document.hidden || H.style.display === 'none') return;
     if (emOn()) { W.t = setTimeout(wakeStart, 3000); return; }   // 警報中はマイクを使わない（警報の音と案内を優先）
     if (window.sosTalkIsOpen && window.sosTalkIsOpen()) return;
     var r = W.rec = new SR(); r.lang = 'ja-JP'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
@@ -13316,7 +13335,43 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var t = (NI ? '続きのニュースです。' : '最新のニュースです。') + l.map(function (x, i) { return n[i] + '、' + x.t.replace(/　/g, '、') + '。'; }).join('') + (L.length > NI + 3 ? '続きを聞くときは、「次のニュース」と言ってください。' : '');
     NI += 3; return t;
   }
-  function readNews(i) { say(newsSay(i)); }
+  /* ---------- ニュースのあと「次のニュース」を聞く（話しかけ・おしゃべりとは別に、15秒だけ） ---------- */
+  var NF = { rec: null, t: 0, end: 0 };
+  function nfMore() { var L = S.news.filter(function (n) { return bright(n.t); }); return L.length > NI; }
+  function nfStop(kick) {
+    clearTimeout(NF.t); clearInterval(NF.iv); var r = NF.rec; NF.rec = null; S.nf = false; $('hubNf').hidden = true;
+    if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {}
+    if (window.sosRingMicPause) window.sosRingMicPause(false);
+    if (kick) wakeKick();
+  }
+  function nfGo() { nfStop(false); readNews(NI); }
+  function nfStart() {
+    nfStop(false); if (!S.on || S.alarming || !nfMore() || document.hidden) { wakeKick(); return; }
+    if (window.sosTalkIsOpen && window.sosTalkIsOpen()) return;
+    S.nf = true; wakeStop(true); NF.end = Date.now() + 15000; $('hubNf').hidden = false;
+    var left = function () { var n = Math.max(0, Math.ceil((NF.end - Date.now()) / 1000)); $('hubNfT').textContent = SR ? '👂「次のニュース」と言ってください（' + n + '）' : '続きは、このボタンで聞けます（' + n + '）'; if (!n) nfStop(true); };
+    left(); NF.iv = setInterval(left, 1000);
+    if (!SR) return;
+    if (window.sosRingMicPause) window.sosRingMicPause(true);   // 電話の見守りのマイクと取り合わないよう、少しだけ休ませる
+    var go = function () {
+      if (!S.nf || Date.now() > NF.end) return;
+      var r = NF.rec = new SR(); r.lang = 'ja-JP'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+      r.onresult = function (e) {
+        if (NF.rec !== r) return; var t = '';
+        for (var i = e.resultIndex; i < e.results.length; i++) for (var j = 0; j < e.results[i].length; j++) t += e.results[i][j].transcript + ' ';
+        var n = kana(t); $('hubHeard').textContent = '👂 ' + t.split(' ')[0];
+        if (/(次|つぎ|続き|つづき|もっと|ネクスト|ねくすと|ニュース|にゅーす|はい|お願い|おねがい|聞く|きく)/.test(t + n)) { $('hubHeard').textContent = ''; nfGo(); return; }
+        if (/(いらない|終わり|おわり|ストップ|すとつぷ|止め|とめ|やめ|もういい)/.test(t + n) && e.results[e.results.length - 1].isFinal) { $('hubHeard').textContent = ''; nfStop(true); }
+      };
+      r.onerror = function () {};
+      r.onend = function () { if (NF.rec !== r) return; NF.rec = null; if (S.nf && Date.now() < NF.end) NF.t = setTimeout(go, 250); };   // 途中で切れても、時間内なら聞き直す
+      try { r.start(); } catch (e) { NF.t = setTimeout(go, 600); }
+    };
+    NF.t = setTimeout(go, 300);
+  }
+  function readNews(i) { nfStop(false); say(newsSay(i), function () { if (nfMore()) nfStart(); }); }
+  $('hubNfGo').addEventListener('click', nfGo);
+  $('hubNfX').addEventListener('click', function () { nfStop(true); });
   $('hubWx').addEventListener('click', function () { say(wxSay(0) + wxSay(1)); });
   $('hubOut').addEventListener('click', function () { say(outSay() + wnSay()); });
   window.sosHubCmd = function (t, nt) {
