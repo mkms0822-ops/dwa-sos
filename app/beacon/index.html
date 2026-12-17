@@ -6896,7 +6896,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.6';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.7';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10750,7 +10750,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- SOSを鳴らしたら、家族に知らせる（「別のスマホに知らせる」＝ntfy・今いる場所の地図つき） ---------- */
   // 押した人が自分で鳴らしたときだけ送る（自動で鳴る警報からは送らない）。同じ種類は3分に1回まで
-  var FAM = { hub: ['🏠 見守りパネルで「家族に知らせる」が押されました', '自宅の見守りパネルで、緊急ボタンから「家族に知らせる」が押されました。助けが必要かもしれません。', 5, 'sos'],
+  var FAM = { hub: ['🏠 見守りパネルで「家族に緊急連絡」が押されました', '自宅の見守りパネルで、「家族に緊急連絡」が押されました。助けが必要かもしれません。', 5, 'sos'],
+              hub119: ['🚑 見守りパネルから119番に電話しようとしています', '自宅の見守りパネルで「119番」が押されました。火事か急病かもしれません。', 5, 'ambulance,sos'],
+              hub110: ['🚓 見守りパネルから110番に電話しようとしています', '自宅の見守りパネルで「110番」が押されました。事件や事故かもしれません。', 5, 'police_car,sos'],
               beacon: ['🆘 SOSビーコンが鳴らされました', 'SOSビーコン（大きな音と光）を鳴らしました。助けが必要かもしれません。', 5, 'sos'],
               siren: ['🚨 サイレンが鳴らされました', 'サイレン（大きな警報音）を鳴らしました。助けが必要かもしれません。', 5, 'rotating_light'],
               us: ['🔇 聞こえない音のビーコンを出し始めました', '人に聞こえない高い音の合図を出しています。あなたのスマホの緊急SOSビーコンで「🆘 SOSビーコン」→「📡 聞こえない音を探す」を開くと、近くで探せます。', 4, 'sos'] };
@@ -11197,7 +11199,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-clock{ font-size:3.4em; font-weight:900; line-height:1; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
   #sosHub .hb-date{ font-size:1.35em; font-weight:800; line-height:1.25; color:var(--sub); }
   #sosHub .hb-date b{ display:block; color:var(--fg); font-size:1.15em; }
-  #sosHub .hb-live{ margin-left:auto; display:flex; align-items:center; gap:.5em; flex-wrap:wrap; justify-content:flex-end; padding:.35em .6em; border-radius:.7em; background:var(--card2); border:2px solid var(--line); max-width:62%; }
+  #sosHub .hb-live{ margin-left:auto; display:flex; align-items:center; gap:.5em; flex-wrap:wrap; justify-content:flex-end; padding:.35em .6em; border-radius:.7em; background:var(--card2); border:2px solid var(--line); max-width:40%; }
   #sosHub .hb-live .lv{ font-weight:900; font-size:1.15em; color:#ff5252; letter-spacing:.06em; display:flex; align-items:center; gap:.3em; }
   #sosHub .hb-live .lv i{ width:.75em; height:.75em; border-radius:50%; background:#ff1744; animation:hbBlink 1.2s ease-in-out infinite; }
   #sosHub .hb-live .it{ display:flex; align-items:center; gap:.3em; font-weight:800; font-size:.95em; white-space:nowrap; }
@@ -11205,6 +11207,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .lamp.w{ background:#ffb300; box-shadow:0 0 .4em #ffb300; } #sosHub .lamp.r{ background:#ff1744; box-shadow:0 0 .5em #ff1744; animation-duration:.6s; }
   #sosHub .hb-live .none{ color:var(--sub); font-weight:700; font-size:.9em; }
   @keyframes hbBlink{ 50%{ opacity:.25; } }
+  #sosHub .hb-calls{ display:flex; gap:.45em; flex:none; }
+  #sosHub .hc{ min-height:2.7em; min-width:4.6em; padding:.15em .6em; border-radius:.7em; border:0; color:#fff; font-weight:900; font-size:1.05em; line-height:1.15; box-shadow:0 .15em .5em rgba(0,0,0,.35); }
+  #sosHub .hc small{ display:block; font-size:.62em; font-weight:700; opacity:.95; }
+  #sosHub .hc.fam{ background:#6a1b9a; } #sosHub .hc.t119{ background:#c62828; } #sosHub .hc.t110{ background:#0d47a1; }
+  #sosHub .cf-g{ display:grid; grid-template-columns:1fr 1fr; gap:.8em; margin-top:.8em; }
+  #sosHub .cf-g > *{ display:flex; align-items:center; justify-content:center; min-height:3.4em; border-radius:.8em; border:0; color:#fff; font-weight:900; font-size:1.5em; text-decoration:none; }
+  #sosHub .cf-y{ background:#c62828; } #sosHub .cf-y.fam{ background:#6a1b9a; } #sosHub .cf-y.t110{ background:#0d47a1; } #sosHub .cf-n{ background:#455a64; }
   #sosHub .hb-gear{ flex:none; min-width:3.2em; min-height:2.6em; border-radius:.7em; border:2px solid var(--line); background:var(--card2); color:var(--sub); font-size:.85em; font-weight:800; line-height:1.15; padding:.2em .5em; position:relative; overflow:hidden; }
   #sosHub .hb-gear i{ position:absolute; left:0; bottom:0; height:4px; width:0; background:var(--acc); }
   #sosHub .hb-gear.hold i{ width:100%; transition:width 1.6s linear; }
@@ -11266,7 +11275,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     #sosHub .hb-main, #sosHub.lay-b .hb-main, #sosHub.lay-c .hb-main{ grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr; }
     #sosHub .hb-wx{ grid-column:1 / 3; order:0 !important; } #sosHub .hb-av{ order:2 !important; } #sosHub .hb-out{ order:1; }
     #sosHub.lay-c .hb-main{ grid-template-columns:1fr .7fr; }
-    #sosHub .hb-live{ max-width:100%; margin-left:0; } #sosHub .hb-clock{ font-size:3em; }
+    #sosHub .hb-live{ max-width:100%; margin-left:0; } #sosHub .hb-calls{ order:5; width:100%; } #sosHub .hc{ flex:1; } #sosHub .hb-clock{ font-size:3em; }
     #sosHub .wx-days{ grid-template-columns:1fr 1fr; }
   }
   @media (max-height:520px) and (orientation:landscape){ #sosHub .hb-clock{ font-size:2.4em; } #sosHub .wx-ic{ font-size:3em; } }
@@ -11321,6 +11330,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <div class="hb-top">
       <div class="hb-clock" id="hubClock">--:--</div>
       <div class="hb-date" id="hubDate"></div>
+      <div class="hb-calls" role="group" aria-label="緊急の連絡"><button type="button" class="hc fam" data-call="fam">📲 家族に<br>緊急連絡</button><button type="button" class="hc t119" data-call="119">📞 119番<small>火事・救急</small></button><button type="button" class="hc t110" data-call="110">📞 110番<small>事件・事故</small></button></div>
       <div class="hb-live" id="hubLive" aria-live="polite"></div>
       <button type="button" class="hb-gear" id="hubGear" aria-label="設定（長押し）">⚙️ 設定<br><small id="hubGearT">長押し</small><i></i></button>
     </div>
@@ -11344,6 +11354,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="hb-msg" id="hubMsg" role="status"></div>
   <div class="hb-ov" id="hubMSel" role="dialog" aria-label="音楽の種類"><div class="hb-box"><h3>🎵 どの音楽を流しますか？</h3><div class="em-g ms-g" id="hubMSelG"></div><div class="em-g" style="margin-top:.7em"><button type="button" class="gry" id="hubMSelX">✕ やめる</button></div></div></div>
 
+  <div class="hb-ov" id="hubCallOv" role="alertdialog" aria-label="緊急の連絡の確認">
+    <div class="hb-box" style="text-align:center"><h3 id="hubCallT"></h3><p id="hubCallP"></p>
+      <div class="cf-g"><a class="cf-y" id="hubCallY" href="#">はい</a><button type="button" class="cf-n" id="hubCallN">いいえ</button></div>
+      <p class="note" id="hubCallS" style="margin-top:.8em"></p></div>
+  </div>
   <div class="hb-ov" id="hubEm" role="alertdialog" aria-label="緊急">
     <div class="hb-box"><h3>🚨 どうしましたか？</h3><p id="hubEmT">押したボタンの動きをすぐに始めます。</p>
       <div class="em-g">
@@ -11372,6 +11387,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <label class="tg"><input type="checkbox" data-mon="sec"><span>🛡 防犯<small>ガラスが割れる音・物音などで警報（防犯モードの設定が必要）</small></span></label>
         <label class="tg"><input type="checkbox" data-mon="mm"><span>👪 見守り<small>朝・昼・夜に顔と体調を確認し、家族に知らせる（顔の登録が必要）</small></span></label>
         <label class="tg"><input type="checkbox" data-mon="wake"><span>💬 話しかけ（おしゃべり）<small>名前を呼ぶと返事をします。呼ばれたときだけ話します</small></span></label>
+        <label class="tg"><input type="checkbox" id="hubCallFam"><span>📞 119番・110番に電話するとき、家族にも知らせる<small>電話ができないタブレットでも、家族のスマホには届きます（「別のスマホに知らせる」の設定が必要）</small></span></label>
         <label class="tg"><input type="checkbox" id="hubWarnV"><span>⚠️ 気象警報を声で知らせる<small>大雨・暴風などの警報が出たら、知らせ音と声で</small></span></label>
         <div class="st" id="hubMonSt"></div>
         <p class="note" id="hubWakeNote">話しかけの聞き取りには、ブラウザの音声認識を使います。Chromeでは、聞き取った音声がGoogleのサーバーに送られます。住所・暗証番号・口座番号などは話さないでください。返事はこの端末の中で作ります。</p>
@@ -11437,7 +11453,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
   var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   var JMA = 'https://www.jma.go.jp/bosai/';
-  var C = ld('hub', {}); var DEF = { theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15' };
+  var C = ld('hub', {}); var DEF = { theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true };
   Object.keys(DEF).forEach(function (k) { if (C[k] == null) C[k] = DEF[k]; });
   function keep() { sv('hub', C); }
   var S = { on: false, wx: null, out: null, wn: [], quake: null, news: [], newsAt: 0, area: null, alerted: {}, kiosk: false, speaking: false };
@@ -11448,7 +11464,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     H.className = (S.on ? 'show ' : '') + 'th-' + C.theme + ' lay-' + C.lay + ' tc-' + C.tc + (C.dim && night() ? ' dim' : '');
     H.style.setProperty('--k', C.fz); H.style.setProperty('--tz', C.tz);
     [].forEach.call($('hubSet').querySelectorAll('.seg'), function (g) { var k = g.getAttribute('data-k'); [].forEach.call(g.querySelectorAll('button'), function (b) { b.classList.toggle('on', String(C[k]) === b.getAttribute('data-v')); }); });
-    $('hubLn').checked = !!C.lnews; $('hubBright').checked = !!C.bright; $('hubEmRes').checked = !!C.emResume; $('hubDim').checked = !!C.dim; $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
+    $('hubLn').checked = !!C.lnews; $('hubBright').checked = !!C.bright; $('hubEmRes').checked = !!C.emResume; $('hubCallFam').checked = !!C.callFam; $('hubDim').checked = !!C.dim; $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
     $('hubGearT').textContent = C.hold ? '長押し' : '';
   }
   function night() { var h = new Date().getHours(); return h >= 22 || h < 6; }
@@ -11459,6 +11475,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('hubLn').addEventListener('change', function () { C.lnews = this.checked; keep(); if (C.lnews) lnews(); else { S.ln = []; tickBuild(); } });
   $('hubBright').addEventListener('change', function () { C.bright = this.checked; keep(); tickBuild(); });
   $('hubEmRes').addEventListener('change', function () { C.emResume = this.checked; keep(); });
+  $('hubCallFam').addEventListener('change', function () { C.callFam = this.checked; keep(); });
   $('hubHold').addEventListener('change', function () { C.hold = this.checked; keep(); look(); });
   $('hubWarnV').addEventListener('change', function () { C.warnV = this.checked; keep(); });
   function wakeWSave() { var v = $('hubWakeW').value.trim(); if (v === (C.wakeW || '')) return; C.wakeW = v; keep(); callTxt(); if (v && !C.wake) { MON.wake.set(true); live(); $('hubMonSt').textContent = '✅ 呼びかけの言葉を使うため、「話しかけ」をオンにしました。'; } }
@@ -11946,6 +11963,32 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (/^(ありがとう|ありがと|おわり|終わり|もういい|もういいよ|大丈夫|だいじょうぶ|バイバイ|ばいばい|おやすみ|おやすみなさい|静かにして|しずかにして)/.test(n) && n.length <= 10) return { t: /おやすみ/.test(n) ? 'おやすみなさい。ゆっくり休んでくださいね。' : 'はい。また呼んでくださいね。', close: true };
     return null;
   };
+
+  /* ---------- ヘッダーの緊急連絡（家族・119番・110番）：押したあと「はい」で確かめる ---------- */
+  var CALL = { fam: ['📲 家族に緊急連絡をしますか？', '家族のスマホに、助けが必要かもしれないことを知らせます。', 'fam'],
+    '119': ['📞 119番に電話しますか？', '火事・救急車のときの番号です。', 't119'], '110': ['📞 110番に電話しますか？', '事件・事故・不審者のときの番号です。', 't110'] };
+  function famReady() { return !!(window.sosNtfyIsOn && window.sosNtfyIsOn() && window.sosSosNotify); }
+  function famSend(extra) { if (!famReady()) return false; window.sosSosNotify(extra ? 'hub' + extra : 'hub'); return true; }
+  [].forEach.call(H.querySelectorAll('[data-call]'), function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-call'), c = CALL[k], y = $('hubCallY'); ac(); musicDuck(true, 'say');
+      $('hubCallT').textContent = c[0]; $('hubCallP').textContent = c[1]; y.className = 'cf-y ' + c[2]; y.setAttribute('data-k', k);
+      if (k === 'fam') { y.href = '#'; y.textContent = 'はい、知らせる'; $('hubCallS').textContent = famReady() ? '' : '⚠️ 家族に知らせる設定（📲 別のスマホに知らせる）が、まだオフです。設定のあとで使えます。'; }
+      else { y.href = 'tel:' + k; y.textContent = 'はい、' + k + '番に電話'; $('hubCallS').textContent = '電話ができない端末（タブレットなど）ではかかりません。そのときは、電話のできるスマホや固定電話で' + k + '番にかけてください。' + (C.callFam && famReady() ? '「はい」を押すと、家族のスマホにも知らせます。' : ''); }
+      $('hubCallOv').classList.add('show'); say(c[0]);
+      try { if (window.sosTrack) window.sosTrack('hub', 'call_' + k); } catch (e) {}
+    });
+  });
+  $('hubCallN').addEventListener('click', function () { $('hubCallOv').classList.remove('show'); musicDuck(false, 'say'); });
+  $('hubCallY').addEventListener('click', function (e) {
+    var k = this.getAttribute('data-k');
+    if (k === 'fam') {
+      e.preventDefault(); if (!famReady()) return;
+      famSend(''); $('hubCallS').textContent = '📲 家族のスマホに知らせています…'; say('家族のスマホに知らせました。'); setTimeout(function () { $('hubCallOv').classList.remove('show'); }, 4000); return;
+    }
+    musicStop(); if (C.callFam) famSend(k);   // 電話に切り替わる前に家族へ
+    setTimeout(function () { $('hubCallOv').classList.remove('show'); }, 1500);
+  });
 
   /* ---------- 緊急 ---------- */
   function emOpen(t) { $('hubEmT').textContent = t || '押したボタンの動きをすぐに始めます。'; $('hubEm').classList.add('show'); }
