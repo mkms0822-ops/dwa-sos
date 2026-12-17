@@ -6895,7 +6895,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.9';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.17.10';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11305,6 +11305,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #hubSet .res button{ display:block; width:100%; text-align:left; margin:.3em 0; min-height:2.4em; border-radius:.5em; border:2px solid var(--line); background:var(--card2); color:var(--fg); font-weight:800; padding:.2em .6em; }
   #hubSet .note{ font-size:.8em; color:var(--sub); line-height:1.5; }
   #hubSet .ml li{ display:flex; align-items:center; gap:.5em; margin:.3em 0; } #hubSet .ml{ padding:0; list-style:none; } #hubSet .ml li span{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #hubNtfyHost{ background:#0d1117; color:#eef2f5; border-radius:.8em; padding:.6em .8em; font-size:15px; } #hubNtfyHost #sosNtfyBox{ margin:0; }
   #hubSet .ml li button{ min-height:2em; border-radius:.5em; border:0; background:#455a64; color:#fff; font-weight:800; padding:0 .7em; }
   #sosHub .hb-msg{ position:absolute; left:50%; top:14%; transform:translateX(-50%); z-index:6; max-width:90%; display:none; padding:.7em 1.1em; border-radius:.8em; background:#000c; color:#fff; font-weight:900; font-size:1.15em; text-align:center; border:2px solid var(--acc); }
   #sosHub .hb-msg.show{ display:block; }
@@ -11395,6 +11396,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <p class="note">キャラクターの名前のほかに、呼びかけの言葉を足せます。「、」で区切ると、いくつも登録できます。漢字に聞き取られやすい名前は、ひらがな・漢字の両方を入れると確実です（例：はなこ、花子）。</p>
         <div class="row"><button type="button" class="bt gn" id="hubWakeTest">🎤 呼びかけを試す</button></div>
         <div class="st" id="hubWakeTestR" aria-live="polite"></div>
+      </div>
+      <div class="hs-sec"><h4>📲 家族への通知（ntfy）の設定・再設定</h4>
+        <p class="note">家族のスマホに通知を届ける設定です。通知が届かなくなったとき・受け取るスマホを変えたときは、ここで設定し直せます（QRコードの読み取り、登録用リンクの送信、通知テスト、合言葉の作り直し）。<br>今の状態：<b id="hubNtfySt"></b></p>
+        <div id="hubNtfyHost"></div>
+        <p class="note">※見守りモード・防犯モードが動いている間は、オン・オフと合言葉の作り直しはできません（先に止めてください）。</p>
       </div>
       <div class="hs-sec"><h4>🎨 見た目</h4>
         <div class="seg" data-k="theme"><span>配色</span><button data-v="navy">紺（標準）</button><button data-v="black">黒（くっきり）</button><button data-v="light">白（明るい）</button><button data-v="warm">茶（やさしい）</button><button data-v="green">緑</button></div>
@@ -12148,12 +12154,20 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- 設定ボタン（長押し） ---------- */
   var gear = $('hubGear'), holdT = null;
-  function setOpen() { look(); locTxt(); mList(); live(); $('hubSet').classList.add('show'); }
+  var ntHome = null;
+  function ntfyIn() {   // アプリの「通知の設定」の部分を、そのままパネルの設定の中に移して使う（閉じたら元に戻す）
+    var bx = document.getElementById('sosNtfyBox'), h = $('hubNtfyHost'); if (!bx || !h) return;
+    if (!ntHome) ntHome = [bx.parentNode, bx.nextSibling]; if (bx.parentNode !== h) h.appendChild(bx); ntfySt();
+  }
+  function ntfyOut() { var bx = document.getElementById('sosNtfyBox'); if (bx && ntHome && ntHome[0] && bx.parentNode !== ntHome[0]) ntHome[0].insertBefore(bx, ntHome[1] && ntHome[1].parentNode === ntHome[0] ? ntHome[1] : null); }
+  function ntfySt() { var on = !!(window.sosNtfyIsOn && window.sosNtfyIsOn()); $('hubNtfySt').textContent = on ? '✅ オン（家族に届く設定）' : '⚠️ オフ（家族には届きません）'; $('hubNtfySt').style.color = on ? '' : '#ff8a80'; }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sosNtfyOn') setTimeout(ntfySt, 100); }, true);
+  function setOpen() { look(); locTxt(); mList(); live(); ntfyIn(); $('hubSet').classList.add('show'); }
   gear.addEventListener('pointerdown', function () { if (!C.hold) return; gear.classList.add('hold'); holdT = setTimeout(function () { gear.classList.remove('hold'); setOpen(); }, 1600); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { gear.addEventListener(ev, function () { clearTimeout(holdT); gear.classList.remove('hold'); }); });
   gear.addEventListener('click', function () { if (!C.hold) setOpen(); else if (!$('hubSet').classList.contains('show')) msg('設定は、ボタンを2秒ほど押したままにすると開きます。', 3000); });
-  $('hubSetX').addEventListener('click', function () { $('hubSet').classList.remove('show'); refreshAll(); });
-  $('hubPause').addEventListener('click', function () { $('hubSet').classList.remove('show'); hide(true); });
+  $('hubSetX').addEventListener('click', function () { $('hubSet').classList.remove('show'); ntfyOut(); refreshAll(); });
+  $('hubPause').addEventListener('click', function () { $('hubSet').classList.remove('show'); ntfyOut(); hide(true); });
   $('sosHubBack').addEventListener('click', function () { hide(false); });
   $('hubQuit').addEventListener('click', function () { if (window.confirm('見守りパネルを終わりますか？（地震検知・防犯・見守りなどの見張りは、そのまま続きます）')) close(); });
   function hide(v) {   // ほかの画面を使うため、いったん隠す
@@ -12180,7 +12194,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function close() {
     S.on = false; sv('hub_on', false); timers.forEach(clearInterval); timers = []; wakeStop(); musicStop(true); clearTimeout(avT);
     if (ws) { var w = ws; ws = null; try { w.close(); } catch (e) {} }
-    $('hubSet').classList.remove('show'); $('hubEm').classList.remove('show'); H.style.display = ''; $('sosHubBack').classList.remove('show');
+    $('hubSet').classList.remove('show'); ntfyOut(); $('hubEm').classList.remove('show'); H.style.display = ''; $('sosHubBack').classList.remove('show');
     document.body.classList.remove('hub-on'); look();
     if (S.kiosk && window.sosKioskIsOn && window.sosKioskIsOn()) window.sosKioskToggle(); S.kiosk = false;
   }
