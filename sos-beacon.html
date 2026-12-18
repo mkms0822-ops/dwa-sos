@@ -7145,7 +7145,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11326,7 +11326,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   .sos-lay-hint button{ background:none; border:0; color:#64b5f6; font:inherit; font-weight:800; text-decoration:underline; cursor:pointer; padding:4px; }
 </style>
 <div id="sosLayBar" role="toolbar" aria-label="ホームのボタンの並べかえ">
-  <div class="lb-t" id="lyT">✏️ 並べかえ中<small>動かしたいボタンを押して選び、↑↓で動かすか、そのままドラッグします。</small></div>
+  <div class="lb-t" id="lyT">✏️ 並べかえ中<small>動かしたいボタンを押して選び、↑↓で動かすか、そのままドラッグします。上の段と下の段の間も動かせます。</small></div>
   <div class="lb-r">
     <button type="button" id="lyUp" aria-label="選んだボタンを前へ">↑ 前へ</button>
     <button type="button" id="lyDn" aria-label="選んだボタンを後ろへ">↓ 後ろへ</button>
@@ -11343,7 +11343,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var $ = function (id) { return document.getElementById(id); }, BAR = $('sosLayBar');
   var ld = function (k, d) { try { var v = localStorage.getItem('dwa_sos_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
-  var L = ld('home_lay', { order: [], hide: [] }), edit = false, sel = null, busy = false, DEFS = BOX.map(function () { return []; });
+  var L = ld('home_lay', { boxes: [], hide: [] }), edit = false, sel = null, busy = false, DEFS = BOX.map(function () { return []; });
+  if (!L.boxes) L.boxes = []; if (!L.hide) L.hide = [];
 
   // ボタンの見分け方：id、押したときの動き、色の名前＋見出し
   function keyOf(el) {
@@ -11357,25 +11358,33 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function nameOf(el) { var b = el.querySelector('b'); return b ? b.textContent.trim() : 'ボタン'; }
 
   // 保存した並びを当てはめる（あとから加わるボタンは、はじめの並びで前にあったボタンの次に入れる）
+  // 保存した並びを当てはめる。上の段・下の段をまたいで動かしたボタンも、その段に入れる
+  // 保存していないボタン（あとから加わったもの）は、はじめの並びで前にあったボタンの次に入れる
   function apply() {
     if (busy) return; busy = true;
+    var by = {}, all = tiles();
+    all.forEach(function (t) { by[keyOf(t)] = t; });
+    // はじめの並び（段ごと）に、新しく加わったボタンを足す
+    BOX.forEach(function (bx, bi) { var DEF = DEFS[bi]; tilesOf(bx).forEach(function (t) { var k = keyOf(t); if (DEFS.some(function (D) { return D.indexOf(k) >= 0; })) return; var prev = t.previousElementSibling, pk = prev && prev.dataset.lk, at = pk ? DEF.indexOf(pk) : -1; DEF.splice(at + 1, 0, k); }); });
+    var saved = {}; (L.boxes || []).forEach(function (list) { (list || []).forEach(function (k) { saved[k] = 1; }); });
+    var outs = BOX.map(function (bx, bi) { return ((L.boxes || [])[bi] || []).filter(function (k) { return by[k]; }); });
     BOX.forEach(function (bx, bi) {
-      var DEF = DEFS[bi], T = tilesOf(bx); if (!T.length) return;
-      T.forEach(function (t) { var k = keyOf(t); if (DEF.indexOf(k) < 0) { var prev = t.previousElementSibling, pk = prev && prev.dataset.lk, at = pk ? DEF.indexOf(pk) : -1; DEF.splice(at + 1, 0, k); } });
-      var by = {}; T.forEach(function (t) { by[keyOf(t)] = t; });
-      var out = L.order.filter(function (k) { return by[k]; });
+      var out = outs[bi], DEF = DEFS[bi];
       DEF.forEach(function (k, i) {
-        if (!by[k] || out.indexOf(k) >= 0) return;
+        if (!by[k] || saved[k] || out.indexOf(k) >= 0) return;
         var j = i - 1, at = 0; while (j >= 0) { var p = out.indexOf(DEF[j]); if (p >= 0) { at = p + 1; break; } j--; }
         out.splice(at, 0, k);
       });
-      if (out.join('\n') !== T.map(keyOf).join('\n')) { var anchor = T[T.length - 1].nextSibling; out.forEach(function (k) { bx.insertBefore(by[k], anchor); }); }
-      T.forEach(function (t) { mark(t, L.hide.indexOf(keyOf(t)) >= 0); });
     });
+    BOX.forEach(function (bx, bi) {
+      var out = outs[bi]; if (out.join('\n') === tilesOf(bx).map(keyOf).join('\n')) return;
+      out.forEach(function (k) { bx.appendChild(by[k]); });
+    });
+    all.forEach(function (t) { mark(t, L.hide.indexOf(keyOf(t)) >= 0); });
     hint(); busy = false;
   }
   function mark(t, h) { t.classList.toggle('lay-hide', h); var b = t.querySelector('.lay-hb'); if (h && !b) { b = document.createElement('span'); b.className = 'lay-hb'; b.textContent = '🙈 隠しています'; t.appendChild(b); } }
-  function save() { L.order = tiles().map(keyOf); sv('home_lay', L); }
+  function save() { L.boxes = BOX.map(function (bx) { return tilesOf(bx).map(keyOf); }); delete L.order; sv('home_lay', L); }
 
   // ---------- 並べかえ（編集）----------
   function select(t) {
@@ -11392,9 +11401,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (t) try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
   };
   function move(d) {
-    if (!sel) return; var bx = sel.parentNode, T = tilesOf(bx), i = T.indexOf(sel), j = i + d;
-    if (j < 0 || j >= T.length) return;
-    if (d < 0) bx.insertBefore(sel, T[j]); else bx.insertBefore(sel, T[j].nextSibling);
+    if (!sel) return; var bx = sel.parentNode, T = tilesOf(bx), i = T.indexOf(sel), j = i + d, bi = BOX.indexOf(bx);
+    if (j < 0 || j >= T.length) {   // 段の端：となりの段へうつす
+      var nb = BOX[bi + d]; if (!nb) return;
+      var NT = tilesOf(nb); if (d > 0) nb.insertBefore(sel, NT[0] || null); else nb.appendChild(sel);
+    } else if (d < 0) bx.insertBefore(sel, T[j]); else bx.insertBefore(sel, T[j].nextSibling);
     save(); try { sel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
   $('lyUp').addEventListener('click', function () { move(-1); });
@@ -11407,7 +11418,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('lyOk').addEventListener('click', function () { window.sosLayEdit(false); });
   $('lyReset').addEventListener('click', function () {
     L = { order: [], hide: [] }; sv('home_lay', L);
-    BOX.forEach(function (bx, bi) { var T = tilesOf(bx); if (!T.length) return; var by = {}; T.forEach(function (t) { by[keyOf(t)] = t; mark(t, false); }); var anchor = T[T.length - 1].nextSibling; DEFS[bi].forEach(function (k) { if (by[k]) bx.insertBefore(by[k], anchor); }); });
+    var by = {}; tiles().forEach(function (t) { by[keyOf(t)] = t; mark(t, false); });
+    BOX.forEach(function (bx, bi) { DEFS[bi].forEach(function (k) { if (by[k]) bx.appendChild(by[k]); }); });
     save(); select(sel);
   });
 
@@ -11427,9 +11439,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     drag.moved = true; drag.t.classList.add('lay-drag'); e.preventDefault();
     drag.t.style.pointerEvents = 'none'; var over = document.elementFromPoint(e.clientX, e.clientY); drag.t.style.pointerEvents = '';
     var o = over && over.closest && over.closest('.sos-tile');
-    if (o && o !== drag.t && box.contains(o)) {
-      var T = tilesOf(box), a = T.indexOf(drag.t), b = T.indexOf(o);
-      if (a < b) box.insertBefore(drag.t, o.nextSibling); else box.insertBefore(drag.t, o);
+    if (o && o !== drag.t && BOX.indexOf(o.parentNode) >= 0) {
+      var ob = o.parentNode;
+      if (ob !== drag.t.parentNode) { var r = o.getBoundingClientRect(); ob.insertBefore(drag.t, e.clientY > r.top + r.height / 2 ? o.nextSibling : o); }   // ほかの段へ
+      else { var T = tilesOf(ob), a = T.indexOf(drag.t), b = T.indexOf(o); if (a < b) ob.insertBefore(drag.t, o.nextSibling); else ob.insertBefore(drag.t, o); }
     }
   });
   function endDrag() { if (drag) { drag.t.classList.remove('lay-drag'); if (drag.moved) { save(); fired = true; } drag = null; } }
@@ -11459,7 +11472,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
 
   // ---------- 当てはめる時：はじめ・あとからボタンが加わったとき ----------
-  function boot() { BOX.forEach(function (bx, bi) { tilesOf(bx).forEach(function (t) { var k = keyOf(t); if (DEFS[bi].indexOf(k) < 0) DEFS[bi].push(k); }); }); apply(); setBox(); }
+  function boot() {
+    if (L.order && !(L.boxes && L.boxes.length)) { L.boxes = BOX.map(function (bx) { var ks = tilesOf(bx).map(keyOf); return L.order.filter(function (k) { return ks.indexOf(k) >= 0; }); }); delete L.order; }   // 前の形の保存から
+    BOX.forEach(function (bx, bi) { tilesOf(bx).forEach(function (t) { var k = keyOf(t); if (DEFS[bi].indexOf(k) < 0) DEFS[bi].push(k); }); }); apply(); setBox();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); }); else setTimeout(boot, 0);
   try { var mo = new MutationObserver(function () { if (!busy && !drag) apply(); }); BOX.forEach(function (bx) { mo.observe(bx, { childList: true }); }); } catch (e) {}
 })();
