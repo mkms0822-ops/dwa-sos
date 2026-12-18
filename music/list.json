@@ -145,6 +145,61 @@
 "sec": 265
 },
 {
+"g": "pop",
+"k": "maou_karenai_hana",
+"f": "pop/maou_karenai_hana.mp3",
+"t": "枯れない花",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/28_karenai_hana/",
+"sec": 213
+},
+{
+"g": "pop",
+"k": "maou_still",
+"f": "pop/maou_still.mp3",
+"t": "still",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/15_still/",
+"sec": 374
+},
+{
+"g": "pop",
+"k": "maou_where_you_are",
+"f": "pop/maou_where_you_are.mp3",
+"t": "where you are",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/10_where_you_are/",
+"sec": 481
+},
+{
+"g": "pop",
+"k": "maou_sunshine_smile",
+"f": "pop/maou_sunshine_smile.mp3",
+"t": "サンシャインスマイル",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/43_sunshine_smile/",
+"sec": 190
+},
+{
+"g": "pop",
+"k": "maou_sakurabiyori",
+"f": "pop/maou_sakurabiyori.mp3",
+"t": "桜日和",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/07_sakurabiyori/",
+"sec": 386
+},
+{
 "g": "west",
 "k": "jw_cherubs",
 "f": "west/jw_cherubs.mp3",
