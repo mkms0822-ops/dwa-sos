@@ -1028,6 +1028,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>家族に知らせる：</b>「📲 家族のスマホに知らせる」で、「外出をはじめたとき」「休憩したとき」「家に着いたとき」を選ぶと、そのときに家族のスマホへ通知します（外出時間と歩数、選べば現在地の地図リンクも）。先に「📲 別のスマホに知らせる」をオンにして、家族のスマホを登録しておいてください。</p>
         <p><b>🎯 目標・ほめる声・スタンプ：</b>「🎯 目標とからだ」で1日の目標と月間目標を決めると、目標の4分の1・半分・4分の3・あと少しのときに、声でほめたり、はげましたりします。目標を達成すると、おめでとうの画面と音楽が流れ、カレンダーに🏅スタンプ（月間目標は🏆）が付きます。年齢と体重を入れると、消費カロリーの目安も出します。</p>
         <p><b>📅 歩数カレンダー：</b>「📅 歩数カレンダー」で、日ごとの歩数・消費カロリー・🏅を月のカレンダーで、月ごとの合計と🏆（月間目標を達成した月）を年の一覧で、外出の記録（日付・出発・帰宅・外出時間・歩数・消費カロリー）を一覧で見られます。記録はこの端末の中だけに保存し、<b>地図や家の場所、歩いた道は記録しません</b>。運営者には、目標を達成したかどうかだけが届きます（「利用状況の送信」がオンのとき）。</p>
+        <p><b>⌚ 腕時計の歩数：</b>腕時計やそのアプリ（Redmi・Xiaomiは「Mi Fitness」）に出ている歩数を入れて「取り込む」を押すと、その日の歩数を置きかえます（スマホの歩数とは足しません）。目標・スタンプ・カレンダー・消費カロリーにも反映します。自動では取り込みません。</p>
         <p><b>ご注意：</b>この画面を開いている間だけ数えます（画面は消えないようにします）。歩数は目安です。転倒が心配な方は、転倒検知もいっしょに使ってください。家の場所・歩数は、端末の中にだけ保存します。</p></details>
       <details><summary>🌐 地震検知</summary>
         <p><b>⚠️ スマートフォンでお使いください。</b>転倒検知・地震検知は、スマートフォンの<b>加速度センサー</b>（揺れや傾きを測る部品）を使います。加速度センサーが付いていないノートパソコン・デスクトップパソコンでは検知できません。スマートフォンでネット検索（またはアドレス欄に入力）して <b>https://bousai0111.net</b> を開き、アプリをインストール（ホーム画面に追加）してお使いください。</p>
@@ -11167,7 +11168,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     out: function () {
       var P = $('sosOutP'); if (!P) throw 0;
       var sc = function (id) { var e = $(id); return e && e.closest('.ot-sec'); };
-      var info = qa(P, '.ot-sec').filter(function (x) { return x.querySelector('details'); })[0];
+      var info = qa(P, '.ot-sec').filter(function (x) { return x.querySelector('#otFall'); })[0];
       return {
         at: $('otSt'), secs: [], notes: [info],
         name: '外出モード', done: function () { var t = $('otHomeT'); return !!(t && !/まだ登録していません/.test(t.textContent)); },
@@ -11177,7 +11178,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
           { t: '休憩のお知らせ', big: '歩きすぎないように、休憩をすすめるタイミングを選びます。', els: [sc('otMin')], opt: true },
           { t: NT.t, big: '出かけたとき・休憩したとき・家に着いたときに、家族のスマホに知らせます。', els: [sc('otNStart')], opt: true }
         ],
-        main: [$('otSt'), $('otGo'), q(P, '.ot-g'), $('otGoal'), $('otCal'), q(P, '.ot-row'), sc('otMap')],
+        main: [$('otSt'), $('otGo'), q(P, '.ot-g'), $('otGoal'), $('otWatch'), $('otCal'), q(P, '.ot-row'), sc('otMap')],
         imp: ['📱 スマホを持って歩きます（この画面を開いている間だけ数えます）', '🥤 暑い日・寒い日は、こまめに休憩と水分補給を'],
         tools: []
       };
@@ -11571,7 +11572,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosOutP .ot-home{ font-size:15px; line-height:1.6; margin:8px 0 0; }
   #sosOutP .ot-opt label{ display:flex; align-items:center; gap:10px; min-height:44px; font-size:15.5px; } #sosOutP .ot-opt input[type=checkbox]{ width:22px; height:22px; }
   #sosOutP .ot-opt select, #sosOutP .ot-in input{ min-height:44px; border-radius:10px; font:inherit; font-size:15.5px; padding:4px 8px; }
-  #sosOutP .ot-in{ display:flex; gap:8px; margin:6px 0; } #sosOutP .ot-in input{ flex:1; min-width:0; background:#0d1117; color:#fff; border:2px solid #37474f; }
+  #sosOutP .ot-in{ display:flex; gap:8px; margin:6px 0; } #sosOutP #otWUndo{ margin:8px 0 0; } #sosOutP #otWUndo[hidden]{ display:none; } #sosOutP .ot-in input{ flex:1; min-width:0; background:#0d1117; color:#fff; border:2px solid #37474f; }
   #sosOutP .ot-btn{ min-height:46px; padding:8px 14px; border-radius:12px; border:0; background:#37474f; color:#fff; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
   #sosOutP .ot-btn.p{ background:#1565c0; } #sosOutP .ot-res button{ display:block; width:100%; text-align:left; margin:6px 0 0; }
   #sosOutP .ot-small{ font-size:13px; color:#a9b4bd; line-height:1.6; margin:6px 0 0; }
@@ -11630,6 +11631,19 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <div>家まで<b id="otHomeD">−</b><small id="otHomeS">家の場所を登録してください</small></div>
     </div>
     <div class="ot-goal" id="otGoal"></div>
+    <div class="ot-sec" id="otWatch">
+      <h3>⌚ 腕時計の歩数を取り込む</h3>
+      <div class="ot-in"><select id="otWDay" aria-label="取り込む日"><option value="0">今日</option><option value="1">昨日</option></select><input id="otWN" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="例：5230" aria-label="腕時計の歩数"><button type="button" class="ot-btn p" id="otWGo">取り込む</button></div>
+      <div class="ot-home" id="otWSt" role="status" aria-live="polite"></div>
+      <button type="button" class="ot-btn" id="otWUndo" hidden>↩ スマホで数えた歩数に戻す</button>
+      <details><summary style="min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer">ℹ️ 使い方（タップで開く）</summary>
+      <ul style="font-size:15px;line-height:1.7;padding-left:1.2em;margin:0">
+        <li>腕時計の画面や、腕時計のアプリ（Redmi・Xiaomiは「Mi Fitness」）に出ている<b>その日の歩数</b>を入れて、「取り込む」を押します。</li>
+        <li>スマホで数えた歩数とは<b>足さずに、置きかえます</b>（二重に数えません）。取り込んだあとに外出モードで歩いた分は、続けて足します。</li>
+        <li>1日に何度でも取り込めます。寝る前に1回取り込むと、その日の歩数がカレンダーにきちんと残ります。</li>
+        <li>自動では取り込みません。歩数は、この端末の中だけに保存します。</li>
+      </ul></details>
+    </div>
     <button type="button" class="ot-cal" id="otCal">📅 歩数カレンダー・外出の記録・達成スタンプ</button>
     <div class="ot-row"><button type="button" class="rest" id="otRest">☕ 休憩した</button><button type="button" class="home" id="otHomeGo">🏠 家までの道</button></div>
 
@@ -11863,6 +11877,36 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   $('yayOk').addEventListener('click', function () { $('sosOutYay').classList.remove('show'); $('yayCf').innerHTML = ''; });
 
+  /* ---------- 腕時計の歩数の取り込み（足さずに置きかえる） ----------
+     DAY[日].w＝取り込んだ歩数、.ph＝それまでにスマホで数えた歩数。取り込み後にスマホで数えた分は .st に足される */
+  var WN = $('otWN'), WD2 = $('otWDay');
+  function wKey() { var d = new Date(); if (WD2.value === '1') d.setDate(d.getDate() - 1); return dk(d); }
+  function wPhone(d) { return d.w == null ? d.st || 0 : (d.ph || 0) + Math.max(0, (d.st || 0) - d.w); }
+  function wSet(k, d, n) {
+    d.st = n; var kc = kcalOf(n); d.kc = kc == null ? 0 : Math.round(kc * 10) / 10; DAY[k] = d; sv('day', DAY);
+    // 目標のスタンプを、新しい歩数に合わせる
+    var m = k.slice(0, 7), td = dk(new Date());
+    if (goal.day > 0 && n < goal.day) delete STAMP.d[k]; else if (goal.day > 0 && k !== td) STAMP.d[k] = 1;
+    if (goal.mon > 0 && monSteps(m) < goal.mon) delete STAMP.m[m]; else if (goal.mon > 0 && m !== td.slice(0, 7)) STAMP.m[m] = 1;
+    sv('stamp', STAMP); goalCheck(); draw(); wDraw();
+  }
+  function wDraw() {
+    var d = DAY[wKey()] || {}, on = d.w != null;
+    $('otWUndo').hidden = !on;
+    $('otWSt').innerHTML = on ? '✅ ' + (WD2.value === '1' ? '昨日' : '今日') + 'は <b>' + nf(d.w) + '歩</b> を取り込みました' + (d.st > d.w ? '（そのあとスマホで ＋' + nf(d.st - d.w) + '歩）' : '') + '。' : '腕時計に出ている、その日の歩数を入れてください。';
+  }
+  $('otWGo').addEventListener('click', function () {
+    var v = WN.value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,，、\s歩]/g, '');
+    if (!/^\d+$/.test(v) || +v > 100000) { $('otWSt').textContent = '⚠️ 歩数を、0〜100000の数字で入れてください。'; WN.focus(); return; }
+    var k = wKey(), d = DAY[k] || { st: 0, kc: 0, n: 0 }, n = +v;
+    if (n < (d.st || 0) && !window.confirm('いまの記録（' + nf(d.st) + '歩）より少ない歩数です。' + nf(n) + '歩に置きかえますか？')) return;
+    d.ph = wPhone(d); d.w = n; WN.value = ''; WN.blur(); wSet(k, d, n);
+    try { if (window.sosTrack) window.sosTrack('out', 'watch_import'); } catch (e) {}
+  });
+  WN.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('otWGo').click(); } });
+  WD2.addEventListener('change', wDraw);
+  $('otWUndo').addEventListener('click', function () { var k = wKey(), d = DAY[k]; if (!d || d.w == null) return; var n = wPhone(d); delete d.w; delete d.ph; wSet(k, d, n); });
+
   /* ---------- 音・バイブ・声 ---------- */
   var AC = null;
   function chime() {
@@ -11920,6 +11964,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     $('otHomeT').textContent = home ? '🏠 ' + home.name : 'まだ登録していません。';
     $('otG').href = home ? 'https://www.google.com/maps/dir/?api=1&destination=' + home.ll[1].toFixed(6) + ',' + home.ll[0].toFixed(6) + '&travelmode=walking' : '#';
     var bd = document.querySelector('.ot-badge'); if (bd) bd.classList.toggle('show', O.on);
+    if (!/^⚠️/.test($('otWSt').textContent)) wDraw();
   }
   function dirOf(a, b) { var g = Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI; return ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][Math.round(((g + 360) % 360) / 45) % 8]; }
 
@@ -12067,7 +12112,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     [].forEach.call(V.querySelectorAll('[data-k]'), function (b) { b.addEventListener('click', function () { csel = b.getAttribute('data-k'); scDraw(); var e = $('scDay'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); });
     [].forEach.call(V.querySelectorAll('[data-m]'), function (b) { b.addEventListener('click', function () { var p = b.getAttribute('data-m').split('-'); cm = new Date(+p[0], +p[1] - 1, 1); cv = 'm'; csel = null; scDraw(); }); });
   }
-  function dayHtml(k) { var x = DAY[k] || { st: 0, kc: 0 }, p = k.split('-'); return '<div class="sc-sum"><b>' + (+p[1]) + '月' + (+p[2]) + '日</b>　' + nf(x.st) + '歩' + (x.kc ? '・約' + nf(x.kc) + 'kcal' : '') + (STAMP.d[k] ? '　🏅 目標達成' : '') + '</div>' + logHtml(logOf(k)); }
+  function dayHtml(k) { var x = DAY[k] || { st: 0, kc: 0 }, p = k.split('-'); return '<div class="sc-sum"><b>' + (+p[1]) + '月' + (+p[2]) + '日</b>　' + nf(x.st) + '歩' + (x.kc ? '・約' + nf(x.kc) + 'kcal' : '') + (x.w != null ? '　⌚ 腕時計' : '') + (STAMP.d[k] ? '　🏅 目標達成' : '') + '</div>' + logHtml(logOf(k)); }
   [].forEach.call(SP.querySelectorAll('.sc-tabs button'), function (b) { b.addEventListener('click', function () { cv = b.getAttribute('data-v'); scDraw(); }); });
   $('scClear').addEventListener('click', function () {
     if (!window.confirm('歩数・外出の記録・スタンプを、すべて消しますか？（元に戻せません）')) return;
