@@ -5959,6 +5959,169 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   .sos-light .sos-tile.t-install{ background:#fff; color:#8e0f0f; border-color:#a31515; }
 </style>
 <script src="talk.js"></script>
+<!-- ===== Bluetoothイヤホンで聞く（声の聞き取りと音の出口の切りかえ） ===== -->
+<script>
+/* Androidでは、声の聞き取り（マイク）を使っている間、Bluetoothイヤホンが「通話用」に切りかわり、
+   声や音楽（メディアの音）がイヤホンから出なくなります。そこで、
+   ① 声や音を出すときは、聞き取りをいったん止めてから（切りかえを少し待って）出す
+   ② 出し終わったら、聞き取りを再開する
+   ③ 電話の見守りなどでマイクを使うときは、イヤホンのマイクではなく本体のマイクを使う
+   をページ全体でまとめて行います。 */
+(function () {
+  if (window.__sosBt) return;
+  var KEY = 'dwa_sos_bt', BT = window.__sosBt = { mode: 'auto', det: false, live: [], wait: [], hold: 0, srEnd: 0, gate: 0, timers: [], label: '' };
+  try { var m = localStorage.getItem(KEY); if (m === 'on' || m === 'off' || m === 'auto') BT.mode = m; } catch (e) {}
+  var RX = /bluetooth|headset|hands-?free|buds|airpods|earbud|earphone|headphone|sco|a2dp|イヤホン|ヘッドセット|ヘッドホン/i;
+  function on() { return BT.mode === 'on' || (BT.mode === 'auto' && BT.det); }
+  window.sosBtOn = on;
+
+  // ---------- Bluetoothイヤホンがつながっているか（分かる範囲で） ----------
+  function detect() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      navigator.mediaDevices.enumerateDevices().then(function (L) {
+        var hit = L.filter(function (d) { return (d.kind === 'audiooutput' || d.kind === 'audioinput') && RX.test(d.label || ''); })[0];
+        BT.det = !!hit; BT.label = hit ? hit.label : ''; ui();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  try { navigator.mediaDevices.addEventListener('devicechange', detect); } catch (e) {}
+  detect(); setTimeout(detect, 3000);
+
+  function needDelay() { return on() && (BT.live.length > 0 || Date.now() - BT.srEnd < 1800 || BT.micBt); }
+  var DELAY = 1300;   // 通話用からふつうの音に切りかわるまでの待ち時間
+
+  // ---------- 声の聞き取り（SpeechRecognition）を、音を出している間は止めておく ----------
+  var SRC = window.SpeechRecognition || window.webkitSpeechRecognition, P = SRC && SRC.prototype;
+  if (P && !P.__sosBt) {
+    P.__sosBt = 1;
+    var oStart = P.start, oAbort = P.abort, oStop = P.stop;
+    var rm = function (a, r) { var i = a.indexOf(r); if (i >= 0) a.splice(i, 1); };
+    P.start = function () {
+      var r = this;
+      if (!r.__sosBtL) { r.__sosBtL = 1; r.addEventListener('end', function () { rm(BT.live, r); BT.srEnd = Date.now(); }); }
+      if (BT.hold > 0) { if (BT.wait.indexOf(r) < 0) BT.wait.push(r); r.__sosBtDead = false; return; }   // 音を出し終わってから始める
+      var x = oStart.apply(r, arguments); if (BT.live.indexOf(r) < 0) BT.live.push(r); return x;
+    };
+    var cut = function (orig) {
+      return function () {
+        var r = this;
+        if (BT.wait.indexOf(r) >= 0) {   // まだ始めていないものは、終わったことにする
+          rm(BT.wait, r); r.__sosBtDead = true;
+          setTimeout(function () { try { if (r.onend) r.onend(new Event('end')); } catch (e) {} }, 0);
+          return;
+        }
+        return orig.apply(r, arguments);
+      };
+    };
+    P.abort = cut(oAbort); P.stop = cut(oStop);
+    BT.stopAll = function () { BT.live.slice().forEach(function (r) { try { oAbort.call(r); } catch (e) {} }); };
+    BT.resume = function () { var w = BT.wait.splice(0); w.forEach(function (r) { if (r.__sosBtDead) return; try { oStart.call(r); if (BT.live.indexOf(r) < 0) BT.live.push(r); } catch (e) {} }); };
+  } else { BT.stopAll = function () {}; BT.resume = function () {}; }
+
+  function begin() { BT.hold++; BT.stopAll(); }
+  function end() { BT.hold = Math.max(0, BT.hold - 1); if (!BT.hold) setTimeout(function () { if (!BT.hold) BT.resume(); }, 400); }
+  function once(f) { var d = false; return function () { if (d) return; d = true; f(); }; }
+  // 待ってから出す：続けて出すものは、同じ待ちのあとに順番どおり
+  function later(fn) {
+    var now = Date.now(), d = needDelay() ? Math.max(BT.gate - now, DELAY) : Math.max(0, BT.gate - now);
+    if (d <= 0) { fn(); return 0; }
+    BT.gate = now + d; var t = setTimeout(function () { rm(BT.timers, t); fn(); }, d); BT.timers.push(t); return d;
+  }
+
+  // ---------- 読み上げ（speechSynthesis） ----------
+  var SS = window.speechSynthesis;
+  if (SS && !SS.__sosBt) {
+    SS.__sosBt = 1;
+    var oSpeak = SS.speak.bind(SS), oCancel = SS.cancel.bind(SS);
+    SS.speak = function (u) {
+      if (!u || !String(u.text || '').trim() || u.volume === 0) return oSpeak(u);   // 準備用の空の読み上げはそのまま
+      begin(); var fin = once(end);
+      try { u.addEventListener('end', fin); u.addEventListener('error', fin); } catch (e) {}
+      setTimeout(fin, String(u.text).length * 320 + 12000);   // 終わりの知らせが来ないときの保険
+      later(function () { oSpeak(u); });
+    };
+    SS.cancel = function () { BT.timers.splice(0).forEach(clearTimeout); BT.gate = 0; var r = oCancel(); if (BT.hold) { BT.hold = 0; setTimeout(BT.resume, 400); } return r; };
+  }
+
+  // ---------- 音声ファイル（audio 要素） ----------
+  var MP = window.HTMLMediaElement && HTMLMediaElement.prototype;
+  if (MP && !MP.__sosBt) {
+    MP.__sosBt = 1;
+    var oPlay = MP.play;
+    MP.play = function () {
+      var a = this, args = arguments;
+      if (a.muted || a.volume === 0 || a.tagName === 'VIDEO') return oPlay.apply(a, args);   // 画面を消さないための無音の動画などはそのまま
+      if (!a.__sosBtL) {
+        a.__sosBtL = 1;
+        a.addEventListener('playing', function () { if (!a.__sosBtH) { a.__sosBtH = 1; begin(); } });
+        var off = function () { if (a.__sosBtH) { a.__sosBtH = 0; end(); } };
+        a.addEventListener('pause', off); a.addEventListener('ended', off); a.addEventListener('emptied', off); a.addEventListener('error', off);
+      }
+      if (!needDelay()) return oPlay.apply(a, args);
+      BT.stopAll();
+      return new Promise(function (ok, ng) { later(function () { var p = oPlay.apply(a, args); if (p && p.then) p.then(ok, ng); else ok(); }); });
+    };
+  }
+
+  // ---------- Web Audio の音（声・知らせ音） ----------
+  var BP = window.AudioBufferSourceNode && AudioBufferSourceNode.prototype;
+  if (BP && !BP.__sosBt) {
+    BP.__sosBt = 1;
+    var oBStart = BP.start;
+    BP.start = function (when) {
+      var s = this, c = s.context, args = Array.prototype.slice.call(arguments);
+      if (s.buffer && s.buffer.duration > 0.3 && !s.loop) {
+        begin(); var fin = once(end); s.addEventListener('ended', fin); setTimeout(fin, (s.buffer.duration + 3) * 1000 + (needDelay() ? DELAY : 0));
+        if (needDelay() && c && c.currentTime !== undefined) { BT.stopAll(); args[0] = Math.max(when || 0, c.currentTime) + DELAY / 1000; }
+      }
+      return oBStart.apply(s, args);
+    };
+  }
+
+  // ---------- マイク：Bluetoothイヤホンのマイクではなく、本体のマイクを使う ----------
+  var MD = navigator.mediaDevices;
+  if (MD && MD.getUserMedia && !MD.__sosBt) {
+    MD.__sosBt = 1;
+    var oGum = MD.getUserMedia.bind(MD);
+    MD.getUserMedia = function (cs) {
+      if (!cs || !cs.audio || !on() || cs.video) return oGum(cs);
+      var a = cs.audio === true ? {} : Object.assign({}, cs.audio);
+      if (a.deviceId) return oGum(cs);
+      return MD.enumerateDevices().then(function (L) {
+        var ins = L.filter(function (d) { return d.kind === 'audioinput'; });
+        var pick = ins.filter(function (d) { return d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications' && !RX.test(d.label || ''); })[0];
+        BT.micBt = false;
+        if (pick) a.deviceId = { exact: pick.deviceId };
+        var c2 = Object.assign({}, cs, { audio: a });
+        return oGum(c2).catch(function () { return oGum(cs); });
+      }, function () { return oGum(cs); });
+    };
+  }
+
+  // ---------- 設定（24時間パネル・ドライブの設定から使う） ----------
+  var boxes = [];
+  function ui() {
+    boxes.forEach(function (b) {
+      var s = b.querySelector('select'); if (s) s.value = BT.mode;
+      var st = b.querySelector('.bt-st');
+      if (st) st.textContent = BT.mode === 'off' ? '切りかえをしません' : on() ? '🎧 Bluetoothイヤホン向けに動いています' + (BT.label ? '（' + BT.label + '）' : '') : 'Bluetoothイヤホンは見つかっていません（つないでいるのに聞こえないときは「使う」にしてください）';
+    });
+  }
+  window.sosBtUI = function (host) {
+    if (!host || host.querySelector('.sos-bt')) return;
+    var d = document.createElement('div'); d.className = 'sos-bt';
+    d.innerHTML = '<label style="display:block;font-weight:900;margin:.3em 0">🎧 Bluetoothイヤホン ' +
+      '<select style="font:inherit;font-size:1em;padding:.2em .4em;border-radius:.4em;margin-left:.3em"><option value="auto">自動</option><option value="on">使う</option><option value="off">使わない</option></select></label>' +
+      '<div class="bt-st" style="font-size:.85em;opacity:.85;margin:.2em 0"></div>' +
+      '<div style="font-size:.8em;opacity:.75;line-height:1.5">Bluetoothイヤホンでは、声の聞き取り中は「通話用」に切りかわり、声や音楽が聞こえなくなります。「使う」にすると、話す前に聞き取りを止めて約1秒待ってから話し、電話の見守りでは本体のマイクを使います。</div>';
+    var s = d.querySelector('select');
+    s.addEventListener('change', function () { BT.mode = s.value; try { localStorage.setItem(KEY, BT.mode); } catch (e) {} detect(); ui(); });
+    host.appendChild(d); boxes.push(d); ui();
+  };
+})();
+</script>
+<!-- ===== /Bluetoothイヤホンで聞く ===== -->
 <!-- ===== 近くを探す・緊急対応マニュアル（ページ内で完結・通信が無くても開ける） ===== -->
 <style>
   .sos-aid{ display:flex; gap:8px; margin:-4px 0 12px; }
@@ -6982,7 +7145,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8140,6 +8303,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <div class="dv-sec dv-opt dv-hide-c">
       <h3>⚙️ 知らせ方</h3>
       <label><input type="checkbox" id="dvOptSound" checked> 警報音と音声で知らせる</label>
+      <div id="dvBtBox" style="margin:.3em 0"></div>
       <label><input type="checkbox" id="dvOptL3" checked> 警報（レベル3）も音声で知らせる</label>
       <label><input type="checkbox" id="dvOptL2"> 注意報も音声で知らせる</label>
       <label><input type="checkbox" id="dvOptNav" checked> ルートの音声案内（曲がる場所を声で知らせる）</label>
@@ -8209,6 +8373,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ---------- 状態 ---------- */
   var S = { on: false, pos: null, prev: null, route: ld('drive_route', null), here: null, hz: [], alerted: {}, wsx: null, timers: [], wake: null, area: null, c20: {}, slAt: null };
   var opt = ld('drive_opt', { snd: true, l3: true, l2: false }); if (opt.nav == null) opt.nav = true; if (opt.rr == null) opt.rr = true; opt.wake = true; opt.ptt = false;   // 音声操作は、いつも「ドライブ」と呼びかけてから（押して話すボタンは使わない）
+  if (window.sosBtUI) window.sosBtUI($('dvBtBox'));
   var OPTS = [['dvOptSound', 'snd'], ['dvOptL3', 'l3'], ['dvOptL2', 'l2'], ['dvOptNav', 'nav'], ['dvOptRr', 'rr'], ];
   function optUi() { OPTS.forEach(function (o) { $(o[0]).checked = !!opt[o[1]]; }); }
   optUi(); OPTS.forEach(function (o) { $(o[0]).addEventListener('change', function () { opt[o[1]] = $(o[0]).checked; sv('drive_opt', opt); if (o[1] === 'nav') navUi(); if (o[1] === 'ptt' && V.on) { vAbort(); pttUi(); if (!opt.ptt) vListen(); } }); });
@@ -12824,6 +12989,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <div class="st" id="hubMSt"></div>
       </div>
       <div class="hs-sec"><h4>🔧 そのほか</h4>
+        <div id="hubBtBox" style="margin:.2em 0 .6em"></div>
         <div class="row"><button type="button" class="bt gr" id="hubTest">🔊 音と声のテスト</button><button type="button" class="bt gr" id="hubPause">🔧 ほかの画面を開く</button></div>
         <p class="note">「ほかの画面を開く」を押すと、パネルをいったん隠して、地震検知・防犯・見守りなどの設定画面を使えます。右下の「🏠 パネルに戻る」で戻ります。</p>
         <p class="note">出典：天気予報・いまの天気は <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo.com</a>（CC BY 4.0）、気温・雨・風・積雪の観測と警報・注意報は <a href="https://www.jma.go.jp/" target="_blank" rel="noopener" style="color:inherit">気象庁</a>、地震・津波は <a href="https://www.p2pquake.net/" target="_blank" rel="noopener" style="color:inherit">P2P地震情報</a>、地名は <a href="https://www.gsi.go.jp/" target="_blank" rel="noopener" style="color:inherit">国土地理院</a>、ニュースは <a href="https://news.bousai0111.online/" target="_blank" rel="noopener" style="color:inherit">DWAニュースデスク</a>。路面の危険度は気温・雨・雪から計算した目安です。</p>
@@ -13235,6 +13401,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   var msgT = null;
   function msg(t, ms) { var m = $('hubMsg'); m.textContent = t; m.classList.add('show'); clearTimeout(msgT); msgT = setTimeout(function () { m.classList.remove('show'); }, ms || 5000); }
+  if (window.sosBtUI) window.sosBtUI($('hubBtBox'));
   $('hubTest').addEventListener('click', function () { alarm(3, '音と声のテストです。警報が出ると、このように知らせます。'); });
 
   /* ---------- キャラクター ---------- */
