@@ -7145,7 +7145,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.18.7';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -12767,6 +12767,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-gear i{ position:absolute; left:0; bottom:0; height:4px; width:0; background:var(--acc); }
   #sosHub .hb-gear.hold i{ width:100%; transition:width 1.6s linear; }
   /* まん中：天気・外の様子・キャラクター */
+  #sosHub .hb-sp{ display:flex; flex-wrap:wrap; align-items:center; gap:.2em 1em; width:100%; box-sizing:border-box; margin:0 0 1.2vmin; padding:.55em .9em; border:.22em solid #ffeb3b; border-radius:.7em; background:linear-gradient(90deg,#b71c1c,#e65100); color:#fff; font:inherit; text-align:left; cursor:pointer; box-shadow:0 0 0 0 rgba(255,235,59,.7); animation:hbSp 2s ease-in-out infinite; }
+  #sosHub .hb-sp[hidden]{ display:none; }
+  #sosHub .hb-sp b{ flex:1 1 auto; font-size:1.35em; font-weight:900; line-height:1.25; }
+  #sosHub .hb-sp small{ flex:1 1 100%; order:3; font-size:.85em; font-weight:700; opacity:.95; line-height:1.35; }
+  #sosHub .hb-sp .hb-sp-go{ flex:0 0 auto; background:#ffeb3b; color:#1a1300; font-weight:900; border-radius:.6em; padding:.25em .7em; font-size:.95em; }
+  @keyframes hbSp{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,235,59,.65); } 50%{ box-shadow:0 0 0 .5em rgba(255,235,59,0); } }
+  @media (prefers-reduced-motion:reduce){ #sosHub .hb-sp{ animation:none; } }
   #sosHub .hb-main{ flex:1; min-height:0; display:grid; grid-template-columns:1.15fr 1fr .9fr; gap:1.4vmin; }
   #sosHub.lay-b .hb-main{ grid-template-columns:.9fr 1fr 1.15fr; } #sosHub.lay-b .hb-wx{ order:3; } #sosHub.lay-b .hb-av{ order:1; }
   #sosHub.lay-c .hb-main{ grid-template-columns:1.3fr 1fr .62fr; } #sosHub.lay-c .hb-avbox, #sosHub.lay-c .hb-call, #sosHub.lay-c .hb-heard{ display:none; } #sosHub.lay-c .hb-av{ justify-content:center; } #sosHub.lay-c .hb-btns{ height:100%; grid-auto-rows:1fr; }
@@ -12909,6 +12916,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <div class="hb-live" id="hubLive" aria-live="polite"></div>
       <button type="button" class="hb-gear" id="hubGear" aria-label="設定（長押し）">⚙️ 設定<br><small id="hubGearT">長押し</small><i></i></button>
     </div>
+    <button type="button" class="hb-sp" id="hubSp" hidden aria-live="polite"><b id="hubSpT"></b><small id="hubSpS"></small><span class="hb-sp-go">🔊 タップで説明を聞く</span></button>
     <div class="hb-main">
       <section class="hb-card hb-wx" id="hubWx" aria-label="天気予報"><div class="hb-h">☀️ 天気予報 <small id="hubWxS"></small></div><div id="hubWxB" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></section>
       <section class="hb-card hb-out" id="hubOut" aria-label="外の様子"><div class="hb-h">🌡 いまの外の様子 <small id="hubOutS"></small></div><div id="hubOutB"></div><div class="out-wn" id="hubWn"></div></section>
@@ -13267,6 +13275,56 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       drawWn(); tickBuild(); alarm(best.g[0], best.n + 'に、' + best.g[1] + 'が出ています。海岸や川の近くにいる人は、すぐに高い所へ避難してください。');
     }
   }
+  /* ---------- 後発地震注意情報・南海トラフ地震臨時情報（気象庁）：目立つ帯で出し、押すと声で説明 ---------- */
+  var SPI = { NC: ['北海道', '青森県', '岩手県', '宮城県', '福島県', '茨城県', '千葉県'] };
+  function z2h(t) { return String(t || '').replace(/[０-９．]/g, function (c) { return c === '．' ? '.' : String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); }
+  function special() {
+    return J(JMA + 'quake/data/list.json').then(function (L) {
+      L = L || []; var now = Date.now(), it = null;
+      L.forEach(function (x) { if (!/後発地震注意情報|南海トラフ地震臨時情報/.test(x.ttl || '')) return; var t = new Date(x.at || x.rdt).getTime(); if (now - t > 8 * 86400000) return; if (!it || t > new Date(it.at || it.rdt).getTime()) it = x; });
+      if (!it || /取消/.test(it.ift || '') || /調査終了|解除/.test(it.ttl || '')) { if (S.sp) { S.sp = null; spDraw(); } return; }
+      if (S.sp && S.sp.json === it.json) { spDraw(); return; }
+      return J(JMA + 'quake/data/' + it.json).then(function (d) {
+        var hd = d && d.Head || {}, bd = (d && d.Body && d.Body.EarthquakeInfo) || {}, tx = z2h(bd.Text || ''), hl = z2h((hd.Headline || {}).Text || '');
+        var m = /（(\d+)日）(\d+)時(\d+)分に、?(.+?)を震源とするマグニチュード（Ｍ）\s*([\d.]+)/.exec(tx) || /（(\d+)日）(\d+)時(\d+)分に、?(.+?)を震源とする.*?（Ｍｗ）([\d.]+)/.exec(tx);
+        var q = m ? { d: +m[1], h: +m[2], mi: +m[3], place: m[4], mag: m[5] } : null, maxi = '';
+        if (q) {   // 先の地震の最大震度（同じ時刻の震源・震度情報から）
+          L.forEach(function (x) { var t = new Date(x.at); if (x.maxi && t.getDate() === q.d && t.getHours() === q.h && Math.abs(t.getMinutes() - q.mi) <= 2 && (!maxi || x.maxi > maxi)) maxi = x.maxi; });
+        }
+        var rt = new Date(it.at || it.rdt);
+        S.sp = { json: it.json, ttl: it.ttl, at: rt.getTime(), q: q, maxi: maxi, hl: hl, nankai: /南海/.test(it.ttl) };
+        spDraw();
+        if (C.warnV !== false && !S.alerted['sp' + it.json] && S.first !== undefined) { S.alerted['sp' + it.json] = 1; setTimeout(function () { say(it.ttl + 'が出ています。画面の上の帯を押すと、くわしく説明します。'); }, 1500); }
+      });
+    }).catch(function () {});
+  }
+  function maxiTxt(v) { return { '1': '1', '2': '2', '3': '3', '4': '4', '5-': '5弱', '5+': '5強', '6-': '6弱', '6+': '6強', '7': '7' }[v] || ''; }
+  function spDraw() {
+    var b = $('hubSp'), p = S.sp; if (!b) return;
+    if (!p) { b.hidden = true; return; }
+    var rt = new Date(p.at), q = p.q;
+    $('hubSpT').textContent = '⚠️ ' + p.ttl + '　発表中';
+    $('hubSpS').textContent = (q ? q.d + '日' + q.h + '時' + ('0' + q.mi).slice(-2) + '分 ' + q.place + ' M' + q.mag + (p.maxi ? '・最大震度' + maxiTxt(p.maxi) : '') + '　／　' : '')
+      + (rt.getMonth() + 1) + '月' + rt.getDate() + '日' + rt.getHours() + '時' + ('0' + rt.getMinutes()).slice(-2) + '分 気象庁発表'
+      + (p.nankai ? '' : '　／　発表から1週間ほどは、すぐに逃げられる準備を');
+    b.hidden = false;
+  }
+  function spSay() {
+    var p = S.sp; if (!p) return '';
+    if (p.nankai) return '今、' + p.ttl + 'が出ています。' + p.hl + '詳しくは、テレビや自治体の情報を確かめてください。';
+    var q = p.q, pf = myPref(), mine = SPI.NC.indexOf(pf) >= 0;
+    return '今、北海道・三陸沖、後発地震注意情報が出ています。'
+      + (q ? q.d + '日の' + (q.h >= 12 ? '午後' + (q.h === 12 ? 12 : q.h - 12) : '午前' + q.h) + '時' + (q.mi ? q.mi + '分' : '') + 'ごろ、' + q.place + 'で、マグニチュード' + q.mag + 'の地震がありました。' + (p.maxi ? '最大震度は' + maxiTxt(p.maxi) + 'でした。' : '') : '')
+      + 'この地震で、北海道の根室沖から東北の三陸沖にかけて、新たな巨大地震が起きる可能性が、ふだんより高まっています。'
+      + '実際に起きる確率は、百回に1回ほどと低いものの、発表から1週間ほどは、特に注意してください。'
+      + '家具が倒れないか、非常持ち出し袋、懐中電灯、避難場所と避難の道を、もう一度確かめましょう。寝るときは、すぐ逃げられる服と靴をそばに置いてください。'
+      + '海の近くにいる方は、揺れを感じたり、津波警報が出たりしたら、すぐに高い所へ逃げてください。'
+      + '対象は、北海道から千葉県までの太平洋側、7つの道と県です。'
+      + (pf ? (mine ? pf + 'は、対象の地域です。' : pf + 'は対象の外ですが、旅行中の方や、対象の地域に住む家族のことも気にかけてください。') : '')
+      + 'これからの情報は、テレビや自治体の呼びかけに従ってください。';
+  }
+  $('hubSp').addEventListener('click', function () { var t = spSay(); if (t) { ac(); say(t); } });
+
   var ws = null;
   function wsOpen() {
     if (ws || !S.on) return;
@@ -13561,6 +13619,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     return '今の外の気温は、' + jpNum(Math.round(t * 10) / 10) + '度です。' + (o.rain > 0 ? '1時間に' + o.rain + 'ミリの雨が降っています。' : '') + (o.wind >= 10 ? '風が強く、' + Math.round(o.wind) + 'メートルの風が吹いています。' : '') + (t <= 5 ? '寒いので、暖かくしてくださいね。' : t >= 30 ? '暑いので、水分をとってくださいね。' : '');
   }
   function wnSay() {
+    var sp = S.sp ? S.sp.ttl + 'が出ています。画面の上の帯を押すと、くわしく説明します。' : '';
+    if (sp) return sp + (S.wn.length ? '' : (S.wnAt ? '天気の警報や注意報は、' + (S.wnArea || 'この地域') + 'には出ていません。' : ''));
     if (!S.wnAt) return '警報や注意報は、まだ確かめているところです。';
     if (!S.wn.length) return '今、' + (S.wnArea || 'この地域') + 'に、警報や注意報は出ていません。';
     return (S.wnArea || 'この地域') + 'には、' + S.wn.map(function (w) { return w.name.replace(/^レベル(\d) /, 'レベル$1の'); }).join('、') + 'が出ています。';
@@ -13634,6 +13694,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (/(次|つぎ|続き|つづき|もっと)の?ニュース|ニュースの(続き|つづき)/.test(n)) return { t: newsSay(NI) };
     if (/ニュース/.test(n)) return { t: newsSay(0) };
     if (/(地震|じしん)/.test(n) && !/(訓練|検知モード)/.test(n)) return { t: qSay() };
+    if (/(後発|臨時情報|注意情報|巨大地震|南海トラフ)/.test(n) && S.sp) return { t: spSay() };
     if (/(警報|注意報|大雨|台風)/.test(n)) return { t: wnSay() };
     if (/(天気|てんき|予報|傘|かさ|雨(は|が|降|ふ)|雪(は|が|降|ふ))/.test(n) && !/(いい天気|天気がいい|天気いい)/.test(n)) {
       if (/(あさって|明後日)/.test(n)) return { t: wxSay(2) };
@@ -13889,13 +13950,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ---------- 開く・閉じる ---------- */
   var timers = [];
   function every(fn, ms) { timers.push(setInterval(fn, ms)); }
-  function refreshAll() { if (!S.on) return; weather(); outside(); warns().then(lnews); news(); quakePoll(); }
+  function refreshAll() { if (!S.on) return; weather(); outside(); warns().then(lnews); news(); quakePoll(); special(); }
   function kioskOn() { if (window.sosKioskToggle && window.sosKioskIsOn && !window.sosKioskIsOn()) { window.sosKioskToggle(); S.kiosk = true; } }
   window.sosHubOpen = function () {
     if (S.on) { hide(false); return; }
     ac(); S.on = true; sv('hub_on', true); document.body.classList.add('hub-on'); look(); callTxt(); clock(); kioskOn();
     try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
-    every(clock, 10000); every(live, 1500); every(weather, 30 * 60000); every(outside, 10 * 60000); every(warns, 5 * 60000); every(news, 10 * 60000); every(lnews, 20 * 60000); every(quakePoll, 5 * 60000); every(callTxt, 5000);
+    every(clock, 10000); every(live, 1500); every(weather, 30 * 60000); every(outside, 10 * 60000); every(warns, 5 * 60000); every(news, 10 * 60000); every(lnews, 20 * 60000); every(quakePoll, 5 * 60000); every(special, 5 * 60000); every(callTxt, 5000);
     refreshAll(); wsOpen(); live(); avIdle(); mList(); tickBuild(); tickRestart();
     if (C.wake) { if (window.sosTalkMicSet) window.sosTalkMicSet(true); wakeKick(); }
     if (!C.loc) setTimeout(function () { setOpen(); $('hubLocSt').textContent = '👆 はじめに、天気を表示する場所を決めてください。'; }, 400);
