@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プライバシーポリシー｜電話の見守り（緊急SOSビーコン 連携アプリ）</title>
+<style>
+  body{ margin:0; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:#f1f4f8; color:#0d1b2a; line-height:1.8; }
+  main{ max-width:720px; margin:0 auto; padding:24px 16px 48px; }
+  h1{ font-size:24px; } h2{ font-size:19px; margin-top:28px; color:#0d47a1; }
+  section{ background:#fff; border:1px solid #cfd8dc; border-radius:14px; padding:6px 18px 14px; margin-top:14px; }
+  li{ margin:4px 0; } small{ color:#546e7a; }
+</style>
+</head>
+<body>
+<main>
+<h1>プライバシーポリシー<br><small>Android アプリ「電話の見守り」（緊急SOSビーコン 連携アプリ）</small></h1>
+<p>制定日：2026年12月19日<br>運営：DWA防災情報センター（bousai0111.net）</p>
+
+<section>
+<h2>1. このアプリがすること</h2>
+<p>スマホに電話帳にない番号から電話がかかってきたときに、利用者があらかじめつないだ「緊急SOSビーコン」の監視パネル（利用者自身や家族の端末）へ、かけてきた電話番号を知らせます。監視パネルは、その番号を表示し、詐欺に注意する声を流します。電話を止めたり切ったりはしません。</p>
+</section>
+
+<section>
+<h2>2. 取り扱う情報</h2>
+<ul>
+  <li><b>かけてきた電話番号</b>：電話帳にない番号からの着信のときだけ、Android の「発信者番号／迷惑電話アプリ」のしくみ（CallScreeningService）から受け取ります。番号が通知されないときは「非通知」と送ります。</li>
+  <li><b>合図の送り先</b>（「dwasos」で始まる、監視パネルごとの名前）と、アプリの設定：スマホの中（アプリの設定）だけに保存します。</li>
+</ul>
+<p>氏名、連絡先（電話帳）、通話の内容、位置情報、広告のための識別子などは、集めません。電話帳を読み取ることもありません。</p>
+</section>
+
+<section>
+<h2>3. 送り先と保存</h2>
+<ul>
+  <li>電話番号は、運営者が管理する通知サーバー（ntfy.bousai0111.net）を、暗号化された通信（HTTPS）で通って、つながっている監視パネルに届きます。</li>
+  <li>このとき「保存しない」設定（cache=no）で送るため、通知サーバーには残りません。そのときつながっている監視パネルにだけ届きます。</li>
+  <li>監視パネルでは、その日の記録として、パネルの端末の中にだけ番号を保存します（運営者には送りません）。</li>
+  <li>電話番号を、第三者に売ったり、渡したり、広告に使ったりすることはありません。</li>
+</ul>
+</section>
+
+<section>
+<h2>4. 利用者ができること</h2>
+<ul>
+  <li>アプリの「知らせる」をオフにすると、合図を送りません。</li>
+  <li>アプリを削除すると、スマホの中の設定はすべて消えます。</li>
+  <li>監視パネルの記録は、パネルの端末のブラウザのデータを消すと消えます。</li>
+</ul>
+</section>
+
+<section>
+<h2>5. お子さまの利用</h2>
+<p>このアプリは、おとなが自分や家族の詐欺対策のために使うものです。13歳未満の方を対象にしていません。</p>
+</section>
+
+<section>
+<h2>6. 変更とお問い合わせ</h2>
+<p>このポリシーを変えるときは、このページでお知らせします。緊急SOSビーコン全体のプライバシーポリシーは <a href="../privacy/">こちら</a> です。</p>
+<p>お問い合わせ：Google Play のアプリのページにある「デベロッパーの連絡先」のメール、または <a href="https://github.com/mkms0822-ops/dwa-sos-call/issues">GitHub の Issues</a> へ。</p>
+</section>
+</main>
+</body>
+</html>
