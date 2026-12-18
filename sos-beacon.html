@@ -7145,7 +7145,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -10836,6 +10836,471 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 </script>
 <!-- ===== /固定電話の見守り ===== -->
 
+<!-- ===== 方角ナビ（行きたい方角を向くと、ピッピッと鳴る） ===== -->
+<style>
+  #sosDirP .dr-st{ border-radius:18px; padding:14px 16px; margin:0 0 12px; background:#263238; color:#fff; display:flex; gap:14px; align-items:center; }
+  #sosDirP .dr-st.ok{ background:#1b5e20; } #sosDirP .dr-st.ng{ background:#4e342e; } #sosDirP .dr-st.arr{ background:#0d47a1; }
+  #sosDirP .dr-st svg{ flex:0 0 auto; width:96px; height:96px; }
+  #sosDirP .dr-st b{ display:block; font-size:24px; line-height:1.25; } #sosDirP .dr-st span{ display:block; font-size:15.5px; margin-top:4px; line-height:1.5; }
+  #sosDirP .dr-g{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:0 0 12px; }
+  #sosDirP .dr-g div{ background:#161b22; border:1px solid #30363d; border-radius:14px; padding:8px 10px; font-size:13px; color:#a9b4bd; }
+  #sosDirP .dr-g b{ display:block; font-size:22px; color:#fff; line-height:1.25; font-variant-numeric:tabular-nums; }
+  #sosDirP .dr-go{ width:100%; min-height:70px; border:0; border-radius:16px; font:inherit; font-size:23px; font-weight:900; color:#fff; background:#2e7d32; cursor:pointer; margin:0 0 10px; }
+  #sosDirP .dr-go.on{ background:#b71c1c; } #sosDirP .dr-go:disabled{ background:#455a64; color:#cfd8dc; cursor:default; }
+  #sosDirP .dr-lockb{ width:100%; min-height:58px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#0d1b2a; background:#ffca28; cursor:pointer; margin:0 0 12px; }
+  #sosDirP .dr-sec{ margin:0 0 14px; padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; }
+  #sosDirP .dr-sec h3{ margin:0 0 8px; font-size:17px; }
+  #sosDirP .dr-dest{ font-size:16px; line-height:1.5; margin:0 0 8px; padding:10px 12px; border-radius:12px; background:#0d1117; border:1px solid #37474f; }
+  #sosDirP .dr-dest b{ font-size:18px; }
+  #sosDirP .dr-8{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:330px; margin:0 auto 8px; }
+  #sosDirP .dr-8 button{ min-height:56px; border:0; border-radius:12px; font:inherit; font-size:18px; font-weight:900; color:#fff; background:#37474f; cursor:pointer; }
+  #sosDirP .dr-8 button.sel{ background:#1565c0; outline:3px solid #90caf9; } #sosDirP .dr-8 .c{ background:#6a1b9a; font-size:14px; }
+  #sosDirP .dr-btn{ min-height:48px; padding:8px 14px; border-radius:12px; border:0; background:#37474f; color:#fff; font:inherit; font-size:15.5px; font-weight:800; cursor:pointer; }
+  #sosDirP .dr-btn.p{ background:#1565c0; } #sosDirP .dr-btn.g{ background:#2e7d32; }
+  #sosDirP .dr-row{ display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; } #sosDirP .dr-row .dr-btn{ flex:1 1 auto; }
+  #sosDirP .dr-in{ display:flex; gap:8px; margin:6px 0; } #sosDirP .dr-in input{ flex:1; min-width:0; min-height:48px; border-radius:12px; font:inherit; font-size:16px; padding:4px 10px; background:#0d1117; color:#fff; border:2px solid #37474f; }
+  #sosDirP .dr-res button{ display:block; width:100%; text-align:left; margin:6px 0 0; }
+  #sosDirP #drMap{ height:min(42vh,320px); border-radius:12px; overflow:hidden; background:#1c2430; z-index:0; margin-top:8px; }
+  #sosDirP .dr-opt label{ display:flex; align-items:center; gap:10px; min-height:46px; font-size:15.5px; } #sosDirP .dr-opt input[type=checkbox]{ width:22px; height:22px; }
+  #sosDirP .dr-opt select{ min-height:44px; border-radius:10px; font:inherit; font-size:15.5px; padding:4px 8px; }
+  #sosDirP .dr-small{ font-size:13.5px; color:#a9b4bd; line-height:1.65; margin:6px 0 0; }
+  #sosDirP .dr-warn{ font-size:14px; line-height:1.6; padding:10px 12px; border-radius:12px; background:#3e2723; border:1px solid #6d4c41; margin:0 0 12px; }
+  #sosDirP .dr-me{ width:24px; height:24px; border-radius:50%; background:#1e88e5; border:4px solid #fff; box-shadow:0 0 0 7px rgba(30,136,229,.25); box-sizing:border-box; }
+  #sosDirP .dr-pin{ font-size:30px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  #sosDirLock{ position:fixed; inset:0; z-index:2147482000; display:none; background:#000; color:#9e9e9e; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #sosDirLock.show{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; padding:24px; box-sizing:border-box; }
+  #sosDirLock b{ font-size:26px; color:#cfd8dc; } #sosDirLock .lk-st{ font-size:20px; color:#a5d6a7; }
+  #sosDirLock .lk-un{ margin-top:20px; width:min(80vw,320px); min-height:90px; border-radius:20px; border:3px dashed #616161; display:flex; align-items:center; justify-content:center; font-size:18px; color:#bdbdbd; position:relative; overflow:hidden; }
+  #sosDirLock .lk-un i{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(255,202,40,.35); }
+  #sosDirLock.press .lk-un i{ width:100%; transition:width 2s linear; }
+</style>
+<div class="sos-pnl" id="sosDirP" role="dialog" aria-label="方角ナビ">
+  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🧭 方角ナビ</b><button type="button" data-dhome>🏠 ホーム</button></div>
+  <div class="pn-body"><div class="pn-in">
+    <div class="dr-st" id="drSt" role="status" aria-live="polite">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0d1117" stroke="#546e7a" stroke-width="3"/><text x="50" y="16" text-anchor="middle" font-size="12" fill="#90a4ae" font-weight="700">前</text><g id="drArr" style="transform-origin:50px 50px;transition:transform .25s"><path d="M50 14 L64 52 L50 44 L36 52 Z" fill="#ffca28"/><rect x="47" y="44" width="6" height="34" rx="3" fill="#ffca28"/></g></svg>
+      <div><b id="drStT">行き先を選んでください</b><span id="drStS">方角か場所を選んで「案内をはじめる」を押します。向きが合っている間、ピッピッピッと鳴ります。</span></div>
+    </div>
+    <div class="dr-g">
+      <div>行き先までの向き<b id="drBrg">－</b></div>
+      <div>いまの向き<b id="drHd">－</b></div>
+      <div>のこり<b id="drDist">－</b></div>
+    </div>
+    <button type="button" class="dr-go" id="drGo" disabled>▶ 案内をはじめる</button>
+    <button type="button" class="dr-lockb" id="drLockB" hidden>🔒 ポケットに入れる（画面をロック）</button>
+
+    <div class="dr-sec">
+      <h3>① 行き先</h3>
+      <div class="dr-dest" id="drDest">まだ決まっていません</div>
+      <p class="dr-small" style="margin:0 0 6px">大まかな方角だけ分かるとき：</p>
+      <div class="dr-8" id="drEight"></div>
+      <p class="dr-small" style="margin:8px 0 6px">場所が分かるとき：</p>
+      <div class="dr-row"><button type="button" class="dr-btn g" id="drHome">🏠 自宅へ</button><button type="button" class="dr-btn" id="drMapB">📍 地図で選ぶ</button></div>
+      <div class="dr-in"><input type="search" id="drQ" placeholder="住所や場所の名前（例：長岡京市役所）" enterkeyhint="search" aria-label="住所や場所の名前"><button type="button" class="dr-btn p" id="drFind">🔍</button></div>
+      <div class="dr-res" id="drRes"></div>
+      <div id="drFav"></div>
+      <div id="drMapW" hidden><div id="drMap"></div><p class="dr-small">地図を押すと、そこを行き先にします。</p></div>
+    </div>
+
+    <div class="dr-sec dr-opt">
+      <h3>② 知らせ方</h3>
+      <label>向きが合っているとみなす幅 <select id="drTol"><option value="15">せまい（±15°）</option><option value="22">ふつう（±22°）</option><option value="35">ひろい（±35°）</option><option value="50">とてもひろい（±50°）</option></select></label>
+      <label><input type="checkbox" id="drVoice" checked> ずれたら「右へ」「左へ」と声で教える</label>
+      <label><input type="checkbox" id="drDistV" checked> のこりの距離を声で教える（100mごと）</label>
+      <label><input type="checkbox" id="drVib"> 合っている間、ブルッと振動もする</label>
+      <label>ピッの音の高さ <select id="drPitch"><option value="760">低め</option><option value="1050">ふつう</option><option value="1500">高め</option></select></label>
+      <div class="dr-row"><button type="button" class="dr-btn" id="drTest">🔊 音を試す</button><button type="button" class="dr-btn" id="drRecal">↺ 向きを覚え直す</button></div>
+    </div>
+
+    <details class="dr-sec">
+      <summary style="cursor:pointer;font-weight:900;font-size:16px">ℹ️ 使い方と注意（タップで開く）</summary>
+      <div class="dr-small">
+        <p><b>ポケットに入れて使うとき</b><br>案内をはじめたら「ポケットに入れる」を押し、画面を体のほうに向けて胸や腰のポケットに入れ、イヤホンで聞きます。はじめに<b>20歩ほど、まっすぐ歩いてください</b>。GPSで歩いた向きと比べて、スマホの向きのずれを覚えます（「向きを覚えました」と声で知らせます）。</p>
+        <p><b>音の意味</b><br>ピッピッピッと鳴り続けていれば、向きは合っています（ぴったり合うほど速くなります）。止まったら、向きがずれています。体の向きを少しずつ変えて、音が鳴る向きをさがしてください。</p>
+        <p><b>画面はつけたままにします</b><br>スマホのブラウザは、画面を消すと方位やGPSが止まるためです。ロック中は画面を真っ暗にして、さわっても反応しないようにします。解除は、画面の下の枠を<b>2秒長押し</b>です。電池が多めに減ります。</p>
+        <p><b>方位のずれ</b><br>方位磁石は、車・ガードレール・鉄骨の近くでずれることがあります。大まかな方角の目安としてお使いください。</p>
+      </div>
+    </details>
+    <div class="dr-warn">⚠️ この案内は目安です。段差・車・障害物は知らせません。白杖や付き添い、まわりの人の助けの代わりにはなりません。命の危険があるときは、迷わず110番・119番へ。</div>
+  </div></div>
+</div>
+<div id="sosDirLock" role="dialog" aria-label="ポケットモード（画面ロック中）">
+  <b>🔒 ポケットモード</b>
+  <div class="lk-st" id="drLkSt">案内中</div>
+  <div>画面にさわっても反応しません</div>
+  <div class="lk-un" id="drLkUn"><i></i>ここを2秒長押しで解除</div>
+</div>
+<script>
+(function () {
+  if (window.sosDirOpen) return;
+  var $ = function (id) { return document.getElementById(id); }, P = $('sosDirP'), LK = $('sosDirLock');
+  var ld = function (k, d) { try { var v = localStorage.getItem('dwa_sos_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
+  var opt = Object.assign({ tol: 22, voice: true, distV: true, vib: false, pitch: 1050 }, ld('dir_opt', {}));
+  var S = { on: false, dest: ld('dir_dest', null), pos: null, acc: null, geo: null, hd: null, dev: null, axis: 'y', off: ld('dir_off', { y: 0, z: 0, cy: false, cz: false }),
+            hist: [], last: 0, voiceAt: 0, distStep: null, beepT: null, wake: null, arrived: false, okSince: 0, orient: false, noOri: false, course: null };
+  var wrap = function (a) { a = a % 360; return a < 0 ? a + 360 : a; }, dif = function (a, b) { var d = wrap(a - b); return d > 180 ? d - 360 : d; };
+  var R = Math.PI / 180;
+  var NAMES = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
+  function dirName(b) { return NAMES[Math.round(wrap(b) / 45) % 8]; }
+  function dist(a, b) { var la1 = a[1] * R, la2 = b[1] * R, dl = (b[1] - a[1]) * R, dn = (b[0] - a[0]) * R, h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dn / 2) * Math.sin(dn / 2); return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)); }
+  function brg(a, b) { var la1 = a[1] * R, la2 = b[1] * R, dn = (b[0] - a[0]) * R; return wrap(Math.atan2(Math.sin(dn) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dn)) / R); }
+  function mtxt(m) { return m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1) + 'km' : Math.round(m / 10) * 10 + 'm'; }
+  function mvoice(m) { return m >= 1000 ? (m / 1000).toFixed(1).replace(/\.0$/, '') + 'キロメートル' : Math.round(m / 10) * 10 + 'メートル'; }
+
+  /* ---------- 音・声・振動 ---------- */
+  var AC = null;
+  function ac() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) {} return AC; }
+  function beep(f, ms, vol) {
+    var c = ac(); if (!c) return; var t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.5, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + ms / 1000 + 0.02);
+  }
+  function say(t) { try { var u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 1.0; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} S.voiceAt = Date.now(); }
+  function vib(p) { try { if (opt.vib && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  /* ---------- 向き：スマホの向き（方位磁石）＋ 歩いた向き（GPS）で、体の向きを出す ---------- */
+  // スマホの上（+Y）と背中（-Z）の水平の向き。平らに持てば上、立てて（ポケット）なら背中を使う
+  function onOri(e) {
+    var a = e.alpha, b = e.beta, g = e.gamma;
+    if (e.webkitCompassHeading != null) a = 360 - e.webkitCompassHeading;   // iPhone
+    else if (!e.absolute && e.type !== 'deviceorientationabsolute') { if (!S.relOnly) S.relOnly = true; }
+    if (a == null || b == null || g == null) return;
+    S.orient = true;
+    var cA = Math.cos(a * R), sA = Math.sin(a * R), cB = Math.cos(b * R), sB = Math.sin(b * R), cG = Math.cos(g * R), sG = Math.sin(g * R);
+    var yE = -cB * sA, yN = cA * cB, zE = -(cG * sA * sB + cA * sG), zN = -(sA * sG - cA * cG * sB);
+    var hy = Math.sqrt(yE * yE + yN * yN), hz = Math.sqrt(zE * zE + zN * zN);
+    var ax = hy >= hz * 1.15 ? 'y' : hz >= hy * 1.15 ? 'z' : S.axis;   // 切りかわりで行ったり来たりしないよう、少し余裕をもつ
+    if (ax !== S.axis) { S.axis = ax; S.dev = null; S.hd = null; }
+    var az = ax === 'y' ? Math.atan2(yE, yN) / R : Math.atan2(zE, zN) / R;
+    S.dev = S.dev == null ? wrap(az) : wrap(S.dev + dif(az, S.dev) * 0.25);
+    var h = wrap(S.dev + (S.off[S.axis] || 0));
+    S.hd = S.hd == null ? h : wrap(S.hd + dif(h, S.hd) * 0.35);
+  }
+  function oriOn() {
+    if (oriOn.d) return; oriOn.d = true;
+    if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOri);
+    else window.addEventListener('deviceorientation', onOri);
+    setTimeout(function () { if (!S.orient) S.noOri = true; }, 4000);
+  }
+  function askOri() {
+    try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') return DeviceOrientationEvent.requestPermission().then(function () { oriOn(); }, function () { oriOn(); }); } catch (e) {}
+    oriOn(); return Promise.resolve();
+  }
+  // GPS：歩いた向きで、スマホの向きとのずれ（ポケットの中の向き）を覚える
+  function onPos(p) {
+    var c = p.coords, now = Date.now(); S.pos = [c.longitude, c.latitude]; S.acc = c.accuracy;
+    S.hist.push({ t: now, ll: S.pos, a: c.accuracy }); while (S.hist.length && now - S.hist[0].t > 25000) S.hist.shift();
+    var crs = null;
+    if (c.heading != null && !isNaN(c.heading) && c.speed != null && c.speed > 0.7) crs = c.heading;
+    else {
+      for (var i = 0; i < S.hist.length - 1; i++) { var h0 = S.hist[i]; if (now - h0.t < 6000) break; var d = dist(h0.ll, S.pos); if (d >= 12 && d > (h0.a + c.accuracy) * 0.8) { crs = brg(h0.ll, S.pos); break; } }
+    }
+    if (crs != null && c.accuracy < 30) {
+      // まっすぐ歩けているか：直近の向きとくらべる
+      var straight = S.course == null || Math.abs(dif(crs, S.course)) < 25; S.course = crs;
+      if (straight && S.dev != null) {
+        var want = wrap(crs - S.dev), ax = S.axis, k = 'c' + ax;
+        if (!S.off[k]) { S.off[ax] = want; S.off[k] = true; if (S.on) say('向きを覚えました。'); }
+        else S.off[ax] = wrap(S.off[ax] + dif(want, S.off[ax]) * 0.25);
+        sv('dir_off', S.off);
+      }
+      if (S.noOri || S.relOnly) S.hd = crs;   // 方位磁石が使えない端末は、歩いた向きだけで案内
+    }
+    draw(); mapMe();
+  }
+  function geoOn() { if (S.geo != null || !navigator.geolocation) return; try { S.geo = navigator.geolocation.watchPosition(onPos, function () {}, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }); } catch (e) {} }
+  function geoOff() { if (S.geo == null) return; try { navigator.geolocation.clearWatch(S.geo); } catch (e) {} S.geo = null; }
+
+  /* ---------- 行き先 ---------- */
+  function tgt() { var d = S.dest; if (!d) return null; if (d.k === 'dir') return d.b; if (!S.pos) return null; return brg(S.pos, d.ll); }
+  function setDest(d, quiet) {
+    S.dest = d; sv('dir_dest', d); S.distStep = null; S.arrived = false;
+    if (d && d.k === 'pt') { var R2 = ld('dir_recent', []).filter(function (x) { return x.n !== d.n; }); R2.unshift({ n: d.n, ll: d.ll }); sv('dir_recent', R2.slice(0, 8)); favDraw(); }
+    destDraw(); draw(); mapDest();
+    if (!quiet && S.on) say('行き先を、' + destName() + 'にしました。');
+  }
+  function destName() { var d = S.dest; return !d ? '' : d.k === 'dir' ? d.n + 'の方角' : d.n; }
+  function destDraw() {
+    var d = S.dest; $('drDest').innerHTML = !d ? 'まだ決まっていません' : d.k === 'dir' ? '<b>🧭 ' + d.n + 'の方角</b>（方位 ' + Math.round(d.b) + '°）' : '<b>📍 ' + esc(d.n) + '</b>';
+    [].forEach.call($('drEight').querySelectorAll('button'), function (b) { b.classList.toggle('sel', !!(d && d.k === 'dir' && b.dataset.b != null && +b.dataset.b === d.b && !d.cur)); });
+    $('drGo').disabled = !d && !S.on;
+  }
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  (function () {   // 8方角＋いまの向き
+    var order = [7, 0, 1, 6, -1, 2, 5, 4, 3], h = '';
+    order.forEach(function (i) { h += i < 0 ? '<button type="button" class="c" data-cur="1">いま向いて<br>いる方角</button>' : '<button type="button" data-b="' + i * 45 + '">' + NAMES[i] + '</button>'; });
+    $('drEight').innerHTML = h;
+    $('drEight').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; ac(); askOri();
+      if (b.dataset.cur) { if (S.hd == null) { $('drStS').textContent = 'まだ向きが分かりません。スマホを平らに持って、数秒待ってから押してください。'; return; } var hb = Math.round(S.hd); setDest({ k: 'dir', b: hb, n: dirName(hb) + '（' + hb + '°）', cur: true }); return; }
+      var v = +b.dataset.b; setDest({ k: 'dir', b: v, n: NAMES[v / 45] });
+    });
+  })();
+  function homeLL() {
+    var h = ld('home', null); if (h && h.ll) return { n: h.name || '自宅', ll: h.ll };   // 外出モードの「家の場所」（経度, 緯度）
+    var F = ld('drive_fav', []).filter(function (x) { return /自宅|家/.test(x.n); })[0]; if (F) return { n: F.n, ll: F.ll };   // ドライブの登録（経度, 緯度）
+    return null;
+  }
+  $('drHome').addEventListener('click', function () {
+    var h = homeLL(); if (!h) { $('drStS').textContent = '自宅が登録されていません。外出モードの「家の場所」か、ドライブモードで「自宅」を登録すると使えます。'; return; }
+    setDest({ k: 'pt', n: h.n, ll: h.ll });
+  });
+  function favDraw() {
+    var L = ld('dir_recent', []), h = '';
+    if (L.length) h = '<p class="dr-small" style="margin:8px 0 2px">最近の行き先：</p>' + L.map(function (x, i) { return '<button type="button" class="dr-btn" data-i="' + i + '" style="display:block;width:100%;text-align:left;margin:4px 0">📍 ' + esc(x.n) + '</button>'; }).join('');
+    $('drFav').innerHTML = h;
+  }
+  $('drFav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var x = ld('dir_recent', [])[+b.dataset.i]; if (x) setDest({ k: 'pt', n: x.n, ll: x.ll }); });
+  function find() {
+    var q = $('drQ').value.trim(); if (!q) return; $('drRes').innerHTML = '<p class="dr-small">さがしています…</p>';
+    var near = S.pos ? '&lat=' + S.pos[1] + '&lon=' + S.pos[0] : '';
+    var gsi = fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (a) { return (a || []).slice(0, 4).map(function (x) { return { n: x.properties.title, ll: x.geometry.coordinates }; }); }).catch(function () { return []; });
+    var pho = fetch('https://photon.komoot.io/api/?limit=5&q=' + encodeURIComponent(q) + near).then(function (r) { return r.json(); }).then(function (o) { return ((o && o.features) || []).map(function (f) { var p = f.properties || {}; return { n: [p.name, p.city || p.county, p.state].filter(Boolean).join('・'), ll: f.geometry.coordinates }; }); }).catch(function () { return []; });
+    Promise.all([pho, gsi]).then(function (r) {
+      var L = r[0].concat(r[1]).filter(function (x) { return x.n; });
+      if (S.pos) L.forEach(function (x) { x.d = dist(S.pos, x.ll); });
+      $('drRes').innerHTML = L.length ? L.slice(0, 7).map(function (x, i) { return '<button type="button" class="dr-btn" data-i="' + i + '">📍 ' + esc(x.n) + (x.d != null ? '　<small>' + mtxt(x.d) + '</small>' : '') + '</button>'; }).join('') : '<p class="dr-small">見つかりませんでした。別の言い方で試してください。</p>';
+      find.L = L;
+    });
+  }
+  $('drFind').addEventListener('click', find);
+  $('drQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') find(); });
+  $('drRes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || !find.L) return; var x = find.L[+b.dataset.i]; if (x) { setDest({ k: 'pt', n: x.n, ll: x.ll }); $('drRes').innerHTML = ''; } });
+
+  /* ---------- 地図（国土地理院） ---------- */
+  var MP = {};
+  function leaf() {
+    if (MP.Lf) return Promise.resolve(MP.Lf); if (leaf.p) return leaf.p;
+    leaf.p = new Promise(function (ok, ng) {
+      var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c);
+      var had = window.L, x = document.createElement('script'); x.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+      x.onload = function () { var Lf = window.L; try { if (had !== undefined) window.L = had; else delete window.L; } catch (e) {} MP.Lf = Lf; ok(Lf); };
+      x.onerror = function () { leaf.p = null; ng(new Error('leaflet')); }; document.head.appendChild(x);
+    });
+    return leaf.p;
+  }
+  function mapInit() {
+    if (MP.m) { setTimeout(function () { MP.m.invalidateSize(); }, 60); return; }
+    leaf().then(function (Lf) {
+      if (MP.m) return; var d = S.dest && S.dest.k === 'pt' ? S.dest.ll : null, c = S.pos || d || [135.7681, 35.0116];
+      MP.m = Lf.map('drMap').setView([c[1], c[0]], S.pos || d ? 16 : 11);
+      Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, minZoom: 5, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>' }).addTo(MP.m);
+      MP.m.on('click', function (e) { setDest({ k: 'pt', n: '地図で選んだ場所', ll: [+e.latlng.lng.toFixed(6), +e.latlng.lat.toFixed(6)] }); });
+      mapMe(); mapDest();
+    }).catch(function () { $('drMap').innerHTML = '<p class="dr-small" style="padding:14px">地図を読み込めませんでした（通信が必要です）。</p>'; });
+  }
+  function mapMe() { if (!MP.m || !S.pos) return; var Lf = MP.Lf; if (!MP.me) MP.me = Lf.marker([S.pos[1], S.pos[0]], { icon: Lf.divIcon({ className: '', html: '<div class="dr-me"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }), zIndexOffset: 1000 }).addTo(MP.m); else MP.me.setLatLng([S.pos[1], S.pos[0]]); }
+  function mapDest() { if (!MP.m) return; var Lf = MP.Lf; if (MP.dm) { MP.m.removeLayer(MP.dm); MP.dm = null; } var d = S.dest; if (!d || d.k !== 'pt') return; MP.dm = Lf.marker([d.ll[1], d.ll[0]], { icon: Lf.divIcon({ className: '', html: '<div class="dr-pin">🚩</div>', iconSize: [30, 30], iconAnchor: [8, 28] }) }).addTo(MP.m); }
+  $('drMapB').addEventListener('click', function () { var w = $('drMapW'); w.hidden = !w.hidden; if (!w.hidden) { geoOn(); mapInit(); } });
+
+  /* ---------- 表示 ---------- */
+  function draw() {
+    var t = tgt(), h = S.hd, st = $('drSt'), dd = S.dest && S.dest.k === 'pt' && S.pos ? dist(S.pos, S.dest.ll) : null;
+    $('drBrg').textContent = t == null ? '－' : dirName(t) + ' ' + Math.round(t) + '°';
+    $('drHd').textContent = h == null ? (S.on ? '確認中' : '－') : dirName(h) + ' ' + Math.round(h) + '°';
+    $('drDist').textContent = dd == null ? (S.dest && S.dest.k === 'dir' ? '方角だけ' : '－') : mtxt(dd);
+    var d = t != null && h != null ? dif(t, h) : null;
+    $('drArr').style.transform = 'rotate(' + (d == null ? 0 : d) + 'deg)';
+    $('drGo').textContent = S.on ? '■ 案内をやめる' : '▶ 案内をはじめる'; $('drGo').classList.toggle('on', S.on); $('drGo').disabled = !S.on && !S.dest;
+    $('drLockB').hidden = !S.on;
+    var T, Sb, cls;
+    if (!S.on) { cls = ''; T = S.dest ? '行き先：' + destName() : '行き先を選んでください'; Sb = S.dest ? '「案内をはじめる」を押すと、向きが合っている間ピッピッピッと鳴ります。' : '方角か場所を選んで「案内をはじめる」を押します。向きが合っている間、ピッピッピッと鳴ります。'; }
+    else if (S.arrived) { cls = 'arr'; T = '🏁 目的地の近くです'; Sb = 'まわりをよく確かめてください。'; }
+    else if (t == null) { cls = 'ng'; T = '位置を確かめています'; Sb = 'GPSの電波が届くところで、少しお待ちください。'; }
+    else if (h == null) { cls = 'ng'; T = '向きを確かめています'; Sb = S.noOri ? 'この端末は方位磁石が使えないため、歩いた向きで案内します。まっすぐ歩いてください。' : 'スマホを少し動かしてください。'; }
+    else if (Math.abs(d) <= opt.tol) { cls = 'ok'; T = '✅ 向きが合っています'; Sb = destName() + 'へ。' + (dd != null ? 'のこり ' + mtxt(dd) + '。' : '') + 'そのまま進んでください。'; }
+    else { cls = 'ng'; T = d > 0 ? '➡ 右へ ' + Math.round(d) + '°' : '⬅ 左へ ' + Math.round(-d) + '°'; Sb = Math.abs(d) > 135 ? 'うしろを向いてください。' : '音が鳴る向きまで、体をゆっくり回してください。'; }
+    st.className = 'dr-st' + (cls ? ' ' + cls : ''); $('drStT').textContent = T; $('drStS').textContent = Sb;
+    $('drLkSt').textContent = !S.on ? '案内は止まっています' : S.arrived ? '目的地の近くです' : cls === 'ok' ? '向きが合っています' : T.replace(/[➡⬅]\s?/, '');
+  }
+
+  /* ---------- 案内のくり返し（ピッの間かく・声） ---------- */
+  function loop() {
+    clearTimeout(S.beepT); if (!S.on) return;
+    var t = tgt(), h = S.hd, next = 900, now = Date.now();
+    if (S.dest && S.dest.k === 'pt' && S.pos) {
+      var dd = dist(S.pos, S.dest.ll);
+      if (!S.arrived && dd < Math.max(15, Math.min(40, (S.acc || 15)))) { S.arrived = true; beep(1320, 120); setTimeout(function () { beep(1760, 220); }, 180); vib([200, 100, 200]); say('目的地の近くに着きました。まわりをよく確かめてください。'); draw(); }
+      if (S.arrived && dd > 60) S.arrived = false;
+      if (opt.distV && !S.arrived) {   // のこりの距離（100mごと、300mより近いと50mごと）
+        var step = dd > 300 ? 100 : 50, k = Math.ceil(dd / step);
+        if (S.distStep == null) S.distStep = k;
+        else if (k < S.distStep && now - S.voiceAt > 2500) { S.distStep = k; say('のこり、' + mvoice(k * step) + '。'); }
+      }
+    }
+    if (!S.arrived && t != null && h != null) {
+      var d = dif(t, h), ok = Math.abs(d) <= opt.tol;
+      if (ok) { beep(+opt.pitch, 70); vib(40); next = Math.abs(d) <= Math.max(6, opt.tol / 3) ? 250 : 420; S.okSince = S.okSince || now; }
+      else {
+        S.okSince = 0; next = 700;
+        if (opt.voice && now - S.voiceAt > 6500 && !speechSynthesis.speaking) say(Math.abs(d) > 135 ? 'うしろです。' : d > 0 ? (d > 60 ? '右へ。' : '少し右へ。') : (d < -60 ? '左へ。' : '少し左へ。'));
+      }
+    } else if (t == null && now - S.voiceAt > 30000) say(S.dest && S.dest.k === 'pt' ? '位置を確かめています。' : '向きを確かめています。');
+    draw(); S.beepT = setTimeout(loop, next);
+  }
+
+  /* ---------- はじめる・やめる ---------- */
+  function wakeOn() { try { if (navigator.wakeLock && !S.wake) navigator.wakeLock.request('screen').then(function (w) { S.wake = w; w.addEventListener('release', function () { S.wake = null; }); }).catch(function () {}); } catch (e) {} }
+  function start() {
+    if (!S.dest) return; ac(); beep(+opt.pitch, 40, 0.01);
+    askOri().then(function () {
+      S.on = true; S.arrived = false; S.distStep = null; S.voiceAt = 0; geoOn(); wakeOn(); sv('dir_on', true);
+      say('案内をはじめます。行き先は、' + destName() + 'です。向きが合っている間、ピッピッピッと鳴ります。' + (S.off['c' + S.axis] ? '' : 'ポケットに入れたら、はじめに20歩ほど、まっすぐ歩いてください。'));
+      draw(); setTimeout(loop, 2500);
+      try { if (window.sosTrack) window.sosTrack('dir', 'start'); } catch (e) {}
+    });
+  }
+  function stop(silent) { S.on = false; clearTimeout(S.beepT); sv('dir_on', false); lockOff(); if (S.wake) { try { S.wake.release(); } catch (e) {} S.wake = null; } if (!P.classList.contains('show')) geoOff(); if (!silent) say('案内を終わります。'); draw(); }
+  $('drGo').addEventListener('click', function () { if (S.on) stop(); else start(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.on) { wakeOn(); ac(); } });
+
+  /* ---------- ポケットモード（画面ロック） ---------- */
+  var lkT = null;
+  function lockOn() { LK.classList.add('show'); wakeOn(); draw(); try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {} }
+  function lockOff() { LK.classList.remove('show', 'press'); clearTimeout(lkT); }
+  $('drLockB').addEventListener('click', function () { lockOn(); say('ポケットモードにしました。解除は、画面の下を2秒長押しです。'); });
+  ['touchstart', 'touchmove', 'touchend', 'click', 'contextmenu', 'wheel'].forEach(function (ev) { LK.addEventListener(ev, function (e) { if (!e.target.closest('.lk-un') || ev === 'contextmenu') { e.preventDefault(); e.stopPropagation(); } }, { passive: false }); });
+  var un = $('drLkUn');
+  un.addEventListener('pointerdown', function (e) { e.preventDefault(); LK.classList.add('press'); clearTimeout(lkT); lkT = setTimeout(function () { lockOff(); say('ロックを解除しました。'); }, 2000); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { un.addEventListener(ev, function () { LK.classList.remove('press'); clearTimeout(lkT); }); });
+
+  /* ---------- 設定 ---------- */
+  $('drTol').value = String(opt.tol); $('drVoice').checked = opt.voice; $('drDistV').checked = opt.distV; $('drVib').checked = opt.vib; $('drPitch').value = String(opt.pitch);
+  $('drTol').addEventListener('change', function () { opt.tol = +this.value; sv('dir_opt', opt); draw(); });
+  [['drVoice', 'voice'], ['drDistV', 'distV'], ['drVib', 'vib']].forEach(function (p) { $(p[0]).addEventListener('change', function () { opt[p[1]] = this.checked; sv('dir_opt', opt); }); });
+  $('drPitch').addEventListener('change', function () { opt.pitch = +this.value; sv('dir_opt', opt); beep(opt.pitch, 70); });
+  $('drTest').addEventListener('click', function () { ac(); var i = 0; (function b() { beep(+opt.pitch, 70); if (++i < 6) setTimeout(b, 420); })(); setTimeout(function () { say('この音が鳴っている間は、向きが合っています。'); }, 2700); });
+  $('drRecal').addEventListener('click', function () { S.off = { y: 0, z: 0, cy: false, cz: false }; sv('dir_off', S.off); say('向きを覚え直します。ポケットに入れて、20歩ほどまっすぐ歩いてください。'); });
+
+  /* ---------- 開く・閉じる ---------- */
+  var pushed = false, ours = false;
+  window.sosDirOpen = function () {
+    P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; destDraw(); favDraw(); draw(); geoOn(); askOri();
+    try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosDirP' }, '', location.href); pushed = true; } } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('dir', 'open'); } catch (er) {}
+  };
+  function close(hm) {
+    P.classList.remove('show'); if (!S.on) geoOff();
+    if (pushed && history.state && history.state.sosPnl === 'sosDirP') { pushed = false; if (hm) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
+    if (hm) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+  }
+  P.querySelector('[data-dclose]').addEventListener('click', function () { close(false); });
+  P.querySelector('[data-dhome]').addEventListener('click', function () { close(true); });
+  window.addEventListener('popstate', function (e) {
+    if (ours) { ours = false; e.stopImmediatePropagation(); return; }
+    if (LK.classList.contains('show')) { try { history.pushState({ sosPnl: 'sosDirP' }, '', location.href); pushed = true; } catch (er) {} e.stopImmediatePropagation(); return; }   // ロック中は戻るボタンも効かない
+    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); pushed = false; e.stopImmediatePropagation(); }
+  }, true);
+
+  /* ---------- 声やほかの画面からの操作 ---------- */
+  // c: { dir: '北' | 角度, home: true, place: '名前', start, stop, lock }
+  window.sosDirIsOn = function () { return S.on; };
+  window.sosDirCmd = function (c) {
+    c = c || {};
+    if (c.stop) { if (S.on) stop(); return '方角ナビの案内を終わりました。'; }
+    if (c.dir != null) { var b = typeof c.dir === 'number' ? c.dir : NAMES.indexOf(c.dir) * 45; if (b < 0) return null; setDest({ k: 'dir', b: b, n: typeof c.dir === 'number' ? dirName(b) : c.dir }, true); }
+    if (c.home) { var h = homeLL(); if (!h) return '自宅が登録されていません。外出モードの「家の場所」か、ドライブモードで自宅を登録してください。'; setDest({ k: 'pt', n: h.n, ll: h.ll }, true); }
+    if (!P.classList.contains('show')) window.sosDirOpen();
+    if (!S.dest) return '方角ナビを開きました。行き先の方角か場所を選んでください。';
+    if (c.start !== false && !S.on) setTimeout(start, 300);
+    return '方角ナビで、' + destName() + 'へ案内します。';
+  };
+
+  /* ---------- 入口：ホームのタイル ---------- */
+  var home = document.getElementById('pg-home'), tiles = home && home.querySelector('.sos-tiles');
+  if (tiles && !tiles.querySelector('.t-dir')) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sos-tile wide t-dir';
+    b.style.background = 'linear-gradient(135deg,#004d40,#00695c)';
+    b.innerHTML = '<span class="ti">🧭</span><span><b>方角ナビ</b><small>行きたい方角を向くとピッピッと鳴る。ホワイトアウトや目が見えにくいときに、スマホをポケットに入れたまま</small></span>';
+    b.addEventListener('click', function () { window.sosDirOpen(); });
+    var after = tiles.querySelector('.t-hub') || tiles.querySelector('.t-drive'); if (after && after.nextSibling) tiles.insertBefore(b, after.nextSibling); else tiles.appendChild(b);
+  }
+  setInterval(function () { if (!S.on && (P.classList.contains('show') || LK.classList.contains('show'))) draw(); }, 600);   // 案内していないときも、向きの表示を動かす
+  destDraw(); favDraw(); draw();
+})();
+</script>
+<!-- ===== /方角ナビ ===== -->
+<!-- ===== 声での操作（おしゃべりから、各モードを開く・各機能を動かす） ===== -->
+<script>
+/* おしゃべり（talk.js）で聞き取った言葉のうち、「〜を開いて」「〜をはじめて」「〜をオンにして」のような
+   操作の言い方だけを受け取って、画面の切りかえや機能の操作をする。ふつうの会話には口を出さない。
+   返す値：{ t: 返事, next: 返事のあとにすること } または null（操作ではない） */
+(function () {
+  if (window.sosAppCmd) return;
+  var OPEN = /(開いて|ひらいて|開け|ひらけ|開く|ひらく|出して|だして|見せて|みせて|にして|に切り替え|にきりかえ|に切りかえ|に変えて|にかえて|へ移動|に移動|起動|行きたい|いきたい|つけて|使いたい|つかいたい)/;
+  var ON = /(オンにして|おんにして|オンに|入れて|いれて|はじめて|始めて|はじめる|始める|スタート|開始|つけて)/;
+  var OFF = /(オフにして|おふにして|オフに|切って|きって|止めて|とめて|やめて|終わって|おわって|終わる|おわる|終了|ストップ|消して|けして)/;
+  function has(n, re) { return re.test(n); }
+  function go(page) { return function () { closeHub(); if (window.sosGo) window.sosGo(page); }; }
+  function closeHub() { try { if (document.body.classList.contains('hub-on') && window.sosHubClose) window.sosHubClose(); } catch (e) {} }
+  function call(fn) { return function () { try { if (window.sosTalkClose) window.sosTalkClose(); } catch (e) {} closeHub(); setTimeout(function () { try { fn(); } catch (e) {} }, 200); }; }
+  // 画面（モード）の名前 → 開き方
+  var MODES = [
+    { re: /(24時間|にじゅうよじかん|見守りパネル|みまもりパネル|監視パネル|かんしパネル|パネル)/, n: '24時間見守りパネル', fn: function () { if (window.sosHubOpen) window.sosHubOpen(); } , hub: true },
+    { re: /(方角ナビ|ほうがくナビ|方角案内|方向ナビ|コンパス|こんぱす|方角)/, n: '方角ナビ', fn: function () { closeHub(); if (window.sosDirOpen) window.sosDirOpen(); } },
+    { re: /(ドライブ|どらいぶ|運転モード)/, n: 'ドライブモード', fn: function () { closeHub(); if (window.sosDriveOpen) window.sosDriveOpen(); } },
+    { re: /(外出|がいしゅつ|散歩|さんぽ|万歩計|まんぽけい|歩数計|ほすうけい)/, n: '外出モード', fn: function () { closeHub(); if (window.sosOutOpen) window.sosOutOpen(); } },
+    { re: /(電話の見守り|でんわのみまもり|固定電話|こていでんわ|着信の見守り)/, n: '電話の見守り', fn: function () { closeHub(); if (window.sosRingOpen) window.sosRingOpen(); } },
+    { re: /(地震|じしん)/, n: '地震検知', fn: go('quake') },
+    { re: /(転倒|てんとう)/, n: '転倒検知', fn: go('fall') },
+    { re: /(防犯|ぼうはん)/, n: '防犯モード', fn: go('sec') },
+    { re: /(夜道|よみち)/, n: '夜道モード', fn: go('night') },
+    { re: /(痴漢|ちかん)/, n: '痴漢撃退', fn: go('chikan') },
+    { re: /(詐欺電話|さぎでんわ|電話対応|でんわたいおう)/, n: '電話対応ガイダンス', fn: go('phone') },
+    { re: /(見守りモード|みまもりモード)/, n: '見守りモード', fn: go('mimamori') },
+    { re: /(ビーコン|びーこん)/, n: 'SOSビーコンの画面', fn: go('beacon') },
+    { re: /(設定|せってい)/, n: '設定', fn: go('settings') },
+    { re: /(使い方|つかいかた|説明書|せつめいしょ|マニュアル)/, n: '使い方', fn: go('manual') },
+    { re: /(ホーム|ほーむ|メニュー|めにゅー|最初の画面|はじめの画面)/, n: 'ホーム', fn: go('home') }
+  ];
+  var DIRS = [['北東', 45], ['南東', 135], ['南西', 225], ['北西', 315], ['ほくとう', 45], ['なんとう', 135], ['なんせい', 225], ['ほくせい', 315], ['北', 0], ['東', 90], ['南', 180], ['西', 270], ['きた', 0], ['ひがし', 90], ['みなみ', 180], ['にし', 270]];
+  var NM = { 0: '北', 45: '北東', 90: '東', 135: '南東', 180: '南', 225: '南西', 270: '西', 315: '北西' };
+
+  window.sosAppCmd = function (raw, n, ctx) {
+    n = String(n || raw || '').replace(/[\s、。！？!?「」]/g, ''); ctx = ctx || {};
+    if (n.length < 3 || n.length > 40) return null;
+
+    // ---- 方角ナビ：「北へ案内して」「家まで方角で案内」「方角ナビを止めて」 ----
+    if (/(方角|ほうがく|コンパス|方向)/.test(n) || /(へ|に|まで)(案内|あんない|連れて|つれて)/.test(n)) {
+      if (window.sosDirCmd) {
+        if (OFF.test(n) && /(方角|ほうがく|ナビ|案内|あんない)/.test(n)) return { t: window.sosDirCmd({ stop: true }) };
+        var d = null; for (var i = 0; i < DIRS.length; i++) if (n.indexOf(DIRS[i][0] + 'へ') >= 0 || n.indexOf(DIRS[i][0] + 'に') >= 0 || n.indexOf(DIRS[i][0] + 'の方') >= 0 || n.indexOf(DIRS[i][0] + 'のほう') >= 0) { d = DIRS[i][1]; break; }
+        var homeQ = /(家|いえ|うち|自宅|じたく)(へ|に|まで)/.test(n);
+        if (d != null || homeQ) { var dc = d; return { t: (d != null ? NM[d] + 'の方角へ、案内します。' : '家の方角へ、案内します。'), next: call(function () { window.sosDirCmd(dc != null ? { dir: NM[dc] } : { home: true }); }) }; }
+        if (/(方角|ほうがく|コンパス)/.test(n) && (OPEN.test(n) || ON.test(n))) return { t: '方角ナビを開きます。', next: call(function () { window.sosDirOpen(); }) };
+      }
+    }
+
+    // ---- 外出モード：「外出をはじめて」「一時停止して」「再スタート」「外出を終わって」 ----
+    if (/(外出|がいしゅつ|散歩|さんぽ|万歩計|歩数計|まんぽけい|ほすうけい)/.test(n) && window.sosOutCtl) {
+      if (/(一時停止|いちじていし|ちょっと止め|休憩)/.test(n)) return { t: window.sosOutCtl('pause') };
+      if (/(再スタート|さいスタート|再開|さいかい|続き)/.test(n)) return { t: window.sosOutCtl('resume') };
+      if (OFF.test(n)) return { t: window.sosOutCtl('end') };
+      if (ON.test(n)) return { t: '外出モードをはじめます。', next: call(function () { window.sosOutCtl('start'); }) };
+    }
+    if (/^(一時停止|いちじていし)/.test(n) && window.sosOutCtl && window.sosOutCtl('state') === 'on') return { t: window.sosOutCtl('pause') };
+    if (/^(再スタート|さいスタート|再開して|さいかいして)/.test(n) && window.sosOutCtl && window.sosOutCtl('state') === 'paused') return { t: window.sosOutCtl('resume') };
+
+    // ---- 電話の見守り：「電話の見守りをオンにして」「オフにして」 ----
+    if (/(電話の見守り|でんわのみまもり|固定電話|こていでんわ|着信の見守り)/.test(n) && window.sosRingSet && !OPEN.test(n.replace(/オンにして|オフにして/, ''))) {
+      if (OFF.test(n)) { window.sosRingSet(false); return { t: '電話の見守りを、オフにしました。' }; }
+      if (ON.test(n)) { window.sosRingSet(true); return { t: '電話の見守りを、オンにしました。電話が鳴ったら、注意の声を流します。' }; }
+    }
+
+    // ---- 画面（モード）を開く ----
+    if (OPEN.test(n) || /モード(に|へ|を)?$/.test(n)) {
+      for (var j = 0; j < MODES.length; j++) {
+        var m = MODES[j]; if (!m.re.test(n)) continue;
+        if (m.hub && ctx.hub) return { t: 'いま、24時間見守りパネルを表示しています。' };
+        return { t: m.n + 'を開きます。', next: function (mm) { return function () { if (window.sosTalkClose) window.sosTalkClose(); setTimeout(mm.fn, 200); }; }(m) };
+      }
+    }
+    return null;
+  };
+})();
+</script>
+<!-- ===== /声での操作 ===== -->
 <!-- ===== 電池の節約（節電画面・処理を減らす） ===== -->
 <style>
   #sosPwDim{ position:fixed; inset:0; z-index:99999; display:none; background:#000; color:#5f6b73; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; cursor:pointer; touch-action:manipulation; }
@@ -11953,7 +12418,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       try { if (window.sosTrack) window.sosTrack('out', 'start'); } catch (e) {}
     });
   }
-  function endOut() {
+  function endOut(q) {
     if (O.paused) { O.pz = (O.pz || 0) + (Date.now() - O.pt); O.paused = false; }
     var msg = 'おかえりなさい。外出時間は' + fmtMin(el()) + '、' + O.steps.toLocaleString() + '歩でした。おつかれさまでした。';
     notify('end');
@@ -11964,16 +12429,17 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     msg += '今日の合計は' + nf(td1) + '歩です。';
     O.lastSt = O.steps; O.on = false; sv('st', O); clearInterval(tick); tick = null; try { if (wake) wake.release(); } catch (e) {} wake = null;
     if (geo != null) { try { navigator.geolocation.clearWatch(geo); } catch (e) {} geo = null; }
-    draw(); speak(msg); $('otSt').innerHTML = '<b>🏠 おかえりなさい</b><span>' + esc(msg) + '</span>';
+    draw(); if (!q) speak(msg); $('otSt').innerHTML = '<b>🏠 おかえりなさい</b><span>' + esc(msg) + '</span>'; return msg;
   }
   $('otGo').addEventListener('click', function () { if (O.on) endOut(); else startOut(); });
   // 一時停止・再スタート（歩数と時間を数えるのを止める／また数える）
-  $('otPause').addEventListener('click', function () {
-    if (!O.on) return; var now = Date.now();
-    if (!O.paused) { O.paused = true; O.pt = now; M.run = 0; M.pend = 0; speak('一時停止しました。歩数は数えません。歩きはじめるときは、再スタートを押してください。'); }
-    else { var d = now - O.pt; O.pz = (O.pz || 0) + d; O.rest += d; O.paused = false; O.pt = 0; M = { f: null, avg: null, up: false, last: 0, run: 0, pend: 0 }; speak('再スタートします。今回の歩数は、' + nf(O.steps) + '歩からです。'); }
-    sv('st', O); draw();
-  });
+  function pz(q) {
+    if (!O.on) return ''; var now = Date.now(), m;
+    if (!O.paused) { O.paused = true; O.pt = now; M.run = 0; M.pend = 0; m = '一時停止しました。歩数は数えません。歩きはじめるときは、再スタートを押してください。'; }
+    else { var d = now - O.pt; O.pz = (O.pz || 0) + d; O.rest += d; O.paused = false; O.pt = 0; M = { f: null, avg: null, up: false, last: 0, run: 0, pend: 0 }; m = '再スタートします。今回の歩数は、' + nf(O.steps) + '歩からです。'; }
+    if (!q) speak(m); sv('st', O); draw(); return m;
+  }
+  $('otPause').addEventListener('click', function () { pz(false); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && O.on) { lock(); draw(); } });
   if (O.on) { if (Date.now() - O.t0 > 16 * 3600000) { O.on = false; sv('st', O); } else run(); }
 
@@ -12113,6 +12579,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- 開く・閉じる ---------- */
   var pushed = false, ours = false;
+  // 声やほかの画面からの操作：'start' | 'pause' | 'resume' | 'end' | 'state'
+  window.sosOutCtl = function (k) {
+    if (k === 'state') return !O.on ? 'off' : O.paused ? 'paused' : 'on';
+    if (k === 'start') { if (!P.classList.contains('show')) window.sosOutOpen(); if (!O.on) startOut(); return '外出をはじめました。0歩から数えます。'; }
+    if (!O.on) return '外出モードは、いま使っていません。';
+    if (k === 'pause') return O.paused ? 'いまは一時停止中です。' : pz(true);
+    if (k === 'resume') return O.paused ? pz(true) : 'いまは数えています。';
+    if (k === 'end') return endOut(true);
+    return null;
+  };
   window.sosOutOpen = function () {
     P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; draw(); nUi(); mapInit(); if (O.on || home) watch();
     try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosOutP' }, '', location.href); pushed = true; } } catch (e) {}

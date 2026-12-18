@@ -871,6 +871,10 @@
     if (!open || !String(t).trim()) return; hush(); silent = 0; stopClips(); $('sosTalkYou').textContent = '🗣 ' + t; pose('nod');
     var nt = String(t).replace(/[\s、。！？!?]/g, '');
     if (drive || hub) { heardAt = Date.now(); if (dhear(t, nt)) return; }
+    if (window.sosAppCmd) {   // 「〜を開いて」「〜をはじめて」：各モードを開く・各機能を動かす（cmd_tpl）
+      var ap = null; try { ap = window.sosAppCmd(String(t), nt, { hub: hub, drive: drive, walk: walk }); } catch (e) { ap = null; }
+      if (ap && ap.t) { keep(); var am = ++gen; setTimeout(function () { if (open && am === gen) dsay(ap.t, ap.next || null); }, 250); return; }
+    }
     if (walk && DANGER.test(nt) && !/(怖い|こわい)(話|夢|映画|ドラマ|もの)/.test(nt)) { danger('walk', ''); return; }
     var f = !walk && window.sosMmFace ? window.sosMmFace() : null, a = brain.reply(t, who, f); keep();
     if (drive && (a.safety === 'body' || a.safety === 'heart')) { dsay(a.safety === 'heart' ? 'お話ししてくれて、ありがとうございます。とても心配です。運転は無理をせず、安全な場所に車を止めてください。つらい気持ちは、よりそいホットライン、0120-279-338でも聞いてもらえます。' : '大丈夫ですか？無理をせず、ハザードランプをつけて、安全な場所に車を止めてください。救急車が必要なら、「119番」と言ってください。'); return; }
