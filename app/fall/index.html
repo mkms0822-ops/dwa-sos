@@ -7146,7 +7146,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -13523,7 +13523,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #hubSet .hs-nav button.on{ border-color:var(--acc); background:var(--acc); color:#111; }
   #hubSet .hs-step{ font-weight:800; color:var(--sub, #9fb3c8); margin:0 0 .3em; }
   #hubSet.paged .hs-sec{ border-top:0; padding-top:0; } #hubSet.paged .hs-sec h4{ font-size:1.45em; }
-  #hubSet .hs-foot{ position:sticky; bottom:0; display:flex; gap:.5em; margin-top:1em; padding:.6em 0 .2em; background:var(--card, #142033); }
+  #hubSet .hs-top{ position:sticky; top:-1.4em; z-index:2; display:flex; align-items:center; gap:.6em; margin:-1.4em -1.4em .6em; padding:.8em 1.4em .6em; background:var(--card, #142033); border-bottom:2px solid var(--line); }
+  #hubSet .hs-top h3{ flex:1; margin:0 !important; font-size:1.25em !important; }
+  #hubSet .hs-quit{ flex:none; min-height:2.6em; padding:.2em .9em; border-radius:.7em; border:0; background:#c62828; color:#fff; font:inherit; font-weight:900; font-size:1em; white-space:nowrap; }
+  #hubSet .hs-foot{ position:sticky; bottom:-1.4em; z-index:2; display:flex; gap:.5em; margin:1em 0 -1.4em; padding:.6em 0 1.4em; background:var(--card, #142033); }
   #hubSet .hs-foot button{ flex:1; min-height:3em; border-radius:.8em; border:0; font:inherit; font-weight:900; font-size:1.1em; } #hubSet .hs-foot .pv{ flex:0 0 28%; background:#455a64; color:#fff; } #hubSet .hs-foot .nx{ background:#1e88e5; color:#fff; } #hubSet .hs-foot .cl{ flex:0 0 28%; background:#2e7d32; color:#fff; }
   #hubSet details.hs-more{ margin-top:.6em; } #hubSet details.hs-more > summary{ cursor:pointer; font-weight:800; padding:.4em 0; }
   #hubSet .seg{ display:flex; flex-wrap:wrap; gap:.4em; margin:0 0 .6em; } #hubSet .seg > span{ flex-basis:100%; font-weight:800; font-size:.95em; }
@@ -13615,7 +13618,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   <div class="hb-ov" id="hubSet" role="dialog" aria-label="パネルの設定">
     <div class="hb-box">
-      <h3>⚙️ 見守りパネルの設定</h3>
+      <div class="hs-top"><h3>⚙️ 見守りパネルの設定</h3><button type="button" class="hs-quit" id="hubQuitTop">⏹ パネルを終わる</button></div>
       <div class="hs-sec"><h4>📍 天気と外の様子の場所</h4>
         <p id="hubLocNow" class="note"></p>
         <div class="row"><input type="text" id="hubQ" placeholder="市区町村や住所（例：長岡京市）" aria-label="場所を検索"><button type="button" class="bt" id="hubQGo" style="flex:none">検索</button></div>
@@ -14578,7 +14581,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       var ns = [].slice.call(sc.querySelectorAll(':scope > p.note')).filter(function (n) { return !n.id; });
       if (ns.length) { var d = document.createElement('details'); d.className = 'hs-more'; d.innerHTML = '<summary>ℹ️ くわしい説明（タップで開く）</summary>'; ns.forEach(function (n) { d.appendChild(n); }); sc.appendChild(d); }
     });
-    var h3 = box.querySelector(':scope > h3'); box.insertBefore(nav, h3 ? h3.nextSibling : box.firstChild);
+    var h3 = box.querySelector(':scope > .hs-top') || box.querySelector(':scope > h3'); box.insertBefore(nav, h3 ? h3.nextSibling : box.firstChild);
     HS.step = document.createElement('div'); HS.step.className = 'hs-step'; box.insertBefore(HS.step, nav.nextSibling);
     var ft = document.createElement('div'); ft.className = 'hs-foot';
     ft.innerHTML = '<button type="button" class="pv">◀ 前へ</button><button type="button" class="nx">次へ ▶</button><button type="button" class="cl">✔ 閉じる</button>';
@@ -14597,6 +14600,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   $('hubPause').addEventListener('click', function () { $('hubSet').classList.remove('show'); ntfyOut(); hide(true); });
   $('sosHubBack').addEventListener('click', function () { hide(false); });
+  $('hubQuitTop').addEventListener('click', function () { $('hubQuit').click(); });   // 設定のどのページでも、上にいつも出ている終了ボタン
   $('hubQuit').addEventListener('click', function () { if (window.confirm('見守りパネルを終わりますか？（地震検知・防犯・見守りなどの見張りは、そのまま続きます）')) close(); });
   function hide(v) {   // ほかの画面を使うため、いったん隠す
     H.style.display = v ? 'none' : ''; $('sosHubBack').classList.toggle('show', v); document.body.classList.toggle('hub-on', !v);
