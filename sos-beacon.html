@@ -7145,7 +7145,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11502,7 +11502,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
    電池の節約
    ・「自動」：充電していないときだけ節約する（電池の状態が分からない端末では節約しない）／「いつも」／「しない」
    ・節約中は：
-     - 見張り中（地震・転倒・防犯・固定電話・地震速報）に1分さわらないと、画面を黒い「節電画面」にする（有機ELの画面は黒い部分ほど電池を使わない）
+     - 見張り中・外出モード中（地震・転倒・防犯・固定電話・地震速報・外出）に1分さわらないと、画面を黒い「節電画面」にする（有機ELの画面は黒い部分ほど電池を使わない）
        ふれると戻る。警報・案内が出たらすぐ消す。見守りモードと見守りパネルの表示中は使わない（顔の確認や表示が必要なため）
      - カメラのこま数・顔や人を調べる回数・テロップの書きかえを減らす（各機能の側で window.sosPowerSave() を見る）
    ============================================================ */
@@ -11525,7 +11525,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   try { if (navigator.getBattery) navigator.getBattery().then(function (b) { P.bat = b; ['chargingchange', 'levelchange'].forEach(function (ev) { b.addEventListener(ev, fire); }); fire(); }); } catch (e) {}
 
   // ---------- 節電画面 ----------
-  var ALARM = ['sosEqOverlay', 'sosEqwOv', 'sosSecOverlay', 'sosFallOverlay', 'sosFallAct', 'sosPaOverlay', 'sosFlash', 'dvImpOv', 'dvImpAct', 'sosRingHit', 'sosOutAsk', 'sosNtfyMig'];
+  var ALARM = ['sosEqOverlay', 'sosEqwOv', 'sosSecOverlay', 'sosFallOverlay', 'sosFallAct', 'sosPaOverlay', 'sosFlash', 'dvImpOv', 'dvImpAct', 'sosRingHit', 'sosOutAsk', 'sosOutYay', 'sosNtfyMig'];
   function vis(e) { if (!e) return false; var cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && e.getClientRects().length > 0; }
   function alarm() { return (window.sosTalkEmActive && window.sosTalkEmActive()) || ALARM.some(function (id) { return vis($(id)); }); }
   function watching() {
@@ -11536,6 +11536,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (typeof window.sosSecState === 'function' && window.sosSecState() !== 'off') w.push('防犯');
     if (window.sosRingIsOn && window.sosRingIsOn()) w.push('固定電話');
     if (window.sosEqwIsOn && window.sosEqwIsOn()) w.push('地震速報');
+    if (window.sosOutCtl && window.sosOutCtl('state') !== 'off') w.push('外出');
     return w;
   }
   function blocked() {
@@ -11544,7 +11545,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     return false;
   }
   var D = document.createElement('div'); D.id = 'sosPwDim'; D.setAttribute('role', 'button'); D.setAttribute('aria-label', '節電画面。ふれると戻ります');
-  D.innerHTML = '<div class="pd"><b id="sosPwClk"></b><span><i></i><span id="sosPwW" style="display:inline"></span></span><span>🔋 節電中・画面にふれると戻ります</span></div>';
+  D.innerHTML = '<div class="pd"><b id="sosPwClk"></b><span><i></i><span id="sosPwW" style="display:inline"></span></span><span id="sosPwOut" style="color:#8fa3ad;font-size:20px;font-weight:700"></span><span>🔋 節電中・画面にふれると戻ります</span></div>';
   function hideDim() { D.classList.remove('show'); }
   function wake() { P.last = Date.now(); if (D.classList.contains('show')) hideDim(); }
   ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { document.addEventListener(ev, wake, { capture: true, passive: true }); });
@@ -11556,7 +11557,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (!saving() || alarm() || blocked() || !watching().length) { hideDim(); return; }
       var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
       $('sosPwClk').textContent = z(d.getHours()) + ':' + z(d.getMinutes());
-      $('sosPwW').textContent = watching().join('・') + 'を見張っています';
+      var ww = watching(), oi = window.sosOutInfo && window.sosOutInfo(), wv = ww.filter(function (x) { return x !== '外出'; });
+      $('sosPwW').textContent = wv.length ? wv.join('・') + 'を見張っています' : (oi ? (oi.paused ? '外出モード（一時停止中）' : '外出モード・歩数を数えています') : '');
+      $('sosPwOut').textContent = oi ? '🚶 ' + oi.steps.toLocaleString() + '歩・' + oi.time + (oi.paused ? '（一時停止中）' : '') : '';
+      $('sosPwOut').style.display = oi ? 'block' : 'none';
       var pd = D.querySelector('.pd'), m = d.getMinutes();   // 焼き付きを防ぐため、1分ごとに位置をずらす
       pd.style.left = (30 + (m * 37) % 40) + '%'; pd.style.top = (25 + (m * 53) % 50) + '%';
       return;
@@ -11579,8 +11583,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     d.innerHTML = '<h3>🔋 電池の節約</h3><div class="pw-now"></div><div class="pw-seg">'
       + ['auto', 'on', 'off'].map(function (k) { return '<button type="button" data-pw="' + k + '">' + NAMES[k] + '</button>'; }).join('') + '</div>'
       + '<details class="pw-more"><summary style="cursor:pointer;font-weight:800;margin-top:8px">ℹ️ 節約すると、どうなる？（タップで開く）</summary><ul>'
-      + '<li>見張り中（地震・転倒・防犯・固定電話・地震速報）に<b>1分さわらないと、画面を黒くします</b>。ふれると戻ります。警報や案内が出たら、すぐ元に戻ります。見張りは止まりません。</li>'
+      + '<li>見張り中・外出モード中（地震・転倒・防犯・固定電話・地震速報・外出）に<b>1分さわらないと、画面を黒くします</b>。ふれると戻ります。警報や案内が出たら、すぐ元に戻ります。見張りは止まりません。</li>'
       + '<li>カメラのこま数と、顔や人を調べる回数を減らします（見守り・防犯のカメラ）。</li>'
+      + '<li>外出モードでは、黒い画面に時計と歩数を出します。歩数は数え続けます。黒い画面の間は地図を書きかえず、位置を取る回数を減らします。</li>'
       + '<li><b>ドライブモードと見守りパネルを使っている間は、節約しません</b>（画面と音声の案内を優先します）。</li>'
       + '<li>画面の明るさは、Webページからは変えられません。<b>端末の明るさを下げる</b>と、もっと長持ちします。長く見張るときは、充電しながら使ってください。</li>'
       + '</ul></details>';
@@ -12581,12 +12586,22 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- はじめる・終わる ---------- */
   function lock() { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {} }
+  // 電池の節約中：節電画面（黒い画面）の間は、地図と画面を書きかえず、位置も取る回数を減らす
+  function psv() { return !!(window.sosPowerSave && window.sosPowerSave()); }
+  function dimmed() { var d = document.getElementById('sosPwDim'); return !!(d && d.classList.contains('show')); }
   function watch() {
     if (geo != null || !navigator.geolocation) return;
-    geo = navigator.geolocation.watchPosition(function (p) { pos = [p.coords.longitude, p.coords.latitude]; mapPos(); draw(); }, function () {}, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+    var ps = psv();
+    geo = navigator.geolocation.watchPosition(function (p) { pos = [p.coords.longitude, p.coords.latitude]; if (dimmed()) return; mapPos(); draw(); }, function () {}, { enableHighAccuracy: true, maximumAge: ps ? 60000 : 15000, timeout: ps ? 60000 : 30000 });
+    watch.ps = ps;
   }
+  document.addEventListener('sos:power', function () {   // 節約のオン・オフが変わったら、位置の取り方を変える
+    if (geo == null || watch.ps === psv()) return;
+    try { navigator.geolocation.clearWatch(geo); } catch (e) {} geo = null; watch();
+  });
+  document.addEventListener('pointerdown', function () { if (O.on && dimmed()) setTimeout(function () { mapPos(); draw(); }, 50); }, true);   // 節電画面から戻ったら、すぐ最新にする
   function run() {
-    clearInterval(tick); tick = setInterval(function () { draw(); sv('day', DAY); sv('st', O); if (due()) ask(); }, 5000); lock(); watch(); draw();
+    clearInterval(tick); tick = setInterval(function () { if (!dimmed()) draw(); sv('day', DAY); sv('st', O); if (due()) ask(); }, 5000); lock(); watch(); draw();
   }
   function startOut() {
     perm().then(function (ok) {
@@ -12769,6 +12784,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (k === 'end') return endOut(true);
     return null;
   };
+  window.sosOutInfo = function () { return O.on ? { steps: O.steps, time: fmtMin(el()), paused: !!O.paused } : null; };   // 節電画面に出す
   window.sosOutOpen = function () {
     P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; draw(); nUi(); mapInit(); if (O.on || home) watch();
     try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosOutP' }, '', location.href); pushed = true; } } catch (e) {}
