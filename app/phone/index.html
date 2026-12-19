@@ -7146,7 +7146,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.9';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.10';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11240,6 +11240,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var MODES = [
     { re: /(24時間|にじゅうよじかん|見守りパネル|みまもりパネル|監視パネル|かんしパネル|パネル)/, n: '24時間見守りパネル', fn: function () { if (window.sosHubOpen) window.sosHubOpen(); } , hub: true },
     { re: /(方角ナビ|ほうがくナビ|方角案内|方向ナビ|コンパス|こんぱす|方角)/, n: '方角ナビ', fn: function () { closeHub(); if (window.sosDirOpen) window.sosDirOpen(); } },
+    { re: /(笛モード|ふえモード|笛|ふえ|ホイッスル)/, n: '笛モード', fn: function () { closeHub(); if (window.sosWhOpen) window.sosWhOpen(); } },
     { re: /(ドライブ|どらいぶ|運転モード)/, n: 'ドライブモード', fn: function () { closeHub(); if (window.sosDriveOpen) window.sosDriveOpen(); } },
     { re: /(外出|がいしゅつ|散歩|さんぽ|万歩計|まんぽけい|歩数計|ほすうけい)/, n: '外出モード', fn: function () { closeHub(); if (window.sosOutOpen) window.sosOutOpen(); } },
     { re: /(電話の見守り|でんわのみまもり|固定電話|こていでんわ|着信の見守り)/, n: '電話の見守り', fn: function () { closeHub(); if (window.sosRingOpen) window.sosRingOpen(); } },
@@ -11273,6 +11274,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       }
     }
 
+    // ---- 笛モード：「笛を鳴らして」「笛をさがして」「笛を止めて」 ----
+    if (/(笛|ふえ|ホイッスル)/.test(n) && window.sosWhCmd) {
+      if (OFF.test(n)) { var r0 = window.sosWhCmd('stop'); return { t: r0.t }; }
+      if (/(さがし|探し|探す|さがす|聞い|きい|見つけ|みつけ)/.test(n)) return { t: '笛の音をさがします。', next: call(function () { window.sosWhCmd('find'); }) };
+      if (/(鳴らし|ならし|鳴らす|ならす|吹い|ふい|吹いて|助けを呼|たすけをよ)/.test(n) || ON.test(n)) return { t: '笛を鳴らしはじめます。止めるときは、画面の下を2秒押し続けてください。', next: call(function () { window.sosWhCmd('send'); }) };
+    }
+
     // ---- 外出モード：「外出をはじめて」「一時停止して」「再スタート」「外出を終わって」 ----
     if (/(外出|がいしゅつ|散歩|さんぽ|万歩計|歩数計|まんぽけい|ほすうけい)/.test(n) && window.sosOutCtl) {
       if (/(一時停止|いちじていし|ちょっと止め|休憩)/.test(n)) return { t: window.sosOutCtl('pause') };
@@ -11302,6 +11310,412 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 })();
 </script>
 <!-- ===== /声での操作 ===== -->
+<!-- ===== 笛モード（スマホで笛を鳴らす・笛の音をさがす） ===== -->
+<style>
+  #sosWhP .wh-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 12px; }
+  #sosWhP .wh-tabs button{ min-height:64px; border:0; border-radius:14px; font:inherit; font-size:18px; font-weight:900; color:#cfd8dc; background:#263238; cursor:pointer; line-height:1.25; }
+  #sosWhP .wh-tabs button small{ display:block; font-size:12.5px; font-weight:700; opacity:.9; }
+  #sosWhP .wh-tabs button.sel{ color:#fff; background:#c62828; outline:3px solid #ffab91; }
+  #sosWhP .wh-tabs button.sel[data-t=find]{ background:#1565c0; outline-color:#90caf9; }
+  #sosWhP .wh-pg{ display:none; } #sosWhP .wh-pg.show{ display:block; }
+  #sosWhP .wh-lead{ font-size:15px; line-height:1.65; margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#161b22; border:1px solid #30363d; }
+  #sosWhP .wh-go{ width:100%; min-height:78px; border:0; border-radius:16px; font:inherit; font-size:24px; font-weight:900; color:#fff; background:#c62828; cursor:pointer; margin:0 0 10px; }
+  #sosWhP .wh-go.f{ background:#1565c0; } #sosWhP .wh-go.on{ background:#455a64; }
+  #sosWhP .wh-btn{ min-height:50px; padding:8px 14px; border-radius:12px; border:0; background:#37474f; color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
+  #sosWhP .wh-row{ display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 12px; } #sosWhP .wh-row .wh-btn{ flex:1 1 auto; }
+  #sosWhP .wh-sec{ margin:0 0 14px; padding:12px; border-radius:14px; background:#161b22; border:1px solid #30363d; }
+  #sosWhP .wh-sec h3{ margin:0 0 8px; font-size:17px; }
+  #sosWhP .wh-opt label{ display:flex; align-items:center; gap:10px; min-height:46px; font-size:15.5px; line-height:1.4; } #sosWhP .wh-opt input[type=checkbox]{ width:22px; height:22px; flex:none; }
+  #sosWhP .wh-opt label.wh-sel{ flex-direction:column; align-items:stretch; gap:4px; padding:4px 0; } #sosWhP .wh-opt select{ min-height:44px; border-radius:10px; font:inherit; font-size:15.5px; padding:4px 8px; max-width:100%; }
+  #sosWhP .wh-small{ font-size:13.5px; color:#a9b4bd; line-height:1.65; margin:6px 0 0; }
+  #sosWhP .wh-st{ border-radius:18px; padding:14px 16px; margin:0 0 12px; background:#263238; color:#fff; }
+  #sosWhP .wh-st.hit{ background:#1b5e20; } #sosWhP .wh-st.ph{ background:#6a1b9a; } #sosWhP .wh-st.sos{ background:#b71c1c; }
+  #sosWhP .wh-st b{ display:block; font-size:23px; line-height:1.3; } #sosWhP .wh-st span{ display:block; font-size:15px; margin-top:4px; line-height:1.5; }
+  #sosWhP .wh-mt{ position:relative; height:46px; border-radius:12px; background:#0d1117; border:2px solid #37474f; overflow:hidden; margin:10px 0 4px; }
+  #sosWhP .wh-mt i{ position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(90deg,#43a047,#fdd835,#e53935); transition:width .12s; }
+  #sosWhP .wh-mt em{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:20px; font-weight:900; color:#fff; text-shadow:0 1px 3px #000; }
+  #sosWhP .wh-dir{ display:flex; gap:14px; align-items:center; }
+  #sosWhP .wh-dir svg{ flex:none; width:92px; height:92px; }
+  #sosWhP .wh-log{ list-style:none; margin:0; padding:0; font-size:15px; line-height:1.5; }
+  #sosWhP .wh-log li{ padding:6px 0; border-bottom:1px solid #30363d; } #sosWhP .wh-log li b{ font-variant-numeric:tabular-nums; margin-right:.4em; }
+  #sosWhLock{ position:fixed; inset:0; z-index:2147482100; display:none; background:#000; color:#9e9e9e; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  #sosWhLock.show{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px; box-sizing:border-box; }
+  #sosWhLock b{ font-size:28px; color:#ef9a9a; } #sosWhLock .lk-n{ font-size:44px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums; }
+  #sosWhLock .lk-s{ font-size:17px; color:#b0bec5; line-height:1.6; } #sosWhLock .lk-ear{ font-size:17px; color:#a5d6a7; min-height:1.6em; }
+  #sosWhLock.blast b{ color:#fff; } #sosWhLock.blast{ background:#2a0000; }
+  #sosWhLock .lk-tap{ font-size:15px; color:#78909c; }
+  #sosWhLock .lk-un{ margin-top:14px; width:min(80vw,320px); min-height:86px; border-radius:20px; border:3px dashed #616161; display:flex; align-items:center; justify-content:center; font-size:18px; color:#bdbdbd; position:relative; overflow:hidden; }
+  #sosWhLock .lk-un i{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(255,202,40,.35); }
+  #sosWhLock .lk-un span{ position:relative; }
+  #sosWhLock.press .lk-un i{ width:100%; transition:width 2s linear; }
+</style>
+<div class="sos-pnl" id="sosWhP" role="dialog" aria-label="笛モード">
+  <div class="pn-bar"><button type="button" data-wclose>◀ 戻る</button><b>📣 笛モード</b><button type="button" data-whome>🏠 ホーム</button></div>
+  <div class="pn-body"><div class="pn-in">
+    <div class="wh-tabs" role="tablist">
+      <button type="button" data-t="send" class="sel" role="tab">📣 笛を鳴らす<small>閉じこめられた・動けないとき</small></button>
+      <button type="button" data-t="find" role="tab">🔎 笛をさがす<small>助けを呼ぶ人をさがすとき</small></button>
+    </div>
+
+    <!-- 鳴らす -->
+    <div class="wh-pg show" id="whSend">
+      <p class="wh-lead">スマホが「ピーッ・ピーッ・ピーッ」と<b>笛の音</b>を鳴らして、あなたの場所を知らせます。電池がもつように、間をあけて鳴らし続けます。<br>笛を持っていて吹けるときは、<b>本物の笛</b>も吹いてください。スマホより遠くまで届きます。</p>
+      <button type="button" class="wh-go" id="whSGo">📣 笛を鳴らしはじめる</button>
+      <div class="wh-row"><button type="button" class="wh-btn" id="whSTest">🔊 1回だけ鳴らして試す</button></div>
+      <div class="wh-sec wh-opt">
+        <h3>⚙️ 鳴らし方</h3>
+        <label class="wh-sel">鳴らす間隔 <select id="whSInt">
+          <option value="auto">自動（はじめは15秒ごと、だんだん間をあける）</option>
+          <option value="5">いつも5秒ごと（電池が早くへる）</option>
+          <option value="30">いつも30秒ごと</option>
+          <option value="60">いつも1分ごと（電池が長もち）</option>
+        </select></label>
+        <label><input type="checkbox" id="whSEar"> まわりの音を聞く（人の声や物音がしたら、すぐに続けて鳴らす）</label>
+        <label><input type="checkbox" id="whSVoice"> 声でも「ここにいます。助けてください」と言う</label>
+        <p class="wh-small">鳴らしている間は画面を黒くして電池を節約します。黒い画面にふれると、すぐに笛を鳴らします。止めるときは、下の「止める」を2秒押し続けます。<br>音量は、スマホの音量ボタンで一番大きくしてください。iPhoneは、横のマナースイッチがオンだと鳴らないことがあるので、切っておいてください。</p>
+      </div>
+    </div>
+
+    <!-- さがす -->
+    <div class="wh-pg" id="whFind">
+      <p class="wh-lead">スマホのマイクで、<b>防災笛・犬笛</b>の音と、ほかのスマホの<b>「笛モード」</b>の音を聞き分けて知らせます。近づくほど、メーターが大きくなり「カチカチ」が速くなります。</p>
+      <button type="button" class="wh-go f" id="whFGo">🔎 さがしはじめる</button>
+      <div class="wh-st" id="whFSt" role="status" aria-live="polite"><b id="whFStT">まだ聞いていません</b><span id="whFStS">「さがしはじめる」を押してください。マイクの使用を聞かれたら「許可」を押します。</span>
+        <div class="wh-mt"><i id="whFMt"></i><em id="whFMtT">－</em></div>
+      </div>
+      <div class="wh-sec">
+        <h3>🧭 どちらから聞こえる？</h3>
+        <div class="wh-dir">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0d1117" stroke="#546e7a" stroke-width="3"/><text x="50" y="16" text-anchor="middle" font-size="12" fill="#90a4ae" font-weight="700">前</text><g id="whFArr" style="transform-origin:50px 50px;transition:transform .25s;opacity:.25"><path d="M50 14 L64 52 L50 44 L36 52 Z" fill="#ffca28"/><rect x="47" y="44" width="6" height="34" rx="3" fill="#ffca28"/></g></svg>
+          <div style="font-size:15px;line-height:1.6" id="whFDirT">笛が聞こえているときに「方向をしらべる」を押し、スマホを胸の前で平らに持って、その場でゆっくり1周まわってください（15秒）。体が音をさえぎるので、強く聞こえた向きがわかります。</div>
+        </div>
+        <div class="wh-row"><button type="button" class="wh-btn" id="whFSweep">🧭 方向をしらべる</button></div>
+      </div>
+      <div class="wh-sec wh-opt">
+        <h3>⚙️ 聞き方</h3>
+        <label><input type="checkbox" id="whFA"> 防災笛・スマホの笛（2000〜5000ヘルツ）</label>
+        <label><input type="checkbox" id="whFB"> 犬笛（1万5000〜2万ヘルツ。機種によっては聞こえません）</label>
+        <label><input type="checkbox" id="whFClick"> 近さを「カチカチ」の音で知らせる</label>
+        <label><input type="checkbox" id="whFVoice"> 見つけたら声で知らせる</label>
+        <label class="wh-sel">聞き分けのきびしさ <select id="whFSens"><option value="16">ゆるい（遠くの笛も拾う。まちがいが増える）</option><option value="20">ふつう</option><option value="25">きびしい（さわがしい場所で）</option></select></label>
+        <p class="wh-small">電子レンジ・体温計・鳥の声・機械の警告音も、笛に似た音として拾うことがあります。「📱 笛モードの音」は、決まった3つの音の並びで見分けるので、まちがいが少なくなります。</p>
+      </div>
+      <div class="wh-sec"><h3>📝 聞こえた記録</h3><ul class="wh-log" id="whFLog"><li>まだありません</li></ul></div>
+    </div>
+  </div></div>
+</div>
+<div id="sosWhLock" role="dialog" aria-label="笛を鳴らしています">
+  <b id="whLkT">📣 笛を鳴らしています</b>
+  <div class="lk-n" id="whLkN">－</div>
+  <div class="lk-s" id="whLkS"></div>
+  <div class="lk-ear" id="whLkE"></div>
+  <div class="lk-tap">画面にふれると、すぐに鳴らします</div>
+  <div class="lk-un" id="whLkUn"><i></i><span>■ ここを2秒押し続けて止める</span></div>
+</div>
+<script>
+(function () {
+  if (window.sosWhOpen) return;
+  var $ = function (id) { return document.getElementById(id); }, P = $('sosWhP'), LK = $('sosWhLock');
+  var ld = function (k, d) { try { var v = localStorage.getItem('dwa_sos_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
+  var opt = Object.assign({ int: 'auto', ear: true, voice: true, fa: true, fb: true, click: true, fvoice: true, sens: 20 }, ld('wh_opt', {}));
+  // スマホの笛の合図：3つの音の並び（探す側はこの並びで「笛モードの音」と見分ける）
+  var SIG = [3200, 3800, 3200], BL = 0.7, GAP = 0.25;
+  var R = Math.PI / 180, wrap = function (a) { a = a % 360; return a < 0 ? a + 360 : a; }, dif = function (a, b) { var d = wrap(a - b); return d > 180 ? d - 360 : d; };
+  var NAMES = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
+  function dirName(b) { return NAMES[Math.round(wrap(b) / 45) % 8]; }
+
+  var AC = null;
+  function ac() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) {} return AC; }
+  function say(t) { try { var u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 1.0; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+  function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  var WK = null;
+  function wakeOn() { try { if (navigator.wakeLock && !WK) navigator.wakeLock.request('screen').then(function (w) { WK = w; w.addEventListener('release', function () { WK = null; }); }).catch(function () {}); } catch (e) {} }
+  function wakeOff() { if (WK) { try { WK.release(); } catch (e) {} WK = null; } }
+  function hm(ms) { var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + '時間' : '') + m + '分'; }
+
+  /* ---------- マイク（鳴らす側・探す側で共用） ---------- */
+  var MIC = null;   // { st, src, an, buf }
+  function micOn() {
+    if (MIC) return Promise.resolve(MIC);
+    var c = ac(); if (!c || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('nomic'));
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
+      var src = c.createMediaStreamSource(st), an = c.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; an.minDecibels = -120; an.maxDecibels = 0;
+      src.connect(an); MIC = { st: st, src: src, an: an, f: new Float32Array(an.frequencyBinCount), t: new Float32Array(an.fftSize) }; return MIC;
+    });
+  }
+  function micOff() { if (!MIC || W.on && W.ear || F.on) return; try { MIC.st.getTracks().forEach(function (t) { t.stop(); }); MIC.src.disconnect(); } catch (e) {} MIC = null; }
+  function rmsDb() { if (!MIC) return -120; MIC.an.getFloatTimeDomainData(MIC.t); var s = 0, a = MIC.t; for (var i = 0; i < a.length; i++) s += a[i] * a[i]; return 10 * Math.log10(s / a.length + 1e-12); }
+
+  /* =========================================================
+     📣 鳴らす
+     ========================================================= */
+  var W = { on: false, t0: 0, n: 0, next: 0, tm: null, ui: null, fastTill: 0, base: null, loudSince: 0, quietUntil: 0, heardAt: 0, ear: false };
+  function blast(cb) {
+    var c = ac(); if (!c) { if (cb) cb(); return; }
+    var t = c.currentTime + 0.05;
+    SIG.forEach(function (f, i) {
+      var o = c.createOscillator(), g = c.createGain(), s = t + i * (BL + GAP);
+      o.type = 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.9, s + 0.015); g.gain.setValueAtTime(0.9, s + BL - 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + BL);
+      o.connect(g); g.connect(c.destination); o.start(s); o.stop(s + BL + 0.03);
+    });
+    var dur = SIG.length * (BL + GAP) * 1000;
+    W.quietUntil = Date.now() + dur + 900;   // 自分の笛の音は、まわりの物音として数えない
+    LK.classList.add('blast'); setTimeout(function () { LK.classList.remove('blast'); if (cb) cb(); }, dur);
+  }
+  function interval() {
+    var now = Date.now();
+    if (now < W.fastTill) return 5000;
+    if (opt.int !== 'auto') return (+opt.int) * 1000;
+    var m = (now - W.t0) / 60000; return m < 10 ? 15000 : m < 30 ? 30000 : 60000;
+  }
+  function cycle() {
+    if (!W.on) return; clearTimeout(W.tm);
+    W.n++;
+    blast(function () {
+      if (!W.on) return;
+      if (opt.voice && (W.n % 4 === 1 || Date.now() < W.fastTill)) { say('ここにいます。助けてください。'); W.quietUntil = Date.now() + 3500; }
+      W.next = Date.now() + interval(); W.tm = setTimeout(cycle, W.next - Date.now());
+    });
+  }
+  function earTick() {   // まわりの物音を聞く（声や物音がしたら、続けて鳴らす）
+    if (!W.on || !W.ear || !MIC) return;
+    var now = Date.now(); if (now < W.quietUntil || (window.speechSynthesis && speechSynthesis.speaking)) { W.loudSince = 0; return; }
+    var d = rmsDb();
+    if (W.base == null) W.base = d;
+    if (d < W.base + 12) { W.base += (d - W.base) * 0.02; W.loudSince = 0; return; }
+    if (!W.loudSince) W.loudSince = now;
+    if (now - W.loudSince > 300 && now - W.heardAt > 8000) {
+      W.heardAt = now; W.loudSince = 0; W.fastTill = now + 120000; vib([200, 100, 200]);
+      $('whLkE').textContent = '👂 ' + new Date().toTimeString().slice(0, 5) + ' 物音を聞きました。続けて鳴らします';
+      if (W.next - now > 1500) { clearTimeout(W.tm); W.tm = setTimeout(cycle, 600); }
+    }
+  }
+  function lkDraw() {
+    if (!W.on) return; var now = Date.now();
+    $('whLkN').textContent = LK.classList.contains('blast') ? 'ピーッ' : '次まで ' + Math.max(0, Math.ceil((W.next - now) / 1000)) + '秒';
+    $('whLkS').innerHTML = '鳴らした回数 ' + W.n + '回・' + hm(now - W.t0) + '<br>' + (now < W.fastTill ? '物音がしたので、5秒ごとに鳴らしています' : opt.int === 'auto' ? '間隔：' + interval() / 1000 + '秒ごと（自動）' : '間隔：' + interval() / 1000 + '秒ごと');
+    if (!W.ear) $('whLkE').textContent = '';
+    else if (!$('whLkE').textContent || now - W.heardAt > 120000) $('whLkE').textContent = MIC ? '👂 まわりの音を聞いています' : '';
+  }
+  function sStart() {
+    if (W.on) return; ac();
+    W.on = true; W.t0 = Date.now(); W.n = 0; W.fastTill = 0; W.base = null; W.heardAt = 0; W.ear = !!opt.ear;
+    sv('wh_send', true); LK.classList.add('show'); wakeOn();
+    try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
+    if (W.ear) micOn().catch(function () { W.ear = false; });
+    clearInterval(W.ui); W.ui = setInterval(function () { earTick(); lkDraw(); }, 100);
+    $('whSGo').textContent = '■ 笛を止める'; $('whSGo').classList.add('on');
+    W.next = Date.now() + 800; W.tm = setTimeout(cycle, 800); lkDraw();
+    try { if (window.sosTrack) window.sosTrack('whistle', 'send'); } catch (e) {}
+  }
+  function sStop() {
+    if (!W.on) return; W.on = false; clearTimeout(W.tm); clearInterval(W.ui); sv('wh_send', false);
+    LK.classList.remove('show', 'press', 'blast'); wakeOff(); micOff();
+    $('whSGo').textContent = '📣 笛を鳴らしはじめる'; $('whSGo').classList.remove('on');
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
+  }
+  $('whSGo').addEventListener('click', function () { if (W.on) sStop(); else sStart(); });
+  $('whSTest').addEventListener('click', function () { ac(); blast(); });
+  // 黒い画面：ふれると、すぐ鳴らす。止めるのは2秒長押し（ポケットの中などで誤って止めないため）
+  var lkT = null;
+  ['touchstart', 'touchmove', 'touchend', 'click', 'contextmenu', 'wheel', 'dblclick'].forEach(function (ev) { LK.addEventListener(ev, function (e) { if (!e.target.closest('.lk-un') || ev === 'contextmenu') e.preventDefault(); e.stopPropagation(); }, { passive: false }); });
+  LK.addEventListener('pointerdown', function (e) {
+    e.stopPropagation();
+    if (!e.target.closest('.lk-un')) { if (W.on && !LK.classList.contains('blast')) { clearTimeout(W.tm); cycle(); } return; }
+    e.preventDefault(); try { e.target.closest('.lk-un').setPointerCapture(e.pointerId); } catch (x) {}
+    LK.classList.remove('press'); void LK.offsetWidth; LK.classList.add('press');
+    clearTimeout(lkT); lkT = setTimeout(function () { vib(80); sStop(); say('笛を止めました。'); }, 2000);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { LK.addEventListener(ev, function () { clearTimeout(lkT); LK.classList.remove('press'); }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && W.on) { wakeOn(); ac(); } });
+
+  /* =========================================================
+     🔎 さがす
+     ========================================================= */
+  var F = { on: false, tm: null, run: null, ev: [], str: 0, strHold: [], last: null, sayAt: 0, clickAt: 0, sweep: null, best: null, hd: null, ori: false, log: ld('wh_log', []) };
+  var BANDS = function () { var b = []; if (opt.fa) b.push({ k: 'a', lo: 1800, hi: 5000 }); if (opt.fb) b.push({ k: 'b', lo: 15000, hi: 20500 }); return b; };
+  // 帯の中で、いちばん強い1本の音（笛は1つの高さに音が集まる）を探す
+  function peak(f, bw, lo, hi) {
+    var a = Math.max(1, Math.round(lo / bw)), z = Math.min(f.length - 2, Math.round(hi / bw)); if (z <= a + 10) return null;
+    var k = a, m = -999; for (var i = a; i <= z; i++) if (f[i] > m) { m = f[i]; k = i; }
+    var s = 0, n = 0; for (i = a; i <= z; i++) { if (Math.abs(i - k) <= 4) continue; s += Math.pow(10, f[i] / 10); n++; }
+    var nf = 10 * Math.log10(s / Math.max(1, n) + 1e-14);
+    var y0 = f[k - 1], y1 = f[k], y2 = f[k + 1], dd = y0 - 2 * y1 + y2, off = dd ? 0.5 * (y0 - y2) / dd : 0;
+    return { f: (k + Math.max(-.5, Math.min(.5, off))) * bw, db: m, ton: m - nf };
+  }
+  function strength(db) { return Math.max(0, Math.min(100, Math.round((db + 95) * 100 / 70))); }
+  function near(a, b) { return Math.abs(a - b) <= 70; }
+  function addEv(e) {
+    F.ev.push(e); var now = e.t; F.ev = F.ev.filter(function (x) { return now - x.t < 9000; });
+    var L = F.ev, n = L.length, kind = e.k === 'b' ? 'dog' : 'whistle';
+    // 笛モードの並び（3200→3800→3200ヘルツ）
+    if (n >= 3) { var a = L[n - 3], b = L[n - 2], c = L[n - 1]; if (c.t - a.t0 < 4200 && near(a.f, SIG[0]) && near(b.f, SIG[1]) && near(c.f, SIG[2])) { clearTimeout(F.pend); found('phone', c); F.ev = []; return; } }
+    // 途中の音（笛モードの1つ目・2つ目かもしれない）は、少し待ってから決める
+    if (near(e.f, SIG[0]) || near(e.f, SIG[1])) { clearTimeout(F.pend); F.pend = setTimeout(function () { judge(e, kind); }, 1500); return; }
+    judge(e, kind);
+  }
+  function judge(e, kind) {
+    var now = Date.now(); if (F.lastPhone && now - F.lastPhone < 2500) return;
+    var rec = F.ev.filter(function (x) { return !(near(x.f, SIG[1])) && e.t - x.t < 8000 && x.k === e.k; });
+    found(rec.length >= 3 ? 'sos' : kind, e);
+  }
+  var LBL = { phone: ['📱 笛モードの音（SOSビーコン）', 'ph', 'スマホの笛モードの音です。助けを呼んでいる人が近くにいます。'], sos: ['🆘 笛の3回の合図', 'sos', '笛を3回ずつ吹く、助けを呼ぶ合図です。'], whistle: ['📣 笛の音', 'hit', '笛の音が聞こえます。'], dog: ['🐕 犬笛の音', 'hit', '犬笛の高い音が聞こえます。'] };
+  function found(kind, e) {
+    var now = Date.now(); if (kind === 'phone') F.lastPhone = now;
+    F.last = { k: kind, t: now, f: e.f, s: strength(e.db) };
+    var l = LBL[kind];
+    F.log.unshift({ t: now, k: kind, f: Math.round(e.f), s: strength(e.db) }); F.log = F.log.slice(0, 30); sv('wh_log', F.log); logDraw();
+    vib(kind === 'phone' || kind === 'sos' ? [250, 120, 250] : 150);
+    if (opt.fvoice && now - F.sayAt > 9000) { F.sayAt = now; say(l[2]); }
+  }
+  function logDraw() {
+    $('whFLog').innerHTML = F.log.length ? F.log.slice(0, 12).map(function (x) { var d = new Date(x.t); return '<li><b>' + d.toTimeString().slice(0, 8) + '</b>' + LBL[x.k][0] + '・強さ ' + x.s + '<small style="color:#a9b4bd">（' + x.f + 'ヘルツ）</small></li>'; }).join('') : '<li>まだありません</li>';
+  }
+  function click(rate) {   // 近さの音：笛の高さと重ならない低い音（500ヘルツ）
+    var c = ac(); if (!c) return; var t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = 500; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.06);
+  }
+  function fTick() {
+    if (!F.on || !MIC) return;
+    var now = Date.now(), c = AC, bw = c.sampleRate / MIC.an.fftSize;
+    if (window.speechSynthesis && speechSynthesis.speaking) { F.run = null; return; }   // 自分の声は聞かない
+    MIC.an.getFloatFrequencyData(MIC.f);
+    var best = null;
+    BANDS().forEach(function (b) { if (b.hi > c.sampleRate / 2 - 300) b.hi = c.sampleRate / 2 - 300; var p = peak(MIC.f, bw, b.lo, b.hi); if (p && p.ton >= opt.sens && p.db > -100 && (!best || p.db > best.db)) { p.k = b.k; best = p; } });
+    // 同じ高さの音が続いている間を1つの「音」としてまとめる
+    var r = F.run;
+    if (best && r && r.k === best.k && Math.abs(best.f - r.f) <= Math.max(80, r.f * 0.08)) { r.f = r.f * 0.7 + best.f * 0.3; r.end = now; r.db = Math.max(r.db, best.db); r.miss = 0; if (!r.fs) r.fs = best.f; }
+    else if (best) { if (r && r.miss < 2) { r.miss++; } else { endRun(); F.run = { k: best.k, f: best.f, fs: best.f, t0: now, end: now, db: best.db, miss: 0 }; } }
+    else if (r) { if (++r.miss > 2) endRun(); }
+    // 強さ（0.6秒の間の一番強い値）
+    F.strHold.push({ t: now, s: best ? strength(best.db) : 0 }); F.strHold = F.strHold.filter(function (x) { return now - x.t < 600; });
+    F.str = F.strHold.reduce(function (m, x) { return Math.max(m, x.s); }, 0);
+    if (F.sweep && best && F.hd != null) F.sweep.push({ h: F.hd, s: strength(best.db) });
+    if (opt.click && F.str > 0 && now - F.clickAt > 900 - F.str * 8) { F.clickAt = now; click(); }
+  }
+  function endRun() {
+    var r = F.run; F.run = null; if (!r) return;
+    var d = r.end - r.t0; if (d < 220) return;
+    addEv({ k: r.k, f: r.f, t0: r.t0, t: r.end, d: d, db: r.db });
+  }
+  function fDraw() {
+    if (!F.on && !P.classList.contains('show')) return;
+    var now = Date.now(), st = $('whFSt'), l = F.last && now - F.last.t < 12000 ? F.last : null;
+    $('whFMt').style.width = (F.on ? F.str : 0) + '%'; $('whFMtT').textContent = F.on ? '強さ ' + F.str : '－';
+    st.className = 'wh-st' + (l ? ' ' + LBL[l.k][1] : '');
+    if (!F.on) { $('whFStT').textContent = 'まだ聞いていません'; return; }
+    if (l) { $('whFStT').textContent = LBL[l.k][0]; $('whFStS').textContent = LBL[l.k][2] + ' メーターが大きくなる方へ、ゆっくり進んでください。（' + Math.round((now - l.t) / 1000) + '秒前・' + Math.round(l.f) + 'ヘルツ）'; }
+    else { $('whFStT').textContent = F.str ? '👂 笛に似た音がしています' : '👂 聞いています…'; $('whFStS').textContent = '笛の音が聞こえたら、ここに大きく出して、ふるえと声で知らせます。ときどき立ち止まって、静かにして聞いてください。'; }
+    // 方向の矢印
+    var arr = $('whFArr');
+    if (F.best != null && F.hd != null) { arr.style.opacity = 1; arr.style.transform = 'rotate(' + dif(F.best, F.hd) + 'deg)'; }
+  }
+  function fStart() {
+    if (F.on) return; ac();
+    micOn().then(function () {
+      F.on = true; F.run = null; F.ev = []; F.str = 0; sv('wh_find', true); wakeOn(); oriOn();
+      clearInterval(F.tm); F.tm = setInterval(fTick, 60);
+      $('whFGo').textContent = '■ さがすのをやめる'; $('whFGo').classList.add('on');
+      if (opt.fvoice) say('笛の音をさがします。ときどき立ち止まって、静かにして聞いてください。');
+      try { if (window.sosTrack) window.sosTrack('whistle', 'find'); } catch (e) {}
+    }).catch(function () {
+      $('whFStT').textContent = '⚠️ マイクが使えません'; $('whFStS').textContent = 'マイクの使用を許可してください。ブラウザのアドレスの左の🔒から「マイク」を「許可」にできます。';
+    });
+  }
+  function fStop() { if (!F.on) return; F.on = false; clearInterval(F.tm); F.run = null; F.sweep = null; sv('wh_find', false); if (!W.on) wakeOff(); micOff(); $('whFGo').textContent = '🔎 さがしはじめる'; $('whFGo').classList.remove('on'); fDraw(); }
+  $('whFGo').addEventListener('click', function () { if (F.on) fStop(); else fStart(); });
+
+  /* ---------- 向き（方位磁石）：1周まわって、強く聞こえた向きを出す ---------- */
+  function onOri(e) {
+    var a = e.alpha, b = e.beta, g = e.gamma; if (e.webkitCompassHeading != null) a = 360 - e.webkitCompassHeading;
+    if (a == null || b == null) return; F.ori = true;
+    var cA = Math.cos(a * R), sA = Math.sin(a * R), cB = Math.cos(b * R);
+    var h = wrap(Math.atan2(-cB * sA, cA * cB) / R);   // スマホの上の向き（平らに持ったとき）
+    F.hd = F.hd == null ? h : wrap(F.hd + dif(h, F.hd) * 0.35);
+  }
+  function oriOn() {
+    if (oriOn.d) return; oriOn.d = true;
+    try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(function () {}); } catch (e) {}
+    if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOri); else window.addEventListener('deviceorientation', onOri);
+  }
+  $('whFSweep').addEventListener('click', function () {
+    if (!F.on) { fStart(); }
+    oriOn();
+    setTimeout(function () {
+      if (!F.ori || F.hd == null) { $('whFDirT').textContent = 'このスマホでは方位磁石が使えません。メーターを見ながら、強くなる方へ少しずつ歩いてください。'; return; }
+      F.sweep = []; F.best = null; $('whFArr').style.opacity = .25;
+      $('whFDirT').textContent = '🔄 スマホを胸の前で平らに持ち、その場でゆっくり1周まわってください…（15秒）';
+      if (opt.fvoice) say('その場で、ゆっくり1周まわってください。');
+      setTimeout(function () {
+        var sw = F.sweep || []; F.sweep = null;
+        var sec = []; for (var i = 0; i < 12; i++) sec.push({ s: 0, n: 0 });
+        sw.forEach(function (x) { var k = Math.round(x.h / 30) % 12; sec[k].s += x.s; sec[k].n++; });
+        var bk = -1, bv = 0, cov = 0; sec.forEach(function (x, i) { if (x.n) cov++; var v = x.n ? x.s / x.n : 0; if (v > bv) { bv = v; bk = i; } });
+        if (bk < 0 || sw.length < 8) { $('whFDirT').textContent = '笛の音がほとんど聞こえませんでした。笛が鳴っているときに、もう一度しらべてください。'; return; }
+        F.best = bk * 30;
+        $('whFDirT').innerHTML = 'いちばん強く聞こえたのは <b style="font-size:20px;color:#ffca28">' + dirName(F.best) + '</b> の方です。矢印の方へ進んでください。' + (cov < 8 ? '<br><small>（1周まわりきれていないかもしれません）</small>' : '');
+        if (opt.fvoice) say('いちばん強く聞こえたのは、' + dirName(F.best) + 'の方です。');
+      }, 15000);
+    }, 600);
+  });
+
+  /* ---------- 設定 ---------- */
+  $('whSInt').value = String(opt.int); $('whSEar').checked = opt.ear; $('whSVoice').checked = opt.voice;
+  $('whFA').checked = opt.fa; $('whFB').checked = opt.fb; $('whFClick').checked = opt.click; $('whFVoice').checked = opt.fvoice; $('whFSens').value = String(opt.sens);
+  $('whSInt').addEventListener('change', function () { opt.int = this.value; sv('wh_opt', opt); });
+  $('whFSens').addEventListener('change', function () { opt.sens = +this.value; sv('wh_opt', opt); });
+  [['whSEar', 'ear'], ['whSVoice', 'voice'], ['whFA', 'fa'], ['whFB', 'fb'], ['whFClick', 'click'], ['whFVoice', 'fvoice']].forEach(function (p) { $(p[0]).addEventListener('change', function () { opt[p[1]] = this.checked; sv('wh_opt', opt); }); });
+  function tab(t) { P.querySelectorAll('.wh-tabs button').forEach(function (b) { b.classList.toggle('sel', b.dataset.t === t); }); $('whSend').classList.toggle('show', t === 'send'); $('whFind').classList.toggle('show', t === 'find'); sv('wh_tab', t); }
+  P.querySelectorAll('.wh-tabs button').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.t); }); });
+  tab(ld('wh_tab', 'send')); logDraw();
+
+  /* ---------- 開く・閉じる ---------- */
+  var pushed = false, ours = false;
+  window.sosWhOpen = function (t) {
+    if (t) tab(t);
+    P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; fDraw();
+    try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosWhP' }, '', location.href); pushed = true; } } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('whistle', 'open'); } catch (er) {}
+  };
+  function close(hm2) {
+    P.classList.remove('show');
+    if (pushed && history.state && history.state.sosPnl === 'sosWhP') { pushed = false; if (hm2) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
+    if (hm2) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+  }
+  P.querySelector('[data-wclose]').addEventListener('click', function () { close(false); });
+  P.querySelector('[data-whome]').addEventListener('click', function () { close(true); });
+  window.addEventListener('popstate', function (e) {
+    if (ours) { ours = false; e.stopImmediatePropagation(); return; }
+    if (LK.classList.contains('show')) { try { history.pushState({ sosPnl: 'sosWhP' }, '', location.href); pushed = true; } catch (er) {} e.stopImmediatePropagation(); return; }   // 鳴らしている間は、戻るボタンで止まらない
+    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); pushed = false; e.stopImmediatePropagation(); }
+  }, true);
+  setInterval(fDraw, 250);
+
+  /* ---------- 声やほかの画面からの操作 ---------- */
+  window.sosWhIsOn = function () { return W.on ? 'send' : F.on ? 'find' : ''; };
+  window.sosWhCmd = function (k) {
+    if (k === 'send') { window.sosWhOpen('send'); setTimeout(sStart, 300); return { t: '笛を鳴らしはじめます。止めるときは、画面の下を2秒押し続けてください。' }; }
+    if (k === 'find') { window.sosWhOpen('find'); setTimeout(fStart, 300); return { t: '笛の音をさがします。' }; }
+    if (k === 'stop') { var was = W.on || F.on; sStop(); fStop(); return { t: was ? '笛モードを止めました。' : '笛モードは動いていません。' }; }
+    window.sosWhOpen(); return { t: '笛モードを開きました。' };
+  };
+  window.__sosWh = { W: W, F: F, blast: blast, SIG: SIG };   // 動作確認用
+
+  /* ---------- 入口：ホームのタイル ---------- */
+  var home = document.getElementById('pg-home'), tiles = home && home.querySelector('.sos-tiles');
+  if (tiles && !tiles.querySelector('.t-wh')) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sos-tile wide t-wh';
+    b.style.background = 'linear-gradient(135deg,#bf360c,#e65100)';
+    b.innerHTML = '<span class="ti">📣</span><span><b>笛モード</b><small>閉じこめられたら、スマホが笛を鳴らして居場所を知らせる。探す人は、笛の音をスマホでさがせる</small></span>';
+    b.addEventListener('click', function () { window.sosWhOpen(); });
+    var after = tiles.querySelector('.t-dir') || tiles.querySelector('.t-hub'); if (after && after.nextSibling) tiles.insertBefore(b, after.nextSibling); else tiles.appendChild(b);
+  }
+})();
+</script>
+<!-- ===== /笛モード ===== -->
 <!-- ===== ホームのボタンの並べかえ（長押しで、位置を変える・隠す） ===== -->
 <style>
   #pg-home .sos-tiles.lay-edit .sos-tile{ outline:2px dashed rgba(255,202,40,.8); outline-offset:-2px; animation:sosLayWig .5s ease-in-out infinite alternate; }
