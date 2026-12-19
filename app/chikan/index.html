@@ -7146,7 +7146,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.8';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.19.9';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -13558,7 +13558,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     #sosHub .wx-d{ padding:.2em; } #sosHub .wx-d .ic{ font-size:2.1em; line-height:1.1; } #sosHub .wx-d .wx-t{ font-size:1.2em; } #sosHub .wx-d .wx-p{ font-size:.95em; }
     #sosHub .wx-days{ gap:.4em; padding-top:.35em; }
   }
-  @media (max-height:520px) and (orientation:landscape){ #sosHub .hb-clock{ font-size:2.4em; } #sosHub .wx-ic{ font-size:3em; } }
+  /* スマホの横向き（高さが低い画面）：上の段を細くして、カードの中身が入るように小さめにそろえる */
+  @media (max-height:520px) and (orientation:landscape){
+    #sosHub .hb-clock{ font-size:2.2em; } #sosHub .hb-top{ gap:1vmin; }
+    #sosHub .hb-live{ padding:.12em .5em; font-size:.85em; } #sosHub .hb-sp{ padding:.3em .7em; margin-bottom:.8vmin; } #sosHub .hb-sp b{ font-size:1.1em; } #sosHub .hb-sp small{ font-size:.78em; }
+    #sosHub .wx-today{ padding:0 0 .3em; } #sosHub .wx-ic{ font-size:2.4em; } #sosHub .wx-tx b{ font-size:1.2em; } #sosHub .wx-today .wx-t{ font-size:1.25em; }
+    #sosHub .wx-days{ gap:.4em; padding-top:.3em; } #sosHub .wx-d{ padding:.15em; } #sosHub .wx-d b{ font-size:.95em; } #sosHub .wx-d .ic{ font-size:1.8em; line-height:1.1; } #sosHub .wx-d .tx{ font-size:.95em; } #sosHub .wx-d .wx-t{ font-size:1.1em; } #sosHub .wx-d .wx-p{ font-size:.9em; }
+    #sosHub .hb-h{ margin-bottom:.2em; } #sosHub .hb-call{ font-size:.85em; } #sosHub .hb-b{ min-height:2.2em; font-size:1em; } #sosHub .hb-tg{ padding:.2em .5em; margin:.1em 0 .25em; }
+  }
   /* 重ねて出す画面（設定・緊急・お知らせ） */
   #sosHub .hb-ov{ position:absolute; inset:0; z-index:5; display:none; background:rgba(0,0,0,.72); align-items:center; justify-content:center; padding:2vmin; box-sizing:border-box; }
   #sosHub .hb-ov.show{ display:flex; }
@@ -14678,6 +14685,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function every(fn, ms) { timers.push(setInterval(fn, ms)); }
   function refreshAll() { if (!S.on) return; weather(); outside(); warns().then(lnews); news(); quakePoll(); special(); }
   function kioskOn() { if (window.sosKioskToggle && window.sosKioskIsOn && !window.sosKioskIsOn()) { window.sosKioskToggle(); S.kiosk = true; } }
+  // 画面の回転：アプリ本体は縦向きに固定しているので、パネルの間だけ横向きにも回るようにする（閉じたら元に戻す）
+  function rotFree() {
+    if (!S.on) return;
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('any').catch(function () {}); } catch (e) {}
+  }
+  function rotBack() { try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} }
+  document.addEventListener('fullscreenchange', function () { if (S.on && document.fullscreenElement) rotFree(); });
+  document.addEventListener('pointerdown', function () { if (S.on) rotFree(); }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', function () { if (S.on && !document.hidden) rotFree(); });
   window.sosHubOpen = function () {
     if (S.on) { hide(false); return; }
     ac(); S.on = true; sv('hub_on', true); document.body.classList.add('hub-on'); look(); callTxt(); clock(); kioskOn();
@@ -14685,6 +14701,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     every(clock, 10000); every(live, 1500); every(weather, 30 * 60000); every(outside, 10 * 60000); every(warns, 5 * 60000); every(news, 10 * 60000); every(lnews, 20 * 60000); every(quakePoll, 5 * 60000); every(special, 5 * 60000); every(callTxt, 5000);
     refreshAll(); wsOpen(); live(); avIdle(); mList(); tickBuild(); tickRestart();
     if (C.wake) { if (window.sosTalkMicSet) window.sosTalkMicSet(true); wakeKick(); }
+    rotFree(); setTimeout(rotFree, 800);
     if (!C.loc) setTimeout(function () { setOpen(); $('hubLocSt').textContent = '👆 はじめに、天気を表示する場所を決めてください。'; }, 400);
     try { if (window.sosTrack) window.sosTrack('hub', 'open'); } catch (e) {}
   };
@@ -14694,6 +14711,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     $('hubSet').classList.remove('show'); ntfyOut(); $('hubEm').classList.remove('show'); H.style.display = ''; $('sosHubBack').classList.remove('show');
     document.body.classList.remove('hub-on'); look();
     if (S.kiosk && window.sosKioskIsOn && window.sosKioskIsOn()) window.sosKioskToggle(); S.kiosk = false;
+    rotBack();
   }
   window.sosHubClose = close;
   S.refresh = refreshAll;   // 動作確認用
