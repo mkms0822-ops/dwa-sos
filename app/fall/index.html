@@ -7148,7 +7148,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -15350,15 +15350,26 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function every(fn, ms) { timers.push(setInterval(fn, ms)); }
   function refreshAll() { if (!S.on) return; weather(); outside(); warns().then(lnews); news(); quakePoll(); special(); }
   function kioskOn() { if (window.sosKioskToggle && window.sosKioskIsOn && !window.sosKioskIsOn()) { window.sosKioskToggle(); S.kiosk = true; } }
-  // 画面の回転：アプリ本体は縦向きに固定しているので、パネルの間だけ横向きにも回るようにする（閉じたら元に戻す）
-  function rotFree() {
-    if (!S.on) return;
-    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('any').catch(function () {}); } catch (e) {}
+  // 画面の回転：アプリ本体（ホーム画面のアイコン）は、パネルの間だけ横向きにも回り、ほかの画面では縦向きに固定する
+  // アイコンの設定（manifest）は「どの向きでも」にして、縦向きの固定はここで行う（固定に失敗する端末でも、パネルは回るように）
+  var ROT = { ng: '', t: 0 };
+  function rotStand() { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || !!navigator.standalone; } catch (e) { return false; } }
+  function rotLock(o) {
+    try {
+      if (!screen.orientation || !screen.orientation.lock) return;
+      screen.orientation.lock(o).catch(function (e) {   // うまくいかなかった理由を、匿名の利用状況で1回だけ知らせる（原因を調べるため）
+        var n = (e && e.name) || 'err'; if (n === 'AbortError' || ROT.ng === n) return; ROT.ng = n;
+        try { if (window.sosTrack) window.sosTrack('hub', 'rot_' + (o === 'any' ? 'a' : 'p') + '_' + n.replace(/Error$/, '') + '_' + (document.fullscreenElement ? 'f' : '') + (rotStand() ? 'a' : '')); } catch (x) {}
+      });
+    } catch (e) {}
   }
-  function rotBack() { try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} }
-  document.addEventListener('fullscreenchange', function () { if (S.on && document.fullscreenElement) rotFree(); });
+  function rotFree() { if (!S.on) return; clearTimeout(ROT.t); ROT.t = setTimeout(function () { if (S.on) rotLock('any'); }, 60); }   // 続けて呼ばれたら最後の1回だけ
+  function rotHome() { if (window.__sosMode !== 'panel' && rotStand()) rotLock('portrait'); }   // パネル以外の画面は縦向き（ホーム画面のアプリのとき）
+  function rotBack() { clearTimeout(ROT.t); rotHome(); }
+  document.addEventListener('fullscreenchange', function () { if (S.on && document.fullscreenElement) rotFree(); else if (!S.on) rotHome(); });
   document.addEventListener('pointerdown', function () { if (S.on) rotFree(); }, { capture: true, passive: true });
-  document.addEventListener('visibilitychange', function () { if (S.on && !document.hidden) rotFree(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (S.on) rotFree(); else rotHome(); });
+  if (!ld('hub_on', false)) setTimeout(rotHome, 500);
   window.sosHubOpen = function () {
     if (V) { vBack(); return; } if (S.on) { hide(false); return; }
     ac(); S.on = true; sv('hub_on', true); document.body.classList.add('hub-on'); look(); callTxt(); clock(); kioskOn();

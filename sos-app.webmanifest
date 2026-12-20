@@ -7,7 +7,7 @@
   "start_url": "./sos-beacon.html",
   "scope": "./sos-beacon.html",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0a0c10",
   "theme_color": "#b71c1c",
   "categories": [
