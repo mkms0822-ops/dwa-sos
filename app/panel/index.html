@@ -7148,7 +7148,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.6';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.21.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -12263,7 +12263,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
           { t: '家の場所', big: '「家までの道」と「家まであと何m」に使います。\n家にいるときに「いまいる場所を家にする」を押すのがかんたんです。', els: [sc('otHomeHere')], opt: true },
           { t: '目標とからだ', big: '1日の歩く目標と、年齢・体重を入れます（カロリーの目安に使います）。', els: [sc('otGDay')], opt: true },
           { t: '休憩のお知らせ', big: '歩きすぎないように、休憩をすすめるタイミングを選びます。', els: [sc('otMin')], opt: true },
-          { t: NT.t, big: '出かけたとき・休憩したとき・家に着いたときに、家族のスマホに知らせます。', els: [sc('otNStart')], opt: true }
+          { t: NT.t, big: '出かけたとき・休憩したとき・家に着いたときに、家族のスマホに知らせます。', els: [sc('otNStart')], opt: true },
+          { t: '24時間パネルに歩数を送る', big: '家の24時間見守りパネルに、外出中の歩数を出します。\nパネルの番号を入れるか、パネルのQRコードを読み取ります。', els: [sc('otStCode')], opt: true }
         ],
         main: [$('otSt'), $('otCtl') || $('otGo'), q(P, '.ot-g'), $('otGoal'), $('otCal'), q(P, '.ot-row'), sc('otMap')],
         imp: ['📱 スマホを持って歩きます（この画面を開いている間だけ数えます）', '🥤 暑い日・寒い日は、こまめに休憩と水分補給を'],
@@ -12764,6 +12765,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <div class="ot-small" id="otNSt" aria-live="polite"></div>
     </div>
 
+    <div class="ot-sec ot-opt" id="otStSec">
+      <h3>📺 24時間パネルに歩数を送る</h3>
+      <p class="ot-small" style="margin:0 0 6px">家にある24時間見守りパネルに、外出中の歩数を出します（場所は送りません）。パネルの設定の「📱 ほかのスマホの歩数も出す」で番号を作り、その番号を入れるか、QRコードを読み取ってください。</p>
+      <label>パネルの番号 <input type="text" id="otStCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：abcd-efgh-jkmn" style="width:11em"></label>
+      <label>この端末の名前 <input type="text" id="otStName" maxlength="20" placeholder="例：お母さんのスマホ" style="width:11em"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="ot-btn p" id="otStGo">つなぐ</button><button type="button" class="ot-btn" id="otStOff" hidden>やめる</button></div>
+      <div class="ot-small" id="otStSt" aria-live="polite"></div>
+    </div>
+
     <div class="ot-sec ot-opt">
       <h3>⚙️ 休憩のお知らせ</h3>
       <label>時間の目安 <select id="otMin"><option value="15">15分ごと</option><option value="20">20分ごと</option><option value="30" selected>30分ごと</option><option value="45">45分ごと</option><option value="60">60分ごと</option><option value="0">時間では知らせない</option></select></label>
@@ -12878,6 +12888,38 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       else { M.run = 1; M.pend = 1; }
     } else if (M.up && d < 0.1) M.up = false;
   }
+  /* ---------- 24時間パネルに歩数を送る（家の電話の見守りと同じ通知サーバー ntfy・2台だけが知っている番号の宛先） ---------- */
+  var STN = 'https://ntfy.bousai0111.net/', SL = ld('stlink', null), SQ = { at: 0, st: -1, busy: false, need: false };
+  function slId() { var i = ld('stid', ''); if (!i) { i = Math.random().toString(36).slice(2, 12); sv('stid', i); } return i; }
+  function slNorm(c) { c = String(c || '').toLowerCase().replace(/[^a-z0-9]/g, ''); return /^[a-km-np-z2-9]{12}$/.test(c) ? c : ''; }
+  function slUi(msg) {
+    var on = !!(SL && SL.c); $('otStOff').hidden = !on; $('otStGo').textContent = on ? '保存する' : 'つなぐ';
+    if (on && document.activeElement !== $('otStCode')) $('otStCode').value = SL.c.slice(0, 4) + '-' + SL.c.slice(4, 8) + '-' + SL.c.slice(8);
+    if (on && document.activeElement !== $('otStName')) $('otStName').value = SL.n || '';
+    $('otStSt').textContent = msg != null ? msg : on ? '✅ パネルとつながっています。外出中の歩数を送ります。' : '';
+  }
+  function slPush(kind, force) {   // kind：start / walk / rest / pause / resume / end
+    if (!SL || !SL.c) return; var now = Date.now();
+    if (!force && (SQ.busy || (O.steps === SQ.st && !SQ.need) || (now - SQ.at < 180000 && O.steps - SQ.st < 300 && !SQ.need))) return;   // 3分おき、または300歩ごと
+    var k0 = dk(new Date()), p = { v: 1, id: slId(), n: SL.n || '', st: O.steps || 0, day: (DAY[k0] || {}).st || 0, g: goal.day || 0, on: !!O.on, pz: !!O.paused, m: O.on ? Math.round(el(now) / 60000) : (O.lastM || 0), k: kind || 'walk', t: now };
+    SQ.busy = true; SQ.at = now;
+    fetch(STN + 'dwasossteps' + SL.c, { method: 'POST', body: JSON.stringify(p) }).then(function (r) {
+      SQ.busy = false; if (!r.ok) throw 0; SQ.st = p.st; SQ.need = false;
+      if (!$('otStSt').dataset.err) slUi('✅ パネルに送りました（' + nf(p.day) + '歩・' + new Date(now).toTimeString().slice(0, 5) + '）'); $('otStSt').dataset.err = '';
+    }).catch(function () { SQ.busy = false; SQ.need = true; $('otStSt').dataset.err = '1'; slUi('⚠️ 送れませんでした。電波がつながると送り直します。'); setTimeout(function () { $('otStSt').dataset.err = ''; }, 1000); });
+  }
+  $('otStGo').addEventListener('click', function () {
+    var c = slNorm($('otStCode').value); if (!c) { slUi('⚠️ 番号が正しくありません。パネルに出ている12文字を入れてください。'); return; }
+    SL = { c: c, n: $('otStName').value.trim().slice(0, 20) }; sv('stlink', SL); slUi(); SQ.need = true; slPush('link', true);
+  });
+  $('otStOff').addEventListener('click', function () { SL = null; sv('stlink', null); $('otStCode').value = ''; slUi(''); });
+  (function () {   // パネルのQRコードから開いたとき（#/steplink/番号）
+    var m = /^#\/steplink\/([a-z0-9]{12})$/.exec(location.hash || ''), c = m && slNorm(m[1]); if (!c) return;
+    SL = { c: c, n: (SL && SL.n) || '' }; sv('stlink', SL);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    setTimeout(function () { try { if (window.sosOutOpen) window.sosOutOpen(); } catch (e) {} slUi('✅ 24時間パネルとつなぎました。下の「この端末の名前」も入れておくと、パネルで見分けやすくなります。'); var sc = $('otStSec'); if (sc) { if (window.sosWzShow) window.sosWzShow('out', sc); else sc.scrollIntoView({ block: 'center' }); } }, 600);
+  })();
+  slUi();
   function step(n) {
     O.steps += n; O.restSteps += n; if (!(O.steps % 20)) sv('st', O);
     var k = dk(new Date()), d = DAY[k] || (DAY[k] = { st: 0, kc: 0, n: 0 }); d.st += n; var kc = kcalOf(n); if (kc != null) d.kc = Math.round((d.kc + kc) * 10) / 10;
@@ -12990,7 +13032,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (now < O.snooze) return false;
     return (opt.min > 0 && now - O.rest >= opt.min * 60000) || (opt.step > 0 && O.restSteps >= opt.step);
   }
-  function rested(quiet) { O.rest = Date.now(); O.restSteps = 0; O.snooze = 0; sv('st', O); draw(); if (O.on && !quiet) notify('rest'); }
+  function rested(quiet) { O.rest = Date.now(); O.restSteps = 0; O.snooze = 0; sv('st', O); draw(); if (O.on && !quiet) notify('rest'); if (O.on) slPush('rest', true); }
   $('otAskY').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); rested(); speak('ゆっくり休んでくださいね。'); });
   $('otAskN').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); O.snooze = Date.now() + 10 * 60000; sv('st', O); });
   $('otAskH').addEventListener('click', function () { $('sosOutAsk').classList.remove('show'); rested(true); homeRoute(); });
@@ -13039,14 +13081,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   });
   document.addEventListener('sos:pwwake', function () { if (O.on) setTimeout(function () { mapPos(); draw(); }, 50); });   // 節電画面から戻ったら、すぐ最新にする
   function run() {
-    clearInterval(tick); tick = setInterval(function () { if (!dimmed()) draw(); sv('day', DAY); sv('st', O); if (due()) ask(); }, 5000); lock(); watch(); draw();
+    clearInterval(tick); tick = setInterval(function () { if (!dimmed()) draw(); sv('day', DAY); sv('st', O); if (due()) ask(); slPush('walk'); }, 5000); lock(); watch(); draw();
   }
   function startOut() {
     perm().then(function (ok) {
       O = { on: true, t0: Date.now(), steps: 0, rest: Date.now(), restSteps: 0, snooze: 0, n: 0, paused: false, pt: 0, pz: 0, lastSt: O.lastSt }; M = { f: null, avg: null, up: false, last: 0, run: 0, pend: 0 }; sv('st', O);
       try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
       var td0 = (DAY[dk(new Date())] || {}).st || 0, left = goal.day ? goal.day - td0 : 0;
-      run(); speak('いってらっしゃい。' + (goal.day ? (left > 0 ? '今日の目標まで、あと' + nf(left) + '歩です。' : '今日の目標は、もう達成しています。') : '') + '休憩の時間になったら、お知らせしますね。'); notify('start');
+      run(); slPush('start', true); speak('いってらっしゃい。' + (goal.day ? (left > 0 ? '今日の目標まで、あと' + nf(left) + '歩です。' : '今日の目標は、もう達成しています。') : '') + '休憩の時間になったら、お知らせしますね。'); notify('start');
       if (!ok) $('otSt').querySelector('span').textContent = '⚠️ 動きのセンサーが許可されていないため、歩数を数えられません。外出時間で休憩をおすすめします。';
       try { if (window.sosTrack) window.sosTrack('out', 'start'); } catch (e) {}
     });
@@ -13060,7 +13102,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var td1 = DAY[k0].st; if (goal.day > 0 && td1 < goal.day) sendGoal('day', false);
     msg += goal.day ? (td1 >= goal.day ? '今日の目標も達成しています。すばらしいです！' : '今日の目標まで、あと' + nf(goal.day - td1) + '歩でした。またいっしょに歩きましょうね。') : '';
     msg += '今日の合計は' + nf(td1) + '歩です。';
-    O.lastSt = O.steps; O.on = false; sv('st', O); clearInterval(tick); tick = null; try { if (wake) wake.release(); } catch (e) {} wake = null;
+    O.lastSt = O.steps; O.lastM = Math.round(el() / 60000); O.on = false; sv('st', O); slPush('end', true); clearInterval(tick); tick = null; try { if (wake) wake.release(); } catch (e) {} wake = null;
     if (geo != null) { try { navigator.geolocation.clearWatch(geo); } catch (e) {} geo = null; }
     draw(); if (!q) speak(msg); $('otSt').innerHTML = '<b>🏠 おかえりなさい</b><span>' + esc(msg) + '</span>'; return msg;
   }
@@ -13070,7 +13112,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (!O.on) return ''; var now = Date.now(), m;
     if (!O.paused) { O.paused = true; O.pt = now; M.run = 0; M.pend = 0; m = '一時停止しました。歩数は数えません。歩きはじめるときは、再スタートを押してください。'; }
     else { var d = now - O.pt; O.pz = (O.pz || 0) + d; O.rest += d; O.paused = false; O.pt = 0; M = { f: null, avg: null, up: false, last: 0, run: 0, pend: 0 }; m = '再スタートします。今回の歩数は、' + nf(O.steps) + '歩からです。'; }
-    if (!q) speak(m); sv('st', O); draw(); return m;
+    if (!q) speak(m); sv('st', O); draw(); slPush(O.paused ? 'pause' : 'resume', true); return m;
   }
   $('otPause').addEventListener('click', function () { pz(false); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && O.on) { lock(); draw(); } });
@@ -14061,6 +14103,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #hubSet input[type=text]{ font:inherit; font-size:1em; padding:.4em .6em; border-radius:.5em; border:2px solid var(--line); background:var(--card2); color:var(--fg); width:100%; box-sizing:border-box; }
   #hubSet .row{ display:flex; gap:.5em; flex-wrap:wrap; } #hubSet .row > *{ flex:1; }
   #hubSet .bt{ min-height:2.5em; border-radius:.6em; border:0; background:#1565c0; color:#fff; font-weight:900; padding:.2em .8em; }
+  #hubSet .st-link{ margin:.4em 0 .7em; padding:.6em .7em; border:2px solid var(--line); border-radius:.7em; } #hubSet .st-link > b{ display:block; }
+  #hubSet .st-code{ display:flex; gap:.8em; align-items:center; margin:.4em 0; } #hubSet .st-qr{ flex:none; width:7.5em; height:7.5em; background:#fff; border-radius:.4em; padding:.2em; box-sizing:border-box; } #hubSet .st-qr svg{ width:100%; height:100%; display:block; }
+  #hubSet .st-code b{ display:block; font-size:1.5em; letter-spacing:.08em; font-variant-numeric:tabular-nums; font-family:ui-monospace, monospace; } #hubSet .st-code small{ display:block; color:var(--sub); font-weight:700; }
+  #sosHub .hb-stepr{ cursor:default; border-style:dashed; } #sosHub .hb-stepr .ago{ font-size:.8em; font-weight:700; color:var(--sub); white-space:nowrap; }
   #hubSet .bt.gr{ background:#455a64; } #hubSet .bt.rd{ background:#c62828; } #hubSet .bt.gn{ background:#2e7d32; }
   #hubSet .res button{ display:block; width:100%; text-align:left; margin:.3em 0; min-height:2.4em; border-radius:.5em; border:2px solid var(--line); background:var(--card2); color:var(--fg); font-weight:800; padding:.2em .6em; }
   #hubSet .note{ font-size:.8em; color:var(--sub); line-height:1.5; }
@@ -14103,6 +14149,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     </div>
     <button type="button" class="hb-sp" id="hubSp" hidden aria-live="polite"><b id="hubSpT"></b><small id="hubSpS"></small><span class="hb-sp-go">🔊 タップで説明を聞く</span></button>
     <button type="button" class="hb-step" id="hubStep" hidden></button>
+    <div id="hubStepR" style="display:contents"></div>
     <div class="hb-main">
       <section class="hb-card hb-wx" id="hubWx" aria-label="天気予報"><div class="hb-h">☀️ 天気予報 <small id="hubWxS"></small></div><div id="hubWxB" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></section>
       <section class="hb-card hb-out" id="hubOut" aria-label="外の様子"><div class="hb-h">🌡 いまの外の様子 <small id="hubOutS"></small></div><div id="hubOutB"></div><div class="out-wn" id="hubWn"></div></section>
@@ -14200,6 +14247,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <label class="tg"><input type="checkbox" id="hubLn"><span>テロップに地域のニュースも流す<small>設定した場所の市区町村・都道府県のニュース（Googleニュースの見出し）</small></span></label>
         <label class="tg"><input type="checkbox" id="hubBright"><span>暗いニュースを減らす<small>事件・事故・亡くなった話などの見出しを、テロップと読み上げから外します（災害・地震・警報は外しません）</small></span></label>
         <label class="tg"><input type="checkbox" id="hubStepOn"><span>🚶 歩数計を出す<small>今日の歩数を表示します。押すと外出モードに移ります</small></span></label>
+        <div class="st-link"><b>📱 ほかのスマホの歩数も出す</b>
+          <p class="note">外出モードで歩いているスマホの歩数を、このパネルに出します（場所は送りません）。</p>
+          <div id="hubStL" hidden>
+            <div class="st-code"><span id="hubStQr" class="st-qr" aria-hidden="true"></span><div><small>受け取りの番号</small><b id="hubStCode"></b><small id="hubStSt"></small></div></div>
+            <p class="note">外出に持って行くスマホで、このQRコードを読み取るか、外出モードの「📺 24時間パネルに歩数を送る」にこの番号を入れてください。</p>
+          </div>
+          <div class="row"><button type="button" class="bt gn" id="hubStNew">番号を作る</button><button type="button" class="bt gr" id="hubStOff" hidden>やめる</button></div>
+        </div>
         <label class="tg"><input type="checkbox" id="hubDim"><span>夜（22時〜6時）は画面を暗くする</span></label>
         <label class="tg"><input type="checkbox" id="hubHold"><span>設定ボタンは長押しで開く<small>まちがって設定を変えないように（おすすめ）</small></span></label>
       </div>
@@ -14718,6 +14773,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function stepPlace() {   // 高さの低い横向きの画面では、天気などの場所をせまくしないよう上の段に入れる
     var e = $('hubStep'), low = window.matchMedia && matchMedia('(max-height:520px) and (orientation:landscape)').matches, top = H.querySelector('.hb-top'), mn = H.querySelector('.hb-main');
     if (low && e.parentNode !== top) top.appendChild(e); else if (!low && e.parentNode === top) mn.parentNode.insertBefore(e, mn);
+    var r = $('hubStepR'); if (r && r.previousElementSibling !== e) e.parentNode.insertBefore(r, e.nextSibling);
   }
   window.addEventListener('resize', stepPlace); stepPlace();
 
@@ -14775,6 +14831,63 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (over()) { e.style.fontSize = ''; e.classList.add('row2'); f = 1; while (over() && f > .86) { f -= .05; e.style.fontSize = f + 'em'; } if (over()) e.classList.add('wrap'); }   // ランプは押せるボタンなので、入りきらないときは折り返して全部出す
   }
   window.addEventListener('resize', function () { clearTimeout(fitLive.t); fitLive.t = setTimeout(fitLive, 200); });
+  /* ---------- ほかのスマホの歩数（外出モードから送られてくる） ----------
+     通知サーバー（ntfy・家の電話の見守りと同じ）の、2台だけが知っている番号の宛先で受け取る。送られるのは歩数・外出の時間・目標だけで、場所は送られない */
+  var STN = 'https://ntfy.bousai0111.net/', ST = { es: null, R: ld('hub_strem', {}), ok: false, poll: 0 };
+  function stTopic() { return C.stCode ? 'dwasossteps' + C.stCode : ''; }
+  function stFmt(c) { return c ? c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8) : ''; }
+  function stLink() { return 'https://bousai0111.net/sos-beacon.html#/steplink/' + C.stCode; }
+  function stUi() {
+    var on = !!C.stCode; $('hubStL').hidden = !on; $('hubStOff').hidden = !on; $('hubStNew').textContent = on ? '番号を作り直す' : '番号を作る';
+    if (!on) return; $('hubStCode').textContent = stFmt(C.stCode); stState();
+    var box = $('hubStQr'), draw = function () { try { var q = window.qrcode(0, 'M'); q.addData(stLink()); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { box.textContent = ''; } };
+    if (window.qrcode) { draw(); return; }
+    var sc = document.createElement('script'); sc.src = (/(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/' : new URL('./', document.baseURI).href) + 'qrcode.js'; sc.onload = draw; document.head.appendChild(sc);
+  }
+  function stState() { var e = $('hubStSt'); if (!e) return; var n = Object.keys(ST.R).length; e.textContent = !C.stCode ? '' : ST.ok ? (n ? '受け取っています（' + n + '台）' : 'つながっています。まだ届いていません') : 'つないでいます…'; }
+  function stStop() { if (ST.es) { try { ST.es.close(); } catch (e) {} ST.es = null; } ST.ok = false; }
+  function stGot(p) {
+    if (!p || p.v !== 1 || !p.id) return; p.id = String(p.id).slice(0, 24);
+    var o = ST.R[p.id]; if (o && o.t > p.t) return;
+    ST.R[p.id] = { id: p.id, n: String(p.n || '').slice(0, 20), st: +p.st || 0, day: +p.day || 0, g: +p.g || 0, on: !!p.on, pz: !!p.pz, m: +p.m || 0, t: +p.t || Date.now() };
+    sv('hub_strem', ST.R); stState(); stDraw();
+  }
+  function stTick() {
+    var want = S.on && !!C.stCode && !document.hidden && !!window.EventSource;
+    if (!want) { if (ST.es) stStop(); return; }
+    if (ST.es && ST.es.url.indexOf(stTopic() + '/') < 0) stStop();
+    if (!ST.es) {
+      var es = ST.es = new EventSource(STN + stTopic() + '/sse');
+      es.onopen = function () { ST.ok = true; stState(); };
+      es.onerror = function () { ST.ok = false; stState(); };
+      es.onmessage = function (e) { try { var d = JSON.parse(e.data); if (d && d.event === 'message') stGot(JSON.parse(d.message)); } catch (x) {} };
+      if (Date.now() - ST.poll > 60000) {   // 開いていなかった間に届いた分（今日の最新）
+        ST.poll = Date.now();
+        fetch(STN + stTopic() + '/json?poll=1&since=12h', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+          String(t).split('\n').forEach(function (l) { try { var d = JSON.parse(l); if (d && d.event === 'message') stGot(JSON.parse(d.message)); } catch (x) {} });
+        }).catch(function () {});
+      }
+    }
+  }
+  function stDraw() {
+    var box = $('hubStepR'); if (!box) return;
+    var today = new Date().toDateString(), f = function (x) { return Math.round(x).toLocaleString(); }, now = Date.now(), h = '';
+    if (C.stCode) Object.keys(ST.R).map(function (k) { return ST.R[k]; }).filter(function (o) { return new Date(o.t).toDateString() === today; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 3).forEach(function (o) {
+      var ago = Math.floor((now - o.t) / 60000), live = o.on && ago < 30;
+      h += '<div class="hb-step hb-stepr' + (live ? ' on' : '') + '" role="status"><span class="i" aria-hidden="true">📱</span><span class="n">' + esc(o.n || 'スマホ') + ' <b>' + f(o.day || o.st) + '</b> 歩</span>'
+        + (o.on ? '<span class="o">' + (live ? '<span class="lamp' + (o.pz ? ' w' : '') + '"></span>' : '') + '<span><span class="w">' + (o.pz ? '一時停止中' : '外出中') + '</span> <span class="w">' + f(o.st) + '歩・' + o.m + '分</span></span></span>' : '<span class="g">' + (o.g ? '目標の' + Math.min(100, Math.floor((o.day || 0) / o.g * 100)) + '%' : '') + '</span>')
+        + (ago >= 2 ? '<span class="ago">' + (ago < 60 ? ago + '分前' : Math.floor(ago / 60) + '時間前') + '</span>' : '') + '</div>';
+    });
+    if (stDraw.h !== h) { stDraw.h = h; box.innerHTML = h; }
+  }
+  function stCode() { var c = 'abcdefghijkmnpqrstuvwxyz23456789', a = new Uint8Array(12), t = ''; try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 12; i++) a[i] = Math.random() * 256; } for (var j = 0; j < 12; j++) t += c.charAt(a[j] % 32); return t; }
+  $('hubStNew').addEventListener('click', function () {
+    if (C.stCode && !confirm('番号を作り直すと、今つないでいるスマホからは届かなくなります。作り直しますか？')) return;
+    C.stCode = stCode(); keep(); ST.R = {}; sv('hub_strem', ST.R); stStop(); stUi(); stTick(); stDraw();
+  });
+  $('hubStOff').addEventListener('click', function () { C.stCode = ''; keep(); ST.R = {}; sv('hub_strem', ST.R); stStop(); stUi(); stDraw(); });
+  stUi();
+
   /* ---------- 見守りの画面（パネルのカード）：自分の顔が映るカメラと、見守りモードの状態 ----------
      映像はこの端末の画面に出すだけで、録画も送信もしない。見守りモードがカメラを使っている間は、その映像をそのまま映す */
   var MV = { st: null, busy: false, err: '' };
@@ -14814,7 +14927,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   document.addEventListener('visibilitychange', function () { if (document.hidden) mmvTick(); });
   window.addEventListener('resize', function () { clearTimeout(mmvPlace.t); mmvPlace.t = setTimeout(mmvPlace, 250); });
   function live() {
-    mmvTick();
+    mmvTick(); stTick(); stDraw();
     var h = '<span class="lv"><i></i>LIVE</span>', n = 0;
     var it = function (k, lab, cls) { n++; return '<button type="button" class="it" data-go="' + k + '" aria-label="' + lab + '（押すと画面を開く）"><span class="lamp' + (cls ? ' ' + cls : '') + '"></span>' + lab + '</button>'; };
     if (eqOn()) h += it('eq', '地震検知'); if (eqwOn()) h += it('eqw', '地震速報');
@@ -15382,7 +15495,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     try { if (window.sosTrack) window.sosTrack('hub', 'open'); } catch (e) {}
   };
   function close() {
-    mmvOwnStop(); try { $('hubMmvV').srcObject = null; } catch (e) {}
+    stStop(); mmvOwnStop(); try { $('hubMmvV').srcObject = null; } catch (e) {}
     if (V) { S.on = false; vLeave(); }
     S.on = false; sv('hub_on', false); timers.forEach(clearInterval); timers = []; wakeStop(); musicStop(true); clearTimeout(avT);
     if (ws) { var w = ws; ws = null; try { w.close(); } catch (e) {} }
