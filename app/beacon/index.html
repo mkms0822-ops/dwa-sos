@@ -7148,7 +7148,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -14010,6 +14010,20 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .em-g .red{ background:#c62828; } #sosHub .em-g .org{ background:#e65100; } #sosHub .em-g .pur{ background:#6a1b9a; } #sosHub .em-g .blu{ background:#0d47a1; } #sosHub .em-g .gry{ background:#455a64; grid-column:1 / 3; }
   #sosHub .ms-g button{ background:#4a148c; min-height:3.6em; font-size:1.35em; } #sosHub .ms-g button[data-g=classic]{ background:#283593; } #sosHub .ms-g button[data-g=doyo]{ background:#2e7d32; } #sosHub .ms-g button[data-g=pop]{ background:#c2185b; } #sosHub .ms-g button[data-g=west]{ background:#e65100; } #sosHub .ms-g button[data-g=all]{ background:#455a64; }
   #sosHub .em-g small{ display:block; font-size:.6em; font-weight:700; }
+  /* 地震のときの地図（気象庁の発表を描く）と強震モニタへの入口 */
+  #sosHub .qm-box{ width:min(980px, 100%); padding:1em 1.1em; }
+  #sosHub .qm-box h3{ margin:0 0 .2em; } #sosHub .qm-box h3.eew{ color:#ff5252; } #sosHub .qm-s{ margin:0 0 .5em !important; font-weight:800; }
+  #sosHub .qm-map{ height:min(46vh, 420px); min-height:200px; border-radius:.8em; border:2px solid var(--line); background:#cfd8dc; overflow:hidden; }
+  #sosHub .qm-h{ margin:.6em 0 .3em; font-weight:900; font-size:.95em; color:var(--acc); }
+  #sosHub .qm-l{ display:flex; flex-wrap:wrap; gap:.3em; margin:0 0 .7em; }
+  #sosHub .qm-l > span{ display:inline-flex; align-items:center; gap:.35em; padding:.2em .55em; border-radius:2em; background:var(--card2); border:2px solid var(--line); font-weight:800; font-size:.95em; }
+  #sosHub .qm-l > span.me{ border-color:var(--acc); } #sosHub .qm-l i{ font-style:normal; min-width:2.2em; text-align:center; padding:0 .3em; border-radius:.4em; font-weight:900; }
+  #sosHub .qm-box .em-g .gry{ grid-column:auto; }
+  #sosHub .qm-pin{ font-size:22px; line-height:1; text-shadow:0 0 3px #fff, 0 0 3px #fff; }
+  #sosHub .qm-epi{ color:#d50000; font-size:30px; font-weight:900; line-height:1; text-shadow:0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+  html:not([lang|=ja]) #sosHub .qm-l i span + span{ margin-left:.3em; }
+  #sosHub .leaflet-tooltip.qm-tt{ background:transparent; border:0; box-shadow:none; padding:0; font-weight:900; font-size:12px; }
+  #sosHub .leaflet-tooltip.qm-tt:before{ display:none; }
   #hubSet .hs-sec{ border-top:2px solid var(--line); padding:.8em 0 .4em; } #hubSet .hs-sec:first-of-type{ border-top:0; padding-top:0; }
   #hubSet h4{ margin:0 0 .5em; font-size:1.15em; color:var(--acc); }
   #hubSet .hs-nav{ display:flex; flex-wrap:wrap; gap:.35em; margin:0 0 .8em; } #hubSet .hs-nav button{ padding:.35em .7em; border-radius:2em; border:2px solid var(--line); background:var(--card2); color:var(--fg); font-weight:800; font-size:.9em; }
@@ -14100,6 +14114,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <div class="hb-box" style="text-align:center"><h3 id="hubCallT"></h3><p id="hubCallP"></p>
       <div class="cf-g"><a class="cf-y" id="hubCallY" href="#">はい</a><button type="button" class="cf-n" id="hubCallN">いいえ</button></div>
       <p class="note" id="hubCallS" style="margin-top:.8em"></p></div>
+  </div>
+  <div class="hb-ov" id="hubQm" role="alertdialog" aria-label="地震の情報">
+    <div class="hb-box qm-box"><h3 id="hubQmT"></h3><p class="qm-s" id="hubQmS"></p>
+      <div class="qm-map" id="hubQmMap"></div>
+      <div class="qm-h" id="hubQmH"></div><div class="qm-l" id="hubQmL"></div>
+      <div class="em-g"><a class="blu" id="hubQmK" href="http://www.kmoni.bosai.go.jp/" target="_blank" rel="noopener">🌐 強震モニタで今の揺れを見る<small>防災科研のサイトが開きます</small></a><button type="button" class="gry" id="hubQmX">✕ 閉じる</button></div>
+      <p class="note" style="margin:.6em 0 0">出典：気象庁（P2P地震情報経由）／地図：国土地理院。都道府県ごとの一番大きい震度を、県庁の位置に出しています。</p></div>
   </div>
   <div class="hb-ov" id="hubEm" role="alertdialog" aria-label="緊急">
     <div class="hb-box"><h3>🚨 どうしましたか？</h3><p id="hubEmT">押したボタンの動きをすぐに始めます。</p>
@@ -14432,7 +14453,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function myPref() { return C.loc && C.loc.muni ? PREF[+C.loc.muni.slice(0, 2)] : ''; }
   function tOf(s) { return new Date(String(s || '').replace(/\//g, '-').replace(' ', 'T') + '+09:00').getTime(); }
   function onQuake(d) {
-    if (!d || !d.code) return; var pf = myPref(), id = d.id || d._id || (d.code + d.time); if (S.alerted['q' + id]) return;
+    if (!d || !d.code) return; var pf = myPref(), id = d.id || d._id || (d.code + d.time);
+    if (d.code === 556 || d.code === 551) qmOn(d);   // 地震の地図（気象庁の発表をそのまま描く）
+    if (S.alerted['q' + id]) return;
     if (d.code === 551 && d.earthquake) {
       var e = d.earthquake, h = e.hypocenter || {}, mx = 0; (d.points || []).forEach(function (p) { if (p.pref === pf && p.scale > mx) mx = p.scale; });
       var big = e.maxScale >= 40, mine = mx >= 20; if (!big && !mine) { S.lastQ = d; return; }
@@ -14448,6 +14471,80 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       drawWn(); tickBuild(); alarm(best.g[0], best.n + 'に、' + best.g[1] + 'が出ています。海岸や川の近くにいる人は、すぐに高い所へ避難してください。');
     }
   }
+  /* ---------- 地震のときの地図：緊急地震速報（警報）・震度の情報を、都道府県ごとの一番大きい震度で描く ----------
+     気象庁の発表をそのまま描くだけで、独自の予想はしない（揺れの広がりの円なども描かない）。強震モニタは防災科研のサイトを開くだけ */
+  var QPC = [0, [43.06, 141.35], [40.82, 140.74], [39.70, 141.15], [38.27, 140.87], [39.72, 140.10], [38.24, 140.36], [37.75, 140.47], [36.34, 140.45], [36.57, 139.88], [36.39, 139.06], [35.86, 139.65], [35.61, 140.12], [35.69, 139.69], [35.45, 139.64], [37.90, 139.02], [36.70, 137.21], [36.59, 136.63], [36.07, 136.22], [35.66, 138.57], [36.65, 138.18], [35.39, 136.72], [34.98, 138.38], [35.18, 136.91], [34.73, 136.51], [35.00, 135.87], [35.02, 135.76], [34.69, 135.52], [34.69, 135.18], [34.69, 135.83], [34.23, 135.17], [35.50, 134.24], [35.47, 133.05], [34.66, 133.93], [34.40, 132.46], [34.19, 131.47], [34.07, 134.56], [34.34, 134.04], [33.84, 132.77], [33.56, 133.53], [33.61, 130.42], [33.25, 130.30], [32.74, 129.87], [32.79, 130.74], [33.24, 131.61], [31.91, 131.42], [31.56, 130.56], [26.21, 127.68]];
+  var QCOL = { 10: ['#f2f2ff', '#333'], 20: ['#00aaff', '#fff'], 30: ['#0041ff', '#fff'], 40: ['#fae696', '#333'], 45: ['#ffe600', '#333'], 46: ['#ffe600', '#333'], 50: ['#ff9900', '#333'], 55: ['#ff2800', '#fff'], 60: ['#a50021', '#fff'], 70: ['#b40068', '#fff'] };
+  var QM = { ev: '', map: null, lay: null, t: 0 }, QLf = null;
+  function qLeaf() {
+    if (QLf) return Promise.resolve(QLf);
+    return new Promise(function (ok, ng) {
+      if (!document.querySelector('link[href*="leaflet.min.css"]')) { var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c); }
+      var had = window.L, x = document.createElement('script'); x.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+      x.onload = function () { QLf = window.L; try { if (had !== undefined) window.L = had; else delete window.L; } catch (e) {} ok(QLf); };
+      x.onerror = ng; document.head.appendChild(x);
+    });
+  }
+  function qSp(t) { return '<span>' + esc(t) + '</span>'; }   // 言葉ごとに分けておく（ほかの言語に訳しやすくするため）
+  function qScTxt(a, b) { return qSp(SC[a] || '') + (b === 99 ? qSp('以上') : b > a && SC[b] ? '〜' + qSp(SC[b]) : ''); }
+  function qmOn(d) {
+    var pf = myPref(), now = Date.now();
+    if (d.code === 556) {
+      if (d.test) return;
+      var e = d.earthquake || {}, ev = (d.issue && d.issue.eventId) || d.id;
+      if (now - tOf(d.time || (d.issue && d.issue.time)) > 180000) return;
+      if (d.cancelled) { if (QM.ev === ev) qmDraw({ cancel: 1 }); return; }
+      var P = {};
+      (d.areas || []).forEach(function (a) { var k = PREF.indexOf(a.pref); if (k < 1) return; var v = +a.scaleFrom || 0; if (!P[k] || v > P[k].v) P[k] = { v: v, t: qScTxt(+a.scaleFrom, +a.scaleTo) }; });
+      if (pf && !P[PREF.indexOf(pf)]) return;   // 住んでいる都道府県が入っていない速報は出さない（場所が未設定なら出す）
+      var h = e.hypocenter || {};
+      QM.ev = ev; qmDraw({ eew: 1, P: P, h: h, time: e.originTime, title: '緊急地震速報（警報）', head: '強い揺れが予想される地域（気象庁の発表）' });
+    } else if (d.code === 551 && d.earthquake) {
+      var q = d.earthquake, hy = q.hypocenter || {}, t = tOf(q.time); if (now - t > 600000) return;
+      var P2 = {}; (d.points || []).forEach(function (p) { var k = PREF.indexOf(p.pref); if (k < 1 || !(p.scale > 0)) return; if (!P2[k] || p.scale > P2[k].v) P2[k] = { v: p.scale, t: qSp(SC[p.scale] || '') }; });
+      var mine = pf ? (P2[PREF.indexOf(pf)] || {}).v || 0 : 0;
+      if (!(q.maxScale >= 45 || mine >= 30 || (QM.ev && $('hubQm').classList.contains('show')))) return;   // 震度5弱以上か、住んでいる所で震度3以上（速報を出している最中は続きとして更新）
+      if (!Object.keys(P2).length && !(hy.latitude > -90)) return;
+      QM.ev = QM.ev || d.id;
+      qmDraw({ P: P2, h: hy, time: q.time, title: '地震の情報', head: '観測した震度（都道府県ごとの最大）', max: q.maxScale, tsu: q.domesticTsunami });
+    }
+  }
+  function qmDraw(o) {
+    var ov = $('hubQm'), T = $('hubQmT'), pf = myPref(), pk = pf ? PREF.indexOf(pf) : 0;
+    clearTimeout(QM.t); QM.t = setTimeout(qmClose, 10 * 60000);
+    if (o.cancel) { T.className = ''; T.textContent = '緊急地震速報は取り消されました'; $('hubQmS').textContent = ''; $('hubQmH').textContent = ''; $('hubQmL').innerHTML = ''; if (QM.lay) QM.lay.clearLayers(); ov.classList.add('show'); return; }
+    T.className = o.eew ? 'eew' : ''; T.textContent = (o.eew ? '🚨 ' : '🌐 ') + o.title;
+    var h = o.h || {}, sub = [], b = function (t) { return '<b>' + esc(t) + '</b>'; };
+    if (o.time) sub.push(qSp('発生') + ' ' + b(String(o.time).slice(11, 16)));
+    if (h.name) sub.push(qSp('震源') + ' ' + b(h.name));
+    if (o.max >= 10) sub.push(qSp('最大震度') + ' ' + qSp(SC[o.max]));
+    if (h.magnitude > 0) sub.push(b('M' + h.magnitude));
+    if (h.depth > 0) sub.push(qSp('深さ') + ' ' + b(h.depth + 'km'));
+    if (o.tsu === 'None') sub.push(qSp('津波の心配なし')); else if (o.tsu && o.tsu !== 'Unknown' && o.tsu !== 'Checking') sub.push(qSp('津波の情報が出ています'));
+    $('hubQmS').innerHTML = sub.join('　・　');
+    $('hubQmH').textContent = o.head || '';
+    var ks = Object.keys(o.P).map(Number).sort(function (a, b) { return o.P[b].v - o.P[a].v || a - b; });
+    if (pk && o.P[pk]) ks = [pk].concat(ks.filter(function (k) { return k !== pk; }));
+    $('hubQmL').innerHTML = ks.slice(0, 16).map(function (k) { var c = QCOL[o.P[k].v] || ['#90a4ae', '#111']; return '<span' + (k === pk ? ' class="me"' : '') + '>' + (k === pk ? '🏠 ' : '') + qSp(PREF[k]) + '<i style="background:' + c[0] + ';color:' + c[1] + '">' + o.P[k].t + '</i></span>'; }).join('');
+    ov.classList.add('show');
+    qLeaf().then(function (Lf) {
+      if (!QM.map) {
+        QM.map = Lf.map($('hubQmMap'), { zoomControl: false, attributionControl: true });
+        Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>' }).addTo(QM.map);
+        QM.lay = Lf.layerGroup().addTo(QM.map);
+      }
+      QM.map.invalidateSize(); QM.lay.clearLayers();
+      var pts = [];
+      ks.forEach(function (k) { var c = QCOL[o.P[k].v] || ['#90a4ae', '#111'], ll = QPC[k]; pts.push(ll);
+        Lf.circleMarker(ll, { radius: 15, color: '#263238', weight: 1.5, fillColor: c[0], fillOpacity: .92 }).bindTooltip('<span style="color:' + c[1] + '">' + esc(SC[o.P[k].v] || '') + '</span>', { permanent: true, direction: 'center', className: 'qm-tt' }).addTo(QM.lay); });
+      if (h.latitude > -90 && h.longitude > -180) { var e = [h.latitude, h.longitude]; pts.push(e); Lf.marker(e, { icon: Lf.divIcon({ className: 'qm-epi', html: '×', iconSize: [30, 30], iconAnchor: [15, 15] }), interactive: false }).addTo(QM.lay); }
+      if (C.loc && C.loc.ll) { var me = [C.loc.ll[1], C.loc.ll[0]]; pts.push(me); Lf.marker(me, { icon: Lf.divIcon({ className: 'qm-pin', html: '🏠', iconSize: [24, 24], iconAnchor: [12, 12] }), interactive: false }).addTo(QM.lay); }
+      if (pts.length > 1) QM.map.fitBounds(pts, { padding: [28, 28], maxZoom: 8 }); else if (pts.length) QM.map.setView(pts[0], 6); else QM.map.setView([37.5, 137.5], 4);
+    }).catch(function () { $('hubQmMap').innerHTML = '<p style="padding:1em;color:#333">地図を読み込めませんでした（通信を確かめてください）。</p>'; });
+  }
+  function qmClose() { clearTimeout(QM.t); QM.ev = ''; $('hubQm').classList.remove('show'); }
+  $('hubQmX').addEventListener('click', qmClose);
+
   /* ---------- 後発地震注意情報・南海トラフ地震臨時情報（気象庁）：目立つ帯で出し、押すと声で説明 ---------- */
   var SPI = { NC: ['北海道', '青森県', '岩手県', '宮城県', '福島県', '茨城県', '千葉県'] };
   function z2h(t) { return String(t || '').replace(/[０-９．]/g, function (c) { return c === '．' ? '.' : String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); }
@@ -14503,7 +14600,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (ws || !S.on) return;
     try { var w = ws = new WebSocket('wss://api.p2pquake.net/v2/ws'); w.onmessage = function (e) { try { onQuake(JSON.parse(e.data)); } catch (er) {} }; w.onclose = function () { if (ws === w) { ws = null; if (S.on) setTimeout(wsOpen, 15000); } }; } catch (e) { ws = null; }
   }
-  function quakePoll() { return J('https://api.p2pquake.net/v2/history?codes=551&codes=552&limit=12').then(function (a) { (a || []).reverse().forEach(function (d) { if (Date.now() - tOf(d.time) < 3 * 3600000 || d.code === 551) onQuake(d); }); }).catch(function () {}); }
+  function quakePoll() { return J('https://api.p2pquake.net/v2/history?codes=551&codes=552&codes=556&limit=12').then(function (a) { (a || []).reverse().forEach(function (d) { if (Date.now() - tOf(d.time) < 3 * 3600000 || d.code === 551) onQuake(d); }); }).catch(function () {}); }
 
   /* ---------- ニュース（DWAニュースデスク） ---------- */
   function news() {
