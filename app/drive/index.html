@@ -7148,7 +7148,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.2';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.3';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7438,7 +7438,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   var last = {};
   // 同じ操作を何度も数えないための間隔。画面を開いた・起動は30分に1回、インストールのボタンは1日1回（再読み込み・バージョンアップでも数えない）
   var GAP = { view: 1800000, open: 1800000, version: 1800000, install: 86400000, installed: 86400000 };
-  function gapOf(a) { return GAP[a] || (/^open_/.test(a) ? 1800000 : 0); }
+  function gapOf(a) { return GAP[a] || (/^open_/.test(a) ? 1800000 : /^use_/.test(a) ? 86400000 : 0); }   // use_…（使っている言語など）は1日1回
   function track(m, a) {
     if (!statOn()) return;
     var k = m + '|' + a, t = Date.now(); if (last[k] && t - last[k] < 3000) return; last[k] = t;
@@ -7469,15 +7469,17 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   });
   // 機能を使った回数（ボタンから呼ばれる関数を包む）
   var W = [['sosBeaconStart', 'beacon', 'start'], ['sosPaStart', function (a) { return [a[0] === 'chikan' ? 'chikan' : 'night', 'alarm']; }], ['sosWkStart', 'night', 'walk'],
-    ['sosTalkOpen', function (a) { return [a[0] === 'walk' ? 'night' : 'mimamori', 'talk']; }], ['sosWkHelp', 'night', 'help'], ['sosTalkSos', 'night', 'help'], ['sosMmSosPress', 'mimamori', 'help'],
+    ['sosTalkOpen', function (a) { return a[0] === 'drive' ? null : [a[0] === 'walk' ? 'night' : a[0] === 'hub' ? 'hub' : 'mimamori', 'talk']; }], ['sosWkHelp', 'night', 'help'], ['sosMmSosPress', 'mimamori', 'help'],
     ['sosEqToggle', 'quake', 'toggle'], ['sosFallToggle', 'fall', 'toggle'], ['sosSecToggle', 'sec', 'toggle'], ['sosMmToggle', 'mimamori', 'toggle'],
     ['sosPhPlaySel', 'phone', 'play'], ['sosPhPlayCustom', 'phone', 'play_custom'], ['sosPhCallOpen', 'phone', 'call_screen'],
-    ['sosCamOpen', 'camera', 'open'], ['sosLocShow', 'location', 'show'], ['sosNtfySend', 'notify', 'send'], ['sosKioskToggle', 'settings', 'kiosk'],
+    ['sosCamOpen', 'camera', 'open'], ['sosLocShow', 'location', 'show'], ['sosNtfySend', 'notify', 'send'],
     ['sosNearOpen', 'near', 'open'], ['sosManOpen', function (a) { return ['manual', 'open_' + (a[0] || 'home')]; }], ['sosInstall', 'app', 'install'], ['sosAppAdd', function (a) { return ['appadd', String(a[0] || '')]; }], ['sosEqGuide', 'quake', 'guide']];
   W.forEach(function (w) {
     var f = window[w[0]]; if (typeof f !== 'function') return;
-    window[w[0]] = function () { try { var r = typeof w[1] === 'function' ? w[1](arguments) : [w[1], w[2]]; track(r[0], r[1]); } catch (e) {} return f.apply(this, arguments); };
+    window[w[0]] = function () { try { var r = typeof w[1] === 'function' ? w[1](arguments) : [w[1], w[2]]; if (r) track(r[0], r[1]); } catch (e) {} return f.apply(this, arguments); };
   });
+  // キオスクは、人がボタンを押したときだけ数える（ほかの機能が自動で切り替えるときは数えない）
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#sosKioskBtn,#sosKioskExit'); if (b) track('settings', b.id === 'sosKioskBtn' ? 'kiosk' : 'kiosk_off'); }, true);
   track('app', MODE ? 'open_' + MODE : 'open');
   window.addEventListener('appinstalled', function () { track('app', 'installed'); });
 
@@ -15474,11 +15476,13 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
     try { localStorage.setItem(KEY, l); } catch (e) {}
     OV.classList.remove('show');
     if (l === lang) return;
+    try { if (window.sosTrack) window.sosTrack('lang', 'set_' + l); } catch (e) {}   // 利用状況（匿名）：選んだ言語
     location.reload();   // 一部の画面は読みこみ時に文字を作るので、読み直して全部を訳す
   }
   document.getElementById('sosLangX').addEventListener('click', function () { try { if (!get()) localStorage.setItem(KEY, lang); } catch (e) {} OV.classList.remove('show'); });
   OV.addEventListener('click', function (e) { if (e.target === OV) document.getElementById('sosLangX').click(); });
 
+  if (lang !== 'ja') try { if (window.sosTrack) window.sosTrack('lang', 'use_' + lang); } catch (e) {}   // 利用状況（匿名）：日本語以外で使っている（1日1回）
   // ホームの上と、設定の画面に入口
   function lbl() { return '🌐 ' + (lang === 'ja' ? 'Language' : BY[lang][1]); }
   var home = document.getElementById('pg-home');
