@@ -7147,7 +7147,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -14009,6 +14009,21 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .em-g .red{ background:#c62828; } #sosHub .em-g .org{ background:#e65100; } #sosHub .em-g .pur{ background:#6a1b9a; } #sosHub .em-g .blu{ background:#0d47a1; } #sosHub .em-g .gry{ background:#455a64; grid-column:1 / 3; }
   #sosHub .ms-g button{ background:#4a148c; min-height:3.6em; font-size:1.35em; } #sosHub .ms-g button[data-g=classic]{ background:#283593; } #sosHub .ms-g button[data-g=doyo]{ background:#2e7d32; } #sosHub .ms-g button[data-g=pop]{ background:#c2185b; } #sosHub .ms-g button[data-g=west]{ background:#e65100; } #sosHub .ms-g button[data-g=all]{ background:#455a64; }
   #sosHub .em-g small{ display:block; font-size:.6em; font-weight:700; }
+  /* 見守りの画面（自分の顔が映るカメラ・見守りの状態）：画面構成の設定で、選んだカードの代わりに出す */
+  #sosHub .hb-mmv{ display:none; align-items:center; text-align:center; gap:.45em; }
+  #sosHub.mmv-av .hb-av, #sosHub.mmv-wx .hb-wx, #sosHub.mmv-out .hb-out{ display:none; }
+  #sosHub.mmv-av .hb-mmv, #sosHub.mmv-wx .hb-mmv, #sosHub.mmv-out .hb-mmv{ display:flex; }
+  #sosHub .hb-mmv .hb-h{ align-self:stretch; text-align:left; }
+  #sosHub .mmv-cam{ position:relative; flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; border-radius:1vmin; background:#000; overflow:hidden; }
+  #sosHub .mmv-cam video{ width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; }
+  #sosHub .mmv-off{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:.6em; color:#b0bec5; font-weight:800; line-height:1.5; font-size:.95em; }
+  #sosHub .mmv-off:empty{ display:none; }
+  #sosHub .mmv-st{ font-weight:900; font-size:1.05em; } #sosHub .mmv-st.on{ color:#69f0ae; } #sosHub .mmv-st.chk{ color:#ffd740; }
+  #sosHub .mmv-msg{ font-weight:700; line-height:1.45; font-size:.95em; min-height:1.4em; }
+  #sosHub .mmv-b{ display:grid; grid-template-columns:1fr 1fr; gap:.45em; width:100%; }
+  #sosHub .mmv-b button{ border:0; border-radius:.7em; padding:.55em .4em; font:inherit; font-weight:900; color:#fff; background:#2e7d32; min-height:2.6em; }
+  @media (max-height:520px) and (orientation:landscape){ #sosHub .mmv-msg{ display:none; } #sosHub .mmv-st{ font-size:.85em; } #sosHub .mmv-b button{ min-height:2em; padding:.25em .3em; font-size:.85em; } #sosHub .hb-mmv{ gap:.25em; } }
+  #sosHub .mmv-b button + button{ background:#455a64; } #sosHub .mmv-b button:disabled{ opacity:.45; }
   /* 地震のときの地図（気象庁の発表を描く）と強震モニタへの入口 */
   #sosHub .qm-box{ width:min(980px, 100%); padding:1em 1.1em; }
   #sosHub .qm-box h3{ margin:0 0 .2em; } #sosHub .qm-box h3.eew{ color:#ff5252; } #sosHub .qm-s{ margin:0 0 .5em !important; font-weight:800; }
@@ -14102,6 +14117,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
           <button type="button" class="hb-b sos" id="hubSosB">🚨 緊急</button>
         </div>
       </section>
+      <section class="hb-card hb-mmv" id="hubMmv" aria-label="見守り"><div class="hb-h">👪 見守り <small id="hubMmvS"></small></div>
+        <div class="mmv-cam"><video id="hubMmvV" playsinline muted autoplay></video><div class="mmv-off" id="hubMmvOff"></div></div>
+        <div class="mmv-st" id="hubMmvSt"></div><div class="mmv-msg" id="hubMmvM" aria-live="polite"></div>
+        <div class="mmv-b"><button type="button" id="hubMmvNow">🙂 今すぐ顔を確認</button><button type="button" id="hubMmvGo">👪 見守りの画面</button></div>
+      </section>
     </div>
   </div>
   <div class="hb-tick" id="hubTick" role="marquee" aria-label="ニュース"><div class="hb-tl" id="hubTl">📰 ニュース</div><div class="hb-tw"><div class="hb-tt" id="hubTt"></div></div></div>
@@ -14172,6 +14192,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <div class="seg" data-k="theme"><span>配色</span><button data-v="navy">紺（標準）</button><button data-v="black">黒（くっきり）</button><button data-v="light">白（明るい）</button><button data-v="warm">茶（やさしい）</button><button data-v="green">緑</button></div>
         <div class="seg" data-k="fz"><span>文字の大きさ</span><button data-v="1">標準</button><button data-v="1.15">大きい</button><button data-v="1.3">とても大きい</button><button data-v="1.5">特大</button></div>
         <div class="seg" data-k="lay"><span>並び</span><button data-v="a">天気が左</button><button data-v="b">天気が右</button><button data-v="c">キャラクターなし</button></div>
+        <div class="seg" data-k="mmv"><span>見守りの画面（自分の顔が映るカメラ）</span><button data-v="off">出さない</button><button data-v="av">キャラクターの所に出す</button><button data-v="wx">天気予報の所に出す</button><button data-v="out">外の様子の所に出す</button></div>
         <div class="seg" data-k="tz"><span>テロップの文字</span><button data-v="1">標準</button><button data-v="1.3">大きい</button><button data-v="1.6">とても大きい</button><button data-v="2">特大</button></div>
         <div class="seg" data-k="tc"><span>テロップの色</span><button data-v="red">赤</button><button data-v="navy">紺</button><button data-v="black">黒に黄色</button><button data-v="yellow">黄に黒</button><button data-v="green">緑</button></div>
         <div class="seg" data-k="ts"><span>テロップの速さ</span><button data-v="0.7">ゆっくり</button><button data-v="1">ふつう</button><button data-v="1.4">はやい</button></div>
@@ -14227,7 +14248,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
   var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   var JMA = 'https://www.jma.go.jp/bosai/';
-  var C = ld('hub', {}); var DEF = { talk: true, theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true, step: true };
+  var C = ld('hub', {}); var DEF = { talk: true, theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true, step: true, mmv: 'off' };
   Object.keys(DEF).forEach(function (k) { if (C[k] == null) C[k] = DEF[k]; });
   function keep() { sv('hub', C); }
   var S = { on: false, wx: null, out: null, wn: [], quake: null, news: [], newsAt: 0, area: null, alerted: {}, kiosk: false, speaking: false };
@@ -14235,7 +14256,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
   /* ---------- 見た目 ---------- */
   function look() {
-    H.className = (S.on ? 'show ' : '') + 'th-' + C.theme + ' lay-' + C.lay + ' tc-' + C.tc + (C.dim && night() ? ' dim' : '');
+    H.className = (S.on ? 'show ' : '') + 'th-' + C.theme + ' lay-' + C.lay + ' tc-' + C.tc + (C.dim && night() ? ' dim' : '') + (C.mmv && C.mmv !== 'off' ? ' mmv-' + C.mmv : '');
+    mmvPlace();
     H.style.setProperty('--k', C.fz); H.style.setProperty('--tz', C.tz);
     [].forEach.call($('hubSet').querySelectorAll('.seg'), function (g) { var k = g.getAttribute('data-k'); [].forEach.call(g.querySelectorAll('button'), function (b) { b.classList.toggle('on', String(C[k]) === b.getAttribute('data-v')); }); });
     $('hubLn').checked = !!C.lnews; $('hubBright').checked = !!C.bright; $('hubEmRes').checked = !!C.emResume; $('hubCallFam').checked = !!C.callFam; $('hubDim').checked = !!C.dim; $('hubStepOn').checked = !!C.step; stepDraw(); $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
@@ -14713,7 +14735,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function visit(k) {
     var g = GO[k]; if (!g || V) return; ac();
     if (g.s) { setOpen(); var sc = $(g.s).closest('.hs-sec'); if (sc) hsShow(HS.ss.indexOf(sc)); return; }   // 話しかけ・天気・音楽は、パネルの設定の中
-    wakeStop(true); V = { home: pageId() };
+    wakeStop(true); V = { home: pageId() }; mmvTick();   // パネルのカメラを止めて、移った先の機能がカメラを使えるようにする
     document.body.classList.add('hub-visit'); H.style.display = 'none'; $('sosHubBack').classList.add('show', 'visit');
     if (g.p) { window.sosGo(g.p); V.same = pageId() === V.home; if (g.at) setTimeout(function () { var e = $(g.at); e = e && (e.closest('.sos-sec') || e); if (V && e) e.scrollIntoView({ block: 'start' }); }, 150); }
     else g.o();
@@ -14752,7 +14774,46 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (over()) { e.style.fontSize = ''; e.classList.add('row2'); f = 1; while (over() && f > .86) { f -= .05; e.style.fontSize = f + 'em'; } if (over()) e.classList.add('wrap'); }   // ランプは押せるボタンなので、入りきらないときは折り返して全部出す
   }
   window.addEventListener('resize', function () { clearTimeout(fitLive.t); fitLive.t = setTimeout(fitLive, 200); });
+  /* ---------- 見守りの画面（パネルのカード）：自分の顔が映るカメラと、見守りモードの状態 ----------
+     映像はこの端末の画面に出すだけで、録画も送信もしない。見守りモードがカメラを使っている間は、その映像をそのまま映す */
+  var MV = { st: null, busy: false, err: '' };
+  function mmvShown() { return S.on && !V && C.mmv && C.mmv !== 'off' && !document.hidden && H.style.display !== 'none'; }
+  function mmvPlace() {   // 代わりに隠したカードと同じ位置（並び順・幅）に置く
+    var c = { av: H.querySelector('.hb-av'), wx: $('hubWx'), out: $('hubOut') }[C.mmv], m = $('hubMmv'); if (!m) return;
+    if (!c) { m.style.order = ''; m.style.gridColumn = ''; return; }
+    var cs = getComputedStyle(c); m.style.order = cs.order; m.style.gridColumn = cs.gridColumnStart + ' / ' + cs.gridColumnEnd;
+  }
+  function mmvOwnStop() { if (MV.st) { try { MV.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} MV.st = null; } }
+  function mmvTick() {
+    var v = $('hubMmvV'); if (!v) return;
+    if (!mmvShown()) { mmvOwnStop(); if (v.srcObject) v.srcObject = null; return; }
+    var on = mmOn(), stand = document.getElementById('sosMmStand'), chk = !!(stand && stand.classList.contains('active'));
+    var st = $('hubMmvSt'); st.className = 'mmv-st' + (chk ? ' chk' : on ? ' on' : '');
+    st.textContent = chk ? '🙂 顔と体調の確認中' : on ? '✅ 見守りモード作動中' : '⏸ 見守りモードは止まっています';
+    var mm = document.getElementById('sosMmMsg'), t = on && mm ? mm.textContent : '「👪 見守りの画面」から始められます。';
+    if ($('hubMmvM').textContent !== t) $('hubMmvM').textContent = t;
+    $('hubMmvNow').disabled = !on;
+    var mv = document.getElementById('sosMmVideo'), ms = mv && mv.srcObject && mv.srcObject.active ? mv.srcObject : null;
+    if (ms) { mmvOwnStop(); if (v.srcObject !== ms) { v.srcObject = ms; v.play().catch(function () {}); } $('hubMmvOff').textContent = ''; return; }   // 見守りモードのカメラをそのまま映す
+    if (MV.st && MV.st.active) { if (v.srcObject !== MV.st) { v.srcObject = MV.st; v.play().catch(function () {}); } return; }
+    if (MV.busy || (MV.err && Date.now() < MV.retry)) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('hubMmvOff').textContent = 'この端末ではカメラを使えません'; return; }
+    MV.busy = true;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 10 } }, audio: false }).then(function (s2) {
+      MV.busy = false; MV.err = '';
+      if (!mmvShown()) { s2.getTracks().forEach(function (x) { x.stop(); }); return; }
+      MV.st = s2; v.srcObject = s2; v.play().catch(function () {}); $('hubMmvOff').textContent = '';
+    }).catch(function (e) {
+      MV.busy = false; MV.err = e && e.name || 'err'; MV.retry = Date.now() + 60000;
+      $('hubMmvOff').textContent = MV.err === 'NotAllowedError' ? 'カメラが許可されていません。ブラウザの設定でカメラを「許可」にしてください。' : 'カメラを使えませんでした。ほかのアプリがカメラを使っていないか確かめてください。';
+    });
+  }
+  $('hubMmvNow').addEventListener('click', function () { ac(); if (mmOn() && window.sosMmNow) window.sosMmNow(); });
+  $('hubMmvGo').addEventListener('click', function () { ac(); visit('mm'); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) mmvTick(); });
+  window.addEventListener('resize', function () { clearTimeout(mmvPlace.t); mmvPlace.t = setTimeout(mmvPlace, 250); });
   function live() {
+    mmvTick();
     var h = '<span class="lv"><i></i>LIVE</span>', n = 0;
     var it = function (k, lab, cls) { n++; return '<button type="button" class="it" data-go="' + k + '" aria-label="' + lab + '（押すと画面を開く）"><span class="lamp' + (cls ? ' ' + cls : '') + '"></span>' + lab + '</button>'; };
     if (eqOn()) h += it('eq', '地震検知'); if (eqwOn()) h += it('eqw', '地震速報');
@@ -15309,6 +15370,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     try { if (window.sosTrack) window.sosTrack('hub', 'open'); } catch (e) {}
   };
   function close() {
+    mmvOwnStop(); try { $('hubMmvV').srcObject = null; } catch (e) {}
     if (V) { S.on = false; vLeave(); }
     S.on = false; sv('hub_on', false); timers.forEach(clearInterval); timers = []; wakeStop(); musicStop(true); clearTimeout(avT);
     if (ws) { var w = ws; ws = null; try { w.close(); } catch (e) {} }
