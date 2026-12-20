@@ -7147,7 +7147,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.20.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -15244,5 +15244,265 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 </script>
 <!-- ===== /24時間見守りパネル ===== -->
 
+<!-- ===== 多言語（Language / 言語の切り替え） ===== -->
+<style>
+html:not([lang|=ja]) .sos-rvban{display:none!important}
+  html.i18n-wait body{ opacity:0; }
+  .sos-lang-row{ display:flex; justify-content:flex-end; margin:0 0 8px; }
+  .sos-lang-b{ min-height:44px; padding:6px 14px; border-radius:22px; border:2px solid #90caf9; background:#0d2a4a; color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
+  #sosLangOv{ position:fixed; inset:0; z-index:2147483000; display:none; background:rgba(0,0,0,.72); align-items:center; justify-content:center; padding:14px; box-sizing:border-box; }
+  #sosLangOv.show{ display:flex; }
+  #sosLangOv .lg-box{ width:min(560px,100%); max-height:94vh; overflow:auto; background:#10161e; color:#fff; border-radius:20px; border:2px solid #37474f; padding:16px; box-sizing:border-box; }
+  #sosLangOv h2{ margin:0 0 4px; font-size:22px; text-align:center; } #sosLangOv p{ margin:0 0 12px; text-align:center; color:#b0bec5; font-size:14px; line-height:1.5; }
+  #sosLangOv .lg-g{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #sosLangOv .lg-g button{ min-height:58px; border-radius:14px; border:2px solid #37474f; background:#1c2733; color:#fff; font:inherit; font-size:18px; font-weight:800; cursor:pointer; line-height:1.2; padding:6px; }
+  #sosLangOv .lg-g button small{ display:block; font-size:12px; font-weight:600; color:#90a4ae; }
+  #sosLangOv .lg-g button.sel{ border-color:#ffca28; background:#3e2f00; }
+  #sosLangOv .lg-g button.sug{ grid-column:1 / -1; border-color:#42a5f5; }
+  #sosLangOv .lg-x{ display:block; width:100%; margin-top:12px; min-height:48px; border-radius:12px; border:0; background:#37474f; color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
+  .sos-lang-set{ margin:14px 0; padding:14px; border-radius:14px; background:#161b22; border:1px solid #30363d; }
+  .sos-lang-set h3{ margin:0 0 8px; font-size:18px; }
+</style>
+<div id="sosLangOv" role="dialog" aria-label="Language" translate="no" class="notranslate">
+  <div class="lg-box">
+    <h2>🌐 Language / 言語</h2>
+    <p>Choose your language. You can change it later in Settings.<br>使う言葉を選んでください。あとで設定から変えられます。</p>
+    <div class="lg-g" id="sosLangG"></div>
+    <button type="button" class="lg-x" id="sosLangX">✕ Close / 閉じる</button>
+  </div>
+</div>
+<script>
+(function () {
+  if (window.sosI18n) return;
+  // 言語：コード, その言語での名前, 日本語での名前, 読み上げ・音声認識の言語
+  var LANGS = [
+    ['ja', '日本語', '日本語', 'ja-JP'],
+    ['easy', 'やさしい にほんご', 'やさしい日本語', 'ja-JP'],
+    ['en', 'English', '英語', 'en-US'],
+    ['zh-Hans', '简体中文', '中国語（簡体字）', 'zh-CN'],
+    ['zh-Hant', '繁體中文', '中国語（繁体字）', 'zh-TW'],
+    ['ko', '한국어', '韓国語', 'ko-KR'],
+    ['vi', 'Tiếng Việt', 'ベトナム語', 'vi-VN'],
+    ['ne', 'नेपाली', 'ネパール語', 'ne-NP'],
+    ['id', 'Bahasa Indonesia', 'インドネシア語', 'id-ID'],
+    ['tl', 'Tagalog', 'タガログ語', 'fil-PH'],
+    ['pt', 'Português', 'ポルトガル語', 'pt-BR'],
+    ['es', 'Español', 'スペイン語', 'es-ES'],
+    ['th', 'ไทย', 'タイ語', 'th-TH']
+  ];
+  var BY = {}; LANGS.forEach(function (l) { BY[l[0]] = l; });
+  var KEY = 'dwa_sos_lang';
+  function get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  var lang = get() || 'ja', harvest = false;
+  try { harvest = localStorage.getItem('dwa_sos_i18n_harvest') === '1'; } catch (e) {}
+  if (!BY[lang]) lang = 'ja';
+  var JP = /[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/;
+  var D = null;   // 訳の辞書 { 日本語: 訳 }
+  // 置き場所：/sos/app/x/ → /sos/、/app/x/ → /、それ以外はそのページのフォルダ
+  var BASE = (function () { var p = location.pathname, i = p.indexOf('/app/'); return i >= 0 ? p.slice(0, i + 1) : p.replace(/[^\/]*$/, ''); })();
+  if (/(^|\.)bousai0111\.info$/.test(location.hostname) && BASE.indexOf('/sos/') !== 0) BASE = '/sos/';
+
+  /* ---------- 訳す ---------- */
+  var LEAD = /^[\s\u00a0\u3000\uFE0F\u200D\u20E3\p{Extended_Pictographic}▶◀▲▼■□●○◎◆◇★☆✓✔✕✖×・※→←↑↓⇒➡️⬅️⬆️⬇️🔴🟢🟡🟠⚪]+/u;
+  var TAIL = /[\s\u00a0\u3000\uFE0F\u200D\p{Extended_Pictographic}▶◀■●○→←↑↓]+$/u;
+  var miss = window.__i18nMiss = window.__i18nMiss || {};
+  function norm(s) { return s.replace(/[ \t\r\n\u00a0\u3000]+/g, ' ').trim(); }
+  function look(core) {
+    if (!D) return null;
+    var v = D[core]; if (v != null) return v;
+    // 数字が入る文：数字を {0} {1} … に置きかえて探す
+    var nums = [], pat = core.replace(/[0-9０-９]+(?:[.,][0-9０-９]+)*/g, function (m) { nums.push(m); return '{' + (nums.length - 1) + '}'; });
+    if (nums.length) { v = D[pat]; if (v != null) return v.replace(/\{(\d+)\}/g, function (m, i) { return nums[+i] != null ? nums[+i] : m; }); }
+    return null;
+  }
+  // {x} の入った文（おしゃべりの決まり文句）：{x} の部分を、訳した言葉に入れかえる
+  var TPL = null;
+  function tpl(core) {
+    if (!D) return null;
+    if (!TPL) { TPL = []; Object.keys(D).forEach(function (k) { if (k.indexOf('{x}') < 0) return; var p = k.split('{x}').map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }); if (p.length !== 2) return; TPL.push([new RegExp('^' + p[0] + '(.+?)' + p[1] + '$'), D[k]]); }); }
+    for (var i = 0; i < TPL.length; i++) { var m = core.match(TPL[i][0]); if (m) { var w = look(m[1]); return TPL[i][1].split('{x}').join(w != null ? w : m[1]); } }
+    return null;
+  }
+  // 「・」「：」「、」や空白で区切られた短い言葉の組み合わせ：区切りごとに訳す
+  var SP = function () { return !(lang === 'easy' || lang.indexOf('zh') === 0 || lang === 'th' || lang === 'ja'); };
+  function segs(core) {
+    if (!D || !/[\s・／：、，]/.test(core)) return null;
+    var seg = core.split(/(\s+|・|／|：|、|，)/), hit = 0, jp = 0;
+    var out = seg.map(function (x, i) {
+      if (i % 2) { if (!SP()) return x; return x === '・' ? ' · ' : x === '：' ? ': ' : x === '、' || x === '，' ? ', ' : x === '／' ? ' / ' : ' '; }
+      if (!x || !JP.test(x)) return x;
+      jp++; var y = look(x); if (y == null) y = tpl(x); if (y == null) return x; hit++; return y;
+    }).join('');
+    return hit && hit * 2 >= jp ? out.replace(/\s+/g, ' ').trim() : null;
+  }
+  function note(core) {
+    var nums = 0, pat = core.replace(/[0-9０-９]+(?:[.,][0-9０-９]+)*/g, function () { return '{' + (nums++) + '}'; });
+    miss[pat] = (miss[pat] || 0) + 1;
+  }
+  function T(s) {
+    if (lang === 'ja' && !harvest) return s;
+    if (s == null) return s; s = String(s); if (!JP.test(s)) return s;
+    var lead = (s.match(LEAD) || [''])[0], rest = s.slice(lead.length), tail = (rest.match(TAIL) || [''])[0], core = norm(rest.slice(0, rest.length - tail.length));
+    if (!core) return s;
+    var v = look(core);
+    if (v == null) v = tpl(core);
+    if (v == null) v = segs(core);
+    if (v == null) {
+      // 文ごとに分けて訳す（見つかった文だけ訳す）
+      var parts = core.split(/(?<=[。！？!?])\s*/);
+      if (parts.length > 1) { var any = false; v = parts.map(function (p) { var x = look(p); if (x == null) { note(p); return p; } any = true; return x; }).join(lang === 'easy' || lang.indexOf('zh') === 0 || lang === 'th' ? '' : ' '); if (!any) v = null; }
+      else note(core);
+    }
+    if (v == null) return s;
+    return lead + v + tail;
+  }
+
+  /* ---------- 画面の文字を訳す ---------- */
+  var ORIG = new WeakMap(), ATTR = ['placeholder', 'title', 'aria-label', 'alt', 'data-tip'];
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1, PRE: 1 };
+  function skipEl(el) { for (var e = el; e && e.nodeType === 1; e = e.parentNode) { if (SKIP[e.tagName] || e.isContentEditable || e.getAttribute('translate') === 'no' || (e.classList && e.classList.contains('notranslate'))) return true; } return false; }
+  function doText(n) {
+    var t = n.nodeValue; if (!t || !JP.test(t) && !ORIG.has(n)) return;
+    var o = ORIG.get(n);
+    if (o && t === o.tr) return;   // 訳したまま
+    if (o && t !== o.tr) o = null;   // アプリが書きかえた
+    var ja = o ? o.ja : t;
+    if (lang === 'ja' && !harvest) { if (ORIG.has(n) && t !== ja) n.nodeValue = ja; return; }
+    if (!JP.test(ja)) return;
+    if (n.parentNode && n.parentNode.nodeType === 1 && skipEl(n.parentNode)) return;
+    var tr = T(ja);
+    if (ja === '月' && D && n.parentNode.closest && n.parentNode.closest('.sc-g')) { var wd = look('月@wd'); if (wd != null) tr = wd; }   // カレンダーの曜日の「月」（「月ごと」の月と区別する）
+    if (tr !== ja && SP()) {   // 日本語は単語の間に空白がないので、となりの太字などとくっつかないよう空白を足す
+      var pv = n.previousSibling, nx = n.nextSibling;
+      if (pv && (pv.nodeType === 1 || pv.nodeType === 3 && /\S$/.test(pv.nodeValue)) && /^[\w"“(（\u00c0-\u024f\u0e00-\u0e7f\u0900-\u097f\uac00-\ud7af]/.test(tr)) tr = ' ' + tr;
+      if (nx && (nx.nodeType === 1 || nx.nodeType === 3 && /^\S/.test(nx.nodeValue)) && /[\w"”)）.,!?:;\u00c0-\u024f\u0e00-\u0e7f\u0900-\u097f\uac00-\ud7af]$/.test(tr)) tr = tr + ' ';
+      if (pv && pv.nodeType === 1 && /^(BR|DIV|P|LI|H\d|TABLE|UL|OL)$/.test(pv.tagName)) tr = tr.replace(/^ /, '');
+      if (nx && nx.nodeType === 1 && /^(BR|DIV|P|LI|H\d|TABLE|UL|OL)$/.test(nx.tagName)) tr = tr.replace(/ $/, '');
+    }
+    ORIG.set(n, { ja: ja, tr: tr }); if (tr !== t) n.nodeValue = tr;
+  }
+  function doAttr(el) {
+    for (var i = 0; i < ATTR.length; i++) {
+      var a = ATTR[i], v = el.getAttribute(a); if (v == null) continue;
+      var k = 'data-ja-' + a, ja = el.getAttribute(k);
+      if (ja != null && v !== el.getAttribute('data-tr-' + a)) ja = null;   // アプリが書きかえた
+      if (ja == null) { if (!JP.test(v)) continue; ja = v; }
+      var tr = lang === 'ja' && !harvest ? ja : T(ja);
+      el.setAttribute(k, ja); el.setAttribute('data-tr-' + a, tr); if (tr !== v) el.setAttribute(a, tr);
+    }
+    if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type) && JP.test(el.value)) el.value = T(el.value);
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    if (root.nodeType === 1 && skipEl(root)) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: function (n) { return n.nodeType === 1 && (SKIP[n.tagName] || n.getAttribute('translate') === 'no' || n.classList.contains('notranslate')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+    if (root.nodeType === 1) doAttr(root);
+    var n; while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttr(n); }
+  }
+  var Q = new Set(), qT = 0;
+  function flush() { qT = 0; var l = Array.from(Q); Q.clear(); busy = true; try { l.forEach(function (n) { if (n.isConnected) walk(n); }); } finally { busy = false; } }
+  var busy = false;
+  var MO = new MutationObserver(function (ms) {
+    if (busy) return;
+    ms.forEach(function (m) {
+      if (m.type === 'characterData') Q.add(m.target);
+      else if (m.type === 'attributes') Q.add(m.target);
+      else m.addedNodes.forEach(function (n) { Q.add(n); });
+    });
+    if (!qT) qT = requestAnimationFrame ? requestAnimationFrame(flush) : setTimeout(flush, 16);
+    if (document.hidden) setTimeout(flush, 0);
+  });
+  function title() { if (!document.title) return; var o = title.ja || document.title; if (document.title !== title.tr) o = document.title; title.ja = o; title.tr = T(o); if (document.title !== title.tr) document.title = title.tr; }
+  function run() {
+    var l = BY[lang] || BY.ja;
+    document.documentElement.lang = lang === 'easy' ? 'ja' : lang;
+    busy = true; try { walk(document.body); title(); } finally { busy = false; }
+    MO.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
+    document.documentElement.classList.remove('i18n-wait');
+    try { document.dispatchEvent(new CustomEvent('sos:lang', { detail: { lang: lang } })); } catch (e) {}
+  }
+
+  /* ---------- ポップアップ・読み上げ・通知・音声認識も訳す ---------- */
+  ['alert', 'confirm', 'prompt'].forEach(function (k) { var f = window[k]; if (!f) return; window[k] = function (m, d) { return f.call(window, T(m), d); }; });
+  if (window.speechSynthesis) {
+    var sp = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = function (u) {
+      try { if (u && (lang !== 'ja' || harvest) && !u.__i18n) { u.__i18n = 1; u.text = T(u.text); if (lang !== 'easy') { u.lang = BY[lang][3]; var vs = speechSynthesis.getVoices(), b = BY[lang][3].split('-')[0]; var v = vs.filter(function (x) { return x.lang && x.lang.replace('_', '-').indexOf(BY[lang][3]) === 0; })[0] || vs.filter(function (x) { return x.lang && x.lang.toLowerCase().indexOf(b) === 0; })[0]; if (v) u.voice = v; else u.voice = null; } } } catch (e) {}
+      return sp(u);
+    };
+  }
+  if (window.Notification) {
+    var N0 = window.Notification;
+    var N1 = function (t, o) { o = o ? Object.assign({}, o) : o; if (o && o.body) o.body = T(o.body); return new N0(T(t), o); };
+    N1.prototype = N0.prototype; ['permission', 'requestPermission', 'maxActions'].forEach(function (k) { try { Object.defineProperty(N1, k, { get: function () { var v = N0[k]; return typeof v === 'function' ? v.bind(N0) : v; } }); } catch (e) {} });
+    try { window.Notification = N1; } catch (e) {}
+  }
+  var SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SRC && SRC.prototype && SRC.prototype.start) {
+    var st0 = SRC.prototype.start;
+    SRC.prototype.start = function () { try { if (lang !== 'ja' && lang !== 'easy') this.lang = BY[lang][3]; } catch (e) {} return st0.apply(this, arguments); };
+  }
+
+  /* ---------- 辞書を読む ---------- */
+  function load(l) {
+    if (l === 'ja') { D = null; return Promise.resolve(); }
+    var u = BASE + 'i18n/' + l + '.json';
+    var get = function () { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; try { if (window.caches) { var c2 = r.clone(); caches.open('dwa-sos-i18n').then(function (c) { c.put(u, c2); }).catch(function () {}); } } catch (e) {} return r.json(); }); };  // 電波がないときのために、この端末にも保存しておく
+    return get().catch(function () { return window.caches ? caches.match(u).then(function (r) { if (!r) throw 0; return r.json(); }) : Promise.reject(0); })
+      .then(function (j) { D = j && j.d || {}; }, function () { D = {}; });
+  }
+
+  /* ---------- 言語を選ぶ画面 ---------- */
+  var OV = document.getElementById('sosLangOv'), G = document.getElementById('sosLangG');
+  function guess() { var ls = (navigator.languages || [navigator.language || '']).map(function (x) { return String(x).toLowerCase(); }); for (var i = 0; i < ls.length; i++) { var x = ls[i]; if (/^ja/.test(x)) return 'ja'; if (/^zh-(tw|hk|mo)|^zh-hant/.test(x)) return 'zh-Hant'; if (/^zh/.test(x)) return 'zh-Hans'; if (/^fil|^tl/.test(x)) return 'tl'; if (/^in\b|^id/.test(x)) return 'id'; var b = x.split('-')[0]; if (BY[b]) return b; } return 'en'; }
+  function picker() {
+    var g = guess();
+    G.innerHTML = '';
+    var list = LANGS.slice(); if (g !== 'ja') list = [BY[g]].concat(LANGS.filter(function (l) { return l[0] !== g; }));
+    list.forEach(function (l, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = (l[0] === lang ? 'sel ' : '') + (i === 0 && g !== 'ja' ? 'sug' : '');
+      b.innerHTML = l[1] + '<small>' + (l[0] === 'ja' ? 'Japanese' : l[2]) + '</small>';
+      b.addEventListener('click', function () { set(l[0]); });
+      G.appendChild(b);
+    });
+    OV.classList.add('show');
+  }
+  function set(l) {
+    try { localStorage.setItem(KEY, l); } catch (e) {}
+    OV.classList.remove('show');
+    if (l === lang) return;
+    location.reload();   // 一部の画面は読みこみ時に文字を作るので、読み直して全部を訳す
+  }
+  document.getElementById('sosLangX').addEventListener('click', function () { try { if (!get()) localStorage.setItem(KEY, lang); } catch (e) {} OV.classList.remove('show'); });
+  OV.addEventListener('click', function (e) { if (e.target === OV) document.getElementById('sosLangX').click(); });
+
+  // ホームの上と、設定の画面に入口
+  function lbl() { return '🌐 ' + (lang === 'ja' ? 'Language' : BY[lang][1]); }
+  var home = document.getElementById('pg-home');
+  if (home && !home.querySelector('.sos-lang-row')) {
+    var r = document.createElement('div'); r.className = 'sos-lang-row notranslate'; r.setAttribute('translate', 'no');
+    r.innerHTML = '<button type="button" class="sos-lang-b">' + lbl() + '</button>';
+    r.firstChild.addEventListener('click', picker);
+    home.insertBefore(r, home.firstChild);
+  }
+  var setPg = document.getElementById('pg-settings');
+  if (setPg && !setPg.querySelector('.sos-lang-set')) {
+    var s = document.createElement('div'); s.className = 'sos-lang-set';
+    s.innerHTML = '<h3>🌐 言語 <span class="notranslate" translate="no">/ Language</span></h3><button type="button" class="sos-lang-b notranslate" translate="no">' + lbl() + '</button>';
+    s.querySelector('button').addEventListener('click', picker);
+    setPg.insertBefore(s, setPg.firstChild.nextSibling);
+  }
+
+  window.sosI18n = { lang: lang, T: T, open: picker, langs: LANGS, tts: function () { return BY[lang][3]; }, isJa: function () { return lang === 'ja'; } };
+  window.sosT = T;
+
+  // はじめて開いたとき：日本語以外のスマホなら、言語を選ぶ画面を出す
+  if (!get() && guess() !== 'ja') setTimeout(picker, 600);
+  if (lang !== 'ja' || harvest) { document.documentElement.classList.add('i18n-wait'); setTimeout(function () { document.documentElement.classList.remove('i18n-wait'); }, 2500); load(harvest && lang === 'ja' ? 'xx' : lang).then(run); }
+})();
+</script>
+<!-- ===== /多言語 ===== -->
 </body>
 </html>

@@ -732,7 +732,7 @@
       .then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, ng) { ctx.decodeAudioData(b, ok, ng); }); });
     mem[u].catch(function () { delete mem[u]; }); return mem[u];
   }
-  function useClips() { return !M.voice && VOICED.indexOf(M.pet) >= 0 && !!(window.AudioContext || window.webkitAudioContext); }
+  function useClips() { return !(window.sosI18n && !window.sosI18n.isJa()) && !M.voice && VOICED.indexOf(M.pet) >= 0 && !!(window.AudioContext || window.webkitAudioContext); }
   function stopClips() { var x = src; src = null; if (x) { x.dead = true; try { x.n.forEach(function (n) { n.onended = null; n.stop(); }); } catch (e) {} } }
   function resumeCtx(cb) {   // 止まっていた音声の出口を起こす（画面が暗くなった後など）
     try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { cb(false); return; }
