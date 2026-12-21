@@ -7159,7 +7159,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8028,6 +8028,17 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP.wide .dv-colM #dvMapBox{ flex:1; display:flex; flex-direction:column; min-height:0; } #sosDriveP.wide .dv-colM #dvMap{ flex:1; height:auto; min-height:300px; }
   #sosDriveP.wide .dv-st b{ font-size:26px; } #sosDriveP.wide .dv-next{ font-size:21px; }
   #sosDriveP.wide.two .dv-colL{ flex-basis:400px; }
+  /* スマホの横向き（高さが低い）：左に操作と情報、右に地図。文字とボタンを少し小さくして、1画面に多く入れる */
+  #sosDriveP.pl .pn-in{ gap:10px; padding-left:max(10px, env(safe-area-inset-left)); padding-right:max(10px, env(safe-area-inset-right)); }
+  #sosDriveP.pl.wide .dv-colL{ flex:0 0 48%; }
+  #sosDriveP.pl.wide .dv-colM .dv-mapsec{ height:calc(var(--bh, 100dvh) - 16px); }
+  #sosDriveP.pl.wide .dv-colM #dvMap{ min-height:160px; }
+  #sosDriveP.pl .dv-st{ padding:8px 12px; } #sosDriveP.pl .dv-st b{ font-size:19px; } #sosDriveP.pl .dv-st span{ font-size:13px; }
+  #sosDriveP.pl .dv-sos button, #sosDriveP.pl #dvFam{ padding-top:6px; padding-bottom:6px; min-height:48px; }
+  #sosDriveP.pl .dv-sos button small, #sosDriveP.pl #dvFam small{ display:none; }
+  #sosDriveP.pl #dvGo{ min-height:50px; padding-top:8px; padding-bottom:8px; }
+  #sosDriveP.pl .dv-sec h3{ font-size:16px; }
+  #sosDriveP.pl .pn-bar{ padding-top:4px; padding-bottom:4px; padding-left:max(8px, env(safe-area-inset-left)); padding-right:max(8px, env(safe-area-inset-right)); } #sosDriveP.pl .pn-bar button{ min-height:36px; padding-top:4px; padding-bottom:4px; }
   /* レイアウトの設定 */
   #sosDriveP #dvLay{ font-size:14px; white-space:nowrap; } @media (max-width:599px){ #sosDriveP #dvLay span{ display:none; } } @media (max-width:420px){ #sosDriveP .dv-tl{ display:none; } }
   #sosDriveP.swap.wide .pn-in{ flex-direction:row-reverse; }
@@ -9359,11 +9370,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     WL = null; layout();
   }
   function layout() {
-    var w = P.clientWidth || window.innerWidth, mode;
+    var w = P.clientWidth || window.innerWidth, mode, pl = window.innerWidth > window.innerHeight && window.innerHeight <= 540 && w >= 560;
+    P.classList.toggle('pl', pl);
     if (DK) mode = (DK.indexOf('split3') === 0 && w >= 700) ? 'T3' : 'T2';
     else {
       var c = lay.cols === 'auto' ? (w >= 1280 ? 3 : w >= 900 ? 2 : 1) : +lay.cols;
       mode = w < 600 ? 1 : (c === 3 && w < 1000 ? 2 : c);
+      if (pl && lay.cols === 'auto') mode = 2;   // スマホの横向き：左に操作、右に地図
     }
     P.style.setProperty('--bh', (PB.clientHeight || window.innerHeight - 60) + 'px');
     P.classList.toggle('swap', !!lay.swap); P.classList.remove('fz1', 'fz2'); if (lay.fz) P.classList.add('fz' + lay.fz); runUi();
@@ -15823,7 +15836,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     } catch (e) {}
   }
   function rotFree() { if (!S.on) return; clearTimeout(ROT.t); ROT.t = setTimeout(function () { if (S.on) rotLock('any'); }, 60); }   // 続けて呼ばれたら最後の1回だけ
-  function rotHome() { if (window.__sosMode !== 'panel' && rotStand()) rotLock('portrait'); }   // パネル以外の画面は縦向き（ホーム画面のアプリのとき）
+  function rotDrive() { var d = document.getElementById('sosDriveP'); return !!(d && d.classList.contains('show')); }
+  function rotHome() { if (window.__sosMode !== 'panel' && rotStand()) rotLock(rotDrive() ? 'any' : 'portrait'); }   // パネル以外の画面は縦向き（ホーム画面のアプリのとき）。ドライブモードは横向きもできる
+  (function () {   // ドライブモードを開いたら回転できるように、閉じたら縦に戻す
+    var d = document.getElementById('sosDriveP'); if (!d || !window.MutationObserver) return; var was = false;
+    new MutationObserver(function () { var now = d.classList.contains('show'); if (now === was) return; was = now; if (!S.on) rotHome(); }).observe(d, { attributes: true, attributeFilter: ['class'] });
+  })();
   function rotBack() { clearTimeout(ROT.t); rotHome(); }
   document.addEventListener('fullscreenchange', function () { if (S.on && document.fullscreenElement) rotFree(); else if (!S.on) rotHome(); });
   document.addEventListener('pointerdown', function () { if (S.on) rotFree(); }, { capture: true, passive: true });
