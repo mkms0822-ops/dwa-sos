@@ -1065,6 +1065,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>🖥 タブレット・パソコン：</b>横幅の広い画面では、左に操作のボタン、まん中に大きな地図、右に走っている場所・警報・ルート・施設の情報を並べます（横幅が中くらいのときは、左に操作と情報、右に地図）。地図は、下に動かしても見えたままです。上の「⛶ 全画面」で、画面いっぱいに表示できます（iPhoneを除く）。</p>
         <p><b>📷 車間距離カメラ：</b>スマホのカメラを前に向けてホルダーに固定し、「車間距離カメラを始める」を押すと、前の車（乗用車・トラック・バス・バイク）を見つけて、写った幅から距離の目安と「何秒の車間か」（GPSの速度から計算）を表示します。時速15km以上で、設定した車間（はじめは2秒＝「2秒ルール」）より近づくと「ピッ」と声で注意し、急に近づいてぶつかりそうなときや、とても近いときは、短い警報音を連続で鳴らして「前の車に近づきすぎです」と知らせます。距離は目安で、数mずれることがあります。止まっているときに「距離を合わせる」で補正できます。映像は端末の中で判定するだけで、録画・送信はしません。運転の補助で、安全確認の代わりにはなりません。</p>
         <p><b>💥 衝撃検知：</b>見張り中にスマホが強い衝撃（はじめは4G）を受けると、転倒検知と同じように20秒数えます。「大丈夫です」を押すと取り消して、家族に「復旧」を知らせます。反応がなければ警報音と画面の点滅で周りに知らせ、家族に今いる場所の地図を通知します。警報を止めるときは「私は本人ではありません（通行人）」「私は救急隊員です（救急搬送）」「本人です。大丈夫です」から選び、それぞれ家族に知らせます。119番・110番の発信ボタンと、現在地の表示もあります。</p>
+        <p><b>🌡 スマホの表示：</b>スマホでは、走っている場所の様子を記号と短い言葉で出します。路面は ○（低い）△（注意）✕（危険）、積雪は「あり・なし」、雨は ☔（降っている）⛅（くもり）🌞（晴れ）、予想雨量は「あり・なし・ほぼなし」です。理由や数字は「くわしく見る」で確認できます。</p>
         <p><b>📱 スマホの横向き：</b>ドライブモードは、スマホを横向きにしても使えます。横向きでは、左に「見張り・SOS・家族に知らせる」などの操作、右に地図を並べます。ホルダーに横向きで付けるときに便利です。向きが変わらないときは、スマホの「自動回転」をオンにしてください。ドライブモードを閉じると、縦向きに戻ります。<br>機種によっては、ホーム画面のアイコンから開くと「自動回転」がオンでも回らないことがあります。そのときは、上の「🔄 横向き」を押すと、全画面にして横向きにします。「📱 縦に戻す」で元に戻ります。</p>
         <p><b>🧩 画面のレイアウト：</b>ドライブモードの上の「🧩 表示」で、画面の並べ方を選べます（この端末に保存）。<br>
         ・<b>おしゃべりモードのときの画面</b>：「おしゃべりだけ（画面いっぱい）」「3画面（Live表示・地図・おしゃべり）」「2画面（地図・おしゃべり）」から選べます。Live表示には、見張りの状態・次の曲がり角・SOS・家族に知らせる・いまの場所・警報だけを出します。縦長のタブレットでは、おしゃべりを画面の下半分に出します。おしゃべり中も「🗺 地図と並べる」「⬜ おしゃべりだけ」ですぐ切り替えられます（2画面・3画面は、横幅900px以上のタブレット・パソコン、または縦長のタブレットで使えます）。<br>
@@ -7185,7 +7186,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8054,6 +8055,22 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP.wide .dv-colM #dvMapBox{ flex:1; display:flex; flex-direction:column; min-height:0; } #sosDriveP.wide .dv-colM #dvMap{ flex:1; height:auto; min-height:300px; }
   #sosDriveP.wide .dv-st b{ font-size:26px; } #sosDriveP.wide .dv-next{ font-size:21px; }
   #sosDriveP.wide.two .dv-colL{ flex-basis:400px; }
+  /* スマホ：外の状況は、記号と短い言葉で（くわしい値は「くわしく見る」） */
+  #sosDriveP .dv-mini, #sosDriveP .dv-more{ display:none; }
+  #sosDriveP .dv-mini{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:0 0 6px; }
+  #sosDriveP .dv-mini>div{ background:rgba(127,127,127,.14); border:2px solid transparent; border-radius:12px; padding:4px 2px; text-align:center; min-width:0; }
+  #sosDriveP .dv-mini>div.w{ border-color:#f9a825; } #sosDriveP .dv-mini>div.d{ border-color:#e53935; }
+  #sosDriveP .dv-mini small{ display:block; font-size:12px; opacity:.8; line-height:1.3; overflow-wrap:anywhere; }
+  #sosDriveP .dv-mini b{ display:block; font-size:17px; font-weight:900; line-height:1.3; min-height:34px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; }
+  @media (max-width:420px){ #sosDriveP #dvmFc{ font-size:14px; overflow-wrap:anywhere; } }
+  #sosDriveP #dvmRoad, #sosDriveP #dvmRain{ font-size:28px; line-height:1.2; white-space:nowrap; }
+  #sosDriveP .dv-more{ width:100%; min-height:36px; margin:6px 0 0; border:1px solid rgba(127,127,127,.5); border-radius:10px; background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  @media (max-width:599px){ #sosDriveP .dv-mini{ display:grid; } #sosDriveP .dv-more{ display:block; }
+    #sosDriveP .dv-sec:not(.dvx) #dvRoadC, #sosDriveP .dv-sec:not(.dvx) #dvSnowC, #sosDriveP .dv-sec:not(.dvx) .dv-c:has(#dvRain), #sosDriveP .dv-sec:not(.dvx) #dvFcC, #sosDriveP .dv-sec:not(.dvx) .dv-mini~.dv-grid i{ display:none; } }
+  @media (max-width:599px){ #sosDriveP .dv-sec:not(.dvx) .dv-mini~.dv-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; } #sosDriveP .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c{ padding:4px 4px; text-align:center; min-height:0; } #sosDriveP .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c small{ font-size:12px; line-height:1.3; } #sosDriveP .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c b{ font-size:18px; line-height:1.35; margin:0; white-space:nowrap; } #sosDriveP .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c:has(#dvPlace){ grid-column:1/-1; display:flex; align-items:baseline; justify-content:center; gap:8px; } #sosDriveP .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c:has(#dvPlace) small{ flex:none; } #sosDriveP .dv-sec:not(.dvx) .dv-mini~.dv-grid #dvPlace{ min-width:0; overflow:hidden; text-overflow:ellipsis; } }
+  #sosDriveP.pl .dv-sec:not(.dvx) .dv-mini~.dv-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; } #sosDriveP.pl .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c{ padding:4px 4px; text-align:center; min-height:0; } #sosDriveP.pl .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c small{ font-size:12px; line-height:1.3; } #sosDriveP.pl .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c b{ font-size:18px; line-height:1.35; margin:0; white-space:nowrap; } #sosDriveP.pl .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c:has(#dvPlace){ grid-column:1/-1; display:flex; align-items:baseline; justify-content:center; gap:8px; } #sosDriveP.pl .dv-sec:not(.dvx) .dv-mini~.dv-grid .dv-c:has(#dvPlace) small{ flex:none; } #sosDriveP.pl .dv-sec:not(.dvx) .dv-mini~.dv-grid #dvPlace{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  #sosDriveP.pl .dv-mini{ display:grid; } #sosDriveP.pl .dv-more{ display:block; }
+  #sosDriveP.pl .dv-sec:not(.dvx) #dvRoadC, #sosDriveP.pl .dv-sec:not(.dvx) #dvSnowC, #sosDriveP.pl .dv-sec:not(.dvx) .dv-c:has(#dvRain), #sosDriveP.pl .dv-sec:not(.dvx) #dvFcC, #sosDriveP.pl .dv-sec:not(.dvx) .dv-mini~.dv-grid i{ display:none; }
   /* スマホの横向き（高さが低い）：左に操作と情報、右に地図。文字とボタンを少し小さくして、1画面に多く入れる */
   #sosDriveP.pl .pn-in{ gap:10px; padding-left:max(10px, env(safe-area-inset-left)); padding-right:max(10px, env(safe-area-inset-right)); }
   #sosDriveP.pl.wide .dv-colL{ flex:0 0 48%; }
@@ -8238,6 +8255,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 
     <div class="dv-sec">
       <h3>🌡 いま走っている場所</h3>
+      <div class="dv-mini">
+        <div id="dvmRoadC"><small>路面</small><b id="dvmRoad">−</b></div>
+        <div id="dvmSnowC"><small>積雪</small><b id="dvmSnow">−</b></div>
+        <div><small>雨</small><b id="dvmRain">−</b></div>
+        <div id="dvmFcC"><small>予想雨量</small><b id="dvmFc">−</b></div>
+      </div>
       <div class="dv-grid">
         <div class="dv-c"><small>現在地</small><b id="dvPlace">−</b><i id="dvPlaceS"></i></div>
         <div class="dv-c"><small>速度（GPS）</small><b id="dvSpd">−</b><i>目安です</i></div>
@@ -8248,6 +8271,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <div class="dv-c"><small>いまの雨</small><b id="dvRain">−</b><i id="dvRainS"></i></div>
         <div class="dv-c" id="dvFcC"><small>予想雨量（この先3時間）</small><b id="dvFc">−</b><i id="dvFcS"></i></div>
       </div>
+      <button type="button" class="dv-more" id="dvMore" aria-expanded="false">くわしく見る</button>
     </div>
 
     <div class="dv-sec">
@@ -8911,6 +8935,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     Object.keys(d).forEach(function (id) { var v = d[id], s = t[id]; if (!s || !v[key] || v[key][0] == null || v[key][1]) return; var x = hav(ll, [s.lon[0] + s.lon[1] / 60, s.lat[0] + s.lat[1] / 60]); if (x < bd) { bd = x; best = { id: id, s: s, v: v, km: x }; } });
     return best;
   }
+  // スマホ用の短い表示：雨は ☔（降っている）⛅（くもり）🌞（晴れ）
+  var MR = { rain: null, code: null, cloud: null };
+  function miniRain() {
+    var c = MR.code, wet = MR.rain > 0 || (c != null && c >= 51), m = wet ? '☔' : c == null ? '−' : (c >= 3 && c < 51) || MR.cloud >= 60 ? '⛅' : '🌞';
+    $('dvmRain').textContent = m; $('dvmRain').setAttribute('aria-label', wet ? '雨' : m === '⛅' ? 'くもり' : m === '🌞' ? '晴れ' : '分かりません');
+  }
+  $('dvMore').addEventListener('click', function () { var sec = this.parentNode, on = sec.classList.toggle('dvx'); this.setAttribute('aria-expanded', String(on)); this.textContent = on ? '短い表示に戻す' : 'くわしく見る'; });
   function weather() {
     if (!S.pos) return; var ll = S.pos;
     amedas().then(function (r) {
@@ -8920,15 +8951,19 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       var snow = sn ? sn.v.snow[0] : null, s1 = sn && sn.v.snow1h ? sn.v.snow1h[0] : 0;
       $('dvSnow').textContent = snow == null ? '観測なし' : snow > 0 ? snow + 'cm' : '積雪なし'; $('dvSnowS').textContent = sn ? sn.s.kjName + '（' + Math.round(sn.km) + 'km）' + (s1 > 0 ? '・1時間に' + s1 + 'cm降っています' : '') : '近くに積雪の観測点がありません';
       $('dvSnowC').className = 'dv-c' + (snow >= 20 ? ' d' : snow > 0 ? ' w' : '');
+      $('dvmSnow').textContent = snow == null ? '−' : snow > 0 ? 'あり' : 'なし'; $('dvmSnowC').className = snow >= 20 ? 'd' : snow > 0 ? 'w' : '';
       var rain = pr ? pr.v.precipitation1h[0] : null, r24 = pr && pr.v.precipitation24h ? pr.v.precipitation24h[0] : 0;
       $('dvRain').textContent = rain == null ? '−' : rain > 0 ? rain + 'mm/時' : '降っていません'; $('dvRainS').textContent = pr ? '24時間で' + r24 + 'mm・' + pr.s.kjName : '';
+      MR.rain = rain; miniRain();
       road(temp, snow || 0, s1 || 0, rain || 0, r24 || 0, tp && tp.v.humidity ? tp.v.humidity[0] : null);
     }).catch(function () { $('dvTempS').textContent = '観測データを取れませんでした'; });
-    J('https://api.open-meteo.com/v1/forecast?latitude=' + ll[1].toFixed(3) + '&longitude=' + ll[0].toFixed(3) + '&hourly=precipitation,snowfall&forecast_hours=4&timezone=Asia%2FTokyo').then(function (o) {
+    J('https://api.open-meteo.com/v1/forecast?latitude=' + ll[1].toFixed(3) + '&longitude=' + ll[0].toFixed(3) + '&hourly=precipitation,snowfall&current=weather_code,cloud_cover&forecast_hours=4&timezone=Asia%2FTokyo').then(function (o) {
+      var cu = o.current || {}; MR.code = cu.weather_code != null ? cu.weather_code : null; MR.cloud = cu.cloud_cover; miniRain();
       var h = o.hourly || {}, p = (h.precipitation || []).slice(1, 4), s = (h.snowfall || []).slice(1, 4);
       var sum = p.reduce(function (a, b) { return a + (b || 0); }, 0), ss = s.reduce(function (a, b) { return a + (b || 0); }, 0), mx = Math.max.apply(null, p.concat([0]));
       $('dvFc').textContent = sum >= 0.5 ? Math.round(sum * 10) / 10 + 'mm' : 'ほぼなし'; $('dvFcS').textContent = (mx >= 0.5 ? '1時間に最大' + Math.round(mx * 10) / 10 + 'mm' : '') + (ss >= 0.5 ? (mx >= 0.5 ? '・' : '') + '雪' + Math.round(ss) + 'cmの予想' : '');
       $('dvFcC').className = 'dv-c' + (mx >= 30 ? ' d' : mx >= 10 ? ' w' : '');
+      $('dvmFc').textContent = sum >= 0.5 ? 'あり' : sum > 0 ? 'ほぼなし' : 'なし'; $('dvmFcC').className = mx >= 30 ? 'd' : mx >= 10 ? 'w' : '';
     }).catch(function () { $('dvFcS').textContent = '予想を取れませんでした'; });
   }
   // 路面の危険度（推定）：気温・雪・雨・湿度から
@@ -8944,6 +8979,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     $('dvRoad').textContent = ['', '低い', 'やや注意', '注意', '危険'][lv] + (msg !== '−' ? '' : '');
     $('dvRoadS').textContent = msg + (why.length ? '（' + why.join('・') + '）' : '');
     $('dvRoadC').className = 'dv-c' + (lv >= 4 ? ' d' : lv >= 3 ? ' w' : '');
+    var none = temp == null && lv === 1, mr = $('dvmRoad'); mr.textContent = none ? '−' : lv >= 4 ? '✕' : lv >= 2 ? '△' : '○'; mr.style.color = none ? '' : lv >= 4 ? '#ff5252' : lv >= 2 ? '#f9a825' : '#43a047'; $('dvmRoadC').className = lv >= 4 ? 'd' : lv >= 3 ? 'w' : '';
     if (lv >= 4 && !S.alerted['road4']) { S.alerted['road4'] = 1; if (opt.l3) alarm(3, '路面に注意してください。' + msg + 'です。速度を落として運転してください。'); }
     if (lv < 3) delete S.alerted['road4'];
   }
