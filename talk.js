@@ -733,11 +733,19 @@
     mem[u].catch(function () { delete mem[u]; }); return mem[u];
   }
   function useClips() { return !(window.sosI18n && !window.sosI18n.isJa()) && !M.voice && VOICED.indexOf(M.pet) >= 0 && !!(window.AudioContext || window.webkitAudioContext); }
+  function ringHold(on) { try { if (window.sosRingMicPause) window.sosRingMicPause(on); } catch (e) {} }
   function stopClips() { var x = src; src = null; if (x) { x.dead = true; try { x.n.forEach(function (n) { n.onended = null; n.stop(); }); } catch (e) {} } }
   function resumeCtx(cb) {   // 止まっていた音声の出口を起こす（画面が暗くなった後など）
     try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { cb(false); return; }
     if (ctx.state === 'running') { cb(true); return; }
-    var fin = false, f = function () { if (fin) return; fin = true; cb(ctx.state === 'running'); };
+    var fin = false, f = function () {
+      if (fin) return; fin = true;
+      if (ctx.state !== 'running') {   // 起きないときは作り直す（Androidで別の音に出口をとられた後など）
+        try { ctx.close(); } catch (e) {} try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+        mem = {};
+      }
+      cb(ctx.state === 'running');
+    };
     try { ctx.resume().then(f, f); } catch (e) { f(); } setTimeout(f, 1500);
   }
   // list を順に再生。届いたものから流し、無い文・遅れた文は飛ばす（声が途中で変わらないように）
@@ -746,7 +754,7 @@
     var job = { n: [], dead: false }, k = 0, at = 0, ok = function () { return !job.dead && alive(); };
     resumeCtx(function (run) {
       if (!ok()) return; if (!run) { fail(); return; }
-      stopClips(); src = job;
+      stopClips(); src = job; ringHold(true);   // 電話の見守りのマイクが開いていると、Androidでは声が「通話用」の小さい音になるので、話す間は休ませる
       var ps = list.map(function (x) { return clip(M.pet, x).then(null, function () { return null; }); });
       (function step() {
         if (!ok()) return;
@@ -757,15 +765,16 @@
           if (b) {
             if (at < ctx.currentTime + 0.03) at = ctx.currentTime + 0.05;
             var n = ctx.createBufferSource(); n.buffer = b; n.connect(ctx.destination); n.start(at); job.n.push(n);
+            if (job.n.length === 1) { var t0 = ctx.currentTime; setTimeout(function () { if (src === job && !job.dead && ctx.currentTime - t0 < 0.3) { stopClips(); ringHold(false); if (alive()) fail(); } }, 1200); }   // 音の出口が止まっていて進まないときは、スマホの声にする
             at += b.duration + (/[、時月]$/.test(list[i]) ? 0.02 : 0.2);
           }
           step();
         });
       })();
       function finish() {
-        if (!job.n.length) { job.dead = true; if (alive()) fail(); return; }
+        if (!job.n.length) { job.dead = true; if (!open) ringHold(false); if (alive()) fail(); return; }
         var last = job.n[job.n.length - 1], left = at - ctx.currentTime;
-        var end = function () { if (src === job && !job.dead) { src = null; done(); } };
+        var end = function () { if (src === job && !job.dead) { src = null; if (!open) ringHold(false); done(); } };
         last.onended = end; setTimeout(end, Math.max(0, left) * 1000 + 600);
       }
     });
@@ -954,7 +963,7 @@
     walk = mode === 'walk'; drive = mode === 'drive'; hub = mode === 'hub'; wkTurn = 0; dvAt = heardAt = Date.now(); $('sosTalk').classList.toggle('walk', walk); $('sosTalk').classList.toggle('drive', drive); $('sosTalk').classList.toggle('hub', hub);
     if (drive && window.sosDvTalking) window.sosDvTalking(true); if (hub && window.sosHubTalking) window.sosHubTalking(true); var f = !walk && window.sosMmFace ? window.sosMmFace() : null;
     whoId = f && f.id ? 'p' + f.id : 'x'; who = f && f.name ? f.name : ''; M.mem[whoId] = M.mem[whoId] || {}; brain = new Brain(M.mem[whoId], M.pet);
-    open = true; silent = 0; $('sosTalk').classList.add('show'); $('sosTalkYou').textContent = ''; if (walk) { if (window.sosWkTalking) window.sosWkTalking(true); } else if (!hub && window.sosMmTalking) window.sosMmTalking(true);
+    open = true; silent = 0; ringHold(true); $('sosTalk').classList.add('show'); $('sosTalkYou').textContent = ''; if (walk) { if (window.sosWkTalking) window.sosWkTalking(true); } else if (!hub && window.sosMmTalking) window.sosMmTalking(true);
     $('sosTalkAgree').style.display = M.ok ? 'none' : 'flex'; if (M.ok) { if (hub && first) { keep(); hear(first); } else start(f); }
   };
   function start(f) { say(drive ? dopen() : hub ? hopen() : walk ? wopen() : brain.open(who, f)); keep(); }
@@ -962,7 +971,7 @@
   function hopen() { brain.mem.last = Date.now(); brain.lastSay = ''; return brain.sayPlain(brain.pick('hopen', HOPEN)); }
   window.sosTalkAgreeSet = function (v) { M.ok = v; keep(); $('sosTalkAgree').style.display = 'none'; showMic(); start(null); };
   window.sosTalkClose = function (keepVoice) {
-    if (!open) return; open = false; gen++; stopClips(); hush(); clearTimeout(guard); clearTimeout(idle); if (keepVoice !== true) try { if (tts) tts.cancel(); } catch (e) {}
+    if (!open) return; open = false; gen++; stopClips(); hush(); ringHold(false); clearTimeout(guard); clearTimeout(idle); if (keepVoice !== true) try { if (tts) tts.cancel(); } catch (e) {}
     $('sosTalk').classList.remove('show'); keep(); if (drive) { drive = false; $('sosTalk').classList.remove('drive'); if (window.sosDvTalking) window.sosDvTalking(false); } else if (hub) { hub = false; $('sosTalk').classList.remove('hub'); if (window.sosHubTalking) window.sosHubTalking(false); } else if (walk) { if (window.sosWkTalking) window.sosWkTalking(false); } else if (window.sosMmTalking) window.sosMmTalking(false); roam();
   };
   window.sosTalkIsOpen = function () { return open; };
