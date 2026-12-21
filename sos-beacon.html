@@ -7184,7 +7184,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.2';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.3';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -15820,9 +15820,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('sosHubBack').addEventListener('click', function () { if (V) vBack(); else hide(false); });
   $('hubQuitTop').addEventListener('click', function () { $('hubQuit').click(); });   // 設定のどのページでも、上にいつも出ている終了ボタン
   $('hubQuit').addEventListener('click', function () { if (window.confirm('見守りパネルを終わりますか？（地震検知・防犯・見守りなどの見張りは、そのまま続きます）')) close(); });
+  // パネルから出たとき（ほかの画面を開く・パネルを終わる）は、見守りの待機画面を出さず、ホームや選んだ画面にする。
+  // 見守りはそのまま続き、顔・体調の確認のときだけ待機画面が出る（「見守り」の画面の「🕰 見守り画面を表示」でも出せる）
+  function mmStandHide() { try { var ms = $('sosMmStand'); if (ms && !ms.classList.contains('active') && ![].some.call(ms.querySelectorAll('.mm-dlg'), function (x) { return x.style.display === 'flex'; }) && window.sosMmHide) window.sosMmHide(); } catch (e) {} }
   function hide(v) {   // ほかの画面を使うため、いったん隠す
     H.style.display = v ? 'none' : ''; $('sosHubBack').classList.toggle('show', v); document.body.classList.toggle('hub-on', !v);
-    if (v) { slWake(); wakeStop(true); if (S.kiosk && window.sosKioskIsOn && window.sosKioskIsOn()) window.sosKioskToggle(); }
+    if (v) { slWake(); wakeStop(true); mmStandHide(); if (S.kiosk && window.sosKioskIsOn && window.sosKioskIsOn()) window.sosKioskToggle(); }
     else { kioskOn(); wakeKick(); live(); tkRun(); }
   }
 
@@ -15869,7 +15872,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     S.on = false; sv('hub_on', false); timers.forEach(clearInterval); timers = []; wakeStop(); musicStop(true); clearTimeout(avT);
     if (ws) { var w = ws; ws = null; try { w.close(); } catch (e) {} }
     $('hubSet').classList.remove('show'); ntfyOut(); $('hubEm').classList.remove('show'); H.style.display = ''; $('sosHubBack').classList.remove('show');
-    document.body.classList.remove('hub-on'); look();
+    document.body.classList.remove('hub-on'); look(); mmStandHide();
     if (S.kiosk && window.sosKioskIsOn && window.sosKioskIsOn()) window.sosKioskToggle(); S.kiosk = false;
     rotBack();
   }
