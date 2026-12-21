@@ -7184,7 +7184,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -14197,7 +14197,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hc{ min-height:max(2.4em, 44px); min-width:0; padding:.1em .55em; font-size:.95em; }
   #sosHub .hb-gear{ min-height:max(2.4em, 44px); }
   /* 注意情報・警報の帯（あるときだけ、1行） */
-  #sosHub .hb-al{ display:flex; align-items:center; gap:.6em; width:100%; box-sizing:border-box; min-height:max(2em, 40px); padding:.15em .8em; border:.16em solid #ffeb3b; border-radius:.6em; background:linear-gradient(90deg,#b71c1c,#e65100); color:#fff; font-weight:900; font-size:1em; text-align:left; cursor:pointer; flex:none; }
+  #sosHub .hb-al{ display:flex; align-items:center; gap:.6em; width:100%; box-sizing:border-box; min-height:max(1.8em, 36px); padding:.1em .7em; border:.12em solid #ffeb3b; border-radius:.5em; line-height:1.2; background:linear-gradient(90deg,#b71c1c,#e65100); color:#fff; font-weight:900; font-size:.95em; text-align:left; cursor:pointer; flex:none; }
   #sosHub .hb-al.l3{ background:linear-gradient(90deg,#e65100,#ef6c00); border-color:#ffe082; }
   #sosHub .hb-al.l2{ background:#f9a825; color:#1a1300; border-color:#fff176; }
   #sosHub .hb-al[hidden]{ display:none; }
@@ -14233,11 +14233,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #hubAlmL .al-d button{ min-width:2.6em; min-height:40px; border-radius:2em; border:2px solid var(--line); background:transparent; color:var(--sub); font-weight:800; }
   #hubAlmL .al-d button[aria-pressed="true"]{ background:var(--acc); border-color:var(--acc); color:#111; }
   #hubAlmL select{ min-height:44px; font-size:1em; border-radius:.5em; border:2px solid var(--line); background:var(--bg); color:var(--fg); padding:0 .4em; }
-  #sosHub .al-box{ text-align:center; display:flex; flex-direction:column; align-items:center; gap:1em; }
-  #sosHub .al-t{ font-size:4em; font-weight:900; line-height:1; animation:hbBlink 1.2s ease-in-out infinite; }
-  #sosHub .al-l{ font-size:1.3em; font-weight:800; }
-  #sosHub .al-stop{ width:100%; min-height:3.2em; font-size:1.6em; font-weight:900; border:0; border-radius:1em; background:#ffca28; color:#1a1300; cursor:pointer; }
-  #sosHub .al-snz{ width:100%; min-height:2.6em; font-size:1.1em; background:#37474f !important; color:#fff !important; border:2px solid #78909c !important; }
+  #sosHub .alm-box{ text-align:center; display:flex; flex-direction:column; align-items:center; gap:1em; }
+  #sosHub .alm-t{ font-size:4em; font-weight:900; line-height:1; animation:hbBlink 1.2s ease-in-out infinite; }
+  #sosHub .alm-l{ font-size:1.3em; font-weight:800; }
+  #sosHub .alm-stop{ width:100%; min-height:3.2em; font-size:1.6em; font-weight:900; border:0; border-radius:1em; background:#ffca28; color:#1a1300; cursor:pointer; }
+  #sosHub .alm-snz{ width:100%; min-height:2.6em; font-size:1.1em; background:#37474f !important; color:#fff !important; border:2px solid #78909c !important; }
   #sosHub .dr-q{ display:flex; gap:.5em; flex-wrap:wrap; }
   #sosHub .dr-q button{ min-height:44px; padding:.2em 1em; border-radius:2em; border:2px solid #ffb74d; background:#3e2723; color:#ffe0b2; font-weight:900; font-size:.95em; }
   #sosHub .dr-q button.on{ background:#ff9800; color:#1a1300; }
@@ -14316,7 +14316,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="hb-msg" id="hubMsg" role="status"></div>
   <div class="hb-ov" id="hubMSel" role="dialog" aria-label="音楽の種類"><div class="hb-box"><h3>🎵 どの音楽を流しますか？</h3><div class="em-g ms-g" id="hubMSelG"></div><div class="em-g" style="margin-top:.7em"><button type="button" class="gry" id="hubMSelX">✕ やめる</button></div></div></div>
 
-  <div class="hb-ov" id="hubAlmOv" role="alertdialog" aria-label="アラーム"><div class="hb-box al-box"><div class="al-t" id="hubAlmT">⏰</div><div class="al-l" id="hubAlmLb"></div><button type="button" class="al-stop" id="hubAlmStop">⏹ 止める</button><button type="button" class="bt gr al-snz" id="hubAlmSnz">💤 5分後にもう一度</button></div></div>
+  <div class="hb-ov" id="hubAlmOv" role="alertdialog" aria-label="アラーム"><div class="hb-box alm-box"><div class="alm-t" id="hubAlmT">⏰</div><div class="alm-l" id="hubAlmLb"></div><button type="button" class="alm-stop" id="hubAlmStop">⏹ 止める</button><button type="button" class="bt gr alm-snz" id="hubAlmSnz">💤 5分後にもう一度</button></div></div>
   <div class="hb-ov" id="hubCallOv" role="alertdialog" aria-label="緊急の連絡の確認">
     <div class="hb-box" style="text-align:center"><h3 id="hubCallT"></h3><p id="hubCallP"></p>
       <div class="cf-g"><a class="cf-y" id="hubCallY" href="#">はい</a><button type="button" class="cf-n" id="hubCallN">いいえ</button></div>
