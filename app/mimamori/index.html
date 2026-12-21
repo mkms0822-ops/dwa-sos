@@ -7159,7 +7159,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.6';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.7';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8176,16 +8176,60 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   .sos-light #sosDriveP .dv-row input{ background:#fff; color:#14211b; border-color:#90a4ae; } .sos-light #sosDriveP .dv-res button{ background:#fff; color:#14211b; }
   .sos-light #sosDriveP .warnbox{ background:#fdecea; }
   .t-drive{ background:linear-gradient(135deg,#1565c0,#0d2a5c); }
+
+  /* 4つのボタン（見張り・SOS・サイレン・家族）は2×2で同じ大きさ */
+  #sosDriveP .dv-sos{ display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:8px; }
+  #sosDriveP .dv-sos > button{ width:100%; min-height:72px; margin:0; padding:8px 6px; border-radius:14px; font-size:18px; font-weight:900; line-height:1.25; }
+  #sosDriveP .dv-sos > button#dvFam{ background:#6a1b9a; border:2px solid #ce93d8; font-size:17px; } #sosDriveP .dv-sos > button#dvFam small{ font-size:11.5px; }
+  #sosDriveP .dv-sos > .dv-go{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:#263238; border:2px solid #78909c; }
+  #sosDriveP .dv-sos > .dv-go.on{ background:#1565c0; border-color:#90caf9; }
+  #sosDriveP .dv-go em, #sosDriveP .dv-tgl em{ font-style:normal; }
+  #sosDriveP .dv-knob{ flex:none; position:relative; display:block; width:52px; height:28px; border-radius:14px; background:#546e7a; }
+  #sosDriveP .dv-knob:after{ content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:left .15s; }
+  #sosDriveP .on > .dv-knob, #sosDriveP .dv-tgl input:checked + .dv-knob{ background:#2e7d32; } #sosDriveP .on > .dv-knob:after, #sosDriveP .dv-tgl input:checked + .dv-knob:after{ left:27px; }
+  /* 車間距離カメラと衝撃検知：横並びのトグル、下に説明（開くと横いっぱい） */
+  #sosDriveP .dv-tg2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:start; }
+  #sosDriveP .dv-tg2 .col{ min-width:0; } #sosDriveP .dv-tg2 .col:has(details[open]){ grid-column:1/-1; }
+  #sosDriveP .dv-tgl{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:100%; box-sizing:border-box; min-height:78px; padding:8px 4px; border:2px solid #455a64; border-radius:14px; background:#263238; color:#fff; font:inherit; font-size:15px; font-weight:900; line-height:1.3; text-align:center; cursor:pointer; }
+  #sosDriveP .dv-tgl input{ position:absolute; z-index:2; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+  #sosDriveP .dv-tg2 summary{ min-height:40px; font-size:14px; padding:4px 10px; }
+  #sosDriveP .dv-camv{ margin-top:8px; }
+  /* 緊急通報の番号（ヘッダー） */
+  #sosDriveP .dv-tels{ flex:none; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; padding:5px max(6px, env(safe-area-inset-right)) 5px max(6px, env(safe-area-inset-left)); background:#161b22; border-bottom:1px solid #30363d; }
+  #sosDriveP .dv-tels a{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:44px; border-radius:9px; color:#fff; text-decoration:none; line-height:1.15; background:#0d47a1; }
+  #sosDriveP .dv-tels a.r{ background:#b71c1c; } #sosDriveP .dv-tels a.o{ background:#e65100; }
+  #sosDriveP .dv-tels b{ font-size:16px; } #sosDriveP .dv-tels small{ font-size:10px; font-weight:700; max-width:100%; overflow:hidden; line-height:1.1; text-align:center; overflow-wrap:anywhere; max-height:22px; }
+  #sosDriveP #dvPoiOv .dv-poih{ flex-wrap:wrap; } #sosDriveP #dvPoiOv .dv-poih h3{ flex:1 1 140px; } #sosDriveP #dvPoiOv .dv-poih button{ flex:1 1 auto; max-width:100%; }
+  #sosDriveP.pl .dv-tels{ padding-top:3px; padding-bottom:3px; } #sosDriveP.pl .dv-tels a{ flex-direction:row; gap:5px; min-height:32px; }
+  #sosDriveP.pl .dv-sos > button{ min-height:56px; } #sosDriveP.pl .dv-sos small{ display:none; }
+  /* 近くの施設：地図の右上のボタンで開く */
+  #sosDriveP .dv-maph{ gap:8px; flex-wrap:wrap; } #sosDriveP .dv-maph h3{ flex:1; }
+  #sosDriveP #dvPoiOpen{ min-height:40px; padding:6px 12px; border:0; border-radius:11px; background:#2e7d32; color:#fff; font:inherit; font-size:15px; font-weight:900; cursor:pointer; }
+  #sosDriveP #dvPoiOv{ position:fixed; inset:0; z-index:100010; display:none; overflow:auto; padding:calc(10px + env(safe-area-inset-top)) 10px 20px; background:rgba(0,0,0,.8); }
+  #sosDriveP #dvPoiOv.show{ display:block; } #sosDriveP #dvPoiOv .bx{ max-width:560px; margin:0 auto; }
+  #sosDriveP #dvPoiOv .cx{ display:block; margin:0 0 8px auto; min-height:44px; padding:6px 16px; border:2px solid #90a4ae; border-radius:11px; background:#263238; color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
 </style>
 <div class="sos-pnl" id="sosDriveP" role="dialog" aria-label="ドライブモード">
   <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブ<span class="dv-tl">モード</span></b><button type="button" id="dvLay" aria-label="画面のレイアウト設定">🧩<span> 表示</span></button><button type="button" id="dvRot" hidden>🔄 横向き</button><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
+  <nav class="dv-tels" aria-label="緊急通報"><a class="r" href="tel:110"><b>110</b><small>警察</small></a><a class="r" href="tel:119"><b>119</b><small>救急・火事</small></a><a class="o" href="tel:%239910"><b>#9910</b><small>道路</small></a><a class="b" href="tel:%237119"><b>#7119</b><small>救急相談</small></a><a class="b" href="tel:%238139"><b>#8139</b><small>JAF</small></a><a class="b" href="tel:171"><b>171</b><small>伝言</small></a></nav>
+  <div id="dvPoiOv" role="dialog" aria-label="近くの施設を探す"><div class="bx"><button type="button" class="cx" id="dvPoiX">✕ 閉じる</button>
+    <div class="dv-sec">
+      <div class="dv-poih"><h3>🏪 近くの施設を探す</h3><button type="button" id="dvNear">📍 近くを探す<small>避難場所・病院・AED・交番</small></button></div>
+      <div class="dv-poi-ch" id="dvPoiCh"></div>
+      <div class="dv-row" style="margin-top:8px"><input id="dvPoiQ" type="search" enterkeyhint="search" placeholder="店の名前（例：セブンイレブン、ガスト）" aria-label="施設の名前"><button type="button" class="dv-btn p" id="dvPoiGo">探す</button></div>
+      <div id="dvPoiRes" class="dv-poi-res"></div>
+      <p class="dv-src" style="margin:6px 0 0">ルートを設定して走っているときは、この先のルート沿いを優先して探します。施設の情報は OpenStreetMap のもので、営業時間や閉店は反映されていないことがあります。音声操作では「近くのコンビニ」「ガソリンスタンドを探して」のように話せます。</p>
+    </div></div></div>
   <div class="pn-body"><div class="pn-in">
-    <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
+    <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張り」をオンにしてください。</span></div>
     <div class="dv-next" id="dvNext" hidden></div>
     <div class="dv-eta" id="dvEta" hidden></div>
-    <div class="dv-sos"><button type="button" id="dvBeacon">🆘 SOSビーコン<small>音と光で居場所を知らせる</small></button><button type="button" id="dvSiren">🚨 サイレン<small>大きな警報音で周りに知らせる</small></button></div>
-    <button type="button" class="dv-fam" id="dvFam">📲 家族に知らせる（事故・故障など）<small>今いる場所の地図をつけて、家族のスマホに通知します</small></button>
-    <button type="button" class="dv-go" id="dvGo">▶ 見張りを始める</button>
+    <div class="dv-sos">
+      <button type="button" class="dv-go" id="dvGo" role="switch" aria-checked="false"><span class="t">👀 見張り：<em>オフ</em></span><i class="dv-knob" aria-hidden="true"></i></button>
+      <button type="button" id="dvBeacon">🆘 SOSビーコン<small>音と光で居場所を知らせる</small></button>
+      <button type="button" id="dvSiren">🚨 サイレン<small>大きな警報音で周りに知らせる</small></button>
+      <button type="button" class="dv-fam" id="dvFam">📲 家族に知らせる<small>事故・故障のときに、地図をつけて通知</small></button>
+    </div>
     <div class="dv-runnote" id="dvRunNote">🚗 走行中のため、マニュアル・施設検索などの欄を隠しています。止まると元に戻ります（🧩 表示 で切り替えられます）。</div>
     <button type="button" class="dv-voice" id="dvVoice" aria-pressed="false"><span class="vi">🎙</span><span><b>音声操作：<em>オフ</em></b><small>オンにすると「ドライブ、今の気温は？」のように、「ドライブ」と呼びかけてから話すと操作できます</small></span><span class="sw" aria-hidden="true"></span></button>
     <div class="dv-ctl">
@@ -8194,7 +8238,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     </div>
     <div class="dv-vhear" id="dvVHear" hidden></div>
     <div class="dv-sec dv-mapsec">
-      <div class="dv-maph"><h3>🗺 地図</h3><label><input type="checkbox" id="dvMapOn" checked> 表示する</label></div>
+      <div class="dv-maph"><h3>🗺 地図</h3><label><input type="checkbox" id="dvMapOn" checked> 表示する</label><button type="button" id="dvPoiOpen" aria-haspopup="dialog">🏪 近くの施設</button></div>
       <div id="dvMapBox"><div id="dvMap" role="img" aria-label="現在地とルートの地図"></div>
         <div class="dv-maptools"><button type="button" id="dvMapMe">📍 現在地</button><button type="button" id="dvMapAll">⤢ ルート全体</button><button type="button" id="dvMapDark">🌙 暗い地図</button><button type="button" id="dvDestRs">🧹 目的地リセット</button></div></div>
     </div>
@@ -8202,11 +8246,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
 
     <div class="dv-sec" id="dvCamSec">
-      <h3>📷 車間距離カメラ（前の車との距離）</h3>
-      <div class="dv-camv" id="dvCamBox" hidden><video id="dvCamV" playsinline muted autoplay></video><canvas id="dvCamC"></canvas><div class="dv-camr" id="dvCamR">準備しています…</div></div>
-      <p class="dv-camst" id="dvCamSt">スマホのカメラを前に向けてホルダーに固定すると、前の車までの距離を目安で表示し、近づきすぎると音と声で知らせます（時速15km以上のとき）。</p>
-      <button type="button" class="dv-camgo" id="dvCamGo">📷 車間距離カメラを始める</button>
-      <details><summary>⚙️ 車間距離カメラの設定と注意</summary><div>
+      <div class="dv-tg2">
+        <div class="col"><button type="button" class="dv-tgl" id="dvCamGo" role="switch" aria-checked="false"><span class="t">📷 車間距離カメラ</span><i class="dv-knob" aria-hidden="true"></i></button>
+          <details id="dvCamD"><summary>説明と設定</summary><div>
+        <p class="dv-camst" id="dvCamSt">スマホのカメラを前に向けてホルダーに固定すると、前の車までの距離を目安で表示し、近づきすぎると音と声で知らせます（時速15km以上のとき）。</p>
         <div class="dv-camrow"><label for="dvCamBase">注意する車間</label><select id="dvCamBase"><option value="2">2秒より近い（おすすめ・「2秒ルール」）</option><option value="1.5">1.5秒より近い</option><option value="1">1秒より近い</option></select></div>
         <div class="dv-camrow"><label for="dvCamFov">カメラの画角</label><select id="dvCamFov"><option value="78">広め（広角レンズ）</option><option value="66">ふつう</option><option value="55">せまめ</option></select></div>
         <div class="dv-camrow"><label><input type="checkbox" id="dvCamWarn" checked> 近づきすぎたら音と声で知らせる</label></div>
@@ -8214,16 +8257,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <p class="dv-src" id="dvCamCalT"></p>
         <p style="margin:6px 0;font-size:14.5px;line-height:1.6">・前の車の幅（乗用車 約1.75m、トラック・バス 約2.4m）と、画面に写った大きさから距離を計算する<b>目安</b>です。車の大きさや向き、カメラの位置で、数mずれることがあります。<br>・駐車中などに、前の車までの実際の距離が分かるときは「距離を合わせる」で補正できます。<br>・注意の目安は「前の車が通過した地点を、自分が2秒以上あとに通る」車間（2秒ルール）です。<br>・カメラの映像は、この端末の中で車を見つけるためだけに使い、<b>録画・保存・送信はしません</b>。車を見つけるしくみ（AIのデータ約4.6MB）は、はじめて使うときに読み込みます。</p>
         <p class="warnbox" style="font-size:14px">運転中にスマホを操作・注視しないでください。設定は止まっているときに行ってください。この機能は運転の補助で、ブレーキや安全確認の代わりにはなりません。</p>
-      </div></details>
-    </div>
-
-    <div class="dv-sec" id="dvImpSec">
-      <h3>💥 衝撃検知（事故のとき）</h3>
-      <p style="margin:0 0 6px;font-size:14.5px;line-height:1.6">見張り中にスマホが強い衝撃を受けると、20秒数えて、反応がなければ<b>警報音</b>を鳴らし、<b>家族に今いる場所の地図</b>を知らせます（転倒検知と同じしくみ）。</p>
-      <div class="dv-camrow"><label><input type="checkbox" id="dvImpOn" checked> 衝撃検知を使う</label>
-        <label for="dvImpG">感度</label><select id="dvImpG"><option value="3">高い（3G）</option><option value="4">ふつう（4G）</option><option value="6">低い（6G・荒れた道向け）</option></select></div>
-      <div class="dv-camrow"><button type="button" class="dv-btn" id="dvImpTest">🧪 試す（20秒後に警報が鳴ります）</button></div>
-      <p class="dv-src">スマホはホルダーにしっかり固定してください。手から落としたときなどにも反応することがあります。その場合は「大丈夫です」を押してください。家族への通知には「📲 別のスマホに知らせる」の設定が必要です。</p>
+      </div></details></div>
+        <div class="col"><label class="dv-tgl"><span class="t">💥 衝撃検知</span><input type="checkbox" id="dvImpOn" role="switch" checked><i class="dv-knob" aria-hidden="true"></i></label>
+          <details><summary>説明と設定</summary><div>
+        <p style="margin:0 0 6px;font-size:14.5px;line-height:1.6">見張り中にスマホが強い衝撃を受けると、20秒数えて、反応がなければ<b>警報音</b>を鳴らし、<b>家族に今いる場所の地図</b>を知らせます（転倒検知と同じしくみ）。</p>
+        <div class="dv-camrow"><label for="dvImpG">感度</label><select id="dvImpG"><option value="3">高い（3G）</option><option value="4">ふつう（4G）</option><option value="6">低い（6G・荒れた道向け）</option></select></div>
+        <div class="dv-camrow"><button type="button" class="dv-btn" id="dvImpTest">🧪 試す（20秒後に警報が鳴ります）</button></div>
+        <p class="dv-src">スマホはホルダーにしっかり固定してください。手から落としたときなどにも反応することがあります。その場合は「大丈夫です」を押してください。家族への通知には「📲 別のスマホに知らせる」の設定が必要です。</p></div></details></div>
+      </div>
+      <div class="dv-camv" id="dvCamBox" hidden><video id="dvCamV" playsinline muted autoplay></video><canvas id="dvCamC"></canvas><div class="dv-camr" id="dvCamR">準備しています…</div></div>
     </div>
 
     <div class="dv-sec">
@@ -8267,22 +8309,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     </div>
 
     <div class="dv-sec">
-      <div class="dv-poih"><h3>🏪 近くの施設を探す</h3><button type="button" id="dvNear">📍 近くを探す<small>避難場所・病院・AED・交番</small></button></div>
-      <div class="dv-poi-ch" id="dvPoiCh"></div>
-      <div class="dv-row" style="margin-top:8px"><input id="dvPoiQ" type="search" enterkeyhint="search" placeholder="店の名前（例：セブンイレブン、ガスト）" aria-label="施設の名前"><button type="button" class="dv-btn p" id="dvPoiGo">探す</button></div>
-      <div id="dvPoiRes" class="dv-poi-res"></div>
-      <p class="dv-src" style="margin:6px 0 0">ルートを設定して走っているときは、この先のルート沿いを優先して探します。施設の情報は OpenStreetMap のもので、営業時間や閉店は反映されていないことがあります。音声操作では「近くのコンビニ」「ガソリンスタンドを探して」のように話せます。</p>
-    </div>
-
-    <div class="dv-sec">
-      <h3>📞 すぐに電話・情報</h3>
+      <h3>🚦 道路の情報</h3>
       <div class="dv-q">
-        <a class="r" href="tel:110"><b>110</b>事件・事故（警察）</a>
-        <a class="r" href="tel:119"><b>119</b>火事・救急</a>
-        <a class="o" href="tel:%239910"><b>#9910</b>道路緊急ダイヤル（国土交通省）：落下物・穴・路肩の崩れなど</a>
-        <a class="b" href="tel:%237119"><b>#7119</b>救急車を呼ぶか迷ったら</a>
-        <a class="b" href="tel:%238139"><b>#8139</b>JAF ロードサービス（故障・ガス欠）</a>
-        <a class="b" href="tel:171"><b>171</b>災害用伝言ダイヤル</a>
         <a href="https://www.jartic.or.jp/" target="_blank" rel="noopener"><b>🚦 渋滞・規制</b>日本道路交通情報センター（JARTIC）</a>
         <a href="https://www.drivetraffic.jp/" target="_blank" rel="noopener"><b>🛣 高速道路</b>ドラとら（渋滞・通行止め）</a>
         <a href="https://www.road-info-prvs.mlit.go.jp/roadinfo/pc/" target="_blank" rel="noopener"><b>⛔ 通行止め</b>国土交通省 道路情報提供システム</a>
@@ -8975,7 +9003,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       return '<div><span class="lv lv' + h.lv + '">レベル' + h.lv + '相当</span><span><b>' + esc(h.name) + '</b><br>' + esc(h.here ? '今いる ' + h.area : h.t === 'w' ? (h.km > 1 ? '約' + Math.round(h.km) + 'km先 ' : 'この先 ') + h.area : h.area) + '</span></div>';
     }).join('') : '<div>' + (S.on ? '✅ いまのところ、ルート上に警報・危険な地震・津波の情報はありません。' + (S.warnAt ? '（' + ('0' + S.warnAt.getHours()).slice(-2) + ':' + ('0' + S.warnAt.getMinutes()).slice(-2) + ' 確認）' : '') : 'まだ確認していません。') + '</div>');
     var st = $('dvSt');
-    if (!S.on) { st.className = 'dv-st l0'; st.innerHTML = '<b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span>'; return; }
+    if (!S.on) { st.className = 'dv-st l0'; st.innerHTML = '<b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張り」をオンにしてください。</span>'; return; }
     if (!top) { st.className = 'dv-st'; st.innerHTML = '<b>✅ 見張っています</b><span>' + (S.route ? esc(S.route.name) + 'までのルートと、' : '') + '今いる場所の周りを確認しています。危険があれば音と声で知らせます。</span>'; return; }
     st.className = 'dv-st l' + top.lv;
     st.innerHTML = '<b>' + (top.lv >= 5 ? '⛔ 危険' : top.lv >= 4 ? '⚠️ 警戒' : '⚠️ 注意') + '：' + esc(top.name) + '</b><span>' + esc(top.here ? '今いる ' + top.area : top.t === 'w' ? (top.km > 1 ? '約' + Math.round(top.km) + 'km先の ' : 'この先の ') + top.area : top.area) + (top.lv >= 5 ? '。安全な場所に止まってください。' : top.lv >= 4 ? '。ルートの変更を考えてください。' : '') + '</span>';
@@ -9065,7 +9093,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function start(quiet) {
     if (!navigator.geolocation) { alert('この端末では位置情報が使えません。'); return; }
     ac(); try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
-    S.on = true; $('dvGo').textContent = '■ 見張りを止める'; $('dvGo').classList.add('on'); impArm(true);
+    S.on = true; goUi(); impArm(true);
     geoId = navigator.geolocation.watchPosition(onPos, function (e) { if (e.code === 1) { $('dvSt').className = 'dv-st l3'; $('dvSt').innerHTML = '<b>位置情報が使えません</b><span>位置情報の利用を「許可」してください。</span>'; } }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
     quakeStart(); quakePoll();
     S.timers = [setInterval(checkWarn, 5 * 60000), setInterval(function () { S.wxAt = null; if (S.pos) onPos({ coords: { longitude: S.pos[0], latitude: S.pos[1], speed: null } }); }, 10 * 60000), setInterval(quakePoll, 60000)];
@@ -9074,19 +9102,20 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     try { if (window.sosTrack) window.sosTrack('drive', 'start'); } catch (e) {}
   }
   function stop() {
-    S.on = false; $('dvGo').textContent = '▶ 見張りを始める'; $('dvGo').classList.remove('on'); impArm(false);
+    S.on = false; goUi(); impArm(false);
     if (geoId != null) navigator.geolocation.clearWatch(geoId); geoId = null;
     S.timers.forEach(clearInterval); S.timers = []; var w = S.wsx; S.wsx = null; try { if (w) w.close(); } catch (e) {}
     try { if (S.wake) S.wake.release(); } catch (e) {} S.wake = null; S.hz = []; S.alerted = {}; draw();
   }
   function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { S.wake = l; }).catch(function () {}); } catch (e) {} }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.on) { wake(); checkWarn(); quakePoll(); } });
+  function goUi() { var b = $('dvGo'); b.classList.toggle('on', !!S.on); b.setAttribute('aria-checked', String(!!S.on)); b.querySelector('em').textContent = S.on ? 'オン' : 'オフ'; }
   $('dvGo').addEventListener('click', function () { if (S.on) stop(); else { impPerm(); start(); } });
   // 読み込み直す：警報・地震・天気・場所を今すぐ取り直す
   function reload(b) {
     if (b) { b.disabled = true; b.textContent = '⏳ 読み込んでいます…'; }
     var done = function () { if (b) { b.disabled = false; b.textContent = '🔄 読み込み直す'; } };
-    if (!S.on) { S.err = '「▶ 見張りを始める」を押すと、情報を読み込みます。'; draw(); done(); return; }
+    if (!S.on) { S.err = '「見張り」をオンにすると、情報を読み込みます。'; draw(); done(); return; }
     S.wxAt = null; S.slAt = null; AMDt = 0;
     if (S.pos) try { onPos({ coords: { longitude: S.pos[0], latitude: S.pos[1], speed: null } }); } catch (e) {}
     quakePoll(); Promise.resolve(checkWarn()).then(done, done);
@@ -9122,7 +9151,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     try { if (window.sosTrack) window.sosTrack('drive', 'open'); } catch (er) {}
   };
   function close(home) {
-    P.classList.remove('show'); if (CAM.on) camStop();   // 画面を閉じたらカメラは止める
+    P.classList.remove('show'); $('dvPoiOv').classList.remove('show'); if (CAM.on) camStop();   // 画面を閉じたらカメラは止める
     try { if (window.sosDriveRotOff) window.sosDriveRotOff(); } catch (e) {}   // 「🔄 横向き」で全画面にしていたら戻す
     if (pushed && history.state && history.state.sosPnl === 'sosDriveP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
     if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
@@ -9522,9 +9551,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     }).then(function (d) { CAM.det = d; return d; }, function (e) { CAM.ld = null; throw e; });
     return CAM.ld;
   }
-  function camUi() { $('dvCamGo').textContent = CAM.on ? '■ 車間距離カメラを止める' : '📷 車間距離カメラを始める'; $('dvCamGo').classList.toggle('on', CAM.on); $('dvCamBox').hidden = !CAM.on; }
+  function camUi() { $('dvCamGo').classList.toggle('on', CAM.on); $('dvCamGo').setAttribute('aria-checked', String(!!CAM.on)); $('dvCamBox').hidden = !CAM.on; }
   function camStart() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('dvCamSt').textContent = 'この端末・ブラウザでは、カメラが使えません。'; return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('dvCamSt').textContent = 'この端末・ブラウザでは、カメラが使えません。'; $('dvCamD').open = true; return; }
     ac(); CAM.on = true; camUi(); $('dvCamR').className = 'dv-camr'; $('dvCamR').textContent = 'カメラを準備しています…';
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: (window.sosPowerSave && window.sosPowerSave()) ? 10 : 15 } }, audio: false }).then(function (st) {
       if (!CAM.on) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -9537,7 +9566,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         try { if (window.sosTrack) window.sosTrack('drive', 'cam_start'); } catch (e) {}
       });
     }).catch(function (e) {
-      camStop(); $('dvCamSt').textContent = e && e.name === 'NotAllowedError' ? '⚠️ カメラの利用を許可してください（ブラウザの設定 → サイトの設定 → カメラ）。' : '⚠️ 車間距離カメラを始められませんでした（通信がない・端末が対応していない、など）。もう一度お試しください。';
+      camStop(); $('dvCamD').open = true; $('dvCamSt').textContent = e && e.name === 'NotAllowedError' ? '⚠️ カメラの利用を許可してください（ブラウザの設定 → サイトの設定 → カメラ）。' : '⚠️ 車間距離カメラを始められませんでした（通信がない・端末が対応していない、など）。もう一度お試しください。';
     });
   }
   function camStop() {
@@ -10002,7 +10031,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       return '<div class="it"><b>' + (kind ? POI[kind][0] + ' ' : '📍 ') + esc(x.n) + '</b><small>' + (r.along ? '<span class="ar">ルート沿い</span>' : '') + (x.min != null ? '車で約' + Math.max(1, Math.round(x.min)) + '分（道のり' + esc(kmTxt(x.rkm != null ? x.rkm : x.km)) + '）' : '約' + esc(kmTxt(x.km))) + '・' + dirOf(r.me, x.ll) + 'の方向' + (x.back ? '（後ろ）' : '')
         + (x.tg.opening_hours ? '・営業時間：' + esc(x.tg.opening_hours) : '') + '</small><div class="bt"><button type="button" data-i="' + i + '">🚗 ここに寄る</button><a href="' + gNav(x.ll) + '" target="_blank" rel="noopener">🧭 Googleでナビ</a></div><a class="gchk" href="' + gPlace(x.n, x.ll) + '" target="_blank" rel="noopener">🔎 Googleマップで確かめる（営業時間・口コミ）</a></div>';
     }).join('');
-    [].forEach.call(box.querySelectorAll('[data-i]'), function (b) { b.addEventListener('click', function () { goPoi(r.list[+b.getAttribute('data-i')]); box.innerHTML = ''; }); });
+    [].forEach.call(box.querySelectorAll('[data-i]'), function (b) { b.addEventListener('click', function () { goPoi(r.list[+b.getAttribute('data-i')]); box.innerHTML = ''; $('dvPoiOv').classList.remove('show'); }); });
     var rs = box.querySelector('.dv-poirs'); if (rs) rs.addEventListener('click', function () { window.sosDriveDestReset(); });
   }
   // Googleマップ（料金のかからないリンクで開く）
@@ -10017,6 +10046,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   $('dvPoiCh').innerHTML = ['fuel', 'conv', 'fam', 'food', 'fast', 'cafe', 'rest', 'toilet', 'park', 'ev', 'hosp', 'police'].map(function (k) { return '<button type="button" data-k="' + k + '"><span>' + POI[k][0] + '</span>' + ({ fuel: 'ガソリン', food: '食事', rest: 'SA・道の駅', police: '警察' }[k] || POI[k][1]) + '</button>'; }).join('');
   [].forEach.call($('dvPoiCh').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { poiScreen(b.getAttribute('data-k')); }); });
+  $('dvPoiOpen').addEventListener('click', function () { $('dvPoiOv').classList.add('show'); });
+  $('dvPoiX').addEventListener('click', function () { $('dvPoiOv').classList.remove('show'); });
+  $('dvPoiOv').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
   $('dvPoiGo').addEventListener('click', function () { var q = $('dvPoiQ').value.trim(); if (q) poiScreen(kindOf(q), kindOf(q) ? '' : q); });
   $('dvPoiQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('dvPoiGo').click(); });
   var BRAND = /セブンイレブン|セブン-イレブン|セブン|ローソン|ファミリーマート|ファミマ|ミニストップ|デイリーヤマザキ|セイコーマート|エネオス|ENEOS|出光|コスモ石油|シェル|宇佐美|マクドナルド|マクド|マック|モスバーガー|ケンタッキー|スターバックス|スタバ|ドトール|コメダ|タリーズ|ガスト|サイゼリヤ|ジョイフル|デニーズ|ココス|バーミヤン|ロイヤルホスト|ジョナサン|びっくりドンキー|すき家|吉野家|松屋|なか卯|丸亀製麺|スシロー|くら寿司|はま寿司|イオン|オートバックス|イエローハット/i;
