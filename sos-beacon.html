@@ -7200,7 +7200,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.16';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.17';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8090,6 +8090,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP.pl.wide .dv-colL{ flex:0 0 48%; }
   #sosDriveP.pl.wide .dv-colM .dv-mapsec{ height:calc(var(--bh, 100dvh) - 16px); }
   #sosDriveP.pl.wide .dv-colM #dvMap{ min-height:160px; }
+  /* 横向き：地図の下のボタンが画面の外にはみ出さないよう、地図を縮めてボタンを1行ずつに収める */
+  #sosDriveP.wide .dv-colM #dvMap, #sosDriveP.wide .dv-colM #dvMap3{ min-height:60px !important; }
+  #sosDriveP.wide .dv-colM .dv-mapsec, #sosDriveP.pl.wide .dv-colM .dv-mapsec{ height:calc(var(--bh, 100dvh) - 36px) !important; }
+  #sosDriveP.wide .dv-colM .dv-mapmode, #sosDriveP.wide .dv-colM .dv-maptools{ flex:none; flex-wrap:nowrap; }
+  #sosDriveP.wide .dv-colM .dv-mapmode button, #sosDriveP.wide .dv-colM .dv-maptools button{ flex:1 1 0; min-width:0; min-height:38px; padding:0 2px; font-size:12px; letter-spacing:-.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #sosDriveP.wide .dv-colM #dvDestRs{ flex-basis:0; } #sosDriveP.wide .dv-colM .dv-maptools .ic{ display:none; }
   #sosDriveP.pl .dv-st{ padding:8px 12px; } #sosDriveP.pl .dv-st b{ font-size:19px; } #sosDriveP.pl .dv-st span{ font-size:13px; }
   #sosDriveP.pl .dv-sos button, #sosDriveP.pl #dvFam{ padding-top:6px; padding-bottom:6px; min-height:48px; }
   #sosDriveP.pl .dv-sos button small, #sosDriveP.pl #dvFam small{ display:none; }
@@ -8317,7 +8323,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <div class="dv-maph"><h3>🗺 地図</h3><label><input type="checkbox" id="dvMapOn" checked> 表示する</label><button type="button" id="dvPoiOpen" aria-haspopup="dialog">🏪 近くの施設</button></div>
       <div id="dvMapBox"><div id="dvMap" role="img" aria-label="現在地とルートの地図"></div><div id="dvMap3" role="img" aria-label="現在地とルートの3D地図" hidden></div>
         <div class="dv-mapmode"><button type="button" id="dv2D">2D（北が上）</button><button type="button" id="dv3D">3D（進む向き）</button><button type="button" id="dvMapFs">⛶ 地図を全画面</button></div>
-        <div class="dv-maptools"><button type="button" id="dvMapMe">📍 現在地</button><button type="button" id="dvMapAll">⤢ ルート全体</button><button type="button" id="dvMapDark">🌙 暗い地図</button><button type="button" id="dvDestRs">🧹 目的地リセット</button></div></div>
+        <div class="dv-maptools"><button type="button" id="dvMapMe"><i class="ic">📍 </i>現在地</button><button type="button" id="dvMapAll"><i class="ic">⤢ </i>ルート全体</button><button type="button" id="dvMapDark"><i class="ic">🌙 </i>暗い地図</button><button type="button" id="dvDestRs"><i class="ic">🧹 </i>目的地を消す</button></div></div>
     </div>
     <button type="button" class="dv-talk" id="dvTalk" hidden>💬 おしゃべりモード<small>動物とおしゃべりしながら運転。気温・路面・事故などにも答えます</small></button>
     <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
@@ -10054,7 +10060,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (mopt.d3) { MP.follow = true; mapUi(); g3Pos(); }
     else if (MP.m && S.pos) { MP.follow = true; mapUi(); MP.m.setView([S.pos[1], S.pos[0]], Math.max(14, MP.m.getZoom())); }
   };
-  $('dvDestRs').addEventListener('click', function () { window.sosDriveDestReset(); var b = this; b.textContent = '✅ 消しました'; setTimeout(function () { b.textContent = '🧹 目的地リセット'; }, 1500); });
+  $('dvDestRs').addEventListener('click', function () { window.sosDriveDestReset(); var b = this; b.innerHTML = '✅ 消しました'; setTimeout(function () { b.innerHTML = '<i class="ic">🧹 </i>目的地を消す'; }, 1500); });
   mapUi();
   if (window.MutationObserver) new MutationObserver(function () { if (P.classList.contains('show')) mapInit(); }).observe(P, { attributes: true, attributeFilter: ['class'] });
   if (P.classList.contains('show')) mapInit();
