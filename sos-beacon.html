@@ -1065,7 +1065,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>🖥 タブレット・パソコン：</b>横幅の広い画面では、左に操作のボタン、まん中に大きな地図、右に走っている場所・警報・ルート・施設の情報を並べます（横幅が中くらいのときは、左に操作と情報、右に地図）。地図は、下に動かしても見えたままです。上の「⛶ 全画面」で、画面いっぱいに表示できます（iPhoneを除く）。</p>
         <p><b>📷 車間距離カメラ：</b>スマホのカメラを前に向けてホルダーに固定し、「車間距離カメラを始める」を押すと、前の車（乗用車・トラック・バス・バイク）を見つけて、写った幅から距離の目安と「何秒の車間か」（GPSの速度から計算）を表示します。時速15km以上で、設定した車間（はじめは2秒＝「2秒ルール」）より近づくと「ピッ」と声で注意し、急に近づいてぶつかりそうなときや、とても近いときは、短い警報音を連続で鳴らして「前の車に近づきすぎです」と知らせます。距離は目安で、数mずれることがあります。止まっているときに「距離を合わせる」で補正できます。映像は端末の中で判定するだけで、録画・送信はしません。運転の補助で、安全確認の代わりにはなりません。</p>
         <p><b>💥 衝撃検知：</b>見張り中にスマホが強い衝撃（はじめは4G）を受けると、転倒検知と同じように20秒数えます。「大丈夫です」を押すと取り消して、家族に「復旧」を知らせます。反応がなければ警報音と画面の点滅で周りに知らせ、家族に今いる場所の地図を通知します。警報を止めるときは「私は本人ではありません（通行人）」「私は救急隊員です（救急搬送）」「本人です。大丈夫です」から選び、それぞれ家族に知らせます。119番・110番の発信ボタンと、現在地の表示もあります。</p>
-        <p><b>📱 スマホの横向き：</b>ドライブモードは、スマホを横向きにしても使えます。横向きでは、左に「見張り・SOS・家族に知らせる」などの操作、右に地図を並べます。ホルダーに横向きで付けるときに便利です。向きが変わらないときは、スマホの「自動回転」をオンにしてください。ドライブモードを閉じると、縦向きに戻ります。</p>
+        <p><b>📱 スマホの横向き：</b>ドライブモードは、スマホを横向きにしても使えます。横向きでは、左に「見張り・SOS・家族に知らせる」などの操作、右に地図を並べます。ホルダーに横向きで付けるときに便利です。向きが変わらないときは、スマホの「自動回転」をオンにしてください。ドライブモードを閉じると、縦向きに戻ります。<br>機種によっては、ホーム画面のアイコンから開くと「自動回転」がオンでも回らないことがあります。そのときは、上の「🔄 横向き」を押すと、全画面にして横向きにします。「📱 縦に戻す」で元に戻ります。</p>
         <p><b>🧩 画面のレイアウト：</b>ドライブモードの上の「🧩 表示」で、画面の並べ方を選べます（この端末に保存）。<br>
         ・<b>おしゃべりモードのときの画面</b>：「おしゃべりだけ（画面いっぱい）」「3画面（Live表示・地図・おしゃべり）」「2画面（地図・おしゃべり）」から選べます。Live表示には、見張りの状態・次の曲がり角・SOS・家族に知らせる・いまの場所・警報だけを出します。縦長のタブレットでは、おしゃべりを画面の下半分に出します。おしゃべり中も「🗺 地図と並べる」「⬜ おしゃべりだけ」ですぐ切り替えられます（2画面・3画面は、横幅900px以上のタブレット・パソコン、または縦長のタブレットで使えます）。<br>
         ・<b>おしゃべりの幅</b>（せまい・ふつう・ひろい）、<b>ふだんの画面の分け方</b>（自動・1列・2列・3列）、<b>文字とボタンの大きさ</b>（ふつう・大きい・とても大きい）、<b>左右の入れ替え</b>（操作ボタンを右側に）も選べます。<br>
@@ -7185,7 +7185,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8094,6 +8094,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   .tk-host #sosTalk .tk-drive .tkd-lay{ display:none; } .tk-host #sosTalk .tk-drive.can .tkd-lay{ display:inline-block; }
   #sosDriveP #dvFull{ font-size:14px; }
   @media (max-width:599px){ #sosDriveP #dvFull{ display:none !important; } }
+  #sosDriveP #dvRot{ font-size:14px; white-space:nowrap; } #sosDriveP.pl.rotb #dvFull{ display:none !important; }
   #sosDriveP .dv-fam{ display:block; width:100%; min-height:60px; margin:0 0 12px; padding:8px 12px; border-radius:14px; border:2px solid #ce93d8; background:#6a1b9a; color:#fff; font:inherit; font-size:18px; font-weight:900; line-height:1.3; cursor:pointer; }
   #sosDriveP .dv-fam small{ display:block; font-size:12.5px; font-weight:700; opacity:.92; }
   #dvFamOv{ position:fixed; inset:0; z-index:100025; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.82); font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
@@ -8187,7 +8188,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   .t-drive{ background:linear-gradient(135deg,#1565c0,#0d2a5c); }
 </style>
 <div class="sos-pnl" id="sosDriveP" role="dialog" aria-label="ドライブモード">
-  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブ<span class="dv-tl">モード</span></b><button type="button" id="dvLay" aria-label="画面のレイアウト設定">🧩<span> 表示</span></button><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
+  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブ<span class="dv-tl">モード</span></b><button type="button" id="dvLay" aria-label="画面のレイアウト設定">🧩<span> 表示</span></button><button type="button" id="dvRot" hidden>🔄 横向き</button><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
   <div class="pn-body"><div class="pn-in">
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
     <div class="dv-next" id="dvNext" hidden></div>
@@ -9113,6 +9114,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   };
   function close(home) {
     P.classList.remove('show'); if (CAM.on) camStop();   // 画面を閉じたらカメラは止める
+    try { if (window.sosDriveRotOff) window.sosDriveRotOff(); } catch (e) {}   // 「🔄 横向き」で全画面にしていたら戻す
     if (pushed && history.state && history.state.sosPnl === 'sosDriveP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
     if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
   }
@@ -9467,6 +9469,29 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     });
     var fsUi = function () { $('dvFull').textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '⛶ 全画面を終わる' : '⛶ 全画面'; setTimeout(layout, 200); WL = null; setTimeout(layout, 250); };
     document.addEventListener('fullscreenchange', fsUi); document.addEventListener('webkitfullscreenchange', fsUi);
+  }
+  // スマホの横向き：ホーム画面のアプリが縦向きのまま回らない機種（古い入れ方のアイコンなど）でも、全画面にすると横向きにできる
+  var RB = $('dvRot'), RF = false, RW = false;
+  function rotPhone() { return Math.min(screen.width || 9999, screen.height || 9999) < 600 && /Android/.test(navigator.userAgent); }
+  function rotUi() { var fe = document.fullscreenElement || document.webkitFullscreenElement; if (!fe) RF = false; window.__dvRotF = RF || (!!fe && RW); RB.textContent = RF ? '📱 縦に戻す' : '🔄 横向き'; }
+  if (FS && screen.orientation && screen.orientation.lock && rotPhone()) {
+    RB.hidden = false; P.classList.add('rotb');
+    RB.addEventListener('click', function () {
+      var fe = document.fullscreenElement || document.webkitFullscreenElement;
+      if (RF) { RF = false; RW = false; window.__dvRotF = false; try { screen.orientation.unlock(); } catch (e) {} try { if (fe) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} rotUi(); return; }
+      RW = true; window.__dvRotF = true;
+      var go = function () {
+        screen.orientation.lock('landscape').then(function () { RF = true; RW = false; rotUi(); try { if (window.sosTrack) window.sosTrack('drive', 'rot_btn_ok'); } catch (e) {} })
+          .catch(function (e) {
+            RW = false; rotUi();
+            try { if (window.sosTrack) window.sosTrack('drive', 'rot_btn_' + ((e && e.name) || 'err').replace(/Error$/, '')); } catch (x) {}
+            alert('この端末では横向きにできませんでした。\nホーム画面のアイコンを一度消して、ブラウザでこのページを開き直し、もう一度ホーム画面に追加すると、回るようになることがあります。');
+          });
+      };
+      try { if (fe) go(); else { var r = FS.call(document.documentElement); if (r && r.then) r.then(go, go); else setTimeout(go, 300); } } catch (e) { go(); }
+    });
+    document.addEventListener('fullscreenchange', rotUi); document.addEventListener('webkitfullscreenchange', rotUi);
+    window.sosDriveRotOff = function () { if (RF) RB.click(); };
   }
 
   /* ============================================================
@@ -15863,7 +15888,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function rotFree() { if (!S.on) return; clearTimeout(ROT.t); ROT.t = setTimeout(function () { if (S.on) rotLock('any'); }, 60); }   // 続けて呼ばれたら最後の1回だけ
   function rotDrive() { var d = document.getElementById('sosDriveP'); return !!(d && d.classList.contains('show')); }
-  function rotHome() { if (window.__sosMode !== 'panel' && rotStand()) rotLock(rotDrive() ? 'any' : 'portrait'); }   // パネル以外の画面は縦向き（ホーム画面のアプリのとき）。ドライブモードは横向きもできる
+  function rotHome() { if (window.__dvRotF) return; if (window.__sosMode !== 'panel' && rotStand()) rotLock(rotDrive() ? 'any' : 'portrait'); }   // パネル以外の画面は縦向き（ホーム画面のアプリのとき）。ドライブモードは横向きもできる
   (function () {   // ドライブモードを開いたら回転できるように、閉じたら縦に戻す
     var d = document.getElementById('sosDriveP'); if (!d || !window.MutationObserver) return; var was = false;
     new MutationObserver(function () { var now = d.classList.contains('show'); if (now === was) return; was = now; if (!S.on) rotHome(); }).observe(d, { attributes: true, attributeFilter: ['class'] });

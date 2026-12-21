@@ -7159,7 +7159,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8068,6 +8068,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   .tk-host #sosTalk .tk-drive .tkd-lay{ display:none; } .tk-host #sosTalk .tk-drive.can .tkd-lay{ display:inline-block; }
   #sosDriveP #dvFull{ font-size:14px; }
   @media (max-width:599px){ #sosDriveP #dvFull{ display:none !important; } }
+  #sosDriveP #dvRot{ font-size:14px; white-space:nowrap; } #sosDriveP.pl.rotb #dvFull{ display:none !important; }
   #sosDriveP .dv-fam{ display:block; width:100%; min-height:60px; margin:0 0 12px; padding:8px 12px; border-radius:14px; border:2px solid #ce93d8; background:#6a1b9a; color:#fff; font:inherit; font-size:18px; font-weight:900; line-height:1.3; cursor:pointer; }
   #sosDriveP .dv-fam small{ display:block; font-size:12.5px; font-weight:700; opacity:.92; }
   #dvFamOv{ position:fixed; inset:0; z-index:100025; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.82); font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
@@ -8161,7 +8162,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   .t-drive{ background:linear-gradient(135deg,#1565c0,#0d2a5c); }
 </style>
 <div class="sos-pnl" id="sosDriveP" role="dialog" aria-label="ドライブモード">
-  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブ<span class="dv-tl">モード</span></b><button type="button" id="dvLay" aria-label="画面のレイアウト設定">🧩<span> 表示</span></button><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
+  <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブ<span class="dv-tl">モード</span></b><button type="button" id="dvLay" aria-label="画面のレイアウト設定">🧩<span> 表示</span></button><button type="button" id="dvRot" hidden>🔄 横向き</button><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
   <div class="pn-body"><div class="pn-in">
     <div class="dv-st l0" id="dvSt" role="status" aria-live="assertive"><b>見張りは止まっています</b><span>出発の前に、目的地を入れて「見張りを始める」を押してください。</span></div>
     <div class="dv-next" id="dvNext" hidden></div>
@@ -9087,6 +9088,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   };
   function close(home) {
     P.classList.remove('show'); if (CAM.on) camStop();   // 画面を閉じたらカメラは止める
+    try { if (window.sosDriveRotOff) window.sosDriveRotOff(); } catch (e) {}   // 「🔄 横向き」で全画面にしていたら戻す
     if (pushed && history.state && history.state.sosPnl === 'sosDriveP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
     if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
   }
@@ -9441,6 +9443,29 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     });
     var fsUi = function () { $('dvFull').textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '⛶ 全画面を終わる' : '⛶ 全画面'; setTimeout(layout, 200); WL = null; setTimeout(layout, 250); };
     document.addEventListener('fullscreenchange', fsUi); document.addEventListener('webkitfullscreenchange', fsUi);
+  }
+  // スマホの横向き：ホーム画面のアプリが縦向きのまま回らない機種（古い入れ方のアイコンなど）でも、全画面にすると横向きにできる
+  var RB = $('dvRot'), RF = false, RW = false;
+  function rotPhone() { return Math.min(screen.width || 9999, screen.height || 9999) < 600 && /Android/.test(navigator.userAgent); }
+  function rotUi() { var fe = document.fullscreenElement || document.webkitFullscreenElement; if (!fe) RF = false; window.__dvRotF = RF || (!!fe && RW); RB.textContent = RF ? '📱 縦に戻す' : '🔄 横向き'; }
+  if (FS && screen.orientation && screen.orientation.lock && rotPhone()) {
+    RB.hidden = false; P.classList.add('rotb');
+    RB.addEventListener('click', function () {
+      var fe = document.fullscreenElement || document.webkitFullscreenElement;
+      if (RF) { RF = false; RW = false; window.__dvRotF = false; try { screen.orientation.unlock(); } catch (e) {} try { if (fe) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} rotUi(); return; }
+      RW = true; window.__dvRotF = true;
+      var go = function () {
+        screen.orientation.lock('landscape').then(function () { RF = true; RW = false; rotUi(); try { if (window.sosTrack) window.sosTrack('drive', 'rot_btn_ok'); } catch (e) {} })
+          .catch(function (e) {
+            RW = false; rotUi();
+            try { if (window.sosTrack) window.sosTrack('drive', 'rot_btn_' + ((e && e.name) || 'err').replace(/Error$/, '')); } catch (x) {}
+            alert('この端末では横向きにできませんでした。\nホーム画面のアイコンを一度消して、ブラウザでこのページを開き直し、もう一度ホーム画面に追加すると、回るようになることがあります。');
+          });
+      };
+      try { if (fe) go(); else { var r = FS.call(document.documentElement); if (r && r.then) r.then(go, go); else setTimeout(go, 300); } } catch (e) { go(); }
+    });
+    document.addEventListener('fullscreenchange', rotUi); document.addEventListener('webkitfullscreenchange', rotUi);
+    window.sosDriveRotOff = function () { if (RF) RB.click(); };
   }
 
   /* ============================================================
@@ -15837,7 +15862,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function rotFree() { if (!S.on) return; clearTimeout(ROT.t); ROT.t = setTimeout(function () { if (S.on) rotLock('any'); }, 60); }   // 続けて呼ばれたら最後の1回だけ
   function rotDrive() { var d = document.getElementById('sosDriveP'); return !!(d && d.classList.contains('show')); }
-  function rotHome() { if (window.__sosMode !== 'panel' && rotStand()) rotLock(rotDrive() ? 'any' : 'portrait'); }   // パネル以外の画面は縦向き（ホーム画面のアプリのとき）。ドライブモードは横向きもできる
+  function rotHome() { if (window.__dvRotF) return; if (window.__sosMode !== 'panel' && rotStand()) rotLock(rotDrive() ? 'any' : 'portrait'); }   // パネル以外の画面は縦向き（ホーム画面のアプリのとき）。ドライブモードは横向きもできる
   (function () {   // ドライブモードを開いたら回転できるように、閉じたら縦に戻す
     var d = document.getElementById('sosDriveP'); if (!d || !window.MutationObserver) return; var was = false;
     new MutationObserver(function () { var now = d.classList.contains('show'); if (now === was) return; was = now; if (!S.on) rotHome(); }).observe(d, { attributes: true, attributeFilter: ['class'] });
