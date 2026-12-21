@@ -7188,7 +7188,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.8';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.9';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8237,6 +8237,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP #dvPoiOv{ position:fixed; inset:0; z-index:100010; display:none; overflow:auto; padding:calc(10px + env(safe-area-inset-top)) 10px 20px; background:rgba(0,0,0,.8); }
   #sosDriveP #dvPoiOv.show{ display:block; } #sosDriveP #dvPoiOv .bx{ max-width:560px; margin:0 auto; }
   #sosDriveP #dvPoiOv .cx{ display:block; margin:0 0 8px auto; min-height:44px; padding:6px 16px; border:2px solid #90a4ae; border-radius:11px; background:#263238; color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
+  #sosDriveP #dvVBig{ position:fixed; left:8px; right:8px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:100005; display:none; padding:10px 12px; border-radius:16px; border:3px solid #fff; background:#1565c0; color:#fff; text-align:center; pointer-events:none; box-shadow:0 6px 24px rgba(0,0,0,.6); }
+  #sosDriveP #dvVBig.show{ display:block; } #sosDriveP #dvVBig b{ display:block; font-size:26px; font-weight:900; line-height:1.3; } #sosDriveP #dvVBig span{ display:block; font-size:16px; line-height:1.4; }
 </style>
 <div class="sos-pnl" id="sosDriveP" role="dialog" aria-label="ドライブモード">
   <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブ<span class="dv-tl">モード</span></b><button type="button" id="dvLay" aria-label="画面のレイアウト設定">🧩<span> 表示</span></button><button type="button" id="dvRot" hidden>🔄 横向き</button><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
@@ -9331,13 +9333,23 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
   var V = { on: false, rec: null, speaking: false, t: null, gen: 0, muteTill: 0, said: '', arm: false, wakeTill: 0, winNext: false, winT: null, utt: 0, retry: 0 };
   var WAKE = /^(ねえ|ねぇ|ヘイ|おい|オーケー|OK)?(ドライブ|どらいぶ|ドライヴ|drive)(さん|モード)?(.*)$/i, WIN = 10000;   // 「ドライブ」のあと、10秒は呼びかけなしで聞く
-  function winClose() { V.wakeTill = 0; V.winNext = false; clearInterval(V.winT); V.winT = null; }
+  // 残りの秒数と聞こえた言葉は、スクロールの位置や向きに関係なく見えるように、画面の下に大きく出す
+  var big = document.createElement('div'); big.id = 'dvVBig'; big.setAttribute('role', 'status'); big.innerHTML = '<b></b><span></span>'; P.appendChild(big);
+  function bigShow(a, b) { big.firstChild.textContent = a; big.lastChild.textContent = b || ''; big.classList.add('show'); }
+  function bigHide() { big.classList.remove('show'); big.lastChild.textContent = ''; }
+  function winClose() { V.wakeTill = 0; V.winNext = false; clearInterval(V.winT); V.winT = null; bigHide(); }
+  // 「ドライブ」への返事は、聞き取りを止めずに返す（読み上げの終わりが遅れて届くスマホでも、次の言葉を捨てないように）
+  function ack() {
+    V.gen++; V.speaking = false; V.muteTill = 0; V.ackAt = Date.now();
+    try { speechSynthesis.cancel(); speechSynthesis.speak(vApply(new SpeechSynthesisUtterance('はい'), 1.2)); } catch (e) {}
+  }
   function winOpen(ms) {
     V.wakeTill = Date.now() + ms; clearInterval(V.winT);
     var draw = function () {
       var left = Math.ceil((V.wakeTill - Date.now()) / 1000);
-      if (!V.on || left <= 0) { if (V.on && !V.utt) vHear('👂 「ドライブ」と呼びかけてから話してください。'); clearInterval(V.winT); V.winT = null; return; }
-      if (!V.utt) vHear('👂 どうぞ（あと' + Math.min(left, 10) + '秒）');
+      if (!V.on || left <= 0) { if (V.on) vHear('👂 「ドライブ」と呼びかけてから話してください。'); clearInterval(V.winT); V.winT = null; bigHide(); return; }
+      var t = '👂 どうぞ（あと' + Math.min(left, 10) + '秒）';
+      bigShow(t, big.lastChild.textContent); vHear(t);
     };
     V.winT = setInterval(draw, 500); draw();
   }
@@ -9365,7 +9377,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       for (var i = e.resultIndex; i < e.results.length; i++) {
         var t = e.results[i][0].transcript, mute = V.speaking || S.alarming || Date.now() < V.muteTill || vEcho(t);
         if (mute) { V.utt = 0; continue; }
-        if (!e.results[i].isFinal) { if (!V.utt) V.utt = Date.now(); vHear('🗣 ' + esc(t)); continue; }
+        if (vNorm(t) === 'はい' && Date.now() - (V.ackAt || 0) < 2500) continue;   // 返事の「はい」を聞き取ったもの
+        if (!e.results[i].isFinal) { if (!V.utt || Date.now() - V.utt > 8000) V.utt = Date.now(); vHear('🗣 ' + esc(t)); if (V.winT) big.lastChild.textContent = '🗣 ' + t; continue; }
         var alt = e.results[i][0], at = V.utt || Date.now(); V.utt = 0;
         // 「ドライブ」が2番目より下の候補に聞こえていたら、そちらを使う
         if (opt.wake && !WAKE.test(vNorm(t))) for (var k = 1; k < e.results[i].length; k++) if (WAKE.test(vNorm(e.results[i][k].transcript))) { alt = e.results[i][k]; break; }
@@ -9408,7 +9421,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (!m && !inWin && !vqOpen()) { vHear('🗣 ' + esc(t) + '<br><small>（「ドライブ」と呼びかけてから話してください）</small>'); V.t = setTimeout(vListen, 300); return; }
       if (m) {
         n = m[4]; V.retry = 0;
-        if (!n) { winOpen(WIN + 5000); V.winNext = true; if (opt.ptt) V.arm = true; vSpeak('はい。'); return; }
+        if (!n) { big.lastChild.textContent = ''; winOpen(WIN); if (opt.ptt) V.arm = true; ack(); if (!V.rec) V.t = setTimeout(vListen, 100); return; }
       }
       // 呼びかけのない言葉で、聞き取りの確かさが低いものは、雑音とみなして使わない
       else if (conf > 0 && conf < 0.35) { vHear('🗣 ' + esc(t) + '<br><small>（聞き取りにくかったです。もう一度どうぞ。）</small>'); return; }
