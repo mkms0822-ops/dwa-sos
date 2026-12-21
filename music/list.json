@@ -200,6 +200,61 @@
 "sec": 386
 },
 {
+"g": "pop",
+"k": "maou_shirogane_no_kobune",
+"f": "pop/maou_shirogane_no_kobune.mp3",
+"t": "白銀の小舟",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/06_shirogane_no_kobune/",
+"sec": 267
+},
+{
+"g": "pop",
+"k": "maou_hikari_trigger",
+"f": "pop/maou_hikari_trigger.mp3",
+"t": "ヒカリトリガー",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/44_hikari_trigger/",
+"sec": 272
+},
+{
+"g": "pop",
+"k": "maou_yoake_no_highway",
+"f": "pop/maou_yoake_no_highway.mp3",
+"t": "夜明けのHighway",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/46_yoake_no_highway/",
+"sec": 219
+},
+{
+"g": "pop",
+"k": "maou_tokimeki_labyrinth",
+"f": "pop/maou_tokimeki_labyrinth.mp3",
+"t": "ときめき☆ラビリンス",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/32_tokimeki_labyrinth/",
+"sec": 283
+},
+{
+"g": "pop",
+"k": "maou_piece_maker",
+"f": "pop/maou_piece_maker.mp3",
+"t": "Piece Maker",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/49_piece_maker/",
+"sec": 350
+},
+{
 "g": "west",
 "k": "jw_cherubs",
 "f": "west/jw_cherubs.mp3",
