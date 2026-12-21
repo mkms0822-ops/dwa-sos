@@ -1083,6 +1083,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p>ホームの「24時間見守りパネル」から開きます。時計・天気・警報・地震・ニュースのテロップを大きく表示し、キャラクターが話しかけたり、音楽を流したりします。地震検知・地震速報・防犯・見守り・電話の見守りを、パネルを出したまま動かせます。充電しながら、部屋に置いて使うのがおすすめです。</p>
         <p><b>上の段：</b>時計・「LIVE」・今日の歩数・家族に緊急連絡・119番・110番・設定を、1行に並べています。「LIVE」は動いている見張りがあると点滅し、押すと一覧が開きます。歩数を押すと、ほかのスマホの歩数も見られます。注意情報や警報が出ているときは、その下に1行の帯が出て、押すとくわしい内容が開きます。</p>
         <p><b>⚙ 設定：</b>画面の「⚙️ 設定」で、配色・文字の大きさ・並び・テロップの色や速さ・音楽・声の大きさなどを変えられます。「設定ボタンは長押しで開く」をオンにすると、さわっただけでは設定が開きません。</p>
+        <p><b>🌙 消灯：</b>⚙の「さわらないと消灯する」をオンにすると、決めた時間（30秒・1分・3分・5分・10分）さわらないとき、時計と天気だけを暗く出して電池を節約します。画面にさわるか、「💬 おしゃべり」で決めた名前を呼ぶと点きます。地震・警報・緊急のときは自動で点きます。</p>
         <p><b>🌐 地震の地図：</b>緊急地震速報（警報）が出たとき、震度5弱以上の地震のとき、住んでいる所で震度3以上のときに、震度を色分けした地図を画面に出します（気象庁の情報）。「強震モニタで今の揺れを見る」を押すと、防災科学技術研究所の強震モニタが開きます。本アプリが地震を予測するものではありません。</p>
         <p><b>📷 見守りの画面：</b>⚙の「見守りの画面（自分の顔が映るカメラ）」で、自分の顔が映るカメラの画面と見守りの様子を、キャラクター・天気予報・外のどこに出すかを選べます。映すだけで、録画や送信はしません。</p>
         <p><b>🚶 歩数計：</b>⚙の「🚶 歩数計を出す」で今日の歩数を表示します。「📱 ほかのスマホの歩数も出す」で番号を作ると、外出モードで歩いている別のスマホの歩数も出せます（外出モードの「📺 24時間パネルに歩数を送る」を参照）。</p>
@@ -7181,7 +7182,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.21.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.21.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -14218,6 +14219,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-top.t5{ flex-wrap:wrap; font-size:.86em; } #sosHub .hb-top.t5 .hb-calls{ order:5; width:100%; margin-left:0; } #sosHub .hb-top.t5 .hc{ flex:1; }
   @media (orientation:portrait){ #sosHub .hb-calls{ order:0; width:auto; } #sosHub .hc{ flex:none; } }
   @media (max-height:520px) and (orientation:landscape){ #sosHub .hb-clock{ font-size:1.9em; } #sosHub .hb-lvb, #sosHub .hb-stb, #sosHub .hc, #sosHub .hb-gear{ min-height:40px; font-size:.9em; } #sosHub .hb-al{ min-height:34px; font-size:.9em; } }
+  /* ---------- 消灯（さわらないと、時計と天気だけを暗く出す。声かタッチで点く） ---------- */
+  #sosHub .hb-slp{ position:absolute; inset:-30px; padding:30px; z-index:4; background:#000; color:#8a96a8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vmin; text-align:center; cursor:pointer; transition:transform 2s; }
+  #sosHub .hb-slp[hidden]{ display:none; }
+  #sosHub .sl-c{ font-size:min(24vmin, 22vw); font-weight:800; line-height:1; letter-spacing:.02em; font-variant-numeric:tabular-nums; color:#a9b4c4; }
+  #sosHub .sl-d{ font-size:min(5vmin, 6vw); font-weight:700; }
+  #sosHub .sl-w{ display:flex; align-items:center; justify-content:center; gap:1.2em; row-gap:.3em; max-width:92vw; font-size:min(6vmin, 5.2vw); font-weight:800; color:#9aa6b8; flex-wrap:wrap; }
+  #sosHub .sl-w .ic{ font-size:1.5em; filter:grayscale(.35) brightness(.75); }
+  #sosHub .sl-w .hi{ color:#c98a7a; } #sosHub .sl-w .lo{ color:#7fa0c4; }
+  #sosHub .sl-h{ font-size:min(3vmin, 4vw); color:#566275; margin-top:2vmin; }
+  #sosHub.slp .hb-in, #sosHub.slp .hb-tick{ visibility:hidden; }
   .sos-tile.t-hub{ background:linear-gradient(135deg,#0b1a2e,#1d4b7a) !important; }
 </style>
 
@@ -14264,6 +14275,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       </section>
     </div>
   </div>
+  <div class="hb-slp" id="hubSlpOv" hidden aria-hidden="true"><div class="sl-c" id="hubSlC"></div><div class="sl-d" id="hubSlD"></div><div class="sl-w" id="hubSlW"></div><div class="sl-h" id="hubSlH"></div></div>
   <div class="hb-tick" id="hubTick" role="marquee" aria-label="ニュース"><div class="hb-tl" id="hubTl">📰 ニュース</div><div class="hb-tw"><div class="hb-tt" id="hubTt"></div></div></div>
   <div class="hb-music" id="hubMusic"><span id="hubMusicT">🎵</span><button type="button" id="hubMusicNext">次の曲</button><button type="button" id="hubMusicStop">■ 止める</button></div>
   <div class="hb-msg" id="hubMsg" role="status"></div>
@@ -14348,6 +14360,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
           <div class="row"><button type="button" class="bt gn" id="hubStNew">番号を作る</button><button type="button" class="bt gr" id="hubStOff" hidden>やめる</button></div>
         </div>
         <label class="tg"><input type="checkbox" id="hubDim"><span>夜（22時〜6時）は画面を暗くする</span></label>
+        <label class="tg"><input type="checkbox" id="hubSlp"><span>🌙 さわらないと消灯する<small>消灯中は、時計と天気だけを暗く表示します（電池の節約）</small></span></label>
+        <div class="seg" data-k="slpT" id="hubSlpTR"><span>消灯までの時間</span><button data-v="30">30秒</button><button data-v="60">1分</button><button data-v="180">3分</button><button data-v="300">5分</button><button data-v="600">10分</button></div>
+        <p class="note" id="hubSlpN">消灯中も、画面にさわるか、「💬 おしゃべり」で決めた名前を呼ぶと点きます（声で点けるには、おしゃべりをオンにしてください）。地震・警報・緊急のときは自動で点きます。</p>
         <label class="tg"><input type="checkbox" id="hubHold"><span>設定ボタンは長押しで開く<small>まちがって設定を変えないように（おすすめ）</small></span></label>
       </div>
       <div class="hs-sec"><h4>🎵 音楽</h4>
@@ -14396,7 +14411,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
   var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   var JMA = 'https://www.jma.go.jp/bosai/';
-  var C = ld('hub', {}); var DEF = { talk: true, theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true, step: true, mmv: 'off' };
+  var C = ld('hub', {}); var DEF = { talk: true, theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, slp: false, slpT: '60', hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true, step: true, mmv: 'off' };
   Object.keys(DEF).forEach(function (k) { if (C[k] == null) C[k] = DEF[k]; });
   function keep() { sv('hub', C); }
   var S = { on: false, wx: null, out: null, wn: [], quake: null, news: [], newsAt: 0, area: null, alerted: {}, kiosk: false, speaking: false };
@@ -14408,7 +14423,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     mmvPlace();
     H.style.setProperty('--k', C.fz); H.style.setProperty('--tz', C.tz);
     [].forEach.call($('hubSet').querySelectorAll('.seg'), function (g) { var k = g.getAttribute('data-k'); [].forEach.call(g.querySelectorAll('button'), function (b) { b.classList.toggle('on', String(C[k]) === b.getAttribute('data-v')); }); });
-    $('hubLn').checked = !!C.lnews; $('hubBright').checked = !!C.bright; $('hubEmRes').checked = !!C.emResume; $('hubCallFam').checked = !!C.callFam; $('hubDim').checked = !!C.dim; $('hubStepOn').checked = !!C.step; stepDraw(); $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
+    $('hubLn').checked = !!C.lnews; $('hubBright').checked = !!C.bright; $('hubEmRes').checked = !!C.emResume; $('hubCallFam').checked = !!C.callFam; $('hubDim').checked = !!C.dim; $('hubSlp').checked = !!C.slp; $('hubSlpTR').style.display = $('hubSlpN').style.display = C.slp ? '' : 'none'; $('hubStepOn').checked = !!C.step; stepDraw(); $('hubHold').checked = !!C.hold; $('hubWarnV').checked = !!C.warnV; $('hubWakeW').value = C.wakeW || '';
     $('hubGearT').textContent = C.hold ? '長押し' : '';
     if (S.on) setTimeout(fitLive, 50);
   }
@@ -14418,6 +14433,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   });
   $('hubStepOn').addEventListener('change', function () { C.step = this.checked; keep(); stepDraw(); });
   $('hubDim').addEventListener('change', function () { C.dim = this.checked; keep(); look(); });
+  $('hubSlp').addEventListener('change', function () { C.slp = this.checked; keep(); look(); slpKick(); });
   $('hubLn').addEventListener('change', function () { C.lnews = this.checked; keep(); if (C.lnews) lnews(); else { S.ln = []; tickBuild(); } });
   $('hubBright').addEventListener('change', function () { C.bright = this.checked; keep(); tickBuild(); });
   $('hubEmRes').addEventListener('change', function () { C.emResume = this.checked; keep(); });
@@ -14438,6 +14454,44 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     wakeStop(true); W.fails = 0; W.err = ''; wakeStart();
   });
 
+  /* ---------- 消灯：一定の時間さわらないと、時計と天気だけを暗く出す ----------
+     ブラウザは画面の明るさ（バックライト）を変えられないので、黒い画面にして電池を節約する（有機ELでは特に効く）。
+     画面そのものは消さない（消すとマイクも止まり、呼びかけで点けられなくなるため）。カメラとテロップも止める */
+  var SL = { on: false, last: Date.now(), iv: 0 };
+  function slBusy() {   // 点けておくべきとき：話している・警報・緊急の画面・設定などが開いている・機能の画面へ移っている
+    return S.speaking || S.alarming || emOn() || !!V || !!DR.s || !!H.querySelector('.hb-ov.show') || !!(window.sosTalkIsOpen && window.sosTalkIsOpen());
+  }
+  function slDraw() {
+    var d = new Date(); $('hubSlC').textContent = d.getHours() + ':' + z(d.getMinutes());
+    $('hubSlD').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）';
+    var w = S.wx, t = w && w.days && w.days[0], cur = w && w.cur || {}, h = '';
+    if (t) { var m = wmo(t.c); h = '<span class="ic">' + m[0] + '</span><span>' + esc(m[1]) + '</span><span><b class="hi">' + Math.round(t.hi) + '°</b> / <b class="lo">' + Math.round(t.lo) + '°</b></span>' + (cur.temperature_2m != null ? '<span>🌡 ' + (Math.round(cur.temperature_2m * 10) / 10) + '°C</span>' : '') + (t.p != null ? '<span>☂ ' + t.p + '%</span>' : ''); }
+    if ($('hubSlW').innerHTML !== h) $('hubSlW').innerHTML = h;
+    var hh = C.wake && talkOn() && C.wakeW ? '<span>さわるか、この名前を呼ぶと点きます：</span> <b>' + esc(C.wakeW) + '</b>' : '<span>さわると点きます</span>'; if ($('hubSlH').innerHTML !== hh) $('hubSlH').innerHTML = hh;
+    $('hubSlpOv').style.transform = 'translate(' + (d.getMinutes() % 7 - 3) * 6 + 'px,' + (d.getMinutes() % 5 - 2) * 6 + 'px)';   // 焼き付き防止
+  }
+  function slSleep() {
+    if (SL.on || !S.on || !C.slp) return; SL.on = true; slDraw();
+    try { drClose(); } catch (e) {}
+    H.classList.add('slp'); $('hubSlpOv').hidden = false; mmvTick();
+    try { if (window.sosTrack) window.sosTrack('hub', 'slp'); } catch (e) {}
+  }
+  function slWake() {
+    SL.last = Date.now(); if (!SL.on) return; SL.on = false;
+    H.classList.remove('slp'); $('hubSlpOv').hidden = true; mmvTick(); tkRun();
+  }
+  function slKick() { SL.last = Date.now(); }
+  function slpKick() { slKick(); if (!C.slp) slWake(); clearInterval(SL.iv); if (C.slp && S.on) SL.iv = setInterval(slTick, 1000); }
+  function slTick() {
+    if (!S.on || !C.slp) { slWake(); clearInterval(SL.iv); return; }
+    if (slBusy()) { slWake(); return; }
+    if (!SL.on && Date.now() - SL.last > (+C.slpT || 60) * 1000) slSleep();
+  }
+  // 消灯中にさわったら点ける（そのタッチでボタンが押されないように、ここで止める）
+  $('hubSlpOv').addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); slWake(); });
+  $('hubSlpOv').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { H.addEventListener(ev, slKick, { passive: true, capture: true }); });
+
   /* ---------- 時計 ---------- */
   var WD = '日月火水木金土';
   function z(n) { return ('0' + n).slice(-2); }
@@ -14447,6 +14501,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     // 焼き付き防止：1分ごとに少しずらす
     $('hubIn').style.transform = 'translate(' + (d.getMinutes() % 5 - 2) * 2 + 'px,' + (d.getMinutes() % 3 - 1) * 2 + 'px)';
     var dm = C.dim && night(); if (H.classList.contains('dim') !== dm) look();
+    if (SL.on) slDraw();
   }
 
   /* ---------- 場所 ---------- */
@@ -14822,7 +14877,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function tkFill() { var vw = TT.parentNode.clientWidth || 1000, tot = TK.x; for (var k = 0; k < TK.w.length; k++) tot += TK.w[k]; var n = 0; while (tot < vw + 200 && n++ < 20 && tkAppend()) tot += TK.w[TK.w.length - 1]; }
   function tkFrame(t) {
-    TK.raf = 0; if (!S.on || document.hidden || H.style.display === 'none') { TK.last = 0; return; }
+    TK.raf = 0; if (!S.on || document.hidden || H.style.display === 'none' || SL.on) { TK.last = 0; return; }
     // 電池の節約中は、1秒に30こまに抑える（画面の書きかえを半分にする）
     if (TK.last && window.sosPowerSave && window.sosPowerSave() && t - TK.last < 30) { TK.raf = requestAnimationFrame(tkFrame); return; }
     var dt = TK.last ? Math.min(.1, (t - TK.last) / 1000) : 0; TK.last = t; TK.x -= tkSpeed() * dt;
@@ -15025,7 +15080,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ---------- 見守りの画面（パネルのカード）：自分の顔が映るカメラと、見守りモードの状態 ----------
      映像はこの端末の画面に出すだけで、録画も送信もしない。見守りモードがカメラを使っている間は、その映像をそのまま映す */
   var MV = { st: null, busy: false, err: '' };
-  function mmvShown() { return S.on && !V && C.mmv && C.mmv !== 'off' && !document.hidden && H.style.display !== 'none'; }
+  function mmvShown() { return S.on && !V && !SL.on && C.mmv && C.mmv !== 'off' && !document.hidden && H.style.display !== 'none'; }
   function mmvPlace() {   // 代わりに隠したカードと同じ位置（並び順・幅）に置く
     var c = { av: H.querySelector('.hb-av'), wx: $('hubWx'), out: $('hubOut') }[C.mmv], m = $('hubMmv'); if (!m) return;
     if (!c) { m.style.order = ''; m.style.gridColumn = ''; return; }
@@ -15233,8 +15288,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (!f) { if (fin) $('hubHeard').textContent = ''; return; }
       if (W.test) return;   // 試しているときは、おしゃべりを開かない
       var rest = f.rest.replace(/^(ちゃん|くん|さん)/, '');
-      if (!fin && rest.length < 2) { $('hubHeard').textContent = '👂 ' + t; return; }   // 名前だけなら、続きを少し待つ
-      wakeStop(true); $('hubHeard').textContent = '';
+      if (!fin && rest.length < 2) { slWake(); $('hubHeard').textContent = '👂 ' + t; return; }   // 名前だけなら、続きを少し待つ
+      wakeStop(true); $('hubHeard').textContent = ''; slWake();
       talkOpen(rest.length >= 2 ? rest : null);
     };
     r.onerror = function (e) {
@@ -15588,7 +15643,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('hubQuit').addEventListener('click', function () { if (window.confirm('見守りパネルを終わりますか？（地震検知・防犯・見守りなどの見張りは、そのまま続きます）')) close(); });
   function hide(v) {   // ほかの画面を使うため、いったん隠す
     H.style.display = v ? 'none' : ''; $('sosHubBack').classList.toggle('show', v); document.body.classList.toggle('hub-on', !v);
-    if (v) { wakeStop(true); if (S.kiosk && window.sosKioskIsOn && window.sosKioskIsOn()) window.sosKioskToggle(); }
+    if (v) { slWake(); wakeStop(true); if (S.kiosk && window.sosKioskIsOn && window.sosKioskIsOn()) window.sosKioskToggle(); }
     else { kioskOn(); wakeKick(); live(); tkRun(); }
   }
 
@@ -15619,7 +15674,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   if (!ld('hub_on', false)) setTimeout(rotHome, 500);
   window.sosHubOpen = function () {
     if (V) { vBack(); return; } if (S.on) { hide(false); return; }
-    ac(); S.on = true; sv('hub_on', true); document.body.classList.add('hub-on'); look(); callTxt(); clock(); kioskOn();
+    ac(); S.on = true; sv('hub_on', true); document.body.classList.add('hub-on'); look(); callTxt(); clock(); kioskOn(); slpKick();
     try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
     every(clock, 10000); every(live, 1500); every(weather, 30 * 60000); every(outside, 10 * 60000); every(warns, 5 * 60000); every(news, 10 * 60000); every(lnews, 20 * 60000); every(quakePoll, 5 * 60000); every(special, 5 * 60000); every(callTxt, 5000);
     refreshAll(); wsOpen(); live(); avIdle(); mList(); tickBuild(); tickRestart();
@@ -15629,7 +15684,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     try { if (window.sosTrack) window.sosTrack('hub', 'open'); } catch (e) {}
   };
   function close() {
-    try { drClose(); } catch (e) {}
+    try { drClose(); slWake(); clearInterval(SL.iv); } catch (e) {}
     stStop(); mmvOwnStop(); try { $('hubMmvV').srcObject = null; } catch (e) {}
     if (V) { S.on = false; vLeave(); }
     S.on = false; sv('hub_on', false); timers.forEach(clearInterval); timers = []; wakeStop(); musicStop(true); clearTimeout(avT);
