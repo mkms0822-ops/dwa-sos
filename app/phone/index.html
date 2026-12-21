@@ -7159,7 +7159,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.21.7';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -14197,6 +14197,25 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   @media (orientation:portrait){ #sosHub .hb-calls{ order:0; width:auto; } #sosHub .hc{ flex:none; } }
   @media (max-height:520px) and (orientation:landscape){ #sosHub .hb-clock{ font-size:1.9em; } #sosHub .hb-lvb, #sosHub .hb-stb, #sosHub .hc, #sosHub .hb-gear{ min-height:40px; font-size:.9em; } #sosHub .hb-al{ min-height:34px; font-size:.9em; } }
   /* ---------- 消灯（さわらないと、時計と天気だけを暗く出す。声かタッチで点く） ---------- */
+  /* アラーム */
+  #hubAlmL .al-r{ border:2px solid var(--line); border-radius:.8em; padding:.6em .7em; margin:.4em 0; display:flex; flex-direction:column; gap:.45em; background:var(--card2); }
+  #hubAlmL .al-r.off{ opacity:.6; }
+  #hubAlmL .al-h{ display:flex; align-items:center; gap:.6em; flex-wrap:wrap; }
+  #hubAlmL input[type=time]{ font-size:1.6em; font-weight:900; min-height:44px; padding:0 .3em; border-radius:.4em; border:2px solid var(--line); background:var(--bg); color:var(--fg); color-scheme:dark; }
+  #hubAlmL .al-h .tg{ margin:0; flex:1; min-width:8em; }
+  #hubAlmL .al-del{ min-height:44px; min-width:44px; border-radius:.6em; border:2px solid var(--line); background:transparent; color:var(--fg); font-size:1.1em; }
+  #hubAlmL .al-d{ display:flex; gap:.3em; flex-wrap:wrap; }
+  #hubAlmL .al-d button{ min-width:2.6em; min-height:40px; border-radius:2em; border:2px solid var(--line); background:transparent; color:var(--sub); font-weight:800; }
+  #hubAlmL .al-d button[aria-pressed="true"]{ background:var(--acc); border-color:var(--acc); color:#111; }
+  #hubAlmL select{ min-height:44px; font-size:1em; border-radius:.5em; border:2px solid var(--line); background:var(--bg); color:var(--fg); padding:0 .4em; }
+  #sosHub .al-box{ text-align:center; display:flex; flex-direction:column; align-items:center; gap:1em; }
+  #sosHub .al-t{ font-size:4em; font-weight:900; line-height:1; animation:hbBlink 1.2s ease-in-out infinite; }
+  #sosHub .al-l{ font-size:1.3em; font-weight:800; }
+  #sosHub .al-stop{ width:100%; min-height:3.2em; font-size:1.6em; font-weight:900; border:0; border-radius:1em; background:#ffca28; color:#1a1300; cursor:pointer; }
+  #sosHub .al-snz{ width:100%; min-height:2.6em; font-size:1.1em; background:#37474f !important; color:#fff !important; border:2px solid #78909c !important; }
+  #sosHub .dr-q{ display:flex; gap:.5em; flex-wrap:wrap; }
+  #sosHub .dr-q button{ min-height:44px; padding:.2em 1em; border-radius:2em; border:2px solid #ffb74d; background:#3e2723; color:#ffe0b2; font-weight:900; font-size:.95em; }
+  #sosHub .dr-q button.on{ background:#ff9800; color:#1a1300; }
   #sosHub .hb-slp{ position:absolute; inset:-30px; padding:30px; z-index:4; background:#000; color:#8a96a8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vmin; text-align:center; cursor:pointer; transition:transform 2s; }
   #sosHub .hb-slp[hidden]{ display:none; }
   #sosHub .sl-c{ font-size:min(24vmin, 22vw); font-weight:800; line-height:1; letter-spacing:.02em; font-variant-numeric:tabular-nums; color:#a9b4c4; }
@@ -14272,6 +14291,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="hb-msg" id="hubMsg" role="status"></div>
   <div class="hb-ov" id="hubMSel" role="dialog" aria-label="音楽の種類"><div class="hb-box"><h3>🎵 どの音楽を流しますか？</h3><div class="em-g ms-g" id="hubMSelG"></div><div class="em-g" style="margin-top:.7em"><button type="button" class="gry" id="hubMSelX">✕ やめる</button></div></div></div>
 
+  <div class="hb-ov" id="hubAlmOv" role="alertdialog" aria-label="アラーム"><div class="hb-box al-box"><div class="al-t" id="hubAlmT">⏰</div><div class="al-l" id="hubAlmLb"></div><button type="button" class="al-stop" id="hubAlmStop">⏹ 止める</button><button type="button" class="bt gr al-snz" id="hubAlmSnz">💤 5分後にもう一度</button></div></div>
   <div class="hb-ov" id="hubCallOv" role="alertdialog" aria-label="緊急の連絡の確認">
     <div class="hb-box" style="text-align:center"><h3 id="hubCallT"></h3><p id="hubCallP"></p>
       <div class="cf-g"><a class="cf-y" id="hubCallY" href="#">はい</a><button type="button" class="cf-n" id="hubCallN">いいえ</button></div>
@@ -14309,6 +14329,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <div class="hs-sec"><h4>🔴 見張る機能（LIVEに表示）</h4>
         <p class="note" id="hubLiveNote">パネルの上で点滅しているランプを押すと、その機能の画面が開きます。設定したあとは「🏠 パネルに戻る」か「◀ 戻る」で、このパネルに戻ります。</p>
         <label class="tg"><input type="checkbox" data-mon="eq"><span>🌐 地震検知（揺れ）<small>強い揺れで警報音と、揺れたときの行動の案内</small></span></label>
+        <div class="hb-carry">
+          <label class="tg"><input type="checkbox" id="hubCarryTg"><span>🧳 持ち運び中（地震検知を一時停止）<small>パネルを動かすと揺れとまちがえるので、運ぶ間だけ止めます。時間がたつと自動で再開します</small></span></label>
+          <div class="seg" data-k="carryT"><span>止める時間</span><button data-v="10">10分</button><button data-v="30">30分</button><button data-v="60">1時間</button><button data-v="180">3時間</button></div>
+          <p class="note" id="hubCarrySt" aria-live="polite"></p>
+        </div>
         <label class="tg"><input type="checkbox" data-mon="eqw"><span>📡 地震速報の受信<small>登録した地域の緊急地震速報・震度でお知らせ（地点の登録が必要）</small></span></label>
         <label class="tg"><input type="checkbox" data-mon="sec"><span>🛡 防犯<small>ガラスが割れる音・物音などで警報（防犯モードの設定が必要）</small></span></label>
         <label class="tg"><input type="checkbox" data-mon="mm"><span>👪 見守り<small>朝・昼・夜に顔と体調を確認し、家族に知らせる（顔の登録が必要）</small></span></label>
@@ -14323,6 +14348,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <p class="note">キャラクターの名前のほかに、呼びかけの言葉を足せます。「、」で区切ると、いくつも登録できます。漢字に聞き取られやすい名前は、ひらがな・漢字の両方を入れると確実です（例：はなこ、花子）。</p>
         <div class="row"><button type="button" class="bt gn" id="hubWakeTest">🎤 呼びかけを試す</button></div>
         <div class="st" id="hubWakeTestR" aria-live="polite"></div>
+      </div>
+      <div class="hs-sec"><h4>⏰ アラーム（目覚まし）</h4>
+        <div id="hubAlmL"></div>
+        <div class="row"><button type="button" class="bt gn" id="hubAlmAdd">＋ アラームを追加</button><button type="button" class="bt gr" id="hubAlmTry">🔊 音を試す</button></div>
+        <p class="note">パネルを開いている間だけ鳴ります（パネルを閉じたり、アプリを終わったりすると鳴りません）。充電しながら開いておいてください。消灯中でも、鳴ると画面が点きます。</p>
       </div>
       <div class="hs-sec"><h4>📲 家族への通知（ntfy）の設定・再設定</h4>
         <p class="note">家族のスマホに通知を届ける設定です。通知が届かなくなったとき・受け取るスマホを変えたときは、ここで設定し直せます（QRコードの読み取り、登録用リンクの送信、通知テスト、合言葉の作り直し）。<br>今の状態：<b id="hubNtfySt"></b></p>
@@ -14402,7 +14432,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
   var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   var JMA = 'https://www.jma.go.jp/bosai/';
-  var C = ld('hub', {}); var DEF = { talk: true, theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, slp: false, slpT: '60', hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true, step: true, mmv: 'off' };
+  var C = ld('hub', {}); var DEF = { talk: true, theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, slp: false, slpT: '60', alm: [], carry: null, carryT: '30', hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true, step: true, mmv: 'off' };
   Object.keys(DEF).forEach(function (k) { if (C[k] == null) C[k] = DEF[k]; });
   function keep() { sv('hub', C); }
   var S = { on: false, wx: null, out: null, wn: [], quake: null, news: [], newsAt: 0, area: null, alerted: {}, kiosk: false, speaking: false };
@@ -14450,7 +14480,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
      画面そのものは消さない（消すとマイクも止まり、呼びかけで点けられなくなるため）。カメラとテロップも止める */
   var SL = { on: false, last: Date.now(), iv: 0 };
   function slBusy() {   // 点けておくべきとき：話している・警報・緊急の画面・設定などが開いている・機能の画面へ移っている
-    return S.speaking || S.alarming || emOn() || !!V || !!DR.s || !!H.querySelector('.hb-ov.show') || !!(window.sosTalkIsOpen && window.sosTalkIsOpen());
+    return AL.ring || S.speaking || S.alarming || emOn() || !!V || !!DR.s || !!H.querySelector('.hb-ov.show') || !!(window.sosTalkIsOpen && window.sosTalkIsOpen());
   }
   function slDraw() {
     var d = new Date(); $('hubSlC').textContent = d.getHours() + ':' + z(d.getMinutes());
@@ -14482,6 +14512,116 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('hubSlpOv').addEventListener('pointerdown', function (e) { if (e.target.closest('#hubMusic button')) return; e.preventDefault(); e.stopPropagation(); slWake(); });   // 音楽のボタンは、点けずにそのまま押せる
   $('hubSlpOv').addEventListener('click', function (e) { if (e.target.closest('#hubMusic button')) return; e.preventDefault(); e.stopPropagation(); });
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { H.addEventListener(ev, slKick, { passive: true, capture: true }); });
+
+  /* ---------- アラーム（目覚まし）：パネルを開いている間だけ鳴る ---------- */
+  var AL = { ring: null, iv: 0, t0: 0, fired: {} }, WDS = ['日', '月', '火', '水', '木', '金', '土'];
+  var ALS = { chime: 'チャイム', soft: 'やさしい音', music: '音楽（「🎵 音楽」で最後に選んだ種類）' };
+  function almList() { if (!Array.isArray(C.alm)) C.alm = []; return C.alm; }
+  function almNext() {   // 次に鳴るアラーム（{t, tomorrow}）
+    var now = new Date(), best = null;
+    almList().forEach(function (a) {
+      if (!a.on || !a.d || !a.d.length) return; var hm = a.t.split(':');
+      for (var i = 0; i < 8; i++) { var x = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, +hm[0], +hm[1]); if (x > now && a.d.indexOf(x.getDay()) >= 0) { if (!best || x < best.x) best = { x: x, t: a.t.replace(/^0/, ''), tomorrow: i === 1 }; break; } }
+    });
+    if (C.almSnz && C.almSnz.at > Date.now() && (!best || C.almSnz.at < best.x)) { var s2 = new Date(C.almSnz.at); best = { x: s2, t: s2.getHours() + ':' + z(s2.getMinutes()), tomorrow: false }; }
+    return best;
+  }
+  function almDraw() {
+    var L = almList(), b = $('hubAlmL');
+    if (!L.length) { b.innerHTML = '<p class="note">まだありません。「＋ アラームを追加」で作れます。</p>'; return; }
+    b.innerHTML = L.map(function (a, i) {
+      return '<div class="al-r' + (a.on ? '' : ' off') + '" data-i="' + i + '"><div class="al-h"><input type="time" value="' + esc(a.t) + '" aria-label="時刻">'
+        + '<label class="tg"><input type="checkbox"' + (a.on ? ' checked' : '') + '><span>' + (a.on ? 'オン' : 'オフ') + '</span></label>'
+        + '<button type="button" class="al-del" aria-label="このアラームを消す">🗑</button></div>'
+        + '<div class="al-d" role="group" aria-label="鳴らす曜日">' + WDS.map(function (w, j) { return '<button type="button" data-d="' + j + '" aria-pressed="' + (a.d.indexOf(j) >= 0) + '">' + w + '</button>'; }).join('') + '</div>'
+        + '<select aria-label="音">' + Object.keys(ALS).map(function (k) { return '<option value="' + k + '"' + (a.s === k ? ' selected' : '') + '>' + ALS[k] + '</option>'; }).join('') + '</select></div>';
+    }).join('');
+  }
+  $('hubAlmL').addEventListener('change', function (e) {
+    var r = e.target.closest('.al-r'); if (!r) return; var a = almList()[+r.getAttribute('data-i')]; if (!a) return;
+    if (e.target.type === 'time') a.t = e.target.value || a.t; else if (e.target.type === 'checkbox') a.on = e.target.checked; else if (e.target.tagName === 'SELECT') a.s = e.target.value;
+    AL.fired = {}; keep(); almDraw(); live();
+  });
+  $('hubAlmL').addEventListener('click', function (e) {
+    var r = e.target.closest('.al-r'); if (!r) return; var i = +r.getAttribute('data-i'), a = almList()[i]; if (!a) return;
+    var d = e.target.closest('[data-d]');
+    if (d) { var j = +d.getAttribute('data-d'), k = a.d.indexOf(j); if (k >= 0) a.d.splice(k, 1); else a.d.push(j); a.d.sort(); keep(); almDraw(); live(); return; }
+    if (e.target.closest('.al-del')) { almList().splice(i, 1); keep(); almDraw(); live(); }
+  });
+  $('hubAlmAdd').addEventListener('click', function () {
+    if (almList().length >= 6) { msg('アラームは6つまでです。', 4000); return; }
+    almList().push({ t: '07:00', d: [0, 1, 2, 3, 4, 5, 6], s: 'chime', on: true }); keep(); almDraw(); live();
+  });
+  $('hubAlmTry').addEventListener('click', function () { ac(); almBeep('chime', 1); });
+  function almBeep(kind, lvl) {   // 1回分の音（lvl：0〜1 でだんだん大きく）
+    var a = ac(); if (!a) return; var t = a.currentTime + .05, g = a.createGain(), o = a.createOscillator(), v = .06 + .3 * Math.min(1, lvl);
+    o.connect(g); g.connect(a.destination); g.gain.value = 0;
+    if (kind === 'soft') { o.type = 'sine'; [523, 659, 784, 1047].forEach(function (f, i) { o.frequency.setValueAtTime(f, t + i * .3); g.gain.setValueAtTime(0, t + i * .3); g.gain.linearRampToValueAtTime(v, t + i * .3 + .05); g.gain.linearRampToValueAtTime(0, t + i * .3 + .28); }); o.start(t); o.stop(t + 1.3); }
+    else { o.type = 'square'; for (var i = 0; i < 4; i++) { o.frequency.setValueAtTime(i % 2 ? 1320 : 1760, t + i * .16); g.gain.setValueAtTime(v * .7, t + i * .16); g.gain.setValueAtTime(0, t + i * .16 + .1); } o.start(t); o.stop(t + .7); }
+  }
+  function almRing(a, snooze) {
+    if (AL.ring) return; AL.ring = { a: a, t0: Date.now() }; slWake(); try { drClose(); } catch (e) {}
+    var d = new Date(); $('hubAlmT').textContent = '⏰ ' + d.getHours() + ':' + z(d.getMinutes()); $('hubAlmLb').textContent = snooze ? 'もう一度の時間です' : 'アラームの時間です';
+    $('hubAlmOv').classList.add('show'); try { if (navigator.vibrate) navigator.vibrate([600, 300, 600]); } catch (e) {}
+    if (a.s === 'music') { musicPlay(C.mg || 'classic'); if (M.a) M.a.volume = .35; }
+    var n = 0;
+    AL.iv = setInterval(function () {
+      if (!AL.ring) return; var el = (Date.now() - AL.ring.t0) / 1000;
+      if (el > 600) { almStop(true); return; }   // 10分で自動で止める
+      if (S.speaking || S.alarming) return;
+      if (a.s === 'music') { if (M.a) M.a.volume = Math.min(.95, .35 + el / 90); if (!M.on) musicPlay(C.mg || 'classic'); }
+      else almBeep(a.s, el / 60);
+      if (++n % 10 === 0) { try { if (navigator.vibrate) navigator.vibrate([600, 300, 600]); } catch (e) {} }
+    }, a.s === 'soft' ? 2600 : 1600);
+    try { if (window.sosTrack) window.sosTrack('hub', 'alm'); } catch (e) {}
+  }
+  function almStop(auto, snooze) {
+    if (!AL.ring) return; var a = AL.ring.a; AL.ring = null; clearInterval(AL.iv); $('hubAlmOv').classList.remove('show');
+    if (a.s === 'music' && !snooze) musicStop();
+    if (snooze) { C.almSnz = { at: Date.now() + 5 * 60000, s: a.s }; keep(); msg('💤 5分後に、もう一度鳴らします。', 5000); live(); return; }
+    C.almSnz = null; keep(); live(); if (auto) return;
+    var h = new Date().getHours(), w = S.wx && S.wx.days && S.wx.days[0], d = new Date(), t = (h >= 4 && h < 11 ? 'おはようございます。' : '') + '今日は' + (d.getMonth() + 1) + '月' + d.getDate() + '日、' + WD[d.getDay()] + '曜日です。';
+    if (w) { var m = wmo(w.c); t += '天気は' + m[1] + '、最高' + Math.round(w.hi) + '度、最低' + Math.round(w.lo) + '度' + (w.p >= 50 ? '、雨の確率は' + w.p + 'パーセントです。かさを持って行きましょう。' : 'です。'); }
+    setTimeout(function () { say(t); }, 400);
+  }
+  $('hubAlmStop').addEventListener('click', function () { almStop(false); });
+  $('hubAlmSnz').addEventListener('click', function () { almStop(false, true); });
+  function almTick() {
+    if (!S.on) return; var d = new Date(), hm = z(d.getHours()) + ':' + z(d.getMinutes()), key = d.toDateString() + ' ' + hm;
+    if (C.almSnz && Date.now() >= C.almSnz.at && !AL.ring) { var sz = C.almSnz; C.almSnz = null; keep(); almRing({ s: sz.s, t: hm, on: true, d: [] }, true); return; }
+    almList().forEach(function (a, i) { if (a.on && a.t === hm && a.d.indexOf(d.getDay()) >= 0 && !AL.fired[i + key]) { AL.fired[i + key] = 1; almRing(a); } });
+    carryTick();
+  }
+
+  /* ---------- 持ち運び中：地震検知を一時停止（時間がたつと自動で再開） ---------- */
+  function carryOn() { return !!(C.carry && C.carry.until > Date.now()); }
+  function carryLeft() { return C.carry ? Math.max(1, Math.ceil((C.carry.until - Date.now()) / 60000)) : 0; }
+  function carrySet(v) {
+    if (v) {
+      if (!eqOn() && !carryOn()) { $('hubCarryTg').checked = false; carryUi('地震検知はオフになっています。止める必要はありません。'); return; }
+      C.carry = { until: Date.now() + (+C.carryT || 30) * 60000, was: eqOn(), at: Date.now() }; keep(); if (eqOn()) MON.eq.set(false);
+      msg('🧳 地震検知を止めました。' + carryLeft() + '分後に自動で再開します。', 6000);
+    } else carryResume(false);
+    carryUi(); live();
+  }
+  function carryResume(auto) {
+    var was = C.carry && C.carry.was; C.carry = null; keep(); if (was && !eqOn()) MON.eq.set(true);
+    if (was) { msg('🌐 地震検知を再開しました。', 6000); if (auto) say('持ち運びの時間が終わったので、地震検知を再開しました。'); }
+    carryUi(); live();
+  }
+  function carryTick() {
+    if (!C.carry) return;
+    if (Date.now() >= C.carry.until) { carryResume(true); return; }
+    if (eqOn() && Date.now() - C.carry.at > 5000) { C.carry = null; keep(); carryUi(); live(); return; }   // 自分で地震検知をオンにしたら、一時停止は終わり
+    carryUi();
+  }
+  function carryUi(note) {
+    var on = carryOn(), t = $('hubCarryTg'); if (document.activeElement !== t) t.checked = on;
+    $('hubCarrySt').textContent = note || (on ? '⏸ 一時停止中。あと' + carryLeft() + '分で、自動で再開します（スイッチを切るとすぐ再開）。' : '');
+    var q = $('hubCarryQ'); if (q) { q.hidden = !(on || eqOn()); q.classList.toggle('on', on); q.textContent = on ? '▶ 地震検知を再開（あと' + carryLeft() + '分）' : '🧳 持ち運ぶので、地震検知を一時停止'; }
+  }
+  $('hubCarryTg').addEventListener('change', function () { carrySet(this.checked); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#hubCarryQ')) { carrySet(!carryOn()); } });
 
   /* ---------- 時計 ---------- */
   var WD = '日月火水木金土';
@@ -14912,7 +15052,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* ---------- 上の段（ヘッダー）：LIVE・歩数・注意情報の中身は、押したときだけ下に開く（カードの場所をとらない） ---------- */
   var DR = { s: '', t: 0 }, DRS = {};
   [].forEach.call($('hubDr').querySelectorAll('.dr-s'), function (e) { DRS[e.getAttribute('data-s')] = e; });
-  DRS.live.appendChild($('hubLive')); DRS.step.appendChild($('hubStep')); DRS.step.appendChild($('hubStepR'));
+  var dq = document.createElement('div'); dq.className = 'dr-q'; dq.innerHTML = '<button type="button" id="hubCarryQ" hidden></button>'; DRS.live.appendChild(dq); DRS.live.appendChild($('hubLive')); DRS.step.appendChild($('hubStep')); DRS.step.appendChild($('hubStepR'));
   DRS.al.appendChild($('hubSp')); DRS.al.appendChild($('hubWn'));
   function muBub(show) {   // 「🎵 曲名」を押すと、曲名を上の段のすぐ下に8秒出す
     var b = $('hubMusicBub'), t = $('hubMusicTi'); clearTimeout(muBub.t);
@@ -14951,10 +15091,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   window.addEventListener('resize', function () { clearTimeout(hdrFit.t); hdrFit.t = setTimeout(hdrFit, 150); });
   function hdrDraw() {   // 上の段のボタンと、注意情報の帯を今の状態にする
-    var lv = $('hubLive'), its = lv ? [].slice.call(lv.querySelectorAll('.it')) : [], act = its.filter(function (b) { return ['wx', 'music'].indexOf(b.getAttribute('data-go')) < 0; });
+    var lv = $('hubLive'), its = lv ? [].slice.call(lv.querySelectorAll('.it')) : [], act = its.filter(function (b) { return ['wx', 'music', 'alm', 'carry'].indexOf(b.getAttribute('data-go')) < 0; });
     var lb = $('hubLvB'), alm = act.some(function (b) { return b.querySelector('.lamp.r'); });
     lb.classList.toggle('on', act.length > 0); lb.classList.toggle('al', alm);
-    $('hubLvN').textContent = act.length ? String(act.length) : '';
+    $('hubLvN').textContent = (act.length ? String(act.length) : '') + (carryOn() ? ' 🧳' : '');
     lb.setAttribute('aria-label', 'LIVE：動いている見張り ' + act.length + '（押すと一覧）');
     var d = window.sosOutDay && window.sosOutDay(), rows = $('hubStepR') ? $('hubStepR').children.length : 0, sb = $('hubStB');
     sb.hidden = !((C.step && d) || rows); if (!sb.hidden) { $('hubStN').textContent = Math.round(d && C.step ? d.st : 0).toLocaleString(); $('hubStX').textContent = rows ? '＋📱' + rows : ''; sb.classList.toggle('on', !!(d && d.on)); }
@@ -14976,7 +15116,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     eq: { p: 'quake' }, eqw: { p: 'quake', at: 'sosEqwSec' }, sec: { p: 'sec' }, mm: { p: 'mimamori' }, fall: { p: 'fall' },
     ring: { o: function () { window.sosRingOpen(); } }, out: { o: function () { window.sosOutOpen(); } }, drive: { o: function () { window.sosDriveOpen(); } }, dir: { o: function () { window.sosDirOpen(); } },
     wh: { o: function () { window.sosWhOpen(window.sosWhIsOn() === 'find' ? 'find' : 'send'); } }, us: { o: function () { window.sosUsOpen('send'); } },
-    wake: { s: 'hubWakeW' }, wx: { s: 'hubQ' }, music: { s: 'hubML' }
+    wake: { s: 'hubWakeW' }, wx: { s: 'hubQ' }, music: { s: 'hubML' }, alm: { s: 'hubAlmL' }, carry: { s: 'hubCarryTg' }
   };
   var V = null, vEnd = 0, vMo = null;   // V：いま移っている画面 { home: はじめに出ていたページのid }
   function pnls() { return [].slice.call(document.querySelectorAll('.sos-pnl.show')); }
@@ -15134,8 +15274,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (C.wake) h += it('wake', W.err ? '話しかけ（停止中）' : '話しかけ', W.err ? 'w' : '');
     h += it('wx', S.wn.some(function (w) { return w.lv >= 4; }) ? '気象警報（発表中）' : '気象・地震情報', S.wn.some(function (w) { return w.lv >= 4; }) ? 'r' : S.wn.some(function (w) { return w.lv >= 3; }) ? 'w' : '');
     if (musicOn()) h += it('music', '🎵 音楽');
+    if (carryOn()) h += it('carry', '⏸ 地震検知 一時停止中（あと' + carryLeft() + '分）', 'w');
+    var na = almNext(); if (na) h += it('alm', '⏰ アラーム ' + na.t + (na.tomorrow ? '（明日）' : ''));
     if ($('hubLive').innerHTML !== h) { $('hubLive').innerHTML = h; fitLive(); }
-    stepDraw(); hdrDraw();
+    stepDraw(); hdrDraw(); carryUi();
     // 見守りの待機画面：顔・体調の確認やお知らせのときだけ、パネルの上に出す
     var ms = $('sosMmStand'); if (ms) { var up = [].some.call(ms.querySelectorAll('.mm-dlg'), function (x) { return x.style.display === 'flex'; }); ms.classList.toggle('hub-up', up); }
     [].forEach.call($('hubSet').querySelectorAll('[data-mon]'), function (c) { var k = c.getAttribute('data-mon'); if (document.activeElement !== c && !(PEND[k] > Date.now())) c.checked = MON[k].on(); });   // 押した直後（許可の確認中など）は戻さない
@@ -15583,7 +15725,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function ntfyOut() { var bx = document.getElementById('sosNtfyBox'); if (bx && ntHome && ntHome[0] && bx.parentNode !== ntHome[0]) ntHome[0].insertBefore(bx, ntHome[1] && ntHome[1].parentNode === ntHome[0] ? ntHome[1] : null); }
   function ntfySt() { var on = !!(window.sosNtfyIsOn && window.sosNtfyIsOn()); $('hubNtfySt').textContent = on ? '✅ オン（家族に届く設定）' : '⚠️ オフ（家族には届きません）'; $('hubNtfySt').style.color = on ? '' : '#ff8a80'; }
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sosNtfyOn') setTimeout(ntfySt, 100); }, true);
-  function setOpen() { look(); locTxt(); mList(); live(); ntfyIn(); $('hubSet').classList.add('show'); }
+  function setOpen() { look(); locTxt(); mList(); live(); ntfyIn(); almDraw(); carryUi(); $('hubSet').classList.add('show'); }
   window.sosHubSettings = function () { if (V) vBack(); setOpen(); var h = $('hubNtfyHost'), sc = h && h.closest('.hs-sec'); if (sc) hsShow(HS.ss.indexOf(sc)); };
   // 通知が届くか調べる：①設定 ②ntfyのサーバーにつながるか ③確認の通知を送る ④サーバーに届いたか読み返す
   $('hubNtChk').addEventListener('click', function () {
@@ -15688,7 +15830,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (V) { vBack(); return; } if (S.on) { hide(false); return; }
     ac(); S.on = true; sv('hub_on', true); document.body.classList.add('hub-on'); look(); callTxt(); clock(); kioskOn(); slpKick();
     try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
-    every(clock, 10000); every(live, 1500); every(weather, 30 * 60000); every(outside, 10 * 60000); every(warns, 5 * 60000); every(news, 10 * 60000); every(lnews, 20 * 60000); every(quakePoll, 5 * 60000); every(special, 5 * 60000); every(callTxt, 5000);
+    every(clock, 10000); every(live, 1500); every(almTick, 1000); every(weather, 30 * 60000); every(outside, 10 * 60000); every(warns, 5 * 60000); every(news, 10 * 60000); every(lnews, 20 * 60000); every(quakePoll, 5 * 60000); every(special, 5 * 60000); every(callTxt, 5000);
     refreshAll(); wsOpen(); live(); avIdle(); mList(); tickBuild(); tickRestart();
     if (C.wake) { if (window.sosTalkMicSet) window.sosTalkMicSet(true); wakeKick(); }
     rotFree(); setTimeout(rotFree, 800);
