@@ -5986,6 +5986,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   var KEY = 'dwa_sos_bt', BT = window.__sosBt = { mode: 'auto', det: false, live: [], wait: [], hold: 0, srEnd: 0, gate: 0, timers: [], label: '' };
   try { var m = localStorage.getItem(KEY); if (m === 'on' || m === 'off' || m === 'auto') BT.mode = m; } catch (e) {}
   var RX = /bluetooth|headset|hands-?free|buds|airpods|earbud|earphone|headphone|sco|a2dp|イヤホン|ヘッドセット|ヘッドホン/i;
+  var NOTBT = /earpiece|speaker ?phone|built-?in|internal|受話口|内蔵/i;   // 本体の受話口（Headset earpiece）などは、Bluetoothではない
   function on() { return BT.mode === 'on' || (BT.mode === 'auto' && BT.det); }
   window.sosBtOn = on;
 
@@ -5994,7 +5995,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
       navigator.mediaDevices.enumerateDevices().then(function (L) {
-        var hit = L.filter(function (d) { return (d.kind === 'audiooutput' || d.kind === 'audioinput') && RX.test(d.label || ''); })[0];
+        var hit = L.filter(function (d) { return (d.kind === 'audiooutput' || d.kind === 'audioinput') && RX.test(d.label || '') && !NOTBT.test(d.label || ''); })[0];
         BT.det = !!hit; BT.label = hit ? hit.label : ''; ui();
       }).catch(function () {});
     } catch (e) {}
@@ -7168,7 +7169,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.13';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.14';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
