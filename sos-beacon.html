@@ -7200,7 +7200,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.15';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.16';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8306,6 +8306,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     </div>
     <div class="dv-runnote" id="dvRunNote">🚗 走行中のため、マニュアル・施設検索などの欄を隠しています。止まると元に戻ります（🧩 表示 で切り替えられます）。</div>
     <button type="button" class="dv-voice" id="dvVoice" aria-pressed="false"><span class="vi">🎙</span><span><b>音声操作：<em>オフ</em></b><small>オンにすると「ドライブ、今の気温は？」のように、「ドライブ」と呼びかけてから話すと操作できます</small></span><span class="sw" aria-hidden="true"></span></button>
+    <button type="button" class="dv-ptt" id="dvPtt" hidden>🎤 押して話す</button>
     <div class="dv-ctl">
       <button type="button" class="dv-tk" id="dvTalkSw" aria-pressed="false">💬 おしゃべり：<em>オフ</em></button>
       <button type="button" class="dv-mute" id="dvMute">🔇 読み上げを止める</button>
@@ -9445,8 +9446,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     clearTimeout(V.t); if (!V.on) return;
     if ((window.sosTalkIsOpen && window.sosTalkIsOpen()) || document.hidden) { vAbort(); V.t = setTimeout(vListen, 900); return; }
     if (V.rec) return;
-    if (opt.ptt && !V.arm) { pttUi(); return; }   // 押したときだけ聞く
-    var one = !!opt.ptt; V.arm = false;
+    if (PT() && !V.arm) { pttUi(); return; }   // 押したときだけ聞く
+    var one = PT(); V.arm = false;
     var r = V.rec = new SRC(), heard = false, t0 = Date.now(), err = ''; r.__id = (V.n = (V.n || 0) + 1); vLog('▶ 聞き取り開始 #' + r.__id + (V.wakeTill > Date.now() ? '（待ち中）' : '')); r.lang = 'ja-JP'; r.interimResults = true; r.continuous = !one && !V.single; r.maxAlternatives = 4; if (V.single) vLog('（1回ずつ聞き取るやり方）');
     pttUi(true);
     r.onresult = function (e) {
@@ -9482,23 +9483,31 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       V.quick = (!heard && Date.now() - t0 < 2500) ? (V.quick || 0) + 1 : 0;
       // 連続の聞き取りで、何も届かないまま終わるのが3回続いたら、1回ずつ聞き取るやり方に切りかえる（AndroidのChromeで、連続の聞き取りが働かない機種がある）
       V.silent = heard ? 0 : (V.silent || 0) + 1;
-      if (!heard && V.silent >= 3 && !V.single && !opt.ptt && !err) { V.single = true; V.silent = 0; try { localStorage.setItem('dwa_sos_sr_single', '1'); } catch (e) {} vLog('⇒ 何も届かないので、1回ずつ聞き取るやり方に切りかえます'); }
-      else if (!heard && V.silent >= 6 && V.single && !V.singleOk) { V.single = false; V.silent = 0; try { localStorage.removeItem('dwa_sos_sr_single'); } catch (e) {} vLog('⇒ 1回ずつでも何も届かないので、元のやり方に戻します'); }
+      if (!heard && V.silent >= 3 && !V.single && !opt.ptt && !err) { V.single = true; V.silent = 0; try { localStorage.setItem('dwa_sos_sr_single', '1'); } catch (e) {} vLog('⇒ 何も届かないので、1回ずつ聞き取るやり方（押して話すボタン）に切りかえます'); pttUi(); vHear('🎤 このスマホでは、話す前に「🎤 押して話す」ボタンを押してください。押してから10秒の間に「近くのコンビニ」のように話すと操作できます。'); vSpeak('このスマホでは、話す前に、押して話すボタンを押してください。'); return; }
+      else if (!heard && V.silent >= 6 && V.single && !V.singleOk && !PT()) { V.single = false; V.silent = 0; try { localStorage.removeItem('dwa_sos_sr_single'); } catch (e) {} vLog('⇒ 1回ずつでも何も届かないので、元のやり方に戻します'); }
       if (heard && V.single) V.singleOk = true;
       var d = err === 'audio-capture' && V.ring && V.quick < 3 ? 900 : V.quick >= 3 ? Math.min(15000, 1000 * Math.pow(2, V.quick - 3)) : 250;
       if (V.quick >= 3 && !err) vHear('🎙 聞き取りがすぐ止まってしまいます。少し間をあけて聞き直します。「ドライブ」と言ってから話してください。');
-      if (!opt.ptt || V.arm) { V.t = setTimeout(vListen, d); if (d > 300) vLog('… ' + (d / 1000) + '秒あけて聞き直す'); }
+      if (PT() && !heard && !V.arm) { winClose(); vHear('🎤 聞き取れませんでした。もう一度「押して話す」を押して話してください。'); }
+      if (!PT() || V.arm) { V.t = setTimeout(vListen, d); if (d > 300) vLog('… ' + (d / 1000) + '秒あけて聞き直す'); }
     };
     try { r.start(); } catch (e) { vLog('× 開始できない：' + (e && e.message || e)); V.rec = null; V.t = setTimeout(vListen, 1500); }
   }
   function pttUi(listening) {
-    var b = $('dvPtt'); if (!b) return; b.hidden = !(V.on && opt.ptt);
-    b.classList.toggle('on', !!listening || (!!V.rec && opt.ptt)); b.textContent = (listening || (V.rec && opt.ptt)) ? '👂 聞いています…' : '🎤 押して話す';
+    var b = $('dvPtt'); if (!b) return; b.hidden = !(V.on && PT());
+    b.classList.toggle('on', !!listening || (!!V.rec && PT())); b.textContent = (listening || (V.rec && PT())) ? '👂 聞いています…' : '🎤 押して話す';
   }
+  // 押して話す：手で押したときだけ聞き取る（連続の聞き取りが働かない機種（Galaxyなど）では、聞き直すたびに「ピコン」と鳴るため）
+  function PT() { return !!(opt.ptt || V.single); }
+  var pttB = $('dvPtt'); if (pttB) pttB.addEventListener('click', function () {
+    if (!V.on) return; ac(); vAbort(); clearTimeout(V.t); V.arm = true; V.retry = 0; vLog('🎤 押して話す');
+    try { speechSynthesis.cancel(); } catch (e) {} V.gen++; V.speaking = false; V.muteTill = 0;
+    big.lastChild.textContent = ''; winOpen(WIN); vListen();
+ });
   function vSpeak(text, noResume) {
     var my = ++V.gen; V.speaking = true; V.said = yomi(text); vLog('♪ 読み上げ「' + String(text).slice(0, 20) + '」');
     var parts = yomi(text).replace(/([。！？])/g, '$1\n').split('\n').filter(function (x) { return /\S/.test(x); }), k = 0;
-    var fin = function () { if (my !== V.gen) return; vLog('♪ 読み上げ終わり'); V.speaking = false; V.endAt = Date.now(); V.muteTill = Date.now() + 800; if (V.winNext) { V.winNext = false; V.muteTill = Date.now() + 200; winOpen(WIN); } if (V.on && !V.rec && (!opt.ptt || V.arm)) V.t = setTimeout(vListen, 200); };
+    var fin = function () { if (my !== V.gen) return; vLog('♪ 読み上げ終わり'); V.speaking = false; V.endAt = Date.now(); V.muteTill = Date.now() + 800; if (V.winNext) { V.winNext = false; V.muteTill = Date.now() + 200; winOpen(WIN); } if (V.on && !V.rec && (!PT() || V.arm)) V.t = setTimeout(vListen, 200); };
     if (!('speechSynthesis' in window) || S.alarming) { fin(); return; }
     try { speechSynthesis.cancel(); } catch (e) {}
     (function one() {
@@ -9521,7 +9530,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (!m && !inWin && !vqOpen()) { vLog('→ 呼びかけなしのため使わない'); vHear('🗣 ' + esc(t) + '<br><small>（「ドライブ」と呼びかけてから話してください）</small>'); V.t = setTimeout(vListen, 300); return; }
       if (m) {
         n = m[4]; V.retry = 0;
-        if (!n) { vLog('→ 呼びかけ「ドライブ」。10秒待つ'); big.lastChild.textContent = ''; winOpen(WIN); if (opt.ptt) V.arm = true; ack(); if (!V.rec) V.t = setTimeout(vListen, 100); return; }
+        if (!n) { vLog('→ 呼びかけ「ドライブ」。10秒待つ'); big.lastChild.textContent = ''; winOpen(WIN); if (PT()) V.arm = true; ack(); if (!V.rec) V.t = setTimeout(vListen, 100); return; }
       }
       // 呼びかけのない言葉で、聞き取りの確かさが低いものは、雑音とみなして使わない
       else if (conf > 0 && conf < 0.35 && n.length <= 3) { vLog('→ 短く確かさが低いので雑音とみなす'); vHear('🗣 ' + esc(t) + '<br><small>（聞き取りにくかったです。もう一度どうぞ。）</small>'); return; }
@@ -9530,7 +9539,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (!c) {
       vHear('🗣 ' + esc(t) + '<br><small>（聞き取った言葉に合う操作がありませんでした。「何ができる？」と聞くと使い方を読み上げます）</small>');
       // 聞き直しは1回だけ（雑音で「もう一度」をくり返さないように）
-      if (opt.wake && V.retry < 1) { V.retry++; winOpen(WIN + 5000); V.winNext = true; if (opt.ptt) V.arm = true; vSpeak('すみません。もう一度お願いします。'); } else { winClose(); V.t = setTimeout(vListen, 300); }
+      if (opt.wake && V.retry < 1) { V.retry++; winOpen(WIN + 5000); V.winNext = true; if (PT()) V.arm = true; vSpeak('すみません。もう一度お願いします。'); } else { winClose(); V.t = setTimeout(vListen, 300); }
       return;
     }
     winClose(); V.retry = 0;
@@ -9542,8 +9551,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function vOn() {
     if (!SRC) { alert('この端末のブラウザは、音声の聞き取りに対応していません。AndroidのChrome、またはiPhone・iPadのSafari（iOS 14.5以降）でお使いください。'); return; }
     ac(); V.on = true; vUi(); if (!S.on) start(true); VL0 = Date.now(); VL.length = 0; vLog('● 音声操作オン');
-    pttUi(); vHear('👂 聞いています。' + (opt.wake ? '「ドライブ、今の気温は？」のように、呼びかけてから話してください。「ドライブ」だけ言うと、10秒待ちます。' : '「今の気温は？」「次はどっち？」「京都駅まで行きたい」のように話してください。'));
-    vSpeak('音声操作をオンにしました。' + (opt.wake ? '「ドライブ」と呼びかけてから、話してください。' : '話しかけてください。'));
+    pttUi(); if (PT()) vHear('🎤 話す前に「🎤 押して話す」ボタンを押してください。押してから10秒の間に「近くのコンビニ」のように話すと操作できます。'); else vHear('👂 聞いています。' + (opt.wake ? '「ドライブ、今の気温は？」のように、呼びかけてから話してください。「ドライブ」だけ言うと、10秒待ちます。' : '「今の気温は？」「次はどっち？」「京都駅まで行きたい」のように話してください。'));
+    vSpeak('音声操作をオンにしました。' + (PT() ? '押して話すボタンを押してから、話してください。' : opt.wake ? '「ドライブ」と呼びかけてから、話してください。' : '話しかけてください。'));
     try { if (window.sosTrack) window.sosTrack('drive', 'voice'); } catch (e) {}
   }
   function vOff() { V.on = false; winClose(); V.arm = false; clearTimeout(V.t); vAbort(); vUi(); pttUi(); V.quick = 0; if (V.ring) { V.ring = false; if (window.sosRingMicPause) window.sosRingMicPause(false); } }
