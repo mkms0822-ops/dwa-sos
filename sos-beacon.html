@@ -7199,7 +7199,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.12';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.13';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8310,7 +8310,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <button type="button" class="dv-mute" id="dvMute">🔇 読み上げを止める</button>
     </div>
     <div class="dv-vhear" id="dvVHear" hidden></div>
-    <details class="dv-vlog" id="dvVLogD" hidden><summary>🔧 聞き取りの記録（うまく聞き取れないときに、この画面を写して送ってください）</summary><pre id="dvVLog"></pre></details>
+    <details class="dv-vlog" id="dvVLogD" hidden><summary>🔧 聞き取りの記録（うまく聞き取れないときに、この画面を写して送ってください）</summary><button type="button" id="dvVMic" class="dv-vmic">🎤 マイクの確認（5秒、話しかけてください）</button><div id="dvVMicR" class="dv-vmicr"></div><pre id="dvVLog"></pre></details>
     <div class="dv-sec dv-mapsec">
       <div class="dv-maph"><h3>🗺 地図</h3><label><input type="checkbox" id="dvMapOn" checked> 表示する</label><button type="button" id="dvPoiOpen" aria-haspopup="dialog">🏪 近くの施設</button></div>
       <div id="dvMapBox"><div id="dvMap" role="img" aria-label="現在地とルートの地図"></div><div id="dvMap3" role="img" aria-label="現在地とルートの3D地図" hidden></div>
@@ -9407,9 +9407,33 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function vLog(s) {
     var t = ((Date.now() - VL0) / 1000).toFixed(1); VL.push(t + ' ' + s); if (VL.length > 60) VL.shift();
     var e = $('dvVLog'); if (!e) return; $('dvVLogD').hidden = !V.on && !VL.length;
-    e.textContent = '版 ' + (window.SOS_APP_VER || '') + ' / ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '') + '\n電話の見守り：' + (window.sosRingIsOn && window.sosRingIsOn() ? 'オン' : 'オフ') + ' / Bluetooth：' + (window.sosBtOn && window.sosBtOn() ? 'あり' : 'なし') + '\n' + VL.slice().reverse().join('\n');
+    e.textContent = '版 ' + (window.SOS_APP_VER || '') + ' / ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '') + '\n電話の見守り：' + (window.sosRingIsOn && window.sosRingIsOn() ? 'オン' : 'オフ') + ' / Bluetooth：' + (window.sosBtOn && window.sosBtOn() ? 'あり（' + ((window.__sosBt || {}).label || (window.__sosBt || {}).mode) + '）' : 'なし') + '\n' + VL.slice().reverse().join('\n');
   }
   window.sosDriveVLog = function () { return VL.slice(); };
+  // マイクの確認：聞き取りをいったん止めて、マイクの音の大きさを5秒はかる（音が入っているか、聞き取りの仕組みの問題かを見分ける）
+  $('dvVMic').addEventListener('click', function () {
+    var b = this, out = $('dvVMicR'); if (b.disabled) return; b.disabled = true;
+    var wasOn = V.on; clearTimeout(V.t); vAbort(); V.on = false;
+    var fin = function (txt) { out.textContent = txt; vLog('🎤 ' + txt.replace(/\n/g, ' / ')); b.disabled = false; V.on = wasOn; if (V.on) V.t = setTimeout(vListen, 600); };
+    var names = function () { return navigator.mediaDevices.enumerateDevices().then(function (L) { return L.filter(function (d) { return d.kind === 'audioinput'; }).map(function (d) { return d.label || '(名前なし)'; }).join('、'); }).catch(function () { return '?'; }); };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fin('この端末では、マイクの確認ができません。'); return; }
+    out.textContent = '🎤 5秒間、スマホに話しかけてください…';
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      var C = new (window.AudioContext || window.webkitAudioContext)(), src = C.createMediaStreamSource(st), an = C.createAnalyser(); an.fftSize = 1024; src.connect(an);
+      var buf = new Float32Array(an.fftSize), mx = 0, t0 = Date.now(), lab = (st.getAudioTracks()[0] || {}).label || '';
+      var iv = setInterval(function () {
+        an.getFloatTimeDomainData(buf); var s = 0; for (var i = 0; i < buf.length; i++) s += buf[i] * buf[i]; var lv = Math.sqrt(s / buf.length); if (lv > mx) mx = lv;
+        out.textContent = '🎤 話しかけてください… 音の大きさ ' + '■'.repeat(Math.min(20, Math.round(lv * 200))) + '\n（残り' + Math.max(0, Math.ceil((5000 - (Date.now() - t0)) / 1000)) + '秒）';
+        if (Date.now() - t0 > 5000) {
+          clearInterval(iv); st.getTracks().forEach(function (t) { t.stop(); }); try { C.close(); } catch (e) {}
+          names().then(function (nm) {
+            var ok = mx > 0.02;
+            fin((ok ? '✅ マイクに声が入っています（最大 ' + mx.toFixed(3) + '）。聞き取りの仕組み（Googleの音声入力）の問題です。' : '⚠️ マイクにほとんど音が入っていません（最大 ' + mx.toFixed(3) + '）。マイクがふさがっているか、ほかのアプリが使っています。') + '\n使ったマイク：' + (lab || '?') + '\nマイクの一覧：' + nm);
+          });
+        }
+      }, 100);
+    }).catch(function (e) { names().then(function (nm) { fin('⚠️ マイクを開けませんでした：' + (e && (e.name || e.message) || e) + '\nマイクの一覧：' + nm); }); });
+  });
   function vAbort() { var r = V.rec; V.rec = null; if (r) vLog('■ 止める（' + (r.__id || '') + '）'); if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} }
   // 聞き取りは、なるべく切らずに続ける（Androidでは、聞き取りを始めるたびに「ピコン」と鳴るため）。
   // 自分の声やお知らせを聞き取ってしまわないよう、話している間とその直後に聞いた言葉は使わない。
@@ -14536,7 +14560,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* パネルを一時的に隠しているときの「戻る」ボタン */
   #sosHubBack{ position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:99996; display:none; padding:14px 18px; border-radius:16px; border:0; background:#0d47a1; color:#fff; font:inherit; font-size:18px; font-weight:900; box-shadow:0 4px 16px #0008; }
   #sosHubBack.show{ display:block; }
-  .dv-vlog{ margin:6px 0; font-size:13px; } .dv-vlog summary{ min-height:40px; padding:6px 0; cursor:pointer; } .dv-vlog pre{ white-space:pre-wrap; word-break:break-all; font-size:12px; line-height:1.4; max-height:45vh; overflow:auto; background:rgba(127,127,127,.12); padding:6px; border-radius:6px; margin:0; }
+  .dv-vlog{ margin:6px 0; font-size:13px; } .dv-vlog summary{ min-height:40px; padding:6px 0; cursor:pointer; }  .dv-vmic{ min-height:44px; padding:6px 12px; margin:4px 0; font-size:15px; font-weight:700; border-radius:8px; } .dv-vmicr{ font-size:14px; margin:2px 0 6px; white-space:pre-wrap; } .dv-vlog pre{ white-space:pre-wrap; word-break:break-all; font-size:12px; line-height:1.4; max-height:45vh; overflow:auto; background:rgba(127,127,127,.12); padding:6px; border-radius:6px; margin:0; }
   #sosHubBack.visit{ z-index:99999; }   /* 機能の画面（.sos-pnl）の上に出す。節電の黒い画面よりは下 */
   body.hub-visit .sos-pnl .pn-body{ padding-bottom:calc(96px + env(safe-area-inset-bottom)); } body.hub-visit .sos-page.on{ padding-bottom:96px; }
   body.hub-visit #sosMmStand.show.hub-up{ z-index:100002; }   /* 顔・体調の確認は、移った先の画面より上に出す */
