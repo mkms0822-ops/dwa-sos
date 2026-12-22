@@ -1075,7 +1075,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         ・<b>走っている間は、大事な表示だけにする</b>（はじめからオン）：時速10km以上で走っている間は、マニュアル・施設検索・設定などの欄を隠し、止まると元に戻します。</p>
         <p><b>🗺 地図：</b>ドライブモードの画面に、国土地理院の地図を出します。現在地（進む向きの矢印）、ルートの線、目的地（🏁）、探した施設のマークが出て、施設のマークを押すと「ここに寄る」「Googleでナビ」を選べます。地図は現在地を追いかけて動きます。指で動かすと追いかけるのをやめるので、「📍 現在地」で戻します。「⤢ ルート全体」でルート全体を、「🌙 暗い地図」で夜でもまぶしくない地図にします（夜は自動で暗くなります）。「表示する」のチェックを外すと地図を消せます。地図の表示には通信が必要です。</p>
         <p><b>🗺 2D・3Dの切り替え：</b>地図の下のボタンで選びます。「2D（北が上）」は平らな地図です。「3D（立体）」は、斜め上から見た立体の地図です。3Dは通信が必要で、2Dより通信量と電池を多く使います。古い端末で動きが重いときは、2Dにしてください。</p>
-        <p><b>🚗 現在地の印：</b>地図の下の「現在地の印」で、印の形と色を選べます。形は、自転車・バイク・普通乗用車・トラック・スポーツカー・丸・三角・ピン・人（男性）・人（女性）の10種類、色は赤・青・黄・緑・紫の5色です。乗り物・丸・三角は進む向きに合わせて回り、ピンと人は立ったまま表示します。</p>
+        <p><b>🚗 現在地の印：</b>地図の下の「現在地の印」で、印の形と色を選べます。形は、自転車・バイク・普通乗用車・トラック・スポーツカー・丸・三角・ピン・人（男性）・人（女性）の10種類、色は赤・青・黄・緑・紫の5色です。乗り物・丸・三角は進む向きに合わせて回り、ピンと人は立ったまま表示します。3Dの地図では、印が立体になり、地図の傾きと向きに合わせて見え方が変わります。</p>
+        <p><b>↪ 右左折の拡大図：</b>3Dの地図で道案内をしているときは、曲がる約10秒前（走る速さから計算します）になると画面が分かれ、曲がる地点を大きくした図と、曲がる向きの矢印を出します。曲がり終わると元に戻ります。「閉じる」で、その場所の図を消せます。見張りをオンにして、目的地を入れているときに出ます。運転中は画面を見つめず、音声の案内と実際の標識・信号に従ってください。</p>
         <p><b>🛣 現在地を道路に合わせる：</b>GPSの位置が道路から少しずれたときは、地図の上の現在地の印を、近くの道路に自動で合わせます（案内中のルートと、進む向きが合う道を選びます）。道路から大きく離れているときや、GPSの精度がとても悪いときは、そのままの位置を出します。直すのは地図の表示だけで、SOSや家族に知らせる位置は、GPSの位置をそのまま使います。</p>
         <p><b>🧭 3Dの地図の向き：</b>3Dの地図の左上のボタンで、「進行方向」（進む向きが上）、「北向き」（北が上）、「自由」（指2本を回した向きのまま）を選べます。「進行方向」や「北向き」のときに指2本で大きく回すと、「自由」に切りかわります。声でも「ドライブ、地図を北向きにして」と言えます。</p>
         <p><b>👁 3Dの視点：</b>3Dの地図の左下のボタンで、「上空」（真上に近い俯瞰）、「後方」（後ろ上からの俯瞰）、「後方低め」（後ろの低い位置からの俯瞰。先まで見えます）を選べます。指2本を地図に置いて、そろえて上下に動かすと、見る高さを細かく調整できます（上へ動かすと低い視点、下へ動かすと上空の視点）。選んだ視点と高さは、次も使います。声でも「ドライブ、視点を上空にして」と言えます。</p>
@@ -7204,7 +7205,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.23.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.23.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8059,7 +8060,26 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP #dvMap.dark .leaflet-tile-pane{ filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.8); }
   #sosDriveP .dv-me{ width:44px; height:44px; filter:drop-shadow(0 1px 3px rgba(0,0,0,.65)); } #sosDriveP .dv-me svg{ display:block; }
   #sosDriveP .dv-me.dot .dir{ display:none; }
-  #sosDriveP .g3me .dv-me:not(.mk-pin):not(.mk-man):not(.mk-woman) svg{ transform:scale(1.5); }   /* 3Dは寝かせて表示するので、大きめに */
+  #sosDriveP .dv-me3{ width:110px; height:130px; filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.6)); } #sosDriveP .dv-me3 svg{ display:block; }
+  #sosDriveP #dvJv{ position:relative; display:none; background:#e8eef2; overflow:hidden; } #sosDriveP #dvJv.on{ display:block; }
+  #sosDriveP.jv-t .dv-mapsec #dvMapBox.jv-t, #sosDriveP.jv-r .dv-mapsec #dvMapBox.jv-r{ display:flex !important; }
+  #sosDriveP.jv-t .dv-mapsec #dvMapBox.jv-t{ flex-direction:column; flex-wrap:nowrap; } #sosDriveP.jv-r .dv-mapsec #dvMapBox.jv-r{ flex-direction:row; flex-wrap:wrap; }
+  #sosDriveP.jv-t .dv-mapsec #dvMapBox.jv-t > *, #sosDriveP.jv-r .dv-mapsec #dvMapBox.jv-r > *{ order:2; } #sosDriveP.jv-r .dv-mapsec #dvMapBox.jv-r > .dv-mapmode, #sosDriveP.jv-r .dv-mapsec #dvMapBox.jv-r > .dv-maptools{ flex:0 0 100%; }
+  #sosDriveP.jv-t .dv-mapsec #dvMapBox.jv-t > #dvJv{ order:-1; border-bottom:4px solid #ff6d00; } #sosDriveP.jv-r .dv-mapsec #dvMapBox.jv-r > #dvJv{ order:1; border-left:4px solid #ff6d00; } #sosDriveP.jv-t .dv-mapsec #dvMapBox.jv-t > #dvMap3, #sosDriveP.jv-r .dv-mapsec #dvMapBox.jv-r > #dvMap3{ order:0; margin:0; }
+  #sosDriveP.jv-t:not(.mapfs) .dv-mapsec #dvMapBox.jv-t > #dvJv, #sosDriveP.jv-t:not(.mapfs) .dv-mapsec #dvMapBox.jv-t > #dvMap3{ flex:none; height:calc(var(--jvh) / 2) !important; min-height:0 !important; }
+  #sosDriveP.jv-r:not(.mapfs) .dv-mapsec #dvMapBox.jv-r > #dvJv, #sosDriveP.jv-r:not(.mapfs) .dv-mapsec #dvMapBox.jv-r > #dvMap3{ flex:1 1 40%; width:auto; min-width:0; height:var(--jvh) !important; min-height:0 !important; }
+  #sosDriveP.mapfs.jv-t .dv-mapsec #dvMapBox.jv-t > #dvJv, #sosDriveP.mapfs.jv-t .dv-mapsec #dvMapBox.jv-t > #dvMap3, #sosDriveP.mapfs.jv-r .dv-mapsec #dvMapBox.jv-r > #dvJv, #sosDriveP.mapfs.jv-r .dv-mapsec #dvMapBox.jv-r > #dvMap3{ flex:1 1 0 !important; width:auto; min-width:0; min-height:0 !important; height:auto !important; }
+  #sosDriveP.mapfs.jv-r .dv-mapsec #dvMapBox.jv-r{ flex-wrap:nowrap; }
+  #sosDriveP #dvJvMap{ position:absolute; inset:0; } #sosDriveP #dvMapBox.jvdk #dvJvMap canvas{ filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
+  #sosDriveP #dvJv .jvt{ position:absolute; left:6px; top:6px; max-width:calc(100% - 80px); background:rgba(13,71,161,.95); color:#fff; border-radius:10px; padding:4px 10px; line-height:1.3; }
+  #sosDriveP #dvJv .jvt b{ display:block; font-size:18px; } #sosDriveP #dvJv .jvt span{ font-size:13px; font-weight:800; }
+  #sosDriveP #dvJvX{ position:absolute; right:6px; top:6px; min-width:60px; min-height:40px; border-radius:10px; border:2px solid #fff; background:rgba(38,50,56,.92); color:#fff; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+  #sosDriveP.pl:not(.mapfs) #dvJv .jvt{ left:3px; top:3px; max-width:calc(100% - 6px); padding:2px 6px; } #sosDriveP.pl:not(.mapfs) #dvJv .jvt b{ font-size:13px; } #sosDriveP.pl:not(.mapfs) #dvJv .jvt span{ font-size:11px; }
+  #sosDriveP.pl:not(.mapfs) #dvJvX{ top:auto; bottom:3px; right:3px; min-height:30px; }
+  #sosDriveP:not(.mapfs) #dvJv .jvt{ left:4px; top:4px; padding:2px 8px; } #sosDriveP:not(.mapfs) #dvJv .jvt b{ font-size:14px; } #sosDriveP:not(.mapfs) #dvJv .jvt span{ font-size:11px; }
+  #sosDriveP #dvMapBox.jv-t .g3heads, #sosDriveP #dvMapBox.jv-r .g3heads{ display:none; }
+  #sosDriveP.mapfs.jv-t #dvFsInfo .dv-next, #sosDriveP.mapfs.jv-r #dvFsInfo .dv-next{ display:none; }
+  #sosDriveP.mapfs.jv-t #dvFsInfo{ top:auto !important; bottom:calc(64px + env(safe-area-inset-bottom)); } #sosDriveP.mapfs.jv-r #dvFsInfo{ right:52% !important; }
   #sosDriveP #dvMkOv{ position:fixed; inset:0; z-index:100010; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; padding:10px; box-sizing:border-box; } #sosDriveP #dvMkOv[hidden]{ display:none; }
   #sosDriveP #dvMkOv .box{ width:100%; max-width:460px; max-height:100%; overflow-y:auto; background:#1c2329; color:#fff; border-radius:16px; padding:12px; box-sizing:border-box; }
   #sosDriveP #dvMkOv h3{ margin:0 0 8px; font-size:17px; } #sosDriveP #dvMkOv h4{ margin:10px 0 6px; font-size:14px; }
@@ -8285,7 +8305,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP #dvMap3 .g3heads button.on{ background:#1565c0; }
   #sosDriveP.pl:not(.mapfs) #dvMap3 .g3heads button{ min-height:30px; padding:1px 8px; font-size:12px; }
   #sosDriveP #dvMap3 .g3msg{ position:absolute; left:0; right:0; top:0; z-index:5; margin:0; padding:14px; background:#161b22; }
-  #sosDriveP .g3me{ width:44px; height:44px; } #sosDriveP .g3pop{ color:#111; font-size:14px; line-height:1.6; } #sosDriveP .g3pop button{ min-height:36px; }
+  #sosDriveP .g3me{ width:110px; height:130px; } #sosDriveP .g3pop{ color:#111; font-size:14px; line-height:1.6; } #sosDriveP .g3pop button{ min-height:36px; }
   #sosDriveP.compact #dvMap3{ height:180px; }
   #sosDriveP.wide .dv-colM #dvMap3{ flex:1; height:auto; min-height:300px; } #sosDriveP.pl.wide .dv-colM #dvMap3{ min-height:160px; }
   #sosDriveP #dvFsBar, #sosDriveP #dvFsInfo{ display:none; }
@@ -9133,6 +9153,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     speedLimit();
     try { navStep(ll, sp != null && sp >= 0 ? sp * 3.6 : null, p.coords.accuracy); } catch (e) {}
     S.acc = p.coords.accuracy; try { mapPos(ll, p.coords.heading); } catch (e) {}
+    try { jvTick(ll, sp != null && sp >= 0 ? sp * 3.6 : null); } catch (e) {}
     try { etaTick(); } catch (e) {}
   }
 
@@ -10092,6 +10113,133 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (S.pos) mapPos(S.pos, MP.head);
   }
   function mkOpen(v) { $('dvMkOv').hidden = !v; if (v) { mkDraw(); $('dvMkX').focus(); } }
+  /* ---------- 3Dの現在地の印（立体）。小さな立体を、地図の傾きと向きに合わせて描く ---------- */
+  function mkBox(x1, y1, x2, y2, z0, z1, c) { return { p: [[x1, y1], [x2, y1], [x2, y2], [x1, y2]], z0: z0, z1: z1, c: c }; }
+  function mkCyl(x, y, r, z0, z1, c) { var p = []; for (var i = 0; i < 12; i++) p.push([x + r * Math.cos(i * Math.PI / 6), y + r * Math.sin(i * Math.PI / 6)]); return { p: p, z0: z0, z1: z1, c: c }; }
+  function mkPoly(p, z0, z1, c) { return { p: p, z0: z0, z1: z1, c: c }; }   // p は左回り（上から見て）
+  function mkWheels(x, y1, y2, h, c) { return [mkBox(-x - 3, y1 - 4, -x + 1, y1 + 4, 0, h, c), mkBox(x - 1, y1 - 4, x + 3, y1 + 4, 0, h, c), mkBox(-x - 3, y2 - 4, -x + 1, y2 + 4, 0, h, c), mkBox(x - 1, y2 - 4, x + 3, y2 + 4, 0, h, c)]; }
+  function mkStack(x, y, z, h, radii, c) { return radii.map(function (r, i) { return mkCyl(x, y, r, z + i * h, z + (i + 1) * h, c); }); }
+  var MK_D = '#263238', MK_W = '#f5f5f5', MK_G = '#455a64';
+  function mkModel(t) {
+    var c = '@';
+    switch (t) {
+      case 'bicycle': return [mkBox(-1.5, -18, 1.5, -6, 0, 11, MK_D), mkBox(-1.5, 6, 1.5, 18, 0, 11, MK_D), mkBox(-1.5, -12, 1.5, 12, 11, 13, c), mkBox(-7, 9, 7, 11, 13, 15, MK_D), mkBox(-4, -6, 4, 1, 14, 24, c), mkStack(0, 1, 24, 3, [3.5, 4.5, 3.5], c)];
+      case 'bike': return [mkBox(-3.5, -19, 3.5, -8, 0, 10, MK_D), mkBox(-3.5, 9, 3.5, 19, 0, 10, MK_D), mkBox(-6, -12, 6, 11, 6, 14, c), mkBox(-10, 8, 10, 11, 15, 17, MK_D), mkBox(-5.5, -8, 5.5, 2, 14, 24, MK_G), mkStack(0, 1, 24, 3, [4.5, 5.5, 4.5], c)];
+      case 'car': return [mkWheels(11, -12, 12, 7, MK_D), mkBox(-12, -20, 12, 20, 3, 11, c), mkBox(-10, -11, 10, 7, 11, 16, MK_D), mkBox(-9, -9, 9, 4, 16, 19, c), mkBox(-10, 20, -5, 21, 6, 9, MK_W), mkBox(5, 20, 10, 21, 6, 9, MK_W), mkBox(-10, -21, -5, -20, 6, 9, '#e53935'), mkBox(5, -21, 10, -20, 6, 9, '#e53935')];
+      case 'truck': return [mkWheels(11, -13, 13, 8, MK_D), mkBox(-12, -22, 12, 8, 6, 26, c), mkBox(-11, 10, 11, 22, 5, 13, c), mkBox(-10, 10, 10, 21, 13, 18, MK_D), mkBox(-11, 10, 11, 22, 18, 20, c)];
+      case 'sports': return [mkWheels(12, -12, 12, 6, MK_D), mkPoly([[-13, -20], [13, -20], [12, 8], [6, 22], [-6, 22], [-12, 8]], 2, 8, c), mkPoly([[-8, -9], [8, -9], [5, 6], [-5, 6]], 8, 12, MK_D), mkBox(-10, -20, -8, -17, 8, 12, MK_D), mkBox(8, -20, 10, -17, 8, 12, MK_D), mkBox(-13, -21, 13, -16, 12, 14, c)];
+      case 'tri': return [mkPoly([[0, -8], [15, -18], [0, 21]], 0, 9, c), mkPoly([[0, -8], [0, 21], [-15, -18]], 0, 9, c)];
+      case 'pin': return mkStack(0, 0, 0, 4, [1.2, 2.5, 4.5, 6.5, 9, 11, 11.5, 10, 6.5], c);
+      case 'man': return [mkBox(-6, -3, -1, 3, 0, 13, c), mkBox(1, -3, 6, 3, 0, 13, c), mkBox(-7, -4, 7, 4, 13, 26, c), mkBox(-11, -2.5, -7.5, 2.5, 14, 25, c), mkBox(7.5, -2.5, 11, 2.5, 14, 25, c), mkStack(0, 0, 27, 3, [4.5, 6, 4.5], c)];
+      case 'woman': return [mkBox(-4.5, -2.5, -1, 2.5, 0, 9, c), mkBox(1, -2.5, 4.5, 2.5, 0, 9, c), mkStack(0, 0, 9, 3, [11, 9.5, 8, 6.5], c), mkBox(-5.5, -3.5, 5.5, 3.5, 21, 27, c), mkStack(0, 0, 28, 3, [4.5, 6, 4.5], c)];
+      default: return [mkCyl(0, 0, 15, 0, 6, MK_W), mkCyl(0, 0, 11.5, 6, 9, c), mkCyl(0, 0, 7, 9, 12, c), mkPoly([[-7, 17], [7, 17], [0, 27]], 0, 6, c)];
+    }
+  }
+  function mkShade(hex, f) { var n = parseInt(hex.slice(1), 16); return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(f > 1 ? v + (255 - v) * (f - 1) : v * f); }).join(',') + ')'; }
+  function mk3Svg(t, col, yaw, pitch) {   // yaw：画面の上から時計回りの向き（度）、pitch：地図の傾き（度）
+    var a = yaw * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), q = Math.max(35, Math.min(72, pitch)) * Math.PI / 180, cq = Math.cos(q), sq = Math.sin(q);
+    function rot(p) { return [p[0] * ca + p[1] * sa, -p[0] * sa + p[1] * ca]; }
+    function prj(r, z) { return (r[0]).toFixed(1) + ',' + (-(r[1] * cq + z * sq)).toFixed(1); }
+    var list = [];
+    mkModel(t).forEach(function (o) { [].concat(o).forEach(function (x) { var r = x.p.map(rot), y = 0; r.forEach(function (v) { y += v[1]; }); list.push({ r: r, y: y / r.length, z0: x.z0, z1: x.z1, c: x.c === '@' ? MK_C[col][0] : x.c }); }); });
+    list.sort(function (m, n) { if (m.z0 >= n.z1) return 1; if (n.z0 >= m.z1) return -1; return n.y - m.y || m.z0 - n.z0; });   // 下・奥から順に描く
+    var out = '<ellipse cx="0" cy="0" rx="20" ry="' + (20 * cq).toFixed(1) + '" fill="rgba(0,0,0,.28)"/>';
+    function face(pts, fill) { out += '<polygon points="' + pts.join(' ') + '" fill="' + fill + '" stroke="' + fill + '" stroke-width=".5" stroke-linejoin="round"/>'; }
+    list.forEach(function (o) {
+      var r = o.r;
+      for (var i = 0; i < r.length; i++) {
+        var p1 = r[i], p2 = r[(i + 1) % r.length], dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.sqrt(dx * dx + dy * dy) || 1, nx = dy / L, ny = -dx / L;
+        if (ny < -0.001) face([prj(p1, o.z0), prj(p2, o.z0), prj(p2, o.z1), prj(p1, o.z1)], mkShade(o.c, 0.66 + 0.2 * Math.max(0, -nx) + 0.1 * -ny));   // 手前を向いた側面だけ
+      }
+      face(r.map(function (v) { return prj(v, o.z1); }), mkShade(o.c, 1.14));
+    });
+    return '<svg viewBox="-44 -52 88 104" width="110" height="130" aria-hidden="true">' + out + '</svg>';
+  }
+  function g3Model() {
+    if (!G3.me || !G3.m) return;
+    var h = MP.head, yaw = h == null ? 0 : Math.round(((h - G3.m.getBearing()) % 360 + 360) % 360 / 3) * 3, pitch = Math.round(G3.m.getPitch() / 3) * 3, key = [mkType(), mkColor(), yaw, pitch].join();
+    var e = G3.me.getElement().firstChild; if (e.getAttribute('data-k') === key) return; e.setAttribute('data-k', key); e.className = 'dv-me3 mk-' + mkType(); e.innerHTML = mk3Svg(mkType(), mkColor(), yaw, pitch);
+  }
+
+  /* ---------- 右左折の拡大図（3Dのとき、曲がる約10秒前から、画面を分けて出す） ---------- */
+  var JV = { m: null, ok: false, si: null, closed: null, route: null, side: '' };
+  function jvTurn(st) { if (!st || st.t === 'arrive' || st.t === 'depart') return false; if (/^(fork|off ramp|roundabout|rotary)$/.test(st.t)) return true; var m = MOD[st.m]; return !!m && m !== 'まっすぐ'; }
+  function jvBear(a, b) { return (Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI + 360) % 360; }
+  function jvWalk(g, i, dir, m) {   // ルートを i から m メートルたどる
+    var out = [g[i]], left = m;
+    for (var k = i + dir; k >= 0 && k < g.length && left > 0; k += dir) {
+      var a = out[out.length - 1], b = g[k], d = hav(a, b) * 1000; if (!d) continue;
+      if (d >= left) { out.push([a[0] + (b[0] - a[0]) * left / d, a[1] + (b[1] - a[1]) * left / d]); break; }
+      out.push(b); left -= d;
+    }
+    return out;
+  }
+  function jvShape(ll) {   // 曲がる地点の前後の形と向き
+    var g = S.route.geo, i = 0, best = 1e9; for (var k = 0; k < g.length; k++) { var d = hav(g[k], ll); if (d < best) { best = d; i = k; } }
+    var back = jvWalk(g, i, -1, 55), fwd = jvWalk(g, i, 1, 45), end = fwd[fwd.length - 1], pre = fwd[fwd.length - 2] || g[i];
+    var from = back[back.length - 1];
+    return { line: back.reverse().concat(fwd.slice(1)), at: g[i], end: end, inb: hav(from, g[i]) > 0.003 ? jvBear(from, g[i]) : MP.head || 0, out: fwd.length > 1 ? jvBear(pre, end) : 0 };
+  }
+  function jvBox() {
+    var b = $('dvJv'); if (b) return b;
+    b = document.createElement('div'); b.id = 'dvJv'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', '曲がる交差点の拡大図');
+    b.innerHTML = '<div id="dvJvMap"></div><div class="jvt"><b id="dvJvT"></b><span id="dvJvS"></span></div><button type="button" id="dvJvX">閉じる</button>';
+    $('dvMapBox').appendChild(b); $('dvJvX').addEventListener('click', function () { JV.closed = JV.si; jvHide(); });
+    return b;
+  }
+  function jvInit() {
+    if (JV.m || !G3.gl) return; jvBox();
+    JV.m = new G3.gl.Map({ container: 'dvJvMap', style: G3STYLE, center: S.pos, zoom: 17.6, pitch: 45, interactive: false, attributionControl: false, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0 });
+    JV.m.on('load', function () {
+      JV.ok = true;
+      (JV.m.getStyle().layers || []).forEach(function (l) { if (l.type === 'symbol' && l.layout && JSON.stringify(l.layout['text-field'] || '').indexOf('name') >= 0) try { JV.m.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ja'], ['get', 'name']]); } catch (e) {} });
+      JV.drawn = null; if (S.pos) jvTick(S.pos, S.kmh);
+    });
+  }
+  function jvDraw(st) {
+    if (!JV.ok || JV.drawn === st) return; JV.drawn = st; var sh = jvShape(st.ll), m = JV.m, data = { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: sh.line } };
+    if (m.getSource('jv')) m.getSource('jv').setData(data);
+    else {
+      m.addSource('jv', { type: 'geojson', data: data });
+      m.addLayer({ id: 'jvc', type: 'line', source: 'jv', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 20 } });
+      m.addLayer({ id: 'jvl', type: 'line', source: 'jv', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff6d00', 'line-width': 13 } });
+    }
+    if (JV.arrow) JV.arrow.remove();
+    JV.arrow = new G3.gl.Marker({ element: g3El('jvarw', '<svg viewBox="0 0 44 44" width="52" height="52" aria-hidden="true"><path d="M22 2l18 30H4z" fill="#ff6d00" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>'), rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(sh.end).setRotation(sh.out).addTo(m);
+    jvView(sh);
+  }
+  function jvView(sh) {   // 曲がる前後の道が、見出しの下に収まるように映す
+    JV.sh = sh; var m = JV.m, box = m.getContainer(), b = new G3.gl.LngLatBounds(sh.line[0], sh.line[0]); sh.line.forEach(function (c) { b.extend(c); });
+    var cap = box.parentNode.querySelector('.jvt'), top = Math.min((cap ? cap.offsetHeight : 60) + 22, Math.round(box.clientHeight * 0.55)), side = Math.min(36, Math.round(box.clientWidth * 0.12));
+    var cam = m.cameraForBounds(b, { bearing: sh.inb, padding: { top: top, bottom: 16, left: side, right: side }, maxZoom: 18.3 });
+    m.jumpTo({ center: cam ? cam.center : sh.at, zoom: cam ? cam.zoom : 17.4, bearing: sh.inb, pitch: 30 });
+  }
+  function jvSplit(side) {   // 地図の場所を2つに分ける（side：t＝上下、r＝左右、''＝元に戻す）
+    var box = $('dvMapBox'), m3 = $('dvMap3');
+    if (side && !JV.side) JV.h = m3.clientHeight;
+    JV.side = side; box.style.setProperty('--jvh', Math.max(JV.h || 0, side === 't' ? 300 : 110) + 'px');
+    [box, P].forEach(function (e) { e.classList.toggle('jv-t', side === 't'); e.classList.toggle('jv-r', side === 'r'); });
+    var b = $('dvJv'); if (b) b.classList.toggle('on', !!side);
+    if (G3.m) { G3.m.resize(); if (S.pos && mopt.d3) g3Pos(); }
+  }
+  function jvHide() { JV.si = null; if (JV.side) jvSplit(''); }
+  function jvTick(ll, kmh) {
+    var R = S.route, N = S.nav;
+    if (!mopt.d3 || !mopt.on || !G3.ok || !S.on || !R || !R.steps || !R.geo || !N) { jvHide(); return; }
+    if (JV.route !== R) { JV.route = R; JV.closed = null; JV.drawn = null; jvHide(); }
+    var st = R.steps, si = null, d = 0, lead = kmh == null ? 80 : Math.max(40, kmh / 3.6 * 10), next = st[N.si];
+    if (JV.si != null && st[JV.si] && JV.si < N.si && hav(ll, st[JV.si].ll) * 1000 < 30) { si = JV.si; d = 0; }   // 曲がっている間は出したまま
+    else if (jvTurn(next)) { d = hav(ll, next.ll) * 1000; if (d <= lead) si = N.si; else if (d <= lead * 2.5 + 100) jvInit(); }
+    if (si == null || si === JV.closed) { jvHide(); return; }
+    var s = st[si]; jvInit(); if (!JV.m) return; jvBox(); JV.si = si;
+    var box = $('dvMapBox'), side = box.clientWidth > (JV.side ? JV.h : $('dvMap3').clientHeight) * 1.15 && (FSM.on ? window.innerWidth > window.innerHeight : true) ? 'r' : 't';
+    if (JV.side !== side) jvSplit(side);
+    var sz = JV.m.getContainer(), szk = sz.clientWidth + 'x' + sz.clientHeight; if (JV.sz !== szk) { JV.sz = szk; JV.m.resize(); if (JV.sh && JV.drawn === s) jvView(JV.sh); }
+    var arrow = /left/.test(s.m || '') ? '⬅️ ' : /right/.test(s.m || '') ? '➡️ ' : '';
+    $('dvJvT').textContent = arrow + act(s).replace(/。.*$/, '');
+    $('dvJvS').textContent = d < 25 ? 'まもなく曲がります' : kmh != null && kmh >= 5 ? '約' + Math.max(1, Math.round(d / (kmh / 3.6))) + '秒後（約' + Math.round(d / 10) * 10 + 'm先）' : '約' + Math.round(d / 10) * 10 + 'm先';
+    jvDraw(s); $('dvMapBox').classList.toggle('jvdk', $('dvMap3').classList.contains('dark'));
+  }
   function mapPos(ll, heading) {
     var prev = MP.last; MP.last = ll;
     var h = heading != null && !isNaN(heading) ? heading : prev && hav(prev, ll) > 0.008 ? (Math.atan2((ll[0] - prev[0]) * Math.cos(ll[1] * Math.PI / 180), ll[1] - prev[1]) * 180 / Math.PI + 360) % 360 : MP.head;
@@ -10241,14 +10389,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       var cc = G3.m.getCanvasContainer(), tc = function (e) { G3.touching = e.touches.length > 0; clearTimeout(G3.rc); if (!G3.touching) G3.rc = setTimeout(function () { if (MP.follow && !G3.touching && mopt.d3) g3Pos(); }, 700); };   // 指を離したら、現在地を元の位置に戻す
       ['touchstart', 'touchend', 'touchcancel'].forEach(function (n) { cc.addEventListener(n, tc, { passive: true }); });
       g3Views(); g3Heads();
+      G3.m.on('rotate', g3Model); G3.m.on('pitch', g3Model);
       G3.loading = false;
     }).catch(function () { G3.loading = false; g3Fail(); });
   }
   function g3El(cls, html) { var e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; return e; }
   function g3Pos() {
     if (!G3.m || !S.pos) return; var gl = G3.gl, h = MP.head, at = MP.disp || S.pos;
-    if (!G3.me) { var w = g3El('g3me', mkHtml(null)), up = mkUpright(), al = up ? 'viewport' : 'map'; G3.me = new gl.Marker({ element: w, anchor: up ? 'bottom' : 'center', rotationAlignment: al, pitchAlignment: al }).setLngLat(at).addTo(G3.m); }
-    G3.me.setLngLat(at).setRotation(mkUpright() ? 0 : h || 0); G3.me.getElement().firstChild.classList.toggle('dot', h == null);
+    if (!G3.me) { G3.me = new gl.Marker({ element: g3El('g3me', '<div class="dv-me3"></div>'), rotationAlignment: 'viewport', pitchAlignment: 'viewport' }).setLngLat(at).addTo(G3.m); }
+    G3.me.setLngLat(at); g3Model();
     // 進む向きを上に。先の道が広く見えるように、現在地は下寄りに置く
     if (MP.follow && !G3.touching) G3.m.easeTo({ center: at, bearing: g3Bearing(), pitch: g3Pitch(), zoom: g3Zoom(), padding: { top: Math.round(G3.m.getContainer().clientHeight * g3Top()), bottom: 40, left: 0, right: 0 }, duration: 900 });
   }
