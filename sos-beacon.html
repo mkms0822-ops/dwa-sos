@@ -1075,6 +1075,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         ・<b>走っている間は、大事な表示だけにする</b>（はじめからオン）：時速10km以上で走っている間は、マニュアル・施設検索・設定などの欄を隠し、止まると元に戻します。</p>
         <p><b>🗺 地図：</b>ドライブモードの画面に、国土地理院の地図を出します。現在地（進む向きの矢印）、ルートの線、目的地（🏁）、探した施設のマークが出て、施設のマークを押すと「ここに寄る」「Googleでナビ」を選べます。地図は現在地を追いかけて動きます。指で動かすと追いかけるのをやめるので、「📍 現在地」で戻します。「⤢ ルート全体」でルート全体を、「🌙 暗い地図」で夜でもまぶしくない地図にします（夜は自動で暗くなります）。「表示する」のチェックを外すと地図を消せます。地図の表示には通信が必要です。</p>
         <p><b>🗺 2D・3Dの切り替え：</b>地図の下のボタンで選びます。「2D（北が上）」は平らな地図です。「3D（立体）」は、斜め上から見た立体の地図です。3Dは通信が必要で、2Dより通信量と電池を多く使います。古い端末で動きが重いときは、2Dにしてください。</p>
+        <p><b>🚗 現在地の印：</b>地図の下の「現在地の印」で、印の形と色を選べます。形は、自転車・バイク・普通乗用車・トラック・スポーツカー・丸・三角・ピン・人（男性）・人（女性）の10種類、色は赤・青・黄・緑・紫の5色です。乗り物・丸・三角は進む向きに合わせて回り、ピンと人は立ったまま表示します。</p>
         <p><b>🛣 現在地を道路に合わせる：</b>GPSの位置が道路から少しずれたときは、地図の上の現在地の印を、近くの道路に自動で合わせます（案内中のルートと、進む向きが合う道を選びます）。道路から大きく離れているときや、GPSの精度がとても悪いときは、そのままの位置を出します。直すのは地図の表示だけで、SOSや家族に知らせる位置は、GPSの位置をそのまま使います。</p>
         <p><b>🧭 3Dの地図の向き：</b>3Dの地図の左上のボタンで、「進行方向」（進む向きが上）、「北向き」（北が上）、「自由」（指2本を回した向きのまま）を選べます。「進行方向」や「北向き」のときに指2本で大きく回すと、「自由」に切りかわります。声でも「ドライブ、地図を北向きにして」と言えます。</p>
         <p><b>👁 3Dの視点：</b>3Dの地図の左下のボタンで、「上空」（真上に近い俯瞰）、「後方」（後ろ上からの俯瞰）、「後方低め」（後ろの低い位置からの俯瞰。先まで見えます）を選べます。指2本を地図に置いて、そろえて上下に動かすと、見る高さを細かく調整できます（上へ動かすと低い視点、下へ動かすと上空の視点）。選んだ視点と高さは、次も使います。声でも「ドライブ、視点を上空にして」と言えます。</p>
@@ -7203,7 +7204,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.22.18';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.23.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8056,8 +8057,17 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-maptools button.on{ background:#1565c0; } #sosDriveP .dv-maptools{ flex-wrap:wrap; } #sosDriveP #dvDestRs{ flex-basis:100%; background:#5d2a1a; }
   #sosDriveP .dv-poirs{ display:block; width:100%; min-height:40px; margin:0 0 8px; border-radius:10px; border:1px solid #8d4a32; background:#2a1712; color:#ffccbc; font:inherit; font-size:14.5px; font-weight:800; cursor:pointer; }
   #sosDriveP #dvMap.dark .leaflet-tile-pane{ filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.8); }
-  #sosDriveP .dv-me{ width:34px; height:34px; display:grid; place-items:center; } #sosDriveP .dv-me i{ display:block; width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-bottom:26px solid #1e88e5; filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
-  #sosDriveP .dv-me.dot i{ width:18px; height:18px; border:3px solid #fff; border-radius:50%; background:#1e88e5; filter:none; box-shadow:0 0 0 6px rgba(30,136,229,.25); }
+  #sosDriveP .dv-me{ width:44px; height:44px; filter:drop-shadow(0 1px 3px rgba(0,0,0,.65)); } #sosDriveP .dv-me svg{ display:block; }
+  #sosDriveP .dv-me.dot .dir{ display:none; }
+  #sosDriveP .g3me .dv-me:not(.mk-pin):not(.mk-man):not(.mk-woman) svg{ transform:scale(1.5); }   /* 3Dは寝かせて表示するので、大きめに */
+  #sosDriveP #dvMkOv{ position:fixed; inset:0; z-index:100010; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; padding:10px; box-sizing:border-box; } #sosDriveP #dvMkOv[hidden]{ display:none; }
+  #sosDriveP #dvMkOv .box{ width:100%; max-width:460px; max-height:100%; overflow-y:auto; background:#1c2329; color:#fff; border-radius:16px; padding:12px; box-sizing:border-box; }
+  #sosDriveP #dvMkOv h3{ margin:0 0 8px; font-size:17px; } #sosDriveP #dvMkOv h4{ margin:10px 0 6px; font-size:14px; }
+  #sosDriveP #dvMkTypes, #sosDriveP #dvMkColors{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+  #sosDriveP #dvMkOv .box button[data-mk], #sosDriveP #dvMkOv .box button[data-mc]{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px; min-height:70px; padding:6px 1px; border-radius:10px; border:3px solid transparent; background:#eceff1; color:#111; font:inherit; font-size:11px; font-weight:800; line-height:1.2; cursor:pointer; overflow-wrap:anywhere; }
+  #sosDriveP #dvMkOv .box button[data-mc]{ min-height:56px; } #sosDriveP #dvMkOv .box button.on{ border-color:#1565c0; background:#bbdefb; }
+  #sosDriveP #dvMkOv svg{ filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); flex:none; } #sosDriveP #dvMkColors i{ display:block; width:28px; height:28px; border-radius:50%; border:2px solid #555; flex:none; }
+  #sosDriveP #dvMkX{ width:100%; margin-top:10px; min-height:48px; border:0; border-radius:10px; background:#1565c0; color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
   #sosDriveP .dv-pin{ font-size:24px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
   #sosDriveP .leaflet-popup-content{ font-size:14.5px; line-height:1.5; margin:10px 12px; } #sosDriveP .leaflet-popup-content button, #sosDriveP .leaflet-popup-content a.b{ display:block; width:100%; margin-top:6px; padding:8px; border-radius:8px; border:0; background:#1565c0; color:#fff; font:inherit; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; }
   #sosDriveP .leaflet-popup-content a.b{ background:#2e7d32; }
@@ -8275,7 +8285,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP #dvMap3 .g3heads button.on{ background:#1565c0; }
   #sosDriveP.pl:not(.mapfs) #dvMap3 .g3heads button{ min-height:30px; padding:1px 8px; font-size:12px; }
   #sosDriveP #dvMap3 .g3msg{ position:absolute; left:0; right:0; top:0; z-index:5; margin:0; padding:14px; background:#161b22; }
-  #sosDriveP .g3me{ width:34px; height:34px; } #sosDriveP .g3pop{ color:#111; font-size:14px; line-height:1.6; } #sosDriveP .g3pop button{ min-height:36px; }
+  #sosDriveP .g3me{ width:44px; height:44px; } #sosDriveP .g3pop{ color:#111; font-size:14px; line-height:1.6; } #sosDriveP .g3pop button{ min-height:36px; }
   #sosDriveP.compact #dvMap3{ height:180px; }
   #sosDriveP.wide .dv-colM #dvMap3{ flex:1; height:auto; min-height:300px; } #sosDriveP.pl.wide .dv-colM #dvMap3{ min-height:160px; }
   #sosDriveP #dvFsBar, #sosDriveP #dvFsInfo{ display:none; }
@@ -8303,6 +8313,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
 <div class="sos-pnl" id="sosDriveP" role="dialog" aria-label="ドライブモード">
   <div class="pn-bar"><button type="button" data-dclose>◀ 戻る</button><b>🚗 ドライブ<span class="dv-tl">モード</span></b><button type="button" id="dvLay" aria-label="画面のレイアウト設定">🧩<span> 表示</span></button><button type="button" id="dvRot" hidden>🔄 横向き</button><button type="button" id="dvFull" hidden>⛶ 全画面</button><button type="button" data-dhome>🏠 ホーム</button></div>
   <nav class="dv-tels" aria-label="緊急通報"><a class="r" href="tel:110"><b>110</b><small>警察</small></a><a class="r" href="tel:119"><b>119</b><small>救急・火事</small></a><a class="o" href="tel:%239910"><b>#9910</b><small>道路</small></a><a class="b" href="tel:%237119"><b>#7119</b><small>救急相談</small></a><a class="b" href="tel:%238139"><b>#8139</b><small>JAF</small></a><a class="b" href="tel:171"><b>171</b><small>伝言</small></a></nav>
+  <div id="dvMkOv" hidden role="dialog" aria-modal="true" aria-label="現在地の印を選ぶ"><div class="box"><h3>現在地の印を選ぶ</h3><h4>印の形</h4><div id="dvMkTypes"></div><h4>印の色</h4><div id="dvMkColors"></div><button type="button" id="dvMkX">閉じる</button></div></div>
   <div id="dvPoiOv" role="dialog" aria-label="近くの施設を探す"><div class="bx"><button type="button" class="cx" id="dvPoiX">✕ 閉じる</button>
     <div class="dv-sec">
       <div class="dv-poih"><h3>🏪 近くの施設を探す</h3><button type="button" id="dvNear">📍 近くを探す<small>避難場所・病院・AED・交番</small></button></div>
@@ -8334,7 +8345,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <div class="dv-maph"><h3>🗺 地図</h3><label><input type="checkbox" id="dvMapOn" checked> 表示する</label><button type="button" id="dvPoiOpen" aria-haspopup="dialog">🏪 近くの施設</button></div>
       <div id="dvMapBox"><div id="dvMap" role="img" aria-label="現在地とルートの地図"></div><div id="dvMap3" role="group" aria-label="現在地とルートの3D地図" hidden></div>
         <div class="dv-mapmode"><button type="button" id="dv2D">2D（北が上）</button><button type="button" id="dv3D">3D（立体）</button><button type="button" id="dvMapFs">⛶ 地図を全画面</button></div>
-        <div class="dv-maptools"><button type="button" id="dvMapMe"><i class="ic">📍 </i>現在地</button><button type="button" id="dvMapAll"><i class="ic">⤢ </i>ルート全体</button><button type="button" id="dvMapDark"><i class="ic">🌙 </i>暗い地図</button><button type="button" id="dvDestRs"><i class="ic">🧹 </i>目的地を消す</button></div></div>
+        <div class="dv-maptools"><button type="button" id="dvMapMe"><i class="ic">📍 </i>現在地</button><button type="button" id="dvMapAll"><i class="ic">⤢ </i>ルート全体</button><button type="button" id="dvMapDark"><i class="ic">🌙 </i>暗い地図</button><button type="button" id="dvMkOpen" aria-haspopup="dialog"><i class="ic">🚗 </i>現在地の印</button><button type="button" id="dvDestRs"><i class="ic">🧹 </i>目的地を消す</button></div></div>
     </div>
     <button type="button" class="dv-talk" id="dvTalk" hidden>💬 おしゃべりモード<small>動物とおしゃべりしながら運転。気温・路面・事故などにも答えます</small></button>
     <button type="button" class="dv-btn dv-hide-c" id="dvAdd" style="width:100%;margin:0 0 12px">📲 ドライブモードをホーム画面に置く（専用アイコン）</button>
@@ -10045,6 +10056,42 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     return best ? best.p : ll;
   }
   window.sosDriveMapPos = function () { return { gps: S.pos, map: MP.disp, roads: (mopt.d3 ? g3Roads() : SN.roads).length }; };
+  /* ---------- 現在地の印（形と色を選べる） ---------- */
+  var MK_C = { red: ['#e53935', '赤'], blue: ['#1e88e5', '青'], yellow: ['#fdd835', '黄'], green: ['#2e9d46', '緑'], purple: ['#8e24aa', '紫'] };
+  // [名前, 立てて表示するか（進む向きに回さない）, 絵（44×44。上が前）]
+  var W = ' fill="#fff"', K = ' fill="#263238"';
+  var MK = {
+    bicycle: ['自転車', 0, '<g stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"><path d="M22 6v9M22 29v9M14 14h16"/></g><g stroke="#263238" stroke-width="6" stroke-linecap="round"><path d="M22 6v9M22 29v9"/></g><path d="M14 14h16" stroke="@" stroke-width="5" stroke-linecap="round"/><path d="M22 13v18" stroke="@" stroke-width="6" stroke-linecap="round"/><ellipse cx="22" cy="23" rx="7" ry="6" fill="@" stroke="#fff" stroke-width="2"/><circle cx="22" cy="19" r="4.2" fill="@" stroke="#fff" stroke-width="2"/>'],
+    bike: ['バイク', 0, '<rect x="18" y="2" width="8" height="12" rx="4"' + K + ' stroke="#fff" stroke-width="2"/><rect x="17.5" y="29" width="9" height="13" rx="4"' + K + ' stroke="#fff" stroke-width="2"/><path d="M11 13h22" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M11 13h22" stroke="#263238" stroke-width="3.5" stroke-linecap="round"/><path d="M22 9c7 0 9 7 8 13l-2 11c-1 4-11 4-12 0l-2-11c-1-6 1-13 8-13z" fill="@" stroke="#fff" stroke-width="2.5"/><circle cx="22" cy="22" r="5"' + W + '/>'],
+    car: ['普通乗用車', 0, '<rect x="9" y="3" width="26" height="38" rx="10" fill="@" stroke="#fff" stroke-width="2.5"/><path d="M13 15q9-4 18 0l-2 6H15z"' + K + '/><path d="M15 31h14l2 5q-9 3-18 0z"' + K + '/><circle cx="14" cy="7.5" r="2"' + W + '/><circle cx="30" cy="7.5" r="2"' + W + '/>'],
+    truck: ['トラック', 0, '<rect x="10" y="2" width="24" height="12" rx="4" fill="@" stroke="#fff" stroke-width="2.5"/><path d="M13 5h18v4H13z"' + K + '/><rect x="8" y="15" width="28" height="27" rx="2.5" fill="@" stroke="#fff" stroke-width="2.5"/><path d="M13 20v17M19 20v17M25 20v17M31 20v17" stroke="#fff" stroke-width="2" opacity=".75"/>'],
+    sports: ['スポーツカー', 0, '<rect x="6" y="9" width="7" height="9" rx="2"' + K + '/><rect x="31" y="9" width="7" height="9" rx="2"' + K + '/><rect x="5" y="28" width="8" height="10" rx="2"' + K + '/><rect x="31" y="28" width="8" height="10" rx="2"' + K + '/><path d="M22 2c6 0 9 5 10 12l2 24q-12 5-24 0l2-24C13 7 16 2 22 2z" fill="@" stroke="#fff" stroke-width="2.5"/><path d="M22 6v10M19 7v8M25 7v8" stroke="#fff" stroke-width="1.6"/><path d="M15 22q7-5 14 0l-2 9H17z"' + K + '/><rect x="10" y="37" width="24" height="4" rx="2"' + K + ' stroke="#fff" stroke-width="1.5"/>'],
+    dot: ['丸', 0, '<path class="dir" d="M22 1l8 12H14z" fill="@" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="22" cy="22" r="11" fill="@" stroke="#fff" stroke-width="3.5"/>'],
+    tri: ['三角', 0, '<path d="M22 3l15 36-15-8-15 8z" fill="@" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>'],
+    pin: ['ピン', 1, '<path d="M22 43C16 32 8 25 8 16a14 14 0 1 1 28 0c0 9-8 16-14 27z" fill="@" stroke="#fff" stroke-width="2.5"/><circle cx="22" cy="16" r="5.5"' + W + '/>'],
+    man: ['人（男性）', 1, '<g fill="@" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><circle cx="22" cy="8" r="6.5"/><path d="M14 16h16q3 0 3 3v11h-5v-7h-1v20h-4.2V31h-1.6v12H17V23h-1v7h-5V19q0-3 3-3z"/></g>'],
+    woman: ['人（女性）', 1, '<g fill="@" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M14.5 14C13 2 31 2 29.500 14q-3 2-4-1h-7q-1 3-4 1z"/><circle cx="22" cy="9" r="5.500"/><path d="M17 16h10l8 16h-7v11h-4.500V33h-3v10H16V32H9z"/></g>']
+  };
+  function mkType() { return MK[mopt.mk] ? mopt.mk : 'dot'; }
+  function mkColor() { return MK_C[mopt.mc] ? mopt.mc : 'blue'; }
+  function mkSvg(t, c, size) { return '<svg viewBox="0 0 44 44" width="' + size + '" height="' + size + '" aria-hidden="true">' + MK[t][2].split('@').join(MK_C[c][0]) + '</svg>'; }
+  function mkUpright() { return !!MK[mkType()][1]; }
+  function mkHtml(h) {
+    var up = mkUpright();
+    return '<div class="dv-me mk-' + mkType() + (h == null ? ' dot' : '') + '"' + (!up && h != null ? ' style="transform:rotate(' + Math.round(h) + 'deg)"' : '') + '>' + mkSvg(mkType(), mkColor(), 44) + '</div>';
+  }
+  function mkIcon(h) { return MP.Lf.divIcon({ className: '', html: mkHtml(h), iconSize: [44, 44], iconAnchor: mkUpright() ? [22, 43] : [22, 22] }); }
+  function mkDraw() {
+    var t = $('dvMkTypes'), c = $('dvMkColors');
+    t.innerHTML = Object.keys(MK).map(function (k) { var on = k === mkType(); return '<button type="button" data-mk="' + k + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + mkSvg(k, mkColor(), 40) + '<span>' + MK[k][0] + '</span></button>'; }).join('');
+    c.innerHTML = Object.keys(MK_C).map(function (k) { var on = k === mkColor(); return '<button type="button" data-mc="' + k + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '><i style="background:' + MK_C[k][0] + '"></i><span>' + MK_C[k][1] + '</span></button>'; }).join('');
+  }
+  function mkApply() {
+    if (MP.me && MP.m) MP.me.setIcon(mkIcon(MP.head));
+    if (G3.me) { G3.me.remove(); G3.me = null; }
+    if (S.pos) mapPos(S.pos, MP.head);
+  }
+  function mkOpen(v) { $('dvMkOv').hidden = !v; if (v) { mkDraw(); $('dvMkX').focus(); } }
   function mapPos(ll, heading) {
     var prev = MP.last; MP.last = ll;
     var h = heading != null && !isNaN(heading) ? heading : prev && hav(prev, ll) > 0.008 ? (Math.atan2((ll[0] - prev[0]) * Math.cos(ll[1] * Math.PI / 180), ll[1] - prev[1]) * 180 / Math.PI + 360) % 360 : MP.head;
@@ -10052,9 +10099,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     snapRoads(ll); MP.disp = snapPos(ll, h);
     if (mopt.d3) { g3Pos(); return; }
     if (!MP.m) return; var Lf = MP.Lf;
-    var html = '<div class="dv-me' + (h == null ? ' dot' : '') + '" style="' + (h != null ? 'transform:rotate(' + Math.round(h) + 'deg)' : '') + '"><i></i></div>';
-    if (!MP.me) MP.me = Lf.marker([MP.disp[1], MP.disp[0]], { icon: Lf.divIcon({ className: '', html: html, iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 1000, keyboard: false }).addTo(MP.m);
-    else { MP.me.setLatLng([MP.disp[1], MP.disp[0]]); MP.me.setIcon(Lf.divIcon({ className: '', html: html, iconSize: [34, 34], iconAnchor: [17, 17] })); }
+    if (!MP.me) MP.me = Lf.marker([MP.disp[1], MP.disp[0]], { icon: mkIcon(h), zIndexOffset: 1000, keyboard: false }).addTo(MP.m);
+    else { MP.me.setLatLng([MP.disp[1], MP.disp[0]]); MP.me.setIcon(mkIcon(h)); }
     if (MP.follow) MP.m.panTo([MP.disp[1], MP.disp[0]], { animate: true });
   }
   function mapRoute() {
@@ -10100,6 +10146,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('dvMapOn').addEventListener('change', function () { mopt.on = this.checked; sv('drive_map', mopt); mapUi(); if (mopt.on) mapInit(); });
   $('dvMapMe').addEventListener('click', function () { MP.follow = true; mapUi(); if (mopt.d3) { if (S.pos) g3Pos(); else getPos().then(function () { g3Pos(); }).catch(function () {}); return; } if (MP.m && S.pos) MP.m.setView([(MP.disp || S.pos)[1], (MP.disp || S.pos)[0]], Math.max(15, MP.m.getZoom())); else if (!S.pos) getPos().then(function (ll) { if (MP.m) MP.m.setView([ll[1], ll[0]], 15); }).catch(function () {}); });
   $('dvMapAll').addEventListener('click', function () { if (mopt.d3) { g3All(); return; } if (MP.m && MP.line) { MP.follow = false; mapUi(); MP.m.fitBounds(MP.line.getBounds(), { padding: [24, 24] }); } });
+  $('dvMkOpen').addEventListener('click', function () { mkOpen(true); });
+  $('dvMkX').addEventListener('click', function () { mkOpen(false); $('dvMkOpen').focus(); });
+  $('dvMkOv').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-mk],button[data-mc]'); if (e.target === this) { mkOpen(false); return; } if (!b) return;
+    var k = b.getAttribute('data-mk'), c = b.getAttribute('data-mc'); if (k) mopt.mk = k; if (c) mopt.mc = c; sv('drive_map', mopt); mkDraw(); mkApply();
+    var again = this.querySelector(k ? '[data-mk="' + k + '"]' : '[data-mc="' + c + '"]'); if (again) again.focus();
+  });
   $('dvMapDark').addEventListener('click', function () { mopt.dark = !dark(); sv('drive_map', mopt); mapUi(); });
   // 目的地リセット：目的地のルート、地図に出したお店・施設の印、ルートの候補をまとめて消す
   window.sosDriveDestReset = function () {
@@ -10194,8 +10247,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function g3El(cls, html) { var e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; return e; }
   function g3Pos() {
     if (!G3.m || !S.pos) return; var gl = G3.gl, h = MP.head, at = MP.disp || S.pos;
-    if (!G3.me) { var w = g3El('g3me', '<div class="dv-me"><i></i></div>'); G3.me = new gl.Marker({ element: w, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(at).addTo(G3.m); }
-    G3.me.setLngLat(at).setRotation(h || 0); G3.me.getElement().firstChild.classList.toggle('dot', h == null);
+    if (!G3.me) { var w = g3El('g3me', mkHtml(null)), up = mkUpright(), al = up ? 'viewport' : 'map'; G3.me = new gl.Marker({ element: w, anchor: up ? 'bottom' : 'center', rotationAlignment: al, pitchAlignment: al }).setLngLat(at).addTo(G3.m); }
+    G3.me.setLngLat(at).setRotation(mkUpright() ? 0 : h || 0); G3.me.getElement().firstChild.classList.toggle('dot', h == null);
     // 進む向きを上に。先の道が広く見えるように、現在地は下寄りに置く
     if (MP.follow && !G3.touching) G3.m.easeTo({ center: at, bearing: g3Bearing(), pitch: g3Pitch(), zoom: g3Zoom(), padding: { top: Math.round(G3.m.getContainer().clientHeight * g3Top()), bottom: 40, left: 0, right: 0 }, duration: 900 });
   }
