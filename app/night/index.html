@@ -7169,7 +7169,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.23.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.23.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -15236,7 +15236,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <label class="tg"><input type="checkbox" id="hubHold"><span>設定ボタンは長押しで開く<small>まちがって設定を変えないように（おすすめ）</small></span></label>
       </div>
       <div class="hs-sec"><h4>🎵 音楽</h4>
-        <p class="note">「🎵 音楽」を押すか、「クラシックをかけて」「童謡をかけて」「ポップをかけて」「洋楽をかけて」「音楽をかけて」と話しかけると流します。自分の音楽ファイルも登録できます（この端末の中だけに保存し、「自分の音楽」で流します）。</p>
+        <p class="note">「🎵 音楽」を押すか、「DWAの曲をかけて」「クラシックをかけて」「童謡をかけて」「ポップをかけて」「洋楽をかけて」「音楽をかけて」と話しかけると流します。自分の音楽ファイルも登録できます（この端末の中だけに保存し、「自分の音楽」で流します）。</p>
         <details><summary style="cursor:pointer;font-weight:800">📜 収録曲とクレジット（作者・使用許可）</summary><div id="hubMCred" class="note" style="margin-top:.5em"></div></details>
         <h4 style="margin-top:.8em">🚨 地震・警報・案内のときの音量</h4>
         <div class="seg" data-k="emMusic"><span>地震・警報が出たとき、音楽を</span><button data-v="stop">止める（おすすめ）</button><button data-v="low">とても小さくする</button><button data-v="mid">小さくする</button></div>
@@ -16386,10 +16386,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   window.sosHubCmd = function (t, nt) {
     var n = nt || String(t).replace(/[\s、。！？!?]/g, '');
     if (/(助けて|たすけて|救急車|きゅうきゅうしゃ|119番|110番|警察|けいさつ|火事|かじ|泥棒|どろぼう|苦しい|くるしい|倒れ)/.test(n)) return { t: '緊急の画面を出します。必要なボタンを押してください。', next: function () { window.sosTalkClose(); emOpen(''); } };
-    if (/(音楽|曲|オルゴール|歌|BGM|ミュージック|クラシック|童謡|唱歌|洋楽|ポップ)/i.test(n) && !/(歌って|うたって)/.test(n)) {
+    if (/(音楽|曲|オルゴール|歌|BGM|ミュージック|クラシック|童謡|唱歌|洋楽|ポップ|DWA製作|DWA制作)/i.test(n) && !/(歌って|うたって)/.test(n)) {
       if (/(止め|とめ|消し|けし|ストップ|やめ|終わ)/.test(n)) { musicStop(); return { t: '音楽を止めました。' }; }
       if (/(次|つぎ|変え|かえ|ほか)/.test(n)) return { t: '次の曲にしますね。', next: function () { window.sosTalkClose(); musicNext(); } };
-      var g = /クラシック|くらしっく/.test(n) ? 'classic' : /童謡|どうよう|唱歌|しょうか|子どもの歌|わらべ/.test(n) ? 'doyo' : /洋楽|ようがく|英語の歌|外国の歌/.test(n) ? 'west' : /ポップ|ぽっぷ|J-?POP|歌謡/i.test(n) ? 'pop' : /自分の|登録した/.test(n) ? 'mine' : (C.mg || 'all');
+      var g = /稲村|いなむら|DWA|ディーダブリュ|製作楽曲|制作楽曲|エンディングテーマ|run\s*run|ランラン/i.test(n) ? 'dwa' : /クラシック|くらしっく/.test(n) ? 'classic' : /童謡|どうよう|唱歌|しょうか|子どもの歌|わらべ/.test(n) ? 'doyo' : /洋楽|ようがく|英語の歌|外国の歌/.test(n) ? 'west' : /ポップ|ぽっぷ|J-?POP|歌謡/i.test(n) ? 'pop' : /自分の|登録した/.test(n) ? 'mine' : (C.mg || 'all');
       if (g === 'mine' && !M.files.length) g = 'all';
       return { t: (GEN[g] || GEN.all)[1] + 'を流しますね。止めるときは「■ 止める」を押してください。', next: function () { window.sosTalkClose(); musicPlay(g); } };
     }
@@ -16478,15 +16478,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       .then(function () { $('hubMSt').textContent = '✅ ' + fs.length + '曲を登録しました。'; mList(); })
       .catch(function () { $('hubMSt').textContent = '⚠️ 登録できませんでした（端末の空き容量を確かめてください）。'; });
   });
-  // 収録曲（music/list.json）：クラシック・童謡・ポップ・洋楽。著作権の切れた曲と、自由に使える許可（クリエイティブ・コモンズ等）の曲だけ
+  // 収録曲（music/list.json）：DWA製作楽曲と、クラシック・童謡・ポップ・洋楽（著作権の切れた曲と、自由に使える許可のある曲だけ）
   var MB = /(^|\.)bousai0111\.info$/.test(location.hostname) ? 'https://bousai0111.net/music/' : new URL('music/', document.baseURI).href;
-  var GEN = { classic: ['🎻', 'クラシック'], doyo: ['🎐', '童謡・唱歌'], pop: ['🎤', 'ポップ'], west: ['🎸', '洋楽'], all: ['🔀', 'ぜんぶ'], mine: ['📁', '自分の音楽'] };
+  var GEN = { dwa: ['🔥', 'DWA製作楽曲'], classic: ['🎻', 'クラシック'], doyo: ['🎐', '童謡・唱歌'], pop: ['🎤', 'ポップ'], west: ['🎸', '洋楽'], all: ['🔀', 'ぜんぶ'], mine: ['📁', '自分の音楽'] };
   var LIB = null;
   function lib() { if (LIB) return Promise.resolve(LIB); return fetch(MB + 'list.json').then(function (r) { return r.json(); }).then(function (o) { LIB = o.tracks || []; credits(); return LIB; }); }
   function credits() {
     var e = $('hubMCred'); if (!e || !LIB) return;
     e.innerHTML = Object.keys(GEN).filter(function (g) { return g !== 'all' && g !== 'mine'; }).map(function (g) {
-      return '<b>' + GEN[g][0] + ' ' + GEN[g][1] + '</b><ul>' + LIB.filter(function (t) { return t.g === g; }).map(function (t) { return '<li>' + esc(t.t) + '（' + esc(t.a) + '）<br><small>' + esc(t.lic) + (t.by ? '・' + esc(t.by) : '') + '・<a href="' + esc(t.src) + '" target="_blank" rel="noopener" style="color:inherit">出典</a></small></li>'; }).join('') + '</ul>';
+      return '<b>' + GEN[g][0] + ' ' + GEN[g][1] + '</b><ul>' + LIB.filter(function (t) { return t.g === g; }).map(function (t) { return '<li>' + esc(t.t) + '（' + esc(t.a) + '）<br><small>' + esc(t.lic) + (t.by ? '・' + esc(t.by) : '') + (t.src ? '・<a href="' + esc(t.src) + '" target="_blank" rel="noopener" style="color:inherit">出典</a>' : '') + '</small></li>'; }).join('') + '</ul>';
     }).join('');
   }
   $('hubMusicB').addEventListener('click', function () { ac(); if (musicOn()) musicStop(); else selOpen(); });
