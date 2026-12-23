@@ -830,7 +830,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <p>DWA防災情報センター（以下「運営者」）は、「緊急SOSビーコン」（以下「本アプリ」）における利用者の情報の取り扱いを、次のとおり定めます。</p>
 
       <h4>1. 基本方針</h4>
-      <p>本アプリは、緊急時に身を守るための機能を、<b>できる限り端末の中だけで動かす</b>ように作っています。利用者の個人情報を運営者のサーバーに集めることはありません。会員登録もありません。</p>
+      <p>本アプリは、緊急時に身を守るための機能を、<b>できる限り端末の中だけで動かす</b>ように作っています。本アプリを使うのに、会員登録は必要ありません。メールアドレスなどの個人情報は、利用者が任意の機能（2段階認証・速報メール・口コミ投稿とプレゼント応募）に登録した場合に限り、運営者のサーバーに保存します。</p>
 
       <h4>2. 本アプリが使う情報と使い道</h4>
       <table class="pp-table">
@@ -885,6 +885,16 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li>すべての設定と記録：ブラウザの設定で、このサイトのデータ（Cookieとサイトデータ）を削除するか、アプリをアンインストールすると消えます。</li>
       </ul>
 
+      <p><b>サーバーのデータの削除のご依頼：</b>次のメールアドレスにご連絡ください。<a href="mailto:dwa8791@bousai0111.info?subject=%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AE%E5%89%8A%E9%99%A4%E4%BE%9D%E9%A0%BC">dwa8791@bousai0111.info</a></p>
+      <p>件名は「データの削除依頼」とし、削除したい内容（2段階認証・速報メール・口コミ投稿のアカウントと投稿・プレゼント応募）と、登録したメールアドレスをお知らせください。できるだけ登録したメールアドレスから送ってください。ご本人の確認のうえ削除し、結果を返信します。法令で保存が必要な記録は、その期間が過ぎてから削除します。</p>
+      <p><b>サーバーでの保存期間</b></p>
+      <ul>
+        <li>2段階認証のメールアドレス：2段階認証をやめるまで。</li>
+        <li>速報メールのメールアドレス：削除のご依頼があるまで（配信を停止したあとも、登録と停止の記録として保存します）。</li>
+        <li>口コミ投稿とプレゼント応募のアカウント・投稿・当選の記録：削除のご依頼があるまで。</li>
+        <li>匿名の利用状況とアンケートの回答：自動で消える期限は設けていません。名前やメールアドレスと結び付かないため、どなたの記録かを特定できず、個別の削除には応じられないことがあります。</li>
+        <li>確認コード：10分間。家族への通知：運営者の通知サーバーで最長24時間。</li>
+      </ul>
       <h4>6. 撮影に関するお願い</h4>
       <p>盗撮防止のため、撮影時にはシャッター音・録画の開始・終了の音声が必ず流れます。メディア音量をミュートしている場合に備え、録画の開始・終了は通知と振動でも知らせ、背面カメラの録画中はライトを点灯します（対応機種のみ）。撮影は、法令と他人の権利を守り、身を守るための証拠を残す目的でのみ行ってください。</p>
 
@@ -902,9 +912,9 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <p>本ポリシーは、必要に応じて改定することがあります。改定した場合は、この画面でお知らせします。</p>
 
       <h4>9. お問い合わせ</h4>
-      <p>本ポリシーに関するお問い合わせは、防災情報センター（<a href="https://bousai0111.info/" target="_blank" rel="noopener">https://bousai0111.info/</a>）に掲載の連絡先までお願いします。</p>
+      <p>本ポリシーに関するお問い合わせは、dwa8791@bousai0111.info または防災情報センター（<a href="https://bousai0111.info/" target="_blank" rel="noopener">https://bousai0111.info/</a>）に掲載の連絡先までお願いします。</p>
 
-      <p class="pp-date">制定：2026年12月3日／改定：2026年12月22日</p>
+      <p class="pp-date">制定：2026年12月3日／改定：2026年12月23日</p>
     </div>
   </div>
 
@@ -7169,7 +7179,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.23.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.23.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
