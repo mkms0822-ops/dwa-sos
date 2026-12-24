@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "net.bousai0111.sos",
-        "sha256_cert_fingerprints": ["12:4C:8D:48:B0:CA:0F:90:85:EA:E9:CF:FE:81:0D:64:79:15:6C:07:96:63:EA:ED:1E:9A:2F:27:90:C7:33:14"]
+        "sha256_cert_fingerprints": ["12:4C:8D:48:B0:CA:0F:90:85:EA:E9:CF:FE:81:0D:64:79:15:6C:07:96:63:EA:ED:1E:9A:2F:27:90:C7:33:14", "2F:63:C0:94:09:72:D2:28:79:AA:D5:14:29:9C:25:3D:4E:CE:9E:8D:12:EB:E8:A1:1F:6B:71:AD:1D:C4:B6:C1"]
       }
     }]
