@@ -7229,7 +7229,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.8';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.9';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8230,6 +8230,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #dvImpAct .a119{ background:#a31515; font-size:23px; } #dvImpAct .a110{ background:#0d47a1; font-size:21px; } #dvImpAct .by{ background:#6a1b9a; } #dvImpAct .ems{ background:#e65100; } #dvImpAct .ok{ background:#2e7d32; } #dvImpAct .loc, #dvImpAct .end{ background:#546e7a; }
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-ctl{ display:flex; gap:8px; margin:0 0 12px; } #sosDriveP .dv-ctl button{ flex:1; min-height:56px; border-radius:14px; border:2px solid #5d4037; background:#2a2118; color:#ffe0b2; font:inherit; font-size:17px; font-weight:900; cursor:pointer; }
+  #sosDriveP .dv-music{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; } #sosDriveP .dv-music button{ flex:1 1 200px; min-height:52px; border-radius:14px; border:2px solid #43a047; background:#163018; color:#e8f5e9; font:inherit; font-size:17px; font-weight:900; cursor:pointer; } #sosDriveP .dv-music button.on{ background:#2e7d32; color:#fff; }
+  #sosDriveP .dv-music #dvMusicN{ flex:0 1 130px; } #sosDriveP .dv-music label{ flex:1 1 200px; display:flex; align-items:center; gap:6px; color:#c8e6c9; font-size:14px; font-weight:800; } #sosDriveP .dv-music select{ flex:1; min-width:0; min-height:44px; border-radius:10px; font:inherit; font-size:15px; } #sosDriveP .dv-music small{ flex:1 1 100%; color:#a5d6a7; font-size:13.5px; }
   #sosDriveP .dv-radio{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 12px; } #sosDriveP .dv-radio button{ flex:1 1 220px; min-height:52px; border-radius:14px; border:2px solid #8e24aa; background:#2a1630; color:#f3e5f5; font:inherit; font-size:17px; font-weight:900; cursor:pointer; }
   #sosDriveP .dv-radio label[hidden], #sosHub .hb-radio label[hidden]{ display:none !important; }
   #sosDriveP .dv-radio label{ flex:1 1 200px; display:flex; align-items:center; gap:6px; color:#e1bee7; font-size:14px; font-weight:800; } #sosDriveP .dv-radio select{ flex:1; min-width:0; min-height:44px; border-radius:10px; font:inherit; font-size:15px; }
@@ -8393,6 +8395,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <button type="button" class="dv-tk" id="dvTalkSw" aria-pressed="false">💬 おしゃべり：<em>オフ</em></button>
       <button type="button" class="dv-mute" id="dvMute">🔇 読み上げを止める</button>
     </div>
+    <div class="dv-music"><button type="button" id="dvMusic">🎵 音楽を流す</button><button type="button" id="dvMusicN" hidden>⏭ 次の曲</button><label>曲 <select id="dvMusicG" aria-label="音楽の種類"><option value="all">🔀 ぜんぶ</option></select></label><small id="dvMusicT" role="status"></small></div>
     <div class="dv-radio"><button type="button" id="dvRadio">📻 ラジオ（radiko）を開く</button><label>開き方 <select id="dvRadioAp" class="sos-radio-ap" aria-label="ラジオの開き方"></select></label><label>局 <select id="dvRadioSt" class="sos-radio-st" aria-label="ラジオの局"></select></label></div>
     <div class="dv-vhear" id="dvVHear" hidden></div>
     <details class="dv-vlog" id="dvVLogD" hidden><summary>🔧 聞き取りの記録（うまく聞き取れないときに、この画面を写して送ってください）</summary><button type="button" id="dvVMic" class="dv-vmic">🎤 マイクの確認（5秒、話しかけてください）</button><div id="dvVMicR" class="dv-vmicr"></div><pre id="dvVLog"></pre></details>
@@ -9316,7 +9319,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var pushed = false, ours = false;
   window.sosDriveOpen = function (ev) {
     var top = !!(ev && ev.currentTarget && ev.currentTarget.closest && ev.currentTarget.closest('#sosPaOverlay'));
-    P.classList.toggle('top', top); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; fit(); draw(); WL = null; layout();
+    P.classList.toggle('top', top); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0; fit(); draw(); WL = null; layout(); try { if (window.__sosDriveMusicRefresh) window.__sosDriveMusicRefresh(); } catch (e) {}
     try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosDriveP' }, '', location.href); pushed = true; } } catch (e) {}
     try { if (window.sosTrack) window.sosTrack('drive', 'open'); } catch (er) {}
   };
@@ -11099,11 +11102,33 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   if (window.sosRadioSel) window.sosRadioSel($('dvRadioSt'));
   if (window.sosRadioAppSel) window.sosRadioAppSel($('dvRadioAp'));
   $('dvRadio').addEventListener('click', function () { window.sosRadioOpen(); });
+  /* 音楽（24時間パネルと同じ曲。案内の声の間は小さくなる） */
+  function dmUi() {
+    var m = window.sosMusic, on = !!(m && m.on()); $('dvMusic').textContent = on ? '⏹ 音楽を止める' : '🎵 音楽を流す'; $('dvMusic').classList.toggle('on', on); $('dvMusicN').hidden = !on;
+    if (on) $('dvMusicT').textContent = '🎵 ' + m.title(); else if (!/⚠️/.test($('dvMusicT').textContent)) $('dvMusicT').textContent = '';
+  }
+  window.__sosMusicUi = dmUi; window.__sosMusicMsg = function (t) { if (P.classList.contains('show')) $('dvMusicT').textContent = '⚠️ ' + t; };
+  function dmGen() { var m = window.sosMusic; if (!m) return; m.genres().then(function (l) { var s = $('dvMusicG'), v = s.value || m.last(); s.innerHTML = l.map(function (x) { return '<option value="' + x[0] + '">' + esc(x[1]) + '</option>'; }).join(''); s.value = v; if (!s.value) s.value = 'all'; }).catch(function () {}); }
+  function dmPlay(g) { var m = window.sosMusic; if (!m) return false; $('dvMusicT').textContent = ''; m.play(g || $('dvMusicG').value || m.last()); return true; }
+  $('dvMusic').addEventListener('click', function () { ac(); var m = window.sosMusic; if (!m) return; if (m.on()) m.stop(); else dmPlay(); });
+  $('dvMusicN').addEventListener('click', function () { if (window.sosMusic) window.sosMusic.next(); });
+  $('dvMusicG').addEventListener('change', function () { var m = window.sosMusic; if (m && m.on()) dmPlay(this.value); });
+  setTimeout(function () { dmGen(); dmUi(); }, 0); setTimeout(dmGen, 3000);
+  window.__sosDriveMusicRefresh = function () { dmGen(); dmUi(); };
   window.sosDriveCmd = function (raw, n) {
     n = n || String(raw).replace(/[\s、。！？!?]/g, '');
     // おしゃべり中など、「ドライブ」を付けて話したときは、呼びかけの部分を外す
     var wk = /^(?:ねえ|ねぇ)?(?:ドライブ|どらいぶ)(?:さん)?(.+)$/.exec(n); if (wk && !/^(モード)?(を|は)?(終|閉|やめ|終了|始め|開始)/.test(wk[1])) n = wk[1];
     var q = S.vq; if (q && Date.now() - Math.max(q.at || 0, V.endAt || 0) > 90000) q = S.vq = null;
+    // 音楽：24時間パネルと同じ曲を流す
+    if (window.sosMusic && (/(音楽|おんがく|曲|きょく|ミュージック|bgm)/i.test(n) || (/(クラシック|童謡|唱歌|洋楽|ポップス?)/.test(n) && /(かけ|流|なが|聴|聞|つけ)/.test(n)))) {
+      var MU = window.sosMusic;
+      if (/(止め|とめ|消し|けし|ストップ|やめ|終わ|オフ)/.test(n)) { MU.stop(); return { t: '音楽を止めました。' }; }
+      if (/(次|つぎ|変え|かえ|スキップ)/.test(n) && MU.on()) { MU.next(); return { t: '次の曲にします。' }; }
+      var GM = [['dwa', /(DWA|防災)/i], ['classic', /クラシック/], ['doyo', /(童謡|唱歌|どうよう)/], ['pop', /ポップ/], ['west', /(洋楽|ようがく)/], ['mine', /(自分|じぶん|私の|わたしの)/]], gk = '';
+      GM.forEach(function (x) { if (!gk && x[1].test(n)) gk = x[0]; });
+      if (gk) $('dvMusicG').value = gk; dmPlay(gk || null); return { t: '音楽を流します。止めるときは、「ドライブ、音楽を止めて」と言ってください。' };
+    }
     // ラジオ：radiko を開く（音は radiko が鳴らす）
     if (/(ラジオ|らじお|ラジコ|らじこ|radiko)/i.test(n) && !/(止め|とめ|消し|けし|やめ|切って|オフ)/.test(n) && !/(天気|交通|情報)$/.test(n)) {
       var ok = window.sosRadioOpen && window.sosRadioOpen(true);
@@ -16367,7 +16392,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     }
   }
   var msgT = null;
-  function msg(t, ms) { var m = $('hubMsg'); m.textContent = t; m.classList.add('show'); clearTimeout(msgT); msgT = setTimeout(function () { m.classList.remove('show'); }, ms || 5000); }
+  function msg(t, ms) { try { if (window.__sosMusicMsg) window.__sosMusicMsg(t); } catch (e) {} var m = $('hubMsg'); m.textContent = t; m.classList.add('show'); clearTimeout(msgT); msgT = setTimeout(function () { m.classList.remove('show'); }, ms || 5000); }
   if (window.sosBtUI) window.sosBtUI($('hubBtBox'));
   $('hubTest').addEventListener('click', function () { alarm(3, '音と声のテストです。警報が出ると、このように知らせます。'); });
 
@@ -16691,7 +16716,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   if (window.sosRadioAppSel) window.sosRadioAppSel($('hubRadioAp'));
   $('hubRadio').addEventListener('click', function () { $('hubMSel').classList.remove('show'); if (window.sosRadioOpen) window.sosRadioOpen(); });
   function musicOn() { return M.on; }
-  function musicUi(t) { setTimeout(function () { try { hdrFit(); if (!M.on) muBub(false); else if (!$('hubMusicBub').hidden) muBub(true); } catch (e) {} }, 0); M.title = t || M.title; $('hubMusicT').textContent = '🎵 ' + (M.title || ''); $('hubMusic').classList.toggle('show', M.on); $('hubMusicB').classList.toggle('on', M.on); $('hubMusicB').textContent = M.on ? '■ 音楽を止める' : '🎵 音楽'; callTxt(); }
+  // ドライブモードなど、24時間パネルの外からも音楽を流せるように
+  window.sosMusic = {
+    play: function (g) { if (!M.files.length) { try { mList(); } catch (e) {} } musicPlay(g); }, stop: function () { musicStop(); }, next: function () { musicNext(); },
+    on: function () { return M.on; }, title: function () { return M.title || ''; }, last: function () { return C.mg || 'all'; },
+    genres: function () { return lib().then(function (L) { return Object.keys(GEN).filter(function (g) { return g === 'all' || (g === 'mine' ? M.files.length : L.some(function (t) { return t.g === g; })); }).map(function (g) { return [g, GEN[g][0] + ' ' + GEN[g][1]]; }); }); }
+  };
+  dbAll().then(function (l) { M.files = l.map(function (x) { return { id: x.id, name: x.name }; }); }).catch(function () {});
+  function musicUi(t) { setTimeout(function () { try { if (window.__sosMusicUi) window.__sosMusicUi(); } catch (e) {} try { hdrFit(); if (!M.on) muBub(false); else if (!$('hubMusicBub').hidden) muBub(true); } catch (e) {} }, 0); M.title = t || M.title; $('hubMusicT').textContent = '🎵 ' + (M.title || ''); $('hubMusic').classList.toggle('show', M.on); $('hubMusicB').classList.toggle('on', M.on); $('hubMusicB').textContent = M.on ? '■ 音楽を止める' : '🎵 音楽'; callTxt(); }
   function shuffle(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
   function musicPlay(g) {
     g = g || C.mg || 'all'; musicStop(true); emPaused = false; M.on = true; M.g = g; C.mg = g; keep();
@@ -16736,7 +16768,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   window.__hubVol = vol;
   function emCheck() {
-    var e = S.on && emOn(); if (e === DK.em) return; DK.em = e;
+    var e = (S.on || M.on) && emOn(); if (e === DK.em) return; DK.em = e;
     if (e) { wakeStop(true); try { if (window.sosTrack) window.sosTrack('hub', 'em_duck'); } catch (er) {} }
     else { wakeKick(); if (!C.emResume && M.on) { musicStop(); return; } }   // 「再開しない」設定：警報が終わったら音楽は止めたまま
     vol();
@@ -16748,7 +16780,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   (function () {
     var t = window.speechSynthesis; if (!t || t.__hub) return; var sp = t.speak.bind(t), chk = null; t.__hub = 1;
     t.speak = function (u) {
-      try { if (S.on && u) { u.volume = Math.min(u.volume == null ? 1 : u.volume, +C.gv || 1); if (u.text && /\S/.test(u.text)) { DK.ext = true; vol(); clearInterval(chk); chk = setInterval(function () { if (!t.speaking && !t.pending) { clearInterval(chk); DK.ext = false; vol(); } }, 400); } } } catch (e) {}
+      try { if ((S.on || M.on) && u) { if (S.on) u.volume = Math.min(u.volume == null ? 1 : u.volume, +C.gv || 1); if (u.text && /\S/.test(u.text)) { DK.ext = true; vol(); clearInterval(chk); chk = setInterval(function () { if (!t.speaking && !t.pending) { clearInterval(chk); DK.ext = false; vol(); } }, 400); } } } catch (e) {}
       return sp(u);
     };
   })();
