@@ -496,7 +496,15 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   .pp-table th, .pp-table td{ border:1px solid #30363d; padding:6px; vertical-align:top; text-align:left; }
   .pp-table th{ background:#1f262e; } .sos-light .pp-table th{ background:#eceff1; }
   .sos-light .pp-table th, .sos-light .pp-table td{ border-color:#cfd8dc; }
-  .pp-table td:first-child{ white-space:nowrap; font-weight:700; }
+  /* pp-card */
+  .pp-table, .pp-table tbody, .pp-table tr, .pp-table td { display:block; width:auto; }
+  .pp-table tr:first-child { display:none; }
+  .pp-table tr { border:1px solid #30363d; border-radius:10px; margin:0 0 10px; overflow:hidden; }
+  .pp-table td { border:0; padding:8px 10px; overflow-wrap:anywhere; }
+  .pp-table td:first-child { background:#1f262e; font-weight:700; }
+  .pp-table td:nth-child(2) { border-bottom:1px dashed #30363d; opacity:.8; }
+  .sos-light .pp-table tr, .sos-light .pp-table td:nth-child(2) { border-color:#cfd8dc; }
+  .sos-light .pp-table td:first-child { background:#eceff1; }
   .pp-date{ text-align:right; opacity:.8; margin-top:16px !important; }
 </style>
 <style>
@@ -7221,7 +7229,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
