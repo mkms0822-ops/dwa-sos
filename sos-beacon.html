@@ -7229,7 +7229,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8543,6 +8543,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <label><input type="checkbox" id="dvOptL3" checked> 警報（レベル3）も音声で知らせる</label>
       <label><input type="checkbox" id="dvOptL2"> 注意報も音声で知らせる</label>
       <label><input type="checkbox" id="dvOptNav" checked> ルートの音声案内（曲がる場所を声で知らせる）</label>
+      <div class="dv-vsel" id="dvNtm"><b>⏱ 曲がる案内のタイミング</b>
+        <label>決め方 <select id="dvNtmM"><option value="dist">距離で決める</option><option value="time">時間（何秒前か）で決める</option></select></label>
+        <label>1回目 <select id="dvNtmF"></select></label>
+        <label>2回目 <select id="dvNtmN"></select></label>
+        <small id="dvNtmS" style="display:block;color:#b0bec5;line-height:1.5"></small>
+        <button type="button" class="dv-btn" id="dvNtmR">↺ おすすめに戻す</button>
+      </div>
       <label><input type="checkbox" id="dvOptRr" checked> ルートを外れたら、自動で探し直す（リルート）</label>
       <div class="dv-vsel"><b>🗣 案内の声</b>
         <label>声 <select id="dvVName"><option value="">おまかせ（端末の標準の声）</option></select></label>
@@ -9407,6 +9414,35 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (m === 'まっすぐ' || !m) return (s.j ? s.j + 'の交差点を、' : '') + 'まっすぐ進みます' + to;
     return (s.j ? s.j + 'の交差点を、' : '') + m + '方向です' + to;
   }
+  /* 曲がる案内のタイミング（距離か、何秒前か） */
+  var NTM = { dist: { f: [[0, '自動（一般道300m・高速1km）'], [150, '150m手前'], [200, '200m手前'], [300, '300m手前'], [500, '500m手前'], [700, '700m手前'], [1000, '1km手前'], [2000, '2km手前']],
+      n: [[0, '自動（一般道100m・高速300m）'], [50, '50m手前'], [70, '70m手前'], [100, '100m手前'], [150, '150m手前'], [200, '200m手前'], [300, '300m手前'], [500, '500m手前']] },
+    time: { f: [[10, '10秒前'], [15, '15秒前'], [20, '20秒前'], [30, '30秒前'], [45, '45秒前'], [60, '1分前'], [90, '1分30秒前']],
+      n: [[3, '3秒前'], [5, '5秒前'], [8, '8秒前'], [10, '10秒前'], [12, '12秒前'], [15, '15秒前'], [20, '20秒前']] } };
+  var NTM_DEF = { dist: [0, 0], time: [30, 10] };
+  function ntmUi() {
+    var m = opt.ntm === 'time' ? 'time' : 'dist', D = NTM[m], f = opt['ntf_' + m], n = opt['ntn_' + m];
+    if (f == null) f = NTM_DEF[m][0]; if (n == null) n = NTM_DEF[m][1];
+    $('dvNtmM').value = m;
+    $('dvNtmF').innerHTML = D.f.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === f ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+    $('dvNtmN').innerHTML = D.n.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === n ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+    $('dvNtmS').textContent = m === 'time' ? '今の速さから、曲がる場所に着く何秒前に案内するかを決めます。止まっているときやゆっくりのときは、時速20kmとして計算します。' : '曲がる場所の何メートル手前で案内するかを決めます。「自動」は、時速70km以上なら遠めに案内します。';
+  }
+  function ntmSet() { var m = $('dvNtmM').value === 'time' ? 'time' : 'dist'; opt.ntm = m; opt['ntf_' + m] = +$('dvNtmF').value; opt['ntn_' + m] = +$('dvNtmN').value; sv('drive_opt', opt); ntmUi(); }
+  $('dvNtmM').addEventListener('change', function () { opt.ntm = this.value === 'time' ? 'time' : 'dist'; sv('drive_opt', opt); ntmUi(); });
+  $('dvNtmF').addEventListener('change', ntmSet); $('dvNtmN').addEventListener('change', ntmSet);
+  $('dvNtmR').addEventListener('click', function () { opt.ntm = 'dist'; ['ntf_dist', 'ntn_dist', 'ntf_time', 'ntn_time'].forEach(function (k) { delete opt[k]; }); sv('drive_opt', opt); ntmUi(); });
+  ntmUi();
+  // 1回目・2回目の案内を出す距離（m）
+  function ntmDist(kmh) {
+    var fast = (kmh || 0) >= 70, m = opt.ntm === 'time' ? 'time' : 'dist', f = opt['ntf_' + m], n = opt['ntn_' + m];
+    if (f == null) f = NTM_DEF[m][0]; if (n == null) n = NTM_DEF[m][1];
+    if (m === 'time') { var v = Math.max(kmh || 0, 20) / 3.6; f = v * f; n = Math.max(30, v * n); }
+    else { if (!f) f = fast ? 1000 : 300; if (!n) n = fast ? 300 : 100; }
+    if (f < n * 1.3) f = n * 1.3;   // 1回目は、2回目より手前に
+    return { far: f, nr: n };
+  }
+  window.sosDriveNtm = ntmDist;   // 確認用
   function phrase(s, d) { return (d > 0 ? '約' + distTxt(d) + '先、' : 'まもなく、') + act(s) + '。'; }
   function segD(p, a, b) {   // 点pと線分abの距離（m）
     var k = Math.cos(p[1] * Math.PI / 180) * 111320, ax = (a[0] - p[0]) * k, ay = (a[1] - p[1]) * 110540, bx = (b[0] - p[0]) * k, by = (b[1] - p[1]) * 110540;
@@ -9431,10 +9467,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       N.min = Math.min(N.min, d0); break;
     }
     if (N.si >= st.length) { navUi('🏁 目的地に着きました'); return; }
-    var s = st[N.si], d = hav(ll, s.ll) * 1000, fast = (kmh || 0) >= 70, far = fast ? 1000 : 300, nr = fast ? 250 : 70;
+    var s = st[N.si], d = hav(ll, s.ll) * 1000, NT = ntmDist(kmh), far = NT.far, nr = NT.nr;
     navUi('➡️ 約' + esc(distTxt(d)) + '先：' + esc(act(s)).replace('。', '<br>') + '<small>ルートの音声案内' + (opt.nav ? 'オン' : 'オフ') + '・「次はどっち？」と聞くと読み上げます</small>');
-    if (!N.said[N.si + 'f'] && d <= far && d > nr * 1.6) { N.said[N.si + 'f'] = 1; navSay(phrase(s, d)); }
-    else if (!N.said[N.si + 'n'] && d <= nr) { N.said[N.si + 'n'] = 1; N.said[N.si + 'f'] = 1; navSay(phrase(s, 0)); }
+    if (!N.said[N.si + 'f'] && d <= far && d > nr * 1.2) { N.said[N.si + 'f'] = 1; navSay(phrase(s, d)); }
+    else if (!N.said[N.si + 'n'] && d <= nr) { N.said[N.si + 'n'] = 1; N.said[N.si + 'f'] = 1; navSay(d >= 80 ? 'まもなく、約' + distTxt(d) + '先で、' + act(s) + '。' : phrase(s, 0)); }
     // ルートを外れた（3回続けて120m以上はなれた）ら探し直す
     if (opt.rr && (acc == null || acc < 80)) {
       if (offRoute(ll) > 120) N.off++; else N.off = 0;
