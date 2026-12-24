@@ -7229,7 +7229,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.9';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -9469,14 +9469,19 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var st = R0.steps, N = S.nav || (S.nav = { si: 1, said: {}, off: 0, min: 1e9 });
     while (N.si < st.length) {
       var d0 = hav(ll, st[N.si].ll) * 1000;
-      if (d0 < 25 || (N.min < 60 && d0 > N.min + 40)) { N.si++; N.min = 1e9; continue; }
+      if (d0 < 25 || (N.min < 60 && d0 > N.min + 40)) {
+        // GPSの更新がとびとびで「まもなく」を言う前に曲がる場所に来たときは、今すぐ知らせる
+        if (d0 < 25 && !N.said[N.si + 'n'] && opt.nav && st[N.si].t !== 'arrive' && N.si < st.length - 1) { N.said[N.si + 'n'] = N.said[N.si + 'f'] = 1; navSay('ここで、' + act(st[N.si]) + '。'); }
+        N.si++; N.min = 1e9; continue;
+      }
       N.min = Math.min(N.min, d0); break;
     }
     if (N.si >= st.length) { navUi('🏁 目的地に着きました'); return; }
     var s = st[N.si], d = hav(ll, s.ll) * 1000, NT = ntmDist(kmh), far = NT.far, nr = NT.nr;
+    var dE = Math.max(0, d - Math.max(0, kmh || 0) / 3.6 * 2);   // GPSの遅れと、声が出るまでの時間（約2秒分）を見込んで、少し早めに判断する
     navUi('➡️ 約' + esc(distTxt(d)) + '先：' + esc(act(s)).replace('。', '<br>') + '<small>ルートの音声案内' + (opt.nav ? 'オン' : 'オフ') + '・「次はどっち？」と聞くと読み上げます</small>');
-    if (!N.said[N.si + 'f'] && d <= far && d > nr * 1.2) { N.said[N.si + 'f'] = 1; navSay(phrase(s, d)); }
-    else if (!N.said[N.si + 'n'] && d <= nr) { N.said[N.si + 'n'] = 1; N.said[N.si + 'f'] = 1; navSay(d >= 80 ? 'まもなく、約' + distTxt(d) + '先で、' + act(s) + '。' : phrase(s, 0)); }
+    if (!N.said[N.si + 'f'] && dE <= far && dE > nr * 1.2) { N.said[N.si + 'f'] = 1; navSay(phrase(s, d)); }
+    else if (!N.said[N.si + 'n'] && dE <= nr) { N.said[N.si + 'n'] = 1; N.said[N.si + 'f'] = 1; navSay(d >= 80 ? 'まもなく、約' + distTxt(d) + '先で、' + act(s) + '。' : phrase(s, 0)); }
     // ルートを外れた（3回続けて120m以上はなれた）ら探し直す
     if (opt.rr && (acc == null || acc < 80)) {
       if (offRoute(ll) > 120) N.off++; else N.off = 0;
