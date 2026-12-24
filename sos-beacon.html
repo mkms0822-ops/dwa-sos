@@ -7229,7 +7229,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.6';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.7';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8229,6 +8229,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-talk{ display:block; width:100%; min-height:62px; border:0; border-radius:16px; font:inherit; font-size:19px; font-weight:900; color:#3e2723; background:#ffd54f; cursor:pointer; margin:0 0 12px; padding:10px 14px; line-height:1.35; }
   #sosDriveP .dv-ctl{ display:flex; gap:8px; margin:0 0 12px; } #sosDriveP .dv-ctl button{ flex:1; min-height:56px; border-radius:14px; border:2px solid #5d4037; background:#2a2118; color:#ffe0b2; font:inherit; font-size:17px; font-weight:900; cursor:pointer; }
   #sosDriveP .dv-radio{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 12px; } #sosDriveP .dv-radio button{ flex:1 1 220px; min-height:52px; border-radius:14px; border:2px solid #8e24aa; background:#2a1630; color:#f3e5f5; font:inherit; font-size:17px; font-weight:900; cursor:pointer; }
+  #sosDriveP .dv-radio label[hidden], #sosHub .hb-radio label[hidden]{ display:none !important; }
   #sosDriveP .dv-radio label{ flex:1 1 200px; display:flex; align-items:center; gap:6px; color:#e1bee7; font-size:14px; font-weight:800; } #sosDriveP .dv-radio select{ flex:1; min-width:0; min-height:44px; border-radius:10px; font:inherit; font-size:15px; }
   #sosDriveP .dv-ctl .dv-tk.on{ background:#ffd54f; color:#3e2723; border-color:#ffd54f; } #sosDriveP .dv-ctl .dv-mute{ border-color:#c62828; background:#2a1414; color:#ffcdd2; }
   #sosDriveP .dv-hzbtn{ display:flex; gap:8px; margin-top:8px; } #sosDriveP .dv-hzbtn button{ flex:1; min-height:48px; border-radius:12px; border:1px solid #455a64; background:#1c2733; color:#eef2f5; font:inherit; font-size:15.5px; font-weight:800; cursor:pointer; }
@@ -8390,7 +8391,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       <button type="button" class="dv-tk" id="dvTalkSw" aria-pressed="false">💬 おしゃべり：<em>オフ</em></button>
       <button type="button" class="dv-mute" id="dvMute">🔇 読み上げを止める</button>
     </div>
-    <div class="dv-radio"><button type="button" id="dvRadio">📻 ラジオ（radiko）を開く</button><label>局 <select id="dvRadioSt" class="sos-radio-st" aria-label="ラジオの局"></select></label></div>
+    <div class="dv-radio"><button type="button" id="dvRadio">📻 ラジオ（radiko）を開く</button><label>開き方 <select id="dvRadioAp" class="sos-radio-ap" aria-label="ラジオの開き方"></select></label><label>局 <select id="dvRadioSt" class="sos-radio-st" aria-label="ラジオの局"></select></label></div>
     <div class="dv-vhear" id="dvVHear" hidden></div>
     <details class="dv-vlog" id="dvVLogD" hidden><summary>🔧 聞き取りの記録（うまく聞き取れないときに、この画面を写して送ってください）</summary><button type="button" id="dvVMic" class="dv-vmic">🎤 マイクの確認（5秒、話しかけてください）</button><div id="dvVMicR" class="dv-vmicr"></div><pre id="dvVLog"></pre></details>
     <div class="dv-sec dv-mapsec">
@@ -11062,19 +11063,31 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     function name() { var s = st(); for (var i = 0; i < ST.length; i++) if (ST[i][0] === s) return s ? ST[i][1].replace(/（.*$/, '') : 'radiko'; return 'radiko'; }
     function url() { var s = st(); return s ? 'https://radiko.jp/#!/live/' + encodeURIComponent(s) : 'https://radiko.jp/'; }
     // 開く。声から開くときなど、ブラウザに止められたら、押して開くボタンを出す
-    window.sosRadioOpen = function () {
-      var w = null; try { w = window.open(url(), '_blank'); if (w) w.opener = null; } catch (e) { w = null; }
-      try { if (window.sosTrack) window.sosTrack('radio', st() || 'top'); } catch (e) {}
-      if (w) return true;
+    // Androidでは、radikoのアプリを開く（入っていなければ、Google Playのradikoのページが開く）
+    var AND = /Android/i.test(navigator.userAgent), KW = 'dwa_sos_radio_web';
+    function useApp() { try { return AND && localStorage.getItem(KW) !== '1'; } catch (e) { return AND; } }
+    var APP = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=jp.radiko.Player;end';
+    window.sosRadioOpen = function (fromVoice) {
+      try { if (window.sosTrack) window.sosTrack('radio', (useApp() ? 'app_' : '') + (st() || 'top')); } catch (e) {}
+      var app = useApp(), w = null;
+      if (app && !fromVoice) { try { location.href = APP; return true; } catch (e) {} }
+      if (!app) { try { w = window.open(url(), '_blank'); if (w) w.opener = null; } catch (e) { w = null; } if (w) return true; }
       var b = document.getElementById('sosRadioTap'); if (b) b.remove();
-      b = document.createElement('a'); b.id = 'sosRadioTap'; b.href = url(); b.target = '_blank'; b.rel = 'noopener';
-      b.textContent = '📻 ここを押すと、' + name() + 'を開きます';
+      b = document.createElement('a'); b.id = 'sosRadioTap'; b.href = app ? APP : url(); if (!app) { b.target = '_blank'; b.rel = 'noopener'; }
+      b.textContent = '📻 ここを押すと、' + (app ? 'radikoのアプリ' : name()) + 'を開きます';
       b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:2147483000;display:block;padding:18px 12px;border-radius:16px;border:3px solid #fff;background:#6a1b9a;color:#fff;font:900 22px/1.3 system-ui,sans-serif;text-align:center;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.6)';
       b.addEventListener('click', function () { setTimeout(function () { b.remove(); }, 300); });
       document.body.appendChild(b); setTimeout(function () { if (b.parentNode) b.remove(); }, 20000);
       return false;
     };
-    window.sosRadioName = name;
+    window.sosRadioName = function () { return useApp() ? 'radikoのアプリ' : name(); };
+    window.sosRadioAppSel = function (sel) {   // 開き方（アプリかサイトか）。Androidだけ
+      if (!sel) return; var lb = sel.closest('label'); if (!AND) { if (lb) lb.hidden = true; return; }
+      sel.innerHTML = '<option value="app">radikoのアプリ</option><option value="web">radikoのサイト（ブラウザ）</option>'; sel.value = useApp() ? 'app' : 'web';
+      var stl = function () { [].forEach.call(document.querySelectorAll('select.sos-radio-st'), function (o) { var l = o.closest('label'); if (l) l.hidden = useApp(); }); };
+      sel.addEventListener('change', function () { try { if (sel.value === 'web') localStorage.setItem(KW, '1'); else localStorage.removeItem(KW); } catch (e) {} [].forEach.call(document.querySelectorAll('select.sos-radio-ap'), function (o) { o.value = sel.value; }); stl(); });
+      stl();
+    };
     // 局を選ぶ欄を作る
     window.sosRadioSel = function (sel) {
       if (!sel) return; sel.innerHTML = ST.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); sel.value = st();
@@ -11082,6 +11095,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     };
   })();
   if (window.sosRadioSel) window.sosRadioSel($('dvRadioSt'));
+  if (window.sosRadioAppSel) window.sosRadioAppSel($('dvRadioAp'));
   $('dvRadio').addEventListener('click', function () { window.sosRadioOpen(); });
   window.sosDriveCmd = function (raw, n) {
     n = n || String(raw).replace(/[\s、。！？!?]/g, '');
@@ -11090,7 +11104,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var q = S.vq; if (q && Date.now() - Math.max(q.at || 0, V.endAt || 0) > 90000) q = S.vq = null;
     // ラジオ：radiko を開く（音は radiko が鳴らす）
     if (/(ラジオ|らじお|ラジコ|らじこ|radiko)/i.test(n) && !/(止め|とめ|消し|けし|やめ|切って|オフ)/.test(n) && !/(天気|交通|情報)$/.test(n)) {
-      var ok = window.sosRadioOpen && window.sosRadioOpen();
+      var ok = window.sosRadioOpen && window.sosRadioOpen(true);
       return { t: ok ? window.sosRadioName() + 'を開きます。戻るときは、このアプリに切りかえてください。' : '画面の下の紫のボタンを押すと、' + window.sosRadioName() + 'を開きます。' };
     }
     // ---- 前の質問への答え ----
@@ -15309,7 +15323,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   <div class="hb-tick" id="hubTick" role="marquee" aria-label="ニュース"><div class="hb-tl" id="hubTl">📰 ニュース</div><div class="hb-tw"><div class="hb-tt" id="hubTt"></div></div></div>
   <div class="hb-music" id="hubMusic"><button type="button" class="mt" id="hubMusicTi" aria-expanded="false">🎵 曲名</button><span id="hubMusicT">🎵</span><button type="button" id="hubMusicNext">次の曲</button><button type="button" id="hubMusicStop">■ 止める</button></div>
   <div class="hb-msg" id="hubMsg" role="status"></div>
-  <div class="hb-ov" id="hubMSel" role="dialog" aria-label="音楽の種類"><div class="hb-box"><h3>🎵 どの音楽を流しますか？</h3><div class="em-g ms-g" id="hubMSelG"></div><div class="hb-radio"><button type="button" id="hubRadio">📻 ラジオ（radiko）を開く</button><label>局 <select id="hubRadioSt" class="sos-radio-st" aria-label="ラジオの局"></select></label><small>音はradikoのアプリ・サイトで流れます。この画面に戻っても聞こえます。</small></div><div class="em-g" style="margin-top:.7em"><button type="button" class="gry" id="hubMSelX">✕ やめる</button></div></div></div>
+  <div class="hb-ov" id="hubMSel" role="dialog" aria-label="音楽の種類"><div class="hb-box"><h3>🎵 どの音楽を流しますか？</h3><div class="em-g ms-g" id="hubMSelG"></div><div class="hb-radio"><button type="button" id="hubRadio">📻 ラジオ（radiko）を開く</button><label>開き方 <select id="hubRadioAp" class="sos-radio-ap" aria-label="ラジオの開き方"></select></label><label>局 <select id="hubRadioSt" class="sos-radio-st" aria-label="ラジオの局"></select></label><small>音はradikoのアプリ・サイトで流れます。この画面に戻っても聞こえます。アプリでは、前に聴いていた局が流れます。</small></div><div class="em-g" style="margin-top:.7em"><button type="button" class="gry" id="hubMSelX">✕ やめる</button></div></div></div>
 
   <div class="hb-ov" id="hubAlmOv" role="alertdialog" aria-label="アラーム"><div class="hb-box alm-box"><div class="alm-t" id="hubAlmT">⏰</div><div class="alm-l" id="hubAlmLb"></div><button type="button" class="alm-stop" id="hubAlmStop">⏹ 止める</button><button type="button" class="bt gr alm-snz" id="hubAlmSnz">💤 5分後にもう一度</button></div></div>
   <div class="hb-ov" id="hubCallOv" role="alertdialog" aria-label="緊急の連絡の確認">
@@ -16672,6 +16686,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   $('hubMSelX').addEventListener('click', function () { $('hubMSel').classList.remove('show'); });
   if (window.sosRadioSel) window.sosRadioSel($('hubRadioSt'));
+  if (window.sosRadioAppSel) window.sosRadioAppSel($('hubRadioAp'));
   $('hubRadio').addEventListener('click', function () { $('hubMSel').classList.remove('show'); if (window.sosRadioOpen) window.sosRadioOpen(); });
   function musicOn() { return M.on; }
   function musicUi(t) { setTimeout(function () { try { hdrFit(); if (!M.on) muBub(false); else if (!$('hubMusicBub').hidden) muBub(true); } catch (e) {} }, 0); M.title = t || M.title; $('hubMusicT').textContent = '🎵 ' + (M.title || ''); $('hubMusic').classList.toggle('show', M.on); $('hubMusicB').classList.toggle('on', M.on); $('hubMusicB').textContent = M.on ? '■ 音楽を止める' : '🎵 音楽'; callTxt(); }
