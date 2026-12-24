@@ -7194,7 +7194,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.24.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8078,6 +8078,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP #dvMkOv svg{ filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); flex:none; } #sosDriveP #dvMkColors i{ display:block; width:28px; height:28px; border-radius:50%; border:2px solid #555; flex:none; }
   #sosDriveP #dvMkX{ width:100%; margin-top:10px; min-height:48px; border:0; border-radius:10px; background:#1565c0; color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
   #sosDriveP .dv-pin{ font-size:24px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  #sosDriveP .dv-pin{ position:relative; } #sosDriveP .dv-pin .pn{ position:absolute; right:-12px; top:-10px; min-width:20px; height:20px; padding:0 3px; box-sizing:border-box; border-radius:10px; border:2px solid #fff; background:#c62828; color:#fff; font:900 12px/16px system-ui,sans-serif; font-style:normal; text-align:center; }
+  #sosDriveP #dvPoiMap .r{ flex:1 1 45%; } #sosDriveP #dvPoiMap .r i{ background:#c62828; } #sosDriveP #dvPoiMap .r b{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  /* 全画面の地図でも「押して話す」ボタンを出す */
+  #sosDriveP.mapfs #dvPtt:not([hidden]){ position:fixed; z-index:100004; left:12px; bottom:calc(12px + env(safe-area-inset-bottom)); width:auto; min-width:200px; min-height:64px; margin:0; padding:0 18px; font-size:22px; box-shadow:0 4px 16px rgba(0,0,0,.6); border:3px solid #fff; }
+  #sosDriveP.mapfs.fs-l #dvPtt:not([hidden]){ left:128px; }
   #sosDriveP .leaflet-popup-content{ font-size:14.5px; line-height:1.5; margin:10px 12px; } #sosDriveP .leaflet-popup-content button, #sosDriveP .leaflet-popup-content a.b{ display:block; width:100%; margin-top:6px; padding:8px; border-radius:8px; border:0; background:#1565c0; color:#fff; font:inherit; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; }
   #sosDriveP .leaflet-popup-content a.b{ background:#2e7d32; }
   #sosDriveP .dv-sos{ display:flex; gap:8px; margin:0 0 12px; } #sosDriveP .dv-sos button{ flex:1; min-height:64px; padding:8px 6px; border-radius:14px; border:2px solid #ff8a80; background:#b71c1c; color:#fff; font:inherit; font-size:18px; font-weight:900; line-height:1.25; cursor:pointer; }
@@ -10236,8 +10241,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var h = heading != null && !isNaN(heading) ? heading : prev && hav(prev, ll) > 0.008 ? (Math.atan2((ll[0] - prev[0]) * Math.cos(ll[1] * Math.PI / 180), ll[1] - prev[1]) * 180 / Math.PI + 360) % 360 : MP.head;
     MP.head = h;
     snapRoads(ll); MP.disp = snapPos(ll, h);
+    if (!MP.disp || !isFinite(MP.disp[0]) || !isFinite(MP.disp[1])) MP.disp = ll;   // 道路に合わせられなかったときは、GPSの位置のまま
     if (mopt.d3) { g3Pos(); return; }
     if (!MP.m) return; var Lf = MP.Lf;
+    if (MP.me && !MP.m.hasLayer(MP.me)) { try { MP.me.remove(); } catch (e) {} MP.me = null; }   // 地図から外れていたら作り直す
     if (!MP.me) MP.me = Lf.marker([MP.disp[1], MP.disp[0]], { icon: mkIcon(h), zIndexOffset: 1000, keyboard: false }).addTo(MP.m);
     else { MP.me.setLatLng([MP.disp[1], MP.disp[0]]); MP.me.setIcon(mkIcon(h)); }
     if (MP.follow) MP.m.panTo([MP.disp[1], MP.disp[0]], { animate: true });
@@ -10269,12 +10276,27 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     MP.cands = Lf.featureGroup(ls).addTo(MP.m); MP.follow = false; try { mapUi(); } catch (e) {}
     var b = MP.cands.getBounds(); if (S.pos) b.extend([S.pos[1], S.pos[0]]); MP.m.fitBounds(b, { paddingTopLeft: [30, $('dvRcOv') ? $('dvRcOv').offsetHeight + 20 : 26], paddingBottomRight: [26, 26] });
   }
+  // 施設の候補を、地図の上に番号つきで出す（全画面の地図でも見える）
+  function poiOv(kind, list) {
+    var old = $('dvPoiMap'); if (old) old.remove();
+    if (!list || !list.length || !mopt.on) return;
+    var ov = document.createElement('div'); ov.className = 'dv-rcov'; ov.id = 'dvPoiMap';
+    ov.innerHTML = '<div class="h"><span>' + (kind ? POI[kind][0] + ' ' + esc(POI[kind][1]) : '📍 ' + esc(String(MP.poiQ || '見つかった場所'))) + '（押すと寄り道）</span><button type="button" data-x="1">✕</button></div>' + list.map(function (x, i) {
+      return '<button type="button" class="r" data-pi="' + i + '"><i>' + (i + 1) + '</i><b>' + esc(x.n) + '</b><small>' + (x.min != null ? Math.max(1, Math.round(x.min)) + '分' : esc(kmTxt(x.km))) + '</small></button>';
+    }).join('');
+    ov.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.getAttribute('data-x')) { ov.remove(); return; }
+      var x = list[+b.getAttribute('data-pi')]; if (!x) return; ov.remove(); S.vq = null; goPoi(x);
+    });
+    var rc = $('dvRcOv'); if (rc) rc.remove(); $('dvMapBox').appendChild(ov);
+  }
   function mapPois(kind, list) {
-    MP.poiA = [kind, list];
+    MP.poiA = [kind, list]; try { poiOv(kind, list); } catch (e) {}
     if (mopt.d3) { g3Pois(true); return; }
     if (!MP.m) return; var Lf = MP.Lf; if (MP.pois) { MP.m.removeLayer(MP.pois); MP.pois = null; } if (!list || !list.length) return;
     MP.pois = Lf.layerGroup(list.map(function (x) {
-      var mk = Lf.marker([x.ll[1], x.ll[0]], { icon: Lf.divIcon({ className: '', html: '<div class="dv-pin">' + (kind ? POI[kind][0] : '📍') + '</div>', iconSize: [28, 28], iconAnchor: [14, 24] }) });
+      var mk = Lf.marker([x.ll[1], x.ll[0]], { icon: Lf.divIcon({ className: '', html: '<div class="dv-pin">' + (kind ? POI[kind][0] : '📍') + '<i class="pn">' + (list.indexOf(x) + 1) + '</i></div>', iconSize: [28, 28], iconAnchor: [14, 24] }) });
       var box = document.createElement('div'); box.innerHTML = '<b>' + esc(x.n) + '</b><br>約' + esc(kmTxt(x.km)) + '<button type="button">🚗 ここに寄る</button><a class="b" href="' + gNav(x.ll) + '" target="_blank" rel="noopener">🧭 Googleでナビ</a>';
       box.querySelector('button').addEventListener('click', function () { MP.m.closePopup(); goPoi(x); });
       return mk.bindPopup(box);
@@ -10366,6 +10388,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         G3.m.once('idle', function () { if (S.pos) mapPos(S.pos, MP.head); });
       });
       G3.m.on('error', function () { if (!G3.ok) g3Fail(); });
+      G3.m.on('webglcontextlost', function () { g3Lost(); });
       // 指1本で動かしたら追いかけるのをやめる。指2本（高さ・拡大の調整）では、追いかけたままにする
       G3.m.on('dragstart', function (e) { var o = e && e.originalEvent; if (o && !(o.touches && o.touches.length > 1)) { MP.follow = false; mapUi(); } });
       // 指2本で大きく回したら「自由」に切りかえる（少しのずれは、元の向きに戻る）
@@ -10384,9 +10407,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       G3.loading = false;
     }).catch(function () { G3.loading = false; g3Fail(); });
   }
+  function g3Lost() {   // 3Dの地図が描けなくなった（画面が空になる）ときは、地図を作り直す
+    if (G3.lostT) return; G3.lostT = setTimeout(function () {
+      G3.lostT = null; try { G3.m.remove(); } catch (e) {} G3.m = null; G3.ok = false; G3.me = null; G3.mk = []; G3.cmk = []; G3.dest = null; G3.loading = false;
+      if (mopt.d3 && mopt.on) g3Init();
+    }, 1500);
+  }
   function g3El(cls, html) { var e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; return e; }
   function g3Pos() {
     if (!G3.m || !S.pos) return; var gl = G3.gl, h = MP.head, at = MP.disp || S.pos;
+    if (G3.me && (!G3.me.getElement().isConnected || G3.me._map !== G3.m)) { try { G3.me.remove(); } catch (e) {} G3.me = null; }   // 地図から外れていたら作り直す
     if (!G3.me) { G3.me = new gl.Marker({ element: g3El('g3me', '<div class="dv-me3"></div>'), rotationAlignment: 'viewport', pitchAlignment: 'viewport' }).setLngLat(at).addTo(G3.m); }
     G3.me.setLngLat(at); g3Model();
     // 進む向きを上に。先の道が広く見えるように、現在地は下寄りに置く
@@ -10430,7 +10460,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     list.forEach(function (x) {
       var box = document.createElement('div'); box.className = 'g3pop'; box.innerHTML = '<b>' + esc(x.n) + '</b><br>約' + esc(kmTxt(x.km)) + '<br><button type="button">🚗 ここに寄る</button> <a href="' + gNav(x.ll) + '" target="_blank" rel="noopener">🧭 Googleでナビ</a>';
       var pop = new G3.gl.Popup({ offset: 24 }).setDOMContent(box); box.querySelector('button').addEventListener('click', function () { pop.remove(); goPoi(x); });
-      G3.mk.push(new G3.gl.Marker({ element: g3El('dv-pin', kind ? POI[kind][0] : '📍'), anchor: 'bottom' }).setLngLat(x.ll).setPopup(pop).addTo(G3.m));
+      G3.mk.push(new G3.gl.Marker({ element: g3El('dv-pin', (kind ? POI[kind][0] : '📍') + '<i class="pn">' + (list.indexOf(x) + 1) + '</i>'), anchor: 'bottom' }).setLngLat(x.ll).setPopup(pop).addTo(G3.m));
     });
     if (fit) { var pts = list.map(function (x) { return x.ll; }); if (S.pos) pts.push(S.pos); g3Fit(pts); }
   }
@@ -10635,13 +10665,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function dirOf(me, ll) { var b = Math.atan2((ll[0] - me[0]) * Math.cos(me[1] * Math.PI / 180), ll[1] - me[1]) * 180 / Math.PI; return ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][Math.round(((b + 360) % 360) / 45) % 8]; }
   function kmTxt(km) { return km < 1 ? Math.max(50, Math.round(km * 20) * 50) + 'メートル' : (Math.round(km * 10) / 10) + 'キロ'; }
   function goPoi(x) {   // 寄り道：今の目的地を覚えておき、施設までのルートにする
+    var po = $('dvPoiMap'); if (po) po.remove();
     if (S.route && !S.route.poi) S.base = S.route;
     S.noHist = true; var t0 = S.route && S.route.at; setDest(x.n, x.ll, (S.route && S.route.mode) || opt.rt || 'fast');
     afterRoute(t0, function () { if (S.route) { S.route.poi = 1; sv('drive_route', S.route); } if (!S.on) start(true); tell(routeMsg(x.n + 'への寄り道ルートにしました。') + (S.base ? '用事がすんだら、「元の目的地に戻って」と言ってください。' : '')); },
       function () { tell('ルートを調べられませんでした。'); });
   }
   function poiDraw(kind, r) {
-    try { mapPois(kind, r.list); } catch (e) {}
+    MP.poiQ = r.q; try { mapPois(kind, r.list); } catch (e) {}
     var box = $('dvPoiRes'), gs = gSearchBtn(kind, r.me, r.q);
     if (!r.list.length) { box.innerHTML = '<p class="dv-src">近く（20km以内）に見つかりませんでした。</p>' + gs; return; }
     box.innerHTML = '<button type="button" class="dv-poirs">🧹 目的地リセット（地図の印とルートを消す）</button>' + gs + r.list.map(function (x, i) {
