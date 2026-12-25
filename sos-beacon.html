@@ -1819,7 +1819,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     }
     if (useLight) {
       flashEl.classList.add('show');
-      try { var el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); } catch (e) {}
+      try { var el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) { window.__sosBeaconFs = true; el.requestFullscreen().catch(function () { window.__sosBeaconFs = false; }); } } catch (e) {}
     }
     stopBtn.classList.add('show');
     requestWakeLock();
@@ -1835,7 +1835,9 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     if (_fb) { try { _fb.pause(); } catch (e) {} _fb = null; }
     flashEl.classList.remove('show', 'on');
     stopBtn.classList.remove('show');
-    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
+    // 全画面は、ビーコンが自分で全画面にしたときだけ戻す（ドライブモードの横向き固定などを解かないため。サイレンを止めたときに縦画面に戻っていた）
+    var bfs = window.__sosBeaconFs; window.__sosBeaconFs = false;
+    try { if (bfs && !window.__dvRotF && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
   };
 
   // ---------- 音のテスト（設定音量で1秒） ----------
@@ -7229,7 +7231,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.3';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.4';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -12583,7 +12585,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (W.on) return; ac();
     W.on = true; W.t0 = Date.now(); W.n = 0; W.fastTill = 0; W.base = null; W.heardAt = 0; W.ear = !!opt.ear;
     sv('wh_send', true); LK.classList.add('show'); wakeOn();
-    try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
+    W.fs = false; try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) { W.fs = true; document.documentElement.requestFullscreen().catch(function () { W.fs = false; }); } } catch (e) {}
     if (W.ear) micOn().catch(function () { W.ear = false; });
     clearInterval(W.ui); W.ui = setInterval(function () { earTick(); lkDraw(); }, 100);
     $('whSGo').textContent = '■ 笛を止める'; $('whSGo').classList.add('on');
@@ -12594,7 +12596,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (!W.on) return; W.on = false; clearTimeout(W.tm); clearInterval(W.ui); sv('wh_send', false);
     LK.classList.remove('show', 'press', 'blast'); wakeOff(); micOff();
     $('whSGo').textContent = '📣 笛を鳴らしはじめる'; $('whSGo').classList.remove('on');
-    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
+    try { if (W.fs && !window.__dvRotF && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {} W.fs = false;
   }
   $('whSGo').addEventListener('click', function () { if (W.on) sStop(); else sStart(); });
   $('whSTest').addEventListener('click', function () { ac(); blast(); });
