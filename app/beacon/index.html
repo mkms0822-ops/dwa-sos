@@ -7196,7 +7196,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -14979,6 +14979,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* まん中：天気・外の様子・キャラクター */
   #sosHub .hb-sp{ display:flex; flex-wrap:wrap; align-items:center; gap:.2em 1em; width:100%; box-sizing:border-box; margin:0 0 1.2vmin; padding:.55em .9em; border:.22em solid #ffeb3b; border-radius:.7em; background:linear-gradient(90deg,#b71c1c,#e65100); color:#fff; font:inherit; text-align:left; cursor:pointer; box-shadow:0 0 0 0 rgba(255,235,59,.7); animation:hbSp 2s ease-in-out infinite; }
   #sosHub .hb-sp[hidden]{ display:none; }
+  /* 発表が終わった後発地震注意情報の、思い出してもらうための黄色い帯（1か月） */
+  #sosHub .hb-sp.past{ background:#fdd835; color:#1a1300; border-color:#f9a825; animation:none; } #sosHub .hb-sp.past .hb-sp-go{ background:#1a1300; color:#fdd835; } #sosHub .hb-sp.past small{ opacity:1; }
   #sosHub .hb-sp b{ flex:1 1 auto; font-size:1.35em; font-weight:900; line-height:1.25; }
   #sosHub .hb-sp small{ flex:1 1 100%; order:3; font-size:.85em; font-weight:700; opacity:.95; line-height:1.35; }
   #sosHub .hb-sp .hb-sp-go{ flex:0 0 auto; background:#ffeb3b; color:#1a1300; font-weight:900; border-radius:.6em; padding:.25em .7em; font-size:.95em; }
@@ -15210,6 +15212,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosHub .hb-al{ display:flex; align-items:center; gap:.6em; width:100%; box-sizing:border-box; min-height:max(1.8em, 36px); padding:.1em .7em; border:.12em solid #ffeb3b; border-radius:.5em; line-height:1.2; background:linear-gradient(90deg,#b71c1c,#e65100); color:#fff; font-weight:900; font-size:.95em; text-align:left; cursor:pointer; flex:none; }
   #sosHub .hb-al.l3{ background:linear-gradient(90deg,#e65100,#ef6c00); border-color:#ffe082; }
   #sosHub .hb-al.l2{ background:#f9a825; color:#1a1300; border-color:#fff176; }
+  #sosHub .hb-al.l1{ background:#fdd835; color:#1a1300; border-color:#f9a825; animation:none; } #sosHub .hb-al.l1 .al-go{ background:#1a1300; color:#fdd835; }
   #sosHub .hb-al[hidden]{ display:none; }
   #sosHub .hb-al .al-t{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #sosHub .hb-al .al-t i{ font-style:normal; opacity:.7; margin:0 .7em; }
   #sosHub .hb-al .al-go{ flex:none; background:#ffeb3b; color:#1a1300; border-radius:.5em; padding:.1em .6em; font-size:.85em; }
@@ -15941,8 +15944,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function special() {
     return J(JMA + 'quake/data/list.json').then(function (L) {
       L = L || []; var now = Date.now(), it = null;
-      L.forEach(function (x) { if (!/後発地震注意情報|南海トラフ地震臨時情報/.test(x.ttl || '')) return; var t = new Date(x.at || x.rdt).getTime(); if (now - t > 8 * 86400000) return; if (!it || t > new Date(it.at || it.rdt).getTime()) it = x; });
-      if (!it || /取消/.test(it.ift || '') || /調査終了|解除/.test(it.ttl || '')) { if (S.sp) { S.sp = null; spDraw(); } return; }
+      // 後発地震注意情報は、発表中の扱いをやめ、発表から1か月は「発表されていました」と黄色の帯で思い出してもらう
+      L.forEach(function (x) { if (!/後発地震注意情報|南海トラフ地震臨時情報/.test(x.ttl || '')) return; var t = new Date(x.at || x.rdt).getTime(); if (now - t > (/後発/.test(x.ttl || '') ? SP_PAST + 7 * 86400000 : 8 * 86400000)) return; if (!it || t > new Date(it.at || it.rdt).getTime()) it = x; });
+      if (it && /後発/.test(it.ttl || '') && !/取消/.test(it.ift || '')) { try { localStorage.setItem('dwa_sos_sp_past', JSON.stringify({ json: it.json, ttl: it.ttl, at: new Date(it.at || it.rdt).getTime() })); } catch (e) {} }
+      if (!it || /取消/.test(it.ift || '') || /調査終了|解除/.test(it.ttl || '')) { var pp = spPast(); if (pp) { if (!S.sp || S.sp.json !== pp.json) { S.sp = pp; } spDraw(); return; } if (S.sp) { S.sp = null; spDraw(); } return; }
       if (S.sp && S.sp.json === it.json) { spDraw(); return; }
       return J(JMA + 'quake/data/' + it.json).then(function (d) {
         var hd = d && d.Head || {}, bd = (d && d.Body && d.Body.EarthquakeInfo) || {}, tx = z2h(bd.Text || ''), hl = z2h((hd.Headline || {}).Text || '');
@@ -15953,16 +15958,37 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         }
         var rt = new Date(it.at || it.rdt);
         S.sp = { json: it.json, ttl: it.ttl, at: rt.getTime(), q: q, maxi: maxi, hl: hl, nankai: /南海/.test(it.ttl) };
+        if (!S.sp.nankai) { var sd = spPast(); if (sd && Math.abs(sd.at - S.sp.at) < 86400000 && sd.until) S.sp.until = sd.until; if (Date.now() >= spUntil(S.sp)) { S.sp = null; spDraw(); return; } }
+        if (S.sp && !S.sp.nankai) { try { localStorage.setItem('dwa_sos_sp_past', JSON.stringify(S.sp)); } catch (e) {} }
         spDraw();
+        if (!S.sp.nankai) return;   // 後発地震注意情報は、思い出すための帯だけにして、声では知らせない
         if (C.warnV !== false && !S.alerted['sp' + it.json] && S.first !== undefined) { S.alerted['sp' + it.json] = 1; setTimeout(function () { say(it.ttl + 'が出ています。画面の上の帯を押すと、くわしく説明します。'); }, 1500); }
       });
-    }).catch(function () {});
+    }).catch(function () { var pp = spPast(); if (pp && !S.sp) { S.sp = pp; spDraw(); } });
+  }
+  var SP_PAST = 31 * 86400000;
+  function spPast() {   // 一覧から消えたあとも、発表から1か月は覚えておいた情報で帯を出す
+    var p = null; try { p = JSON.parse(localStorage.getItem('dwa_sos_sp_past') || 'null'); } catch (e) {}
+    // 2026年12月19日0時15分に発表された分（12月25日に、1か月＝2027年1月25日まで出すことにした）
+    var SEED = { json: 'seed20261219', ttl: '北海道・三陸沖後発地震注意情報', at: new Date('2026-12-19T00:15:00+09:00').getTime(), until: new Date('2027-01-25T23:59:00+09:00').getTime(), q: { d: 18, h: 21, mi: 54, place: '北海道東方沖', mag: '7.4' }, maxi: '5+' };
+    if (!p || p.at <= SEED.at + 86400000) { if (!p || !p.q) p = SEED; else p.until = SEED.until; }
+    if (p && Date.now() < spUntil(p)) { p.q = p.q || null; p.maxi = p.maxi || ''; p.hl = p.hl || ''; p.nankai = false; return p; }
+    return null;
+  }
+  function spUntil(p) { return p.until || (p.at + SP_PAST); }
+  function spPastNow(p) { return p && !p.nankai && Date.now() < spUntil(p) ? p : null;
   }
   function maxiTxt(v) { return { '1': '1', '2': '2', '3': '3', '4': '4', '5-': '5弱', '5+': '5強', '6-': '6弱', '6+': '6強', '7': '7' }[v] || ''; }
   function spDraw() {
     var b = $('hubSp'), p = S.sp; if (!b) return;
     if (!p) { b.hidden = true; try { hdrDraw(); } catch (e) {} return; }
-    var rt = new Date(p.at), q = p.q;
+    var rt = new Date(p.at), q = p.q, past = !p.nankai;
+    b.classList.toggle('past', past);
+    if (past) {
+      $('hubSpT').textContent = '📌 ' + (rt.getMonth() + 1) + '月' + rt.getDate() + '日に「' + p.ttl + '」が発表されていました';
+      $('hubSpS').textContent = (q ? q.d + '日' + q.h + '時' + ('0' + q.mi).slice(-2) + '分 ' + q.place + ' M' + q.mag + (p.maxi ? '・最大震度' + maxiTxt(p.maxi) : '') + '　／　' : '') + '今は発表中ではありませんが、大きな地震への備えを続けましょう（' + (new Date(spUntil(p)).getMonth() + 1) + '月' + new Date(spUntil(p)).getDate() + '日まで表示）';
+      b.hidden = false; try { hdrDraw(); } catch (e) {} return;
+    }
     $('hubSpT').textContent = '⚠️ ' + p.ttl + '　発表中';
     $('hubSpS').textContent = (q ? q.d + '日' + q.h + '時' + ('0' + q.mi).slice(-2) + '分 ' + q.place + ' M' + q.mag + (p.maxi ? '・最大震度' + maxiTxt(p.maxi) : '') + '　／　' : '')
       + (rt.getMonth() + 1) + '月' + rt.getDate() + '日' + rt.getHours() + '時' + ('0' + rt.getMinutes()).slice(-2) + '分 気象庁発表'
@@ -15973,6 +15999,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var p = S.sp; if (!p) return '';
     if (p.nankai) return '今、' + p.ttl + 'が出ています。' + p.hl + '詳しくは、テレビや自治体の情報を確かめてください。';
     var q = p.q, pf = myPref(), mine = SPI.NC.indexOf(pf) >= 0;
+    var rt0 = new Date(p.at);
+    return (rt0.getMonth() + 1) + '月' + rt0.getDate() + '日に、北海道・三陸沖、後発地震注意情報が発表されていました。今は発表中ではありません。'
+      + (q ? q.d + '日の' + (q.h >= 12 ? '午後' + (q.h === 12 ? 12 : q.h - 12) : '午前' + q.h) + '時' + (q.mi ? q.mi + '分' : '') + 'ごろ、' + q.place + 'で、マグニチュード' + q.mag + 'の地震がありました。' + (p.maxi ? '最大震度は' + maxiTxt(p.maxi) + 'でした。' : '') : '')
+      + '大きな地震は、いつ起きてもおかしくありません。家具の固定、非常持ち出し袋、懐中電灯、避難場所と避難の道を、ふだんから確かめておきましょう。'
+      + (pf ? (mine ? pf + 'は、このとき対象になった地域です。' : '') : '');
     return '今、北海道・三陸沖、後発地震注意情報が出ています。'
       + (q ? q.d + '日の' + (q.h >= 12 ? '午後' + (q.h === 12 ? 12 : q.h - 12) : '午前' + q.h) + '時' + (q.mi ? q.mi + '分' : '') + 'ごろ、' + q.place + 'で、マグニチュード' + q.mag + 'の地震がありました。' + (p.maxi ? '最大震度は' + maxiTxt(p.maxi) + 'でした。' : '') : '')
       + 'この地震で、北海道の根室沖から東北の三陸沖にかけて、新たな巨大地震が起きる可能性が、ふだんより高まっています。'
@@ -16134,12 +16165,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var d = window.sosOutDay && window.sosOutDay(), rows = $('hubStepR') ? $('hubStepR').children.length : 0, sb = $('hubStB');
     sb.hidden = !((C.step && d) || rows); if (!sb.hidden) { $('hubStN').textContent = Math.round(d && C.step ? d.st : 0).toLocaleString(); $('hubStX').textContent = rows ? '＋📱' + rows : ''; sb.classList.toggle('on', !!(d && d.on)); }
     var q = S.quake && Date.now() - S.quake.at < 3 * 3600000 ? S.quake : null, parts = [], lvMax = 0;
-    if (S.sp) { parts.push('⚠️ ' + S.sp.ttl + '　発表中'); lvMax = 5; }
+    if (S.sp && S.sp.nankai) { parts.push('⚠️ ' + S.sp.ttl + '　発表中'); lvMax = 5; }
+    else if (S.sp) { var spd = new Date(S.sp.at); parts.push('📌 ' + (spd.getMonth() + 1) + '月' + spd.getDate() + '日に' + S.sp.ttl.replace('北海道・三陸沖', '') + 'が発表されていました'); lvMax = Math.max(lvMax, 1); }
     if (q) { parts.push(q.title); lvMax = Math.max(lvMax, q.lv >= 3 ? 4 : 3); }
     (S.wn || []).filter(function (w) { return w.lv >= 3; }).forEach(function (w) { parts.push('⚠️ ' + w.name); lvMax = Math.max(lvMax, w.lv); });
     var mild = (S.wn || []).filter(function (w) { return w.lv < 3; }); if (mild.length) { parts.push('注意報：' + mild.map(function (w) { return KN[w.code] ? KN[w.code].replace('注意報', '') : w.name; }).join('・')); lvMax = Math.max(lvMax, 2); }
     var a = $('hubAl'), was = a.hidden; a.hidden = !parts.length;
-    if (parts.length) { var ah = parts.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('<i aria-hidden="true">｜</i>'); if ($('hubAlT').innerHTML !== ah) $('hubAlT').innerHTML = ah; a.className = 'hb-al' + (lvMax >= 4 ? '' : lvMax === 3 ? ' l3' : ' l2'); }
+    if (parts.length) { var ah = parts.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('<i aria-hidden="true">｜</i>'); if ($('hubAlT').innerHTML !== ah) $('hubAlT').innerHTML = ah; a.className = 'hb-al' + (lvMax >= 4 ? '' : lvMax === 3 ? ' l3' : lvMax === 2 ? ' l2' : ' l1'); }
     if (was !== a.hidden && DR.s) drPos();
     hdrFit();
     if (DR.s === 'al' && !parts.length && !$('hubWn').textContent) drClose();
@@ -16508,7 +16540,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     return '今の外の気温は、' + jpNum(Math.round(t * 10) / 10) + '度です。' + (o.rain > 0 ? '1時間に' + o.rain + 'ミリの雨が降っています。' : '') + (o.wind >= 10 ? '風が強く、' + Math.round(o.wind) + 'メートルの風が吹いています。' : '') + (t <= 5 ? '寒いので、暖かくしてくださいね。' : t >= 30 ? '暑いので、水分をとってくださいね。' : '');
   }
   function wnSay() {
-    var sp = S.sp ? S.sp.ttl + 'が出ています。画面の上の帯を押すと、くわしく説明します。' : '';
+    var sp = S.sp ? (S.sp.nankai ? S.sp.ttl + 'が出ています。画面の上の帯を押すと、くわしく説明します。' : (new Date(S.sp.at).getMonth() + 1) + '月' + new Date(S.sp.at).getDate() + '日に' + S.sp.ttl + 'が発表されていました。今は発表中ではありません。') : '';
     if (sp) return sp + (S.wn.length ? '' : (S.wnAt ? '天気の警報や注意報は、' + (S.wnArea || 'この地域') + 'には出ていません。' : ''));
     if (!S.wnAt) return '警報や注意報は、まだ確かめているところです。';
     if (!S.wn.length) return '今、' + (S.wnArea || 'この地域') + 'に、警報や注意報は出ていません。';
