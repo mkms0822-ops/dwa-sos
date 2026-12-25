@@ -7207,7 +7207,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.7';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.8';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -12945,7 +12945,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function setBox() {
     var st = document.querySelector('#pg-settings .sos-tools'); if (!st || document.querySelector('#pg-settings .sos-lay-set')) return;
     var d = document.createElement('div'); d.className = 'sos-lay-set'; d.style.cssText = 'margin:12px 0;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.15)';
-    d.innerHTML = '<b style="font-size:16px">🧩 ホームのボタンの並べかえ</b><p style="font-size:13.5px;opacity:.85;margin:6px 0">よく使うボタンを上に、使わないボタンは隠して、自分専用のホームにできます（このスマホの中だけに保存）。</p><button type="button" class="sos-btn" style="min-height:48px">✏️ 並べかえる・隠す</button>';
+    d.innerHTML = '<b style="font-size:16px">🧩 ホームのボタンの並べかえ</b><p style="font-size:13.5px;opacity:.85;margin:6px 0">よく使うボタンを上に、使わないボタンは隠して、自分専用のホームにできます（このスマホの中だけに保存）。</p><button type="button" class="sos-btn blue" style="min-height:48px">✏️ 並べかえる・隠す</button>';
     d.querySelector('button').addEventListener('click', function () { window.sosLayEdit(true); });
     st.parentNode.insertBefore(d, st.nextSibling);
   }
@@ -17422,7 +17422,8 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
   #sosSetup .su-start{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } #sosSetup .su-start button{ min-height:52px; border-radius:12px; border:2px solid #546e7a; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; text-align:left; padding:6px 10px; }
   #sosSetup .su-start button.on{ border-color:#ffca28; background:rgba(255,202,40,.18); }
   #sosSetup .su-lang{ width:100%; min-height:48px; border-radius:12px; border:2px solid #64b5f6; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; }
-  #sosSetup .su-btns{ position:sticky; bottom:-14px; background:inherit; padding:10px 0 6px; margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+  #sosSetup .su-box > div{ background:inherit; }
+  #sosSetup .su-btns{ position:sticky; bottom:-14px; background:inherit; border-top:1px solid rgba(128,144,156,.5); padding:10px 0 6px; margin-top:12px; display:flex; flex-direction:column; gap:8px; }
   #sosSetup .su-next{ min-height:54px; border-radius:14px; border:0; background:#ffca28; color:#1a1a1a; font:inherit; font-size:18px; font-weight:900; cursor:pointer; }
   #sosSetup .su-skip{ min-height:44px; border-radius:12px; border:2px solid #78909c; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; }
   #sosSetup .su-back{ background:none; border:0; color:#64b5f6; font:inherit; font-weight:800; text-decoration:underline; cursor:pointer; padding:4px; align-self:flex-start; }
