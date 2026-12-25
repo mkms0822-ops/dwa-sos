@@ -1425,6 +1425,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <h3>④ おしゃべりの相手</h3>
       <div id="sosPetPick"></div>
       <div class="sos-fd-opts"><label>声 <select id="sosPetVoice" onchange="sosPetVoiceSet(this.value)" style="max-width:210px"></select></label><button class="sos-tool" type="button" onclick="sosPetVoiceTry()">▶ 試聴</button></div>
+      <div id="sosTalkPref"></div>
       <div class="sos-note">🎙 <b>声：VOICEVOX:春日部つむぎ／VOICEVOX:猫使ビィ／VOICEVOX:中国うさぎ／VOICEVOX:白上虎太郎／VOICEVOX:ずんだもん／VOICEVOX:青山龍星（ハルト）／VOICEVOX:No.7（ミサキ）</b><br>先に作った音声を使うため、呼び名や珍しい言葉は、声では省くか「それ」などと言い換えます。話した分だけ音声を読み込みます（初回は通信が必要）。音声を読み込めないときは、スマホの声で話します。</div>
       <div class="sos-note">スマホの声が機械っぽいとき（Android）：スマホの設定で「読み上げ」または「音声出力」を検索 → 優先するエンジンを<b>「Google音声サービス」</b>にする → ⚙ →「音声データのインストール」→「日本語」で<b>好きな声</b>を選ぶ → Chromeを開き直す。「通信を使う声」を選ぶと、話す文章が音声サービスに送られます。</div>
       <label class="sos-toggle"><input type="checkbox" id="sosTalkUseMic" onchange="sosTalkMicSet(this.checked)"> マイクで話す（おしゃべり中だけ）</label>
@@ -7206,7 +7207,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -17425,6 +17426,11 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
   #sosSetup .su-skip{ min-height:44px; border-radius:12px; border:2px solid #78909c; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; }
   #sosSetup .su-back{ background:none; border:0; color:#64b5f6; font:inherit; font-weight:800; text-decoration:underline; cursor:pointer; padding:4px; align-self:flex-start; }
   #sosSetup .su-note{ font-size:13px; opacity:.85; }
+  #sosSetup .su-q button{ flex:1 1 45%; min-height:44px; font-size:14px; }
+  #sosSetup .su-rec{ border:2px solid #546e7a; border-radius:14px; padding:10px 12px; margin:8px 0; } #sosSetup .su-rec b{ display:block; font-size:17px; } #sosSetup .su-rec small{ display:block; opacity:.85; margin:2px 0 6px; }
+  #sosSetup .su-rec button{ width:100%; min-height:44px; border-radius:10px; border:2px solid #ffca28; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; } #sosSetup .su-rec button.on{ background:rgba(255,202,40,.25); }
+  .sos-rec{ margin:4px 0 12px; } .sos-rec > b{ display:block; font-size:14px; margin-bottom:6px; color:#ffca28; } .sos-light .sos-rec > b{ color:#a35b00; } .sos-rec > div{ display:flex; flex-wrap:wrap; gap:6px; }
+  .sos-rec button{ min-height:40px; padding:0 12px; border-radius:20px; border:1.5px solid #ffca28; background:rgba(255,202,40,.12); color:inherit; font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
   /* ---------- ホームの表示形式：ボタンの大きさ ---------- */
   #pg-home.hv-s .sos-tiles .sos-tile{ padding:9px 9px 9px 10px; min-height:0; gap:4px; } #pg-home.hv-s .sos-tile b{ font-size:15px; } #pg-home.hv-s .sos-tile small{ font-size:11px; } #pg-home.hv-s .sos-tile .ti{ width:36px; height:36px; font-size:20px; border-radius:11px; }
   #pg-home.hv-s .sos-tile.wide{ min-height:70px; } #pg-home.hv-s .sos-tiles{ gap:7px; }
@@ -17475,6 +17481,45 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
     ['fall', '🛡 転倒検知'], ['mimamori', '👪 見守りモード'], ['call', '📞 119・110に通報'], ['loc', '📍 現在地を表示'],
     ['dir', '🧭 方角ナビ'], ['wh', '📣 笛モード'], ['phone', '📵 電話対応ガイダンス'], ['watch', '⌚ 24時間見守り（ウォッチ）']
   ];
+  /* ---------- 防災・防犯の質問と、その人に合ったモード ---------- */
+  var QS = [
+    ['live', '🏠 住まい・家族', [['alone', '一人暮らし'], ['family', '家族と住んでいる'], ['elder', '高齢の家族がいる（または自分が高齢）'], ['kids', '子どもがいる']]],
+    ['move', '🚶 ふだんの行動', [['night', '夜道を歩く・帰りが遅い'], ['train', '電車・バスによく乗る'], ['car', '車を運転する'], ['outdoor', '山・海・アウトドアに行く']]],
+    ['worry', '⚠️ 心配なこと', [['quake', '地震・災害'], ['burglar', '空き巣・侵入'], ['scam', '詐欺の電話'], ['fall', '転倒・急な病気'], ['stalk', '痴漢・つきまとい']]],
+    ['dev', '📱 家にあるもの', [['tablet', '使っていないスマホ・タブレット'], ['landline', '固定電話']]]
+  ];
+  // モード：[点数のつけ方, おすすめの理由]
+  var RECM = {
+    night: [{ night: 3, stalk: 2, alone: 1 }, '夜道で「誰か助けて」の声とサイレンを鳴らし、撮影もできます'],
+    chikan: [{ train: 3, stalk: 3 }, '電車の中などで「痴漢です」の声とサイレンで知らせます'],
+    beacon: [{ quake: 2, outdoor: 2, kids: 1, elder: 1 }, '電波がなくても、音・光・サイレンで居場所を知らせます'],
+    quake: [{ quake: 3 }, '強い揺れを感じたら、とるべき行動を声で案内します'],
+    hub: [{ tablet: 3, elder: 2, quake: 1, burglar: 1 }, '家のタブレットで、天気・地震・防犯・見守りを1つの画面にまとめます'],
+    drive: [{ car: 3 }, 'ルートの特別警報・地震・津波を音声で知らせ、事故のときは家族に連絡できます'],
+    sec: [{ burglar: 3, alone: 1 }, '侵入・ガラスが割れる音・人の動きを検知して警報を鳴らします'],
+    fall: [{ fall: 3, elder: 2, alone: 1 }, '倒れたことを検知して、サイレンと家族への連絡をします'],
+    mimamori: [{ elder: 3, fall: 1, alone: 1 }, '顔と体調のボタンで、家族に「無事です」を毎日届けます'],
+    phone: [{ scam: 3, elder: 1, landline: 1 }, '詐欺やしつこい勧誘の電話に、音声で断り・警告します'],
+    ring: [{ landline: 2, scam: 2, elder: 1 }, '固定電話が鳴ったら、詐欺の注意をして、家族にも知らせます'],
+    dir: [{ outdoor: 2 }, '吹雪や暗闇でも、行きたい方角を向くと音で知らせます'],
+    wh: [{ outdoor: 2, quake: 1 }, '閉じこめられたとき、スマホが笛を鳴らして居場所を知らせます']
+  };
+  var RECN = { ring: '☎️ 固定電話の見守り' };
+  function recOf(ans) {
+    var sc = [];
+    Object.keys(RECM).forEach(function (k) { var w = RECM[k][0], n = 0; ans.forEach(function (a) { n += w[a] || 0; }); if (n > 0) sc.push([k, n]); });
+    sc.sort(function (a, b) { return b[1] - a[1]; }); return sc.slice(0, 5).map(function (x) { return x[0]; });
+  }
+  function nameOf(k) { var s = START.filter(function (x) { return x[0] === k; })[0]; return s ? s[1] : (RECN[k] || k); }
+  function openRec(k) { if (k === 'ring') { if (window.sosRingOpen) window.sosRingOpen(); return; } openStart(k); }
+  // ホームの上に「あなたへのおすすめ」
+  function recRow() {
+    if (!home) return; var l = ld('rec', []), row = home.querySelector('.sos-rec');
+    if (!l.length) { if (row) row.remove(); return; }
+    if (!row) { row = document.createElement('div'); row.className = 'sos-rec'; var sub = home.querySelector('.sos-home-sub'); home.insertBefore(row, sub ? sub.nextSibling : home.firstChild); }
+    row.innerHTML = '<b>⭐ あなたへのおすすめ</b><div>' + l.map(function (k) { return '<button type="button" data-rk="' + k + '">' + esc(nameOf(k)) + '</button>'; }).join('') + '</div>';
+    [].forEach.call(row.querySelectorAll('[data-rk]'), function (b) { b.addEventListener('click', function () { openRec(b.getAttribute('data-rk')); }); });
+  }
   function openStart(k) {
     try {
       if (!k || k === 'home') return;
@@ -17533,7 +17578,7 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
   var step = 0, tmp = null;
   function seg(cls, list, cur, attr) { return '<div class="su-seg ' + (cls || '') + '">' + list.map(function (x) { return '<button type="button" data-' + attr + '="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : '') + '>' + (x.length > 2 ? '<i>' + x[1] + '</i>' + x[2] : x[1]) + '</button>'; }).join('') + '</div>'; }
   function draw() {
-    var v = tmp, h = '<div class="su-st">はじめの設定 ' + (step + 1) + ' / 4</div>';
+    var v = tmp, h = '<div class="su-st">はじめの設定 ' + (step + 1) + ' / 6</div>';
     if (step === 0) {
       h += '<h2>⚠️ ご利用の前に（注意事項）</h2><ul>'
         + '<li>このアプリは<b>あくまで防犯・防災の補助</b>です。<b>すべての場面での動作は保証できません</b>。</li>'
@@ -17554,6 +17599,17 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
         + '<h3>🎨 画面の色</h3>' + seg('', [['dark', '🌙 ダーク（暗い）'], ['light', '☀️ ライト（明るい）']], th, 'th')
         + '<div class="su-btns"><button type="button" class="su-next" data-a="next">次へ</button><button type="button" class="su-skip" data-a="skip">スキップ（残りは標準の表示で使う）</button><button type="button" class="su-back" data-a="back">◀ 戻る</button></div>';
     } else if (step === 2) {
+      var an = ld('qa', []);
+      h += '<h2>🛡 防災・防犯について教えてください</h2><p class="su-note">当てはまるものを、いくつでも押してください。答えに合わせて、あなたに合った機能をおすすめします（この答えはこのスマホの中だけに保存します）。</p>'
+        + QS.map(function (q) { return '<h3>' + q[1] + '</h3><div class="su-seg su-q">' + q[2].map(function (o) { return '<button type="button" data-qa="' + o[0] + '"' + (an.indexOf(o[0]) >= 0 ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>'; }).join('')
+        + '<div class="su-btns"><button type="button" class="su-next" data-a="next">おすすめを見る</button><button type="button" class="su-skip" data-a="skip">スキップ（残りは標準の表示で使う）</button><button type="button" class="su-back" data-a="back">◀ 戻る</button></div>';
+    } else if (step === 3) {
+      var rl = recOf(ld('qa', [])), cur3 = ld('start', 'home'); sv('rec', rl); recRow();
+      h += '<h2>⭐ あなたにおすすめの機能</h2>' + (rl.length ? '<p class="su-note">答えに合わせて選びました。ホームの上にも「⭐ あなたへのおすすめ」として並べます。「最初に出す画面にする」を押すと、アプリを開いた瞬間にその画面が出ます。</p>'
+        + rl.map(function (k) { return '<div class="su-rec"><b>' + esc(nameOf(k)) + '</b><small>' + esc(RECM[k][1]) + '</small>' + (k !== 'ring' ? '<button type="button" data-rs="' + k + '"' + (cur3 === k ? ' class="on"' : '') + '>' + (cur3 === k ? '✔ 最初に出す画面にしました' : '🚀 最初に出す画面にする') + '</button>' : '') + '</div>'; }).join('')
+        : '<p class="su-note">質問に答えていないため、おすすめはありません。「◀ 戻る」で答えると、合った機能をおすすめします。</p>')
+        + '<div class="su-btns"><button type="button" class="su-next" data-a="next">次へ</button><button type="button" class="su-skip" data-a="skip">スキップ（残りは標準の表示で使う）</button><button type="button" class="su-back" data-a="back">◀ 戻る</button></div>';
+    } else if (step === 4) {
       h += '<h2>🧩 ホームのボタンの表示</h2><h3>形・並べ方</h3>' + seg('shape', SHAPES, v.shape, 'sh')
         + '<p class="su-note">カテゴリー別：「防犯」「外出」「セキュリティ」「防災」「災害対応」などの大きなボタンが並び、押すとその中の機能のボタンが出ます。</p>'
         + '<h3>ボタンの大きさ</h3>' + seg('', SIZES, v.size, 'sz')
@@ -17571,6 +17627,8 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
     [].forEach.call(BOX.querySelectorAll('[data-th]'), function (b) { b.addEventListener('click', function () { if (window.sosSetTheme) window.sosSetTheme(b.getAttribute('data-th')); draw(); }); });
     [].forEach.call(BOX.querySelectorAll('[data-sh]'), function (b) { b.addEventListener('click', function () { tmp.shape = b.getAttribute('data-sh'); sv('home_view', tmp); applyView(); draw(); }); });
     [].forEach.call(BOX.querySelectorAll('[data-sz]'), function (b) { b.addEventListener('click', function () { tmp.size = b.getAttribute('data-sz'); sv('home_view', tmp); applyView(); draw(); }); });
+    [].forEach.call(BOX.querySelectorAll('[data-qa]'), function (b) { b.addEventListener('click', function () { var l = ld('qa', []), k = b.getAttribute('data-qa'), i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else l.push(k); sv('qa', l); b.classList.toggle('on', i < 0); }); });
+    [].forEach.call(BOX.querySelectorAll('[data-rs]'), function (b) { b.addEventListener('click', function () { sv('start', b.getAttribute('data-rs')); draw(); }); });
     [].forEach.call(BOX.querySelectorAll('[data-st]'), function (b) { b.addEventListener('click', function () { sv('start', b.getAttribute('data-st')); draw(); }); });
   }
   function act(a) {
@@ -17578,8 +17636,8 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
     if (a === 'back') { step = Math.max(0, step - 1); sv('setup_step', step); draw(); return; }
     if (a === 'lang') { sv('setup_step', step); if (window.sosI18n && window.sosI18n.open) window.sosI18n.open(); return; }
     if (a === 'skip') {   // 残りは標準
-      if (step <= 2) { sv('home_view', { shape: 'square', size: 'm' }); applyView(); }
-      sv('start', 'home'); finish('skip'); return;
+      if (step <= 4) { sv('home_view', { shape: 'square', size: 'm' }); applyView(); }
+      if (step <= 3) sv('start', 'home'); finish('skip'); return;
     }
     if (a === 'done') { finish('done'); return; }
   }
@@ -17598,17 +17656,18 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
       + '<label>最初に出す画面 <select id="sosHvStart">' + START.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>'
       + '<label>ホームの形 <select id="sosHvShape">' + SHAPES.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + ' ' + x[2] + '</option>'; }).join('') + '</select></label>'
       + '<label>ボタンの大きさ <select id="sosHvSize">' + SIZES.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>'
-      + '<button type="button" id="sosHvAgain">🔁 はじめの設定をもう一度する（注意事項から）</button>';
+      + '<button type="button" id="sosHvQa">🛡 防災・防犯の質問に答えて、おすすめを見る</button><button type="button" id="sosHvAgain">🔁 はじめの設定をもう一度する（注意事項から）</button>';
     st.parentNode.insertBefore(d, st.nextSibling);
     $('sosHvStart').addEventListener('change', function () { sv('start', this.value); });
     $('sosHvShape').addEventListener('change', function () { var v = view(); v.shape = this.value; sv('home_view', v); applyView(); });
     $('sosHvSize').addEventListener('change', function () { var v = view(); v.size = this.value; sv('home_view', v); applyView(); });
     $('sosHvAgain').addEventListener('click', function () { window.sosSetupOpen(0); });
+    $('sosHvQa').addEventListener('click', function () { window.sosSetupOpen(2); });
   }
 
   /* ---------- 起動 ---------- */
   function boot() {
-    setBox(); applyView();
+    setBox(); applyView(); recRow();
     var mode = window.__sosMode, q = location.search || '', hsh = location.hash || '';
     var plain = !mode && !/[?&](add|lang|t|go|p|page)=/.test(q) && !hsh && !document.getElementById('sosAddScreen');
     if (!plain) return;
