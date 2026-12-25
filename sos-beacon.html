@@ -6594,6 +6594,15 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       if ($('sosNearRetry')) $('sosNearRetry').onclick = find;
     }).catch(function () { if (my === job) $('sosNearRes').innerHTML = head + '<div class="pn-alert">避難場所を表示できませんでした。ハザードマップで確認してください。</div>'; });
   }
+  // ほかの機能（24時間パネルの避難の案内）から：近い避難場所を n か所、近い順に返す
+  window.sosShelterNear = function (lat, lng, k, n) {
+    k = k || 4; n = n || 3; var X = Math.floor(tx(lng)), Y = Math.floor(ty(lat)), all = [], seen = {}, js = [];
+    for (var i = -1; i < 2; i++) for (var j = -1; j < 2; j++) js.push(tile(k, X + i, Y + j).then(function (o) {
+      o.f.forEach(function (f) { var c = f.geometry.coordinates, q = f.properties, id = q.name + c; if (seen[id]) return; seen[id] = 1; all.push({ d: dist(lat, lng, c[1], c[0]), lat: c[1], lng: c[0], name: q.name, addr: q.address || '', dir: DIRS[Math.round(bearing(lat, lng, c[1], c[0]) / 45) % 8][0] }); });
+    }).catch(function () {}));
+    return Promise.all(js).then(function () { all.sort(function (a, b) { return a.d - b.d; }); return all.filter(function (x) { return x.d <= maxD(k) * 1.6; }).slice(0, n); });
+  };
+  window.sosShelterBearing = bearing; window.sosShelterDist = dist;
   // 電波があるうちに、いる場所の周り（9タイル×8種類）を保存しておく
   $('sosNearSave').addEventListener('click', function () {
     var b = this; if (!P) return;
@@ -7232,7 +7241,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -14543,6 +14552,8 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
               hub110: ['🚓 見守りパネルから110番に電話しようとしています', '自宅の見守りパネルで「110番」が押されました。事件や事故かもしれません。', 5, 'police_car,sos'],
               beacon: ['🆘 SOSビーコンが鳴らされました', 'SOSビーコン（大きな音と光）を鳴らしました。助けが必要かもしれません。', 5, 'sos'],
               siren: ['🚨 サイレンが鳴らされました', 'サイレン（大きな警報音）を鳴らしました。助けが必要かもしれません。', 5, 'rotating_light'],
+              evac: ['🏃 避難を始めました', '災害のため、避難所に向かって歩き始めました（1分以上移動を続けています）。', 4, 'running'],
+              evacArr: ['✅ 避難所に着きました', '避難所に到着しました。', 4, 'white_check_mark'],
               us: ['🔇 聞こえない音のビーコンを出し始めました', '人に聞こえない高い音の合図を出しています。あなたのスマホの緊急SOSビーコンで「🆘 SOSビーコン」→「📡 聞こえない音を探す」を開くと、近くで探せます。', 4, 'sos'] };
   var famAt = {}, toastT = null, toast = document.createElement('div'); toast.id = 'sosSosToast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast);
   function toastMsg(t, ng) { toast.textContent = t; toast.className = 'show' + (ng ? ' ng' : ''); clearTimeout(toastT); toastT = setTimeout(function () { toast.className = ''; }, 5000); }
@@ -15140,6 +15151,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   /* 重ねて出す画面（設定・緊急・お知らせ） */
   #sosHub .hb-ov{ position:absolute; inset:0; z-index:5; display:none; background:rgba(0,0,0,.72); align-items:center; justify-content:center; padding:2vmin; box-sizing:border-box; }
   #sosHub .hb-ov.show{ display:flex; }
+  #sosHub .ev-ov{ z-index:9; } #sosHub .ev-box{ border-color:#ff7043; }
+  #sosHub .ev-h{ margin:0 0 .5em; font-size:1.4em; color:#ffab91; } #sosHub .ev-p{ font-size:1.1em; line-height:1.6; } #sosHub .ev-p small{ display:block; opacity:.8; font-size:.85em; margin-top:.3em; }
+  #sosHub .ev-go{ display:block; width:100%; min-height:3.4em; margin:.6em 0; border:0; border-radius:.8em; background:#e65100; color:#fff; font:inherit; font-size:1.6em; font-weight:900; cursor:pointer; }
+  #sosHub .ev-no{ display:block; width:100%; min-height:2.8em; margin-top:.5em; border:2px solid var(--line); border-radius:.7em; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; }
+  #sosHub .ev-c{ display:flex; flex-direction:column; align-items:flex-start; gap:.15em; width:100%; text-align:left; margin:.4em 0; padding:.7em .9em; border:2px solid #ff7043; border-radius:.8em; background:#3e2723; color:#fff; font:inherit; cursor:pointer; }
+  #sosHub .ev-c b{ font-size:1.25em; } #sosHub .ev-c span{ font-weight:800; color:#ffcc80; } #sosHub .ev-c small{ opacity:.8; }
+  #sosHub .ev-nav{ display:flex; align-items:center; gap:.8em; margin:.3em 0 .6em; } #sosHub .ev-arw{ width:2.2em; height:2.2em; display:flex; align-items:center; justify-content:center; font-size:2.4em; background:#e65100; color:#fff; border-radius:50%; transition:transform .4s; flex:none; }
+  #sosHub .ev-nav b{ display:block; font-size:2em; } #sosHub .ev-nav small{ opacity:.85; }
+  #sosHub .ev-map{ height:38vh; min-height:180px; border-radius:.8em; overflow:hidden; background:#263238; }
+  #sosHub .ev-gm{ display:block; text-align:center; margin-top:.5em; padding:.7em; border-radius:.7em; background:#1565c0; color:#fff; font-weight:900; text-decoration:none; }
   #sosHub .hb-box{ width:min(760px, 100%); max-height:100%; overflow:auto; background:var(--card); color:var(--fg); border:3px solid var(--line); border-radius:1.4vmin; padding:1.4em; box-sizing:border-box; -webkit-user-select:text; user-select:text; }
   #sosHub .hb-box h3{ margin:0 0 .6em; font-size:1.4em; } #sosHub .hb-box p{ margin:.3em 0 .7em; line-height:1.55; }
   #sosHub .em-g{ display:grid; grid-template-columns:1fr 1fr; gap:.7em; }
@@ -15408,6 +15429,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         <div class="res" id="hubQRes"></div>
         <button type="button" class="bt gn" id="hubHere" style="width:100%;margin-top:.4em">📍 今いる場所にする</button>
         <div class="st" id="hubLocSt"></div>
+      </div>
+      <div class="hs-sec"><h4>🏃 災害のときの避難の案内</h4>
+        <p class="note">上で登録した場所の地域に、強い地震・津波警報・大雨などの危険な警報が出たとき、「避難する」ボタンを出します。押すと、近い避難所を3か所出し、選んだ避難所までの道を地図で案内します。歩き始めて1分たったときと、避難所に着いたときに、家族に知らせます（「📲 別のスマホに知らせる」の設定が必要です）。</p>
+        <label class="tg"><input type="checkbox" id="hubEvOn" checked><span>🏃 避難の案内を出す</span></label>
+        <label style="display:flex;align-items:center;gap:.5em;margin:.4em 0">地震のとき <select id="hubEvQ" style="flex:1;min-height:2.6em;font:inherit"><option value="45">震度5弱以上</option><option value="50">震度5強以上</option><option value="55">震度6弱以上</option></select></label>
+        <button type="button" class="bt" id="hubEvTry" style="width:100%">🏃 避難の案内を今すぐ開く（練習にも使えます）</button>
       </div>
       <div class="hs-sec"><h4>🔴 見張る機能（LIVEに表示）</h4>
         <p class="note" id="hubLiveNote">パネルの上で点滅しているランプを押すと、その機能の画面が開きます。設定したあとは「🏠 パネルに戻る」か「◀ 戻る」で、このパネルに戻ります。</p>
@@ -15869,6 +15896,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         S.wnArea = c20Name(a, cs[0]); S.wnAt = Date.now(); drawWn();
         S.wn.forEach(function (w) {
           if (S.alerted['w' + w.code]) return; S.alerted['w' + w.code] = 1;
+          if (w.lv >= 4 && S.first) { var wk = /^(39|49|09|29)$/.test(w.code) ? 2 : /^(38|48|08|19)$/.test(w.code) ? 3 : /^(33|43|03|10)$/.test(w.code) ? 1 : 0; if (wk) evAsk(wk, S.wnArea + 'に' + w.name + 'が出ています'); }
           if (C.warnV && w.lv >= 3 && S.first) alarm(w.lv, S.wnArea + 'に、' + w.name + 'が出ました。' + (w.lv >= 5 ? '命に危険がある状況です。ただちに身の安全を確保してください。' : w.lv >= 4 ? '危険な状況です。避難の準備をして、自治体の情報を確かめてください。' : '今後の情報に注意してください。'));
         });
         Object.keys(S.alerted).forEach(function (k) { if (k.charAt(0) === 'w' && !act[k.slice(1)]) delete S.alerted[k]; });
@@ -15899,6 +15927,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       var big = e.maxScale >= 40, mine = mx >= 20; if (!big && !mine) { S.lastQ = d; return; }
       S.alerted['q' + id] = 1; S.lastQ = d;
       var tm = e.time ? e.time.slice(11, 16) : '';
+      if (mx >= (+C.evQ || 50)) evAsk(4, pf + 'で震度' + SC[mx] + 'の地震がありました');
       S.quake = { at: tOf(e.time) || Date.now(), lv: mx >= 50 ? 5 : mx >= 40 ? 4 : mx >= 30 ? 3 : 2, title: '🌐 ' + tm + 'ごろ ' + (h.name || '') + 'で地震', sub: '最大震度' + (SC[e.maxScale] || '−') + (h.magnitude > 0 ? '・M' + h.magnitude : '') + (mx ? '・' + pf + 'で震度' + SC[mx] : '') + (e.domesticTsunami === 'Warning' ? '・津波警報' : e.domesticTsunami === 'Watch' ? '・津波注意報' : '') };
       drawWn(); tickBuild();
     } else if (d.code === 552 && !d.cancelled) {
@@ -15907,6 +15936,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (!best) return; S.alerted['q' + id] = 1;
       S.quake = { at: Date.now(), lv: best.g[0], title: '🌊 ' + best.g[1], sub: best.n };
       drawWn(); tickBuild(); alarm(best.g[0], best.n + 'に、' + best.g[1] + 'が出ています。海岸や川の近くにいる人は、すぐに高い所へ避難してください。');
+      if (best.g[0] >= 5) evAsk(5, best.n + 'に' + best.g[1] + 'が出ています');
     }
   }
   /* ---------- 地震のときの地図：緊急地震速報（警報）・震度の情報を、都道府県ごとの一番大きい震度で描く ----------
@@ -16675,6 +16705,108 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (/^(ありがとう|ありがと|おわり|終わり|もういい|もういいよ|大丈夫|だいじょうぶ|バイバイ|ばいばい|おやすみ|おやすみなさい|静かにして|しずかにして)/.test(n) && n.length <= 10) return { t: /おやすみ/.test(n) ? 'おやすみなさい。ゆっくり休んでくださいね。' : 'はい。また呼んでくださいね。', close: true };
     return null;
   };
+
+  /* ---------- 避難の案内：災害のとき「避難する」→ 近い避難所3か所 → 地図で案内 → 歩き始めて1分・到着で家族に知らせる ---------- */
+  var EVK = { 1: '洪水', 2: '土砂災害', 3: '高潮', 4: '地震', 5: '津波', 6: '大規模火災', 7: '内水氾濫', 8: '火山' };
+  var EV = { k: 4, why: '', tgt: null, wid: null, pts: [], movT: 0, sent: false, arr: false, map: null, lay: null, last: null };
+  var evOv = document.createElement('div'); evOv.className = 'hb-ov ev-ov'; evOv.id = 'hubEvOv'; evOv.setAttribute('role', 'dialog'); evOv.setAttribute('aria-label', '避難の案内');
+  evOv.innerHTML = '<div class="hb-box ev-box"><div id="hubEvBody"></div></div>'; H.appendChild(evOv);
+  function evBody(h) { $('hubEvBody').innerHTML = h; }
+  function evFam() { return famReady(); }
+  // 災害のとき：ボタンを出す（同じ種類は2時間に1回まで）
+  function evAsk(k, why, force) {
+    if (!force && (C.evOn === false || !S.on)) return;
+    var key = 'ev' + k; if (!force && S.alerted[key] && Date.now() - S.alerted[key] < 2 * 3600000) return; S.alerted[key] = Date.now();
+    if (EV.wid && !force) return;   // すでに避難の案内中
+    EV.k = k; EV.why = why || '';
+    evBody('<h3 class="ev-h">⚠️ ' + esc(why || '災害のおそれがあります') + '</h3><p class="ev-p">近くの避難所までの道を表示して、避難しますか？<br><small>' + esc(EVK[k] || '') + 'に対応する避難所を探します。家の中のほうが安全なとき（強い揺れの最中・外が冠水しているとき）は、無理に外へ出ないでください。</small></p>'
+      + '<button type="button" class="ev-go" id="hubEvGo">🏃 避難する</button><button type="button" class="ev-no" id="hubEvNo">あとで（閉じる）</button>');
+    evOv.classList.add('show'); try { musicDuck(true, 'say'); } catch (e) {}
+    $('hubEvGo').onclick = evPick; $('hubEvNo').onclick = evClose;
+    try { say((why ? why + '。' : '') + '近くの避難所まで案内できます。避難するときは、「避難する」を押してください。'); } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('hub', 'evac_ask_' + k); } catch (e) {}
+  }
+  function evClose() { evStop(); evOv.classList.remove('show'); try { musicDuck(false, 'say'); } catch (e) {} }
+  // 避難所の候補を3か所（今いる場所から近い順）
+  function evPick() {
+    evBody('<h3 class="ev-h">🏃 どこに避難しますか？</h3><p class="ev-p" id="hubEvSt">今いる場所と、近くの避難所を調べています…</p><div id="hubEvList"></div><button type="button" class="ev-no" id="hubEvNo">やめる</button>');
+    $('hubEvNo').onclick = evClose;
+    var done = false, go = function (lat, lng, gps) {
+      if (done) return; done = true;
+      if (!window.sosShelterNear) { $('hubEvSt').textContent = '避難所を調べる機能を使えませんでした。'; return; }
+      window.sosShelterNear(lat, lng, EV.k, 3).then(function (l) {
+        if (!l.length) { $('hubEvSt').innerHTML = '近くに「' + esc(EVK[EV.k] || '') + '」に対応する避難所が見つかりませんでした（通信できないか、登録がない地域です）。市区町村のハザードマップや防災無線の案内に従ってください。'; return; }
+        $('hubEvSt').innerHTML = (gps ? '今いる場所' : '登録した場所（' + esc(C.loc ? C.loc.name : '') + '）') + 'から近い順です。押すと、その避難所までの道を案内します。<br><small>まっすぐの距離です。川や崖で遠回りになることがあります。</small>';
+        $('hubEvList').innerHTML = l.map(function (x, i) { return '<button type="button" class="ev-c" data-i="' + i + '"><b>' + (i + 1) + '. ' + esc(x.name) + '</b><span>' + x.dir + 'へ ' + (x.d < 1000 ? Math.round(x.d / 10) * 10 + 'm' : (x.d / 1000).toFixed(1) + 'km') + '・歩いて約' + Math.max(1, Math.round(x.d * 1.3 / 70)) + '分</span><small>' + esc(x.addr) + '</small></button>'; }).join('');
+        [].forEach.call($('hubEvList').querySelectorAll('.ev-c'), function (b) { b.onclick = function () { evGo(l[+b.getAttribute('data-i')]); }; });
+        try { say('避難所の候補を、近い順に3か所出しました。避難する場所を選んでください。'); } catch (e) {}
+      }).catch(function () { $('hubEvSt').textContent = '避難所を調べられませんでした。通信を確かめてください。'; });
+    };
+    try { navigator.geolocation.getCurrentPosition(function (p) { go(p.coords.latitude, p.coords.longitude, true); }, function () { if (C.loc) go(C.loc.ll[1], C.loc.ll[0], false); else $('hubEvSt').textContent = '今いる場所が分かりませんでした。位置情報をオンにするか、設定で場所を登録してください。'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }); } catch (e) { if (C.loc) go(C.loc.ll[1], C.loc.ll[0], false); }
+    setTimeout(function () { if (!done && C.loc) go(C.loc.ll[1], C.loc.ll[0], false); }, 12000);
+  }
+  // 選んだ避難所まで案内する
+  function evGo(t) {
+    EV.tgt = t; EV.pts = []; EV.movT = 0; EV.sent = false; EV.arr = false; EV.last = null;
+    var gm = 'https://www.google.com/maps/dir/?api=1&destination=' + t.lat + ',' + t.lng + '&travelmode=walking';
+    evBody('<h3 class="ev-h">🏃 ' + esc(t.name) + 'へ避難</h3><div class="ev-nav"><div class="ev-arw" id="hubEvArw" aria-hidden="true">⬆</div><div><b id="hubEvDist">—</b><small id="hubEvDir">位置を調べています…</small></div></div>'
+      + '<div class="ev-map" id="hubEvMap"></div><p class="ev-p" id="hubEvFam"></p>'
+      + '<a class="ev-gm" href="' + gm + '" target="_blank" rel="noopener">🗺 Googleマップで歩く道順を見る</a><button type="button" class="ev-no" id="hubEvEnd">案内を終わる</button>');
+    $('hubEvEnd').onclick = evClose;
+    $('hubEvFam').innerHTML = evFam() ? '📲 歩き始めて1分たつと、家族に「避難を始めました」と知らせます。着いたら「避難所に着きました」と知らせます。' : '⚠️ 家族に知らせる設定（📲 別のスマホに知らせる）がオフなので、家族には知らせません。';
+    try { say(t.name + 'へ案内します。' + t.dir + 'の方向、' + (t.d < 1000 ? Math.round(t.d / 10) * 10 + 'メートル' : (t.d / 1000).toFixed(1) + 'キロメートル') + 'です。気をつけて移動してください。'); } catch (e) {}
+    evMap(); evStop(true);
+    try { EV.wid = navigator.geolocation.watchPosition(evPos, function () { $('hubEvDir').textContent = '位置が分かりません。位置情報をオンにしてください。'; }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 }); } catch (e) {}
+    try { if (window.sosTrack) window.sosTrack('hub', 'evac_go'); } catch (e) {}
+  }
+  function evMap() {
+    var el = $('hubEvMap'); if (!el || !EV.tgt) return;
+    qLeaf().then(function (Lf) {
+      if (!$('hubEvMap')) return; if (EV.map) { try { EV.map.remove(); } catch (e) {} }
+      EV.map = Lf.map(el, { zoomControl: true, attributionControl: true }).setView([EV.tgt.lat, EV.tgt.lng], 16);
+      Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '国土地理院' }).addTo(EV.map);
+      Lf.marker([EV.tgt.lat, EV.tgt.lng], { icon: Lf.divIcon({ className: '', html: '<div style="font-size:30px">🏫</div>', iconSize: [30, 30], iconAnchor: [15, 28] }) }).addTo(EV.map).bindTooltip(EV.tgt.name, { permanent: true, direction: 'top' });
+      EV.lay = Lf.layerGroup().addTo(EV.map); if (EV.last) evDraw(EV.last);
+    }).catch(function () { el.innerHTML = '<p class="ev-p">地図を読み込めませんでした（通信が必要です）。矢印と距離を見て進んでください。</p>'; });
+  }
+  function evDraw(c) {
+    if (!EV.map || !EV.lay || !window.L && !QLf) return; var Lf = QLf; EV.lay.clearLayers();
+    var me = [c.latitude, c.longitude], tg = [EV.tgt.lat, EV.tgt.lng];
+    Lf.polyline([me, tg], { color: '#e53935', weight: 5, dashArray: '10 8' }).addTo(EV.lay);
+    Lf.circleMarker(me, { radius: 9, color: '#fff', weight: 3, fillColor: '#1e88e5', fillOpacity: 1 }).addTo(EV.lay);
+    if (!EV.fit) { EV.fit = 1; try { EV.map.fitBounds([me, tg], { padding: [30, 30], maxZoom: 17 }); } catch (e) {} }
+  }
+  function evPos(p) {
+    var c = p.coords, t = EV.tgt; if (!t) return; EV.last = c;
+    var d = window.sosShelterDist(c.latitude, c.longitude, t.lat, t.lng), b = window.sosShelterBearing(c.latitude, c.longitude, t.lat, t.lng);
+    $('hubEvDist').textContent = d < 1000 ? Math.round(d / 5) * 5 + 'm' : (d / 1000).toFixed(2) + 'km';
+    $('hubEvDir').textContent = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][Math.round(b / 45) % 8] + 'の方向（北が上の地図の向き）・誤差 約' + Math.round(c.accuracy) + 'm';
+    var hd = c.heading != null && !isNaN(c.heading) && (c.speed || 0) > 0.5 ? c.heading : 0; $('hubEvArw').style.transform = 'rotate(' + Math.round(b - hd) + 'deg)';
+    evDraw(c);
+    // 動き始めて1分たったら、家族に知らせる（止まっている時間が30秒続いたら数え直す）
+    var now = Date.now(); EV.pts.push({ t: now, la: c.latitude, ln: c.longitude, a: c.accuracy, s: c.speed });
+    EV.pts = EV.pts.filter(function (x) { return now - x.t < 30000; });
+    var old = EV.pts.filter(function (x) { return now - x.t >= 10000; }).pop(), moving = (c.speed != null && c.speed >= 0.6) || (old && window.sosShelterDist(old.la, old.ln, c.latitude, c.longitude) >= Math.max(8, Math.min(c.accuracy, 30) * 0.6));
+    if (moving) { if (!EV.movT) EV.movT = now; EV.still = 0; } else if (EV.movT) { if (!EV.still) EV.still = now; else if (now - EV.still > 30000) { EV.movT = 0; EV.still = 0; } }
+    if (!EV.sent && EV.movT && now - EV.movT >= 60000) {
+      EV.sent = true; var ok = evFam() && (window.sosSosNotify('evac', '行き先：' + t.name + (t.addr ? '（' + t.addr + '）' : '') + (EV.why ? '\n理由：' + EV.why : '')), true);
+      $('hubEvFam').innerHTML = ok ? '📲 家族に「避難を始めました」と知らせました。' : '🏃 移動を始めました（家族に知らせる設定はオフです）。';
+      try { if (window.sosTrack) window.sosTrack('hub', 'evac_moving'); } catch (e) {}
+    }
+    if (!EV.arr && d <= Math.max(40, Math.min(c.accuracy || 40, 80))) {
+      EV.arr = true; var ok2 = evFam() && (window.sosSosNotify('evacArr', '到着した避難所：' + t.name + (t.addr ? '（' + t.addr + '）' : '')), true);
+      $('hubEvFam').innerHTML = '✅ ' + esc(t.name) + 'に着きました。' + (ok2 ? '家族に「避難所に着きました」と知らせました。' : '');
+      try { say(t.name + 'に着きました。' + (ok2 ? '家族に到着を知らせました。' : '') + '避難所の係の人の指示に従ってください。'); } catch (e) {}
+      try { if (window.sosTrack) window.sosTrack('hub', 'evac_arrive'); } catch (e) {}
+    }
+  }
+  function evStop(keepUi) { if (EV.wid != null) { try { navigator.geolocation.clearWatch(EV.wid); } catch (e) {} } EV.wid = null; if (!keepUi) { if (EV.map) { try { EV.map.remove(); } catch (e) {} } EV.map = null; EV.fit = 0; EV.tgt = null; } }
+  window.sosHubEvac = function (k, why) { evAsk(k || 4, why || '避難の案内（練習）', true); };
+  (function () {
+    var on = $('hubEvOn'), q = $('hubEvQ'); if (on) { on.checked = C.evOn !== false; on.onchange = function () { C.evOn = on.checked; keep(); }; }
+    if (q) { q.value = String(C.evQ || 50); q.onchange = function () { C.evQ = +q.value; keep(); }; }
+    var tr = $('hubEvTry'); if (tr) tr.onclick = function () { try { $('hubSet').classList.remove('show'); } catch (e) {} evAsk(4, '避難の案内（練習）', true); };
+  })();
 
   /* ---------- ヘッダーの緊急連絡（家族・119番・110番）：押したあと「はい」で確かめる ---------- */
   var CALL = { fam: ['📲 家族に緊急連絡をしますか？', '家族のスマホに、助けが必要かもしれないことを知らせます。', 'fam'],
