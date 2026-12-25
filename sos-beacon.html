@@ -6140,7 +6140,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       if (a.muted || a.volume === 0 || a.tagName === 'VIDEO') return oPlay.apply(a, args);   // 画面を消さないための無音の動画などはそのまま
       if (!a.__sosBtL) {
         a.__sosBtL = 1;
-        a.addEventListener('playing', function () { if (!a.__sosBtH) { a.__sosBtH = 1; begin(); } });
+        // 長く流す音楽は、Bluetoothイヤホンのときだけ聞き取りを止める（ふだんは止めない。止めると、音楽を流している間「音楽を止めて」などの声の操作が効かなくなっていた）
+        a.addEventListener('playing', function () { if (!a.__sosBtH && !(a.__sosMusic && !on())) { a.__sosBtH = 1; begin(); } });
         var off = function () { if (a.__sosBtH) { a.__sosBtH = 0; end(); } };
         a.addEventListener('pause', off); a.addEventListener('ended', off); a.addEventListener('emptied', off); a.addEventListener('error', off);
       }
@@ -7231,7 +7232,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -16780,10 +16781,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (!M.on) return; if (M.i >= M.q.length) { M.q = shuffle(M.q); M.i = 0; }
     var it = M.q[M.i++], old = M.a; if (old) { try { old.onended = old.onerror = null; old.pause(); if (/^blob:/.test(old.src)) URL.revokeObjectURL(old.src); } catch (e) {} }
     var start = function (src, title) {
-      if (!M.on) return; var a = M.a = new Audio(src); a.volume = S.speaking || (window.sosTalkIsOpen && window.sosTalkIsOpen()) ? .2 : .9;
+      if (!M.on) return; var a = M.a = new Audio(src); a.__sosMusic = 1; a.volume = S.speaking || (window.sosTalkIsOpen && window.sosTalkIsOpen()) ? .2 : .9;
       a.onended = function () { if (M.a === a) playNext(); };
       a.onerror = function () { if (M.a === a) { M.err = (M.err || 0) + 1; if (M.err < 4) setTimeout(playNext, 800); else { msg('音楽を読み込めませんでした。通信を確かめてください。', 6000); musicStop(); } } };
-      a.play().then(function () { M.err = 0; }).catch(function (e) { if (M.a === a && e && e.name === 'NotAllowedError') { msg('音楽を流せませんでした。画面を1回さわってから、もう一度「🎵 音楽」を押してください。', 6000); musicStop(); } });
+      a.play().then(function () { M.err = 0; M.stuck = 0; }).catch(function (e) { if (M.a === a && e && e.name === 'NotAllowedError' && !window.__sosMusicUi) { msg('音楽を流せませんでした。画面を1回さわってから、もう一度「🎵 音楽」を押してください。', 6000); musicStop(); } });
       musicUi(title); vol();
     };
     if (it.mine) { db().then(function (d) { var q = d.transaction('music').objectStore('music').get(it.mine.id); q.onsuccess = function () { if (q.result) start(URL.createObjectURL(q.result.blob), it.mine.name); else playNext(); }; }); return; }
@@ -16808,6 +16809,13 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (a.paused && !a.ended) { emPaused = false; var p = a.play(); if (p && p.catch) p.catch(function () {}); }   // 会話・案内・警報のあと、止めていたら再開（警報のあと再開しない設定のときは emCheck で止める）
   }
   window.__hubVol = vol;
+  // 見張り：流しているはずなのに止まっていたら、流し直す（音声の聞き取りの開始などで、スマホが音楽を止めてしまうことがあるため。ドライブモードで「再生されない」ことがあった）
+  setInterval(function () {
+    var a = M.a; if (!M.on || !a || a.ended || !a.paused || DK.em || document.hidden) { M.stuck = 0; return; }
+    var v = .9; if (DK.talk || DK.say) v = .2; if (DK.ext) v = Math.min(v, +C.duckV); if (v <= 0) return;
+    M.stuck = (M.stuck || 0) + 1; if (M.stuck < 2) return;   // 2秒続けて止まっていたら
+    try { a.volume = v; var p = a.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError' && M.a === a && M.stuck > 6) { msg('音楽を流せませんでした。画面を1回さわってから、もう一度「🎵 音楽」を押してください。', 6000); musicStop(); } }); } catch (e) {}
+  }, 1000);
   function emCheck() {
     var e = (S.on || M.on) && emOn(); if (e === DK.em) return; DK.em = e;
     if (e) { wakeStop(true); try { if (window.sosTrack) window.sosTrack('hub', 'em_duck'); } catch (er) {} }
@@ -16821,7 +16829,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   (function () {
     var t = window.speechSynthesis; if (!t || t.__hub) return; var sp = t.speak.bind(t), chk = null; t.__hub = 1;
     t.speak = function (u) {
-      try { if ((S.on || M.on) && u) { if (S.on) u.volume = Math.min(u.volume == null ? 1 : u.volume, +C.gv || 1); if (u.text && /\S/.test(u.text)) { DK.ext = true; vol(); clearInterval(chk); chk = setInterval(function () { if (!t.speaking && !t.pending) { clearInterval(chk); DK.ext = false; vol(); } }, 400); } } } catch (e) {}
+      try { if ((S.on || M.on) && u) { if (S.on) u.volume = Math.min(u.volume == null ? 1 : u.volume, +C.gv || 1); if (u.text && /\S/.test(u.text)) { DK.ext = true; vol(); clearInterval(chk); var t0 = Date.now(), mx = String(u.text).length * 300 + 8000; chk = setInterval(function () { if ((!t.speaking && !t.pending) || Date.now() - t0 > mx) { clearInterval(chk); DK.ext = false; vol(); } }, 400); } } } catch (e) {}
       return sp(u);
     };
   })();
