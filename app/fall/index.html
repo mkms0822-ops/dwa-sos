@@ -7207,7 +7207,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -17412,10 +17412,11 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
   #sosSetup.show{ display:flex; }
   #sosSetup .su-box{ width:min(560px,100%); max-height:100%; overflow:auto; background:#121a24; color:#eef3f7; border:2px solid #ffca28; border-radius:18px; padding:18px 16px 14px; box-sizing:border-box; font-size:15px; line-height:1.7; }
   .sos-light #sosSetup .su-box{ background:#fff; color:#17222c; }
+  #sosSetup .su-box.su-light{ background:#fff; color:#17222c; } #sosSetup .su-box.su-light h2{ color:#a35b00; }
   #sosSetup .su-st{ font-size:12.5px; opacity:.75; margin-bottom:2px; } #sosSetup h2{ margin:0 0 10px; font-size:21px; color:#ffca28; } .sos-light #sosSetup h2{ color:#a35b00; }
   #sosSetup ul{ margin:6px 0 10px; padding-left:1.3em; } #sosSetup li{ margin:4px 0; }
   #sosSetup h3{ margin:14px 0 6px; font-size:16px; }
-  #sosSetup .su-seg{ display:flex; flex-wrap:wrap; gap:8px; } #sosSetup .su-seg button{ flex:1 1 30%; min-height:48px; border-radius:12px; border:2px solid #546e7a; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; }
+  #sosSetup .su-seg{ display:flex; flex-wrap:wrap; gap:8px; } #sosSetup .su-seg button{ flex:1 1 30%; padding:4px; min-height:48px; border-radius:12px; border:2px solid #546e7a; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; }
   #sosSetup .su-seg button.on{ border-color:#ffca28; background:rgba(255,202,40,.18); }
   #sosSetup .su-seg.shape button{ flex:1 1 45%; min-height:74px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; } #sosSetup .su-seg.shape i{ font-style:normal; font-size:24px; }
   #sosSetup .su-start{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } #sosSetup .su-start button{ min-height:52px; border-radius:12px; border:2px solid #546e7a; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; text-align:left; padding:6px 10px; }
@@ -17591,8 +17592,8 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
         + '<div class="su-btns"><button type="button" class="su-next" data-a="next">同意して、設定をはじめる</button><button type="button" class="su-skip" data-a="skip">同意して、設定はスキップ（標準の表示で使う）</button></div>';
     } else if (step === 1) {
       var lg = window.sosI18n && window.sosI18n.langs ? (window.sosI18n.langs.filter(function (l) { return l[0] === window.sosI18n.lang; })[0] || [0, '日本語'])[1] : '日本語';
-      var fs = document.documentElement.classList.contains('sos-fs-s') ? 's' : document.documentElement.classList.contains('sos-fs-l') ? 'l' : 'm';
-      var th = document.documentElement.classList.contains('sos-light') ? 'light' : 'dark';
+      var rc = (document.querySelector('.sos-root') || document.documentElement).classList, fs = rc.contains('sos-fs-s') ? 's' : rc.contains('sos-fs-l') ? 'l' : 'm';
+      var th = rc.contains('sos-light') ? 'light' : 'dark';
       h += '<h2>🔤 言語・文字・画面の色</h2>'
         + '<h3>🌐 言語 <span class="notranslate" translate="no">/ Language</span></h3><button type="button" class="su-lang notranslate" translate="no" data-a="lang">🌐 ' + esc(lg) + '（押して変える）</button>'
         + '<h3>🔠 文字の大きさ</h3>' + seg('', [['s', '小'], ['m', '中（標準）'], ['l', '大']], fs, 'fs')
@@ -17621,7 +17622,10 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
         + '<div class="su-start">' + START.map(function (x) { return '<button type="button" data-st="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>'
         + '<div class="su-btns"><button type="button" class="su-next" data-a="done">✔ 完了</button><button type="button" class="su-back" data-a="back">◀ 戻る</button></div>';
     }
-    BOX.innerHTML = h; BOX.scrollTop = 0;
+    var keep = step === BOX._st ? BOX.scrollTop : 0, rt = document.querySelector('.sos-root');
+    var z = rt && rt.classList.contains('sos-fs-s') ? .85 : rt && rt.classList.contains('sos-fs-l') ? 1.2 : 1;   // 選んだ文字の大きさを、この画面にもすぐ反映
+    BOX.classList.toggle('su-light', !!(rt && rt.classList.contains('sos-light')));
+    BOX.innerHTML = '<div style="zoom:' + z + '">' + h + '</div>'; BOX._st = step; BOX.scrollTop = keep;
     [].forEach.call(BOX.querySelectorAll('[data-a]'), function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-a')); }); });
     [].forEach.call(BOX.querySelectorAll('[data-fs]'), function (b) { b.addEventListener('click', function () { if (window.sosSetFs) window.sosSetFs(b.getAttribute('data-fs')); draw(); }); });
     [].forEach.call(BOX.querySelectorAll('[data-th]'), function (b) { b.addEventListener('click', function () { if (window.sosSetTheme) window.sosSetTheme(b.getAttribute('data-th')); draw(); }); });
