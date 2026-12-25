@@ -7194,7 +7194,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.2';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.3';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8081,10 +8081,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-pin{ position:relative; } #sosDriveP .dv-pin .pn{ position:absolute; right:-12px; top:-10px; min-width:20px; height:20px; padding:0 3px; box-sizing:border-box; border-radius:10px; border:2px solid #fff; background:#c62828; color:#fff; font:900 12px/16px system-ui,sans-serif; font-style:normal; text-align:center; }
   #sosDriveP #dvPoiMap .r{ flex:1 1 45%; } #sosDriveP #dvPoiMap .r i{ background:#c62828; } #sosDriveP #dvPoiMap .r b{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
   /* 全画面の地図でも「押して話す」ボタンを出す */
-  #sosDriveP.mapfs #dvPtt:not([hidden]){ position:fixed; z-index:100004; left:12px; bottom:calc(8px + env(safe-area-inset-bottom)); width:168px; min-width:0; min-height:52px; margin:0; padding:0 8px; font-size:18px; white-space:nowrap; box-shadow:0 4px 16px rgba(0,0,0,.6); border:3px solid #fff; }
+  #sosDriveP.mapfs #dvPtt:not([hidden]){ position:fixed; z-index:100004; left:12px; bottom:calc(62px + env(safe-area-inset-bottom)); width:168px; min-width:0; min-height:52px; margin:0; padding:0 8px; font-size:18px; white-space:nowrap; box-shadow:0 4px 16px rgba(0,0,0,.6); border:3px solid #fff; }
   #sosDriveP.mapfs.fs-l #dvPtt:not([hidden]){ left:128px; }
   /* 全画面で「押して話す」が出ているときは、3Dの視点ボタンをその右に並べる */
-  #sosDriveP.mapfs.pttv #dvMap3 .g3views{ left:186px; bottom:calc(8px + env(safe-area-inset-bottom)); }
+  /* 全画面：視点ボタンは地図の左下の1段目、「押して話す」はその上の段に置いて、重ならないようにする */
+  #sosDriveP.mapfs #dvMap3 .g3views{ left:12px !important; bottom:calc(8px + env(safe-area-inset-bottom)) !important; flex-wrap:nowrap; overflow-x:auto; }
+  #sosDriveP.mapfs #dvMap3 .g3views button{ flex:none; }
   #sosDriveP .leaflet-popup-content{ font-size:14.5px; line-height:1.5; margin:10px 12px; } #sosDriveP .leaflet-popup-content button, #sosDriveP .leaflet-popup-content a.b{ display:block; width:100%; margin-top:6px; padding:8px; border-radius:8px; border:0; background:#1565c0; color:#fff; font:inherit; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; }
   #sosDriveP .leaflet-popup-content a.b{ background:#2e7d32; }
   #sosDriveP .dv-sos{ display:flex; gap:8px; margin:0 0 12px; } #sosDriveP .dv-sos button{ flex:1; min-height:64px; padding:8px 6px; border-radius:14px; border:2px solid #ff8a80; background:#b71c1c; color:#fff; font:inherit; font-size:18px; font-weight:900; line-height:1.25; cursor:pointer; }
