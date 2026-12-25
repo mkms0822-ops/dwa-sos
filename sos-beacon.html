@@ -7229,7 +7229,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.25.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -11126,11 +11126,11 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var wk = /^(?:ねえ|ねぇ)?(?:ドライブ|どらいぶ)(?:さん)?(.+)$/.exec(n); if (wk && !/^(モード)?(を|は)?(終|閉|やめ|終了|始め|開始)/.test(wk[1])) n = wk[1];
     var q = S.vq; if (q && Date.now() - Math.max(q.at || 0, V.endAt || 0) > 90000) q = S.vq = null;
     // 音楽：24時間パネルと同じ曲を流す
-    if (window.sosMusic && (/(音楽|おんがく|曲|きょく|ミュージック|bgm)/i.test(n) || (/(クラシック|童謡|唱歌|洋楽|ポップス?)/.test(n) && /(かけ|流|なが|聴|聞|つけ)/.test(n)))) {
+    if (window.sosMusic && (/(音楽|おんがく|曲|きょく|ミュージック|bgm)/i.test(n) || (/(クラシック|童謡|唱歌|洋楽|ポップス?|DWA|眼鏡|めがね|メガネ)/i.test(n) && /(かけ|流|なが|聴|聞|つけ)/.test(n) && !/(眼鏡|めがね|メガネ)を(かけ|つけ)/.test(n.replace(/あなたの(眼鏡|めがね|メガネ)/g, '曲'))))) {
       var MU = window.sosMusic;
       if (/(止め|とめ|消し|けし|ストップ|やめ|終わ|オフ)/.test(n)) { MU.stop(); return { t: '音楽を止めました。' }; }
       if (/(次|つぎ|変え|かえ|スキップ)/.test(n) && MU.on()) { MU.next(); return { t: '次の曲にします。' }; }
-      var GM = [['dwa', /(DWA|防災)/i], ['classic', /クラシック/], ['doyo', /(童謡|唱歌|どうよう)/], ['pop', /ポップ/], ['west', /(洋楽|ようがく)/], ['mine', /(自分|じぶん|私の|わたしの)/]], gk = '';
+      var GM = [['dwa', /(DWA|防災|眼鏡|めがね|メガネ|ラン ?ラン|run ?run)/i], ['classic', /クラシック/], ['doyo', /(童謡|唱歌|どうよう)/], ['pop', /ポップ/], ['west', /(洋楽|ようがく)/], ['mine', /(自分|じぶん|私の|わたしの)/]], gk = '';
       GM.forEach(function (x) { if (!gk && x[1].test(n)) gk = x[0]; });
       if (gk) $('dvMusicG').value = gk; dmPlay(gk || null); return { t: '音楽を流します。止めるときは、「ドライブ、音楽を止めて」と言ってください。' };
     }
@@ -16606,7 +16606,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (/(音楽|曲|オルゴール|歌|BGM|ミュージック|クラシック|童謡|唱歌|洋楽|ポップ|DWA製作|DWA制作)/i.test(n) && !/(歌って|うたって)/.test(n)) {
       if (/(止め|とめ|消し|けし|ストップ|やめ|終わ)/.test(n)) { musicStop(); return { t: '音楽を止めました。' }; }
       if (/(次|つぎ|変え|かえ|ほか)/.test(n)) return { t: '次の曲にしますね。', next: function () { window.sosTalkClose(); musicNext(); } };
-      var g = /稲村|いなむら|DWA|ディーダブリュ|製作楽曲|制作楽曲|エンディングテーマ|run\s*run|ランラン/i.test(n) ? 'dwa' : /クラシック|くらしっく/.test(n) ? 'classic' : /童謡|どうよう|唱歌|しょうか|子どもの歌|わらべ/.test(n) ? 'doyo' : /洋楽|ようがく|英語の歌|外国の歌/.test(n) ? 'west' : /ポップ|ぽっぷ|J-?POP|歌謡/i.test(n) ? 'pop' : /自分の|登録した/.test(n) ? 'mine' : (C.mg || 'all');
+      var g = /稲村|いなむら|DWA|ディーダブリュ|製作楽曲|制作楽曲|エンディングテーマ|run\s*run|ランラン|眼鏡|めがね|メガネ/i.test(n) ? 'dwa' : /クラシック|くらしっく/.test(n) ? 'classic' : /童謡|どうよう|唱歌|しょうか|子どもの歌|わらべ/.test(n) ? 'doyo' : /洋楽|ようがく|英語の歌|外国の歌/.test(n) ? 'west' : /ポップ|ぽっぷ|J-?POP|歌謡/i.test(n) ? 'pop' : /自分の|登録した/.test(n) ? 'mine' : (C.mg || 'all');
       if (g === 'mine' && !M.files.length) g = 'all';
       return { t: (GEN[g] || GEN.all)[1] + 'を流しますね。止めるときは「■ 止める」を押してください。', next: function () { window.sosTalkClose(); musicPlay(g); } };
     }
