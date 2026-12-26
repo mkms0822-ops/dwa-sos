@@ -80,6 +80,15 @@
   footer .links{ display:flex; flex-wrap:wrap; gap:8px 18px; margin:0 0 12px; } footer .links a{ color:#cfd8dc; }
   .emg{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; } .emg a{ flex:1 1 140px; text-align:center; padding:10px; border-radius:12px; background:#3a1719; color:#ffcdd2; text-decoration:none; font-weight:900; border:1px solid #7f2a2a; }
   .emg a b{ display:block; font-size:24px; color:#fff; }
+  /* テスター募集（終わったら TESTER の印の間を消す） */
+  .tstrip{ display:block; background:#ffd60a; color:#15171c; text-decoration:none; font-weight:800; font-size:15px; line-height:1.5; }
+  .tstrip .wrap{ display:flex; align-items:center; gap:12px; min-height:48px; padding-top:8px; padding-bottom:8px; } .tstrip u{ margin-left:auto; white-space:nowrap; }
+  #tester{ position:relative; background:#ffd60a; color:#15171c; border-top:0; scroll-margin-top:56px; }
+  #tester h2{ font-size:clamp(26px,4.6vw,40px); line-height:1.3; margin:0 0 10px; } #tester p{ margin:0; }
+  #tester .g{ display:grid; grid-template-columns:1.15fr 1fr; gap:20px 40px; align-items:start; } @media (max-width:760px){ #tester .g{ grid-template-columns:1fr; } }
+  #tester dl{ margin:0; border-top:3px solid #15171c; } #tester dl div{ display:flex; gap:12px; border-bottom:1px solid rgba(21,23,28,.35); padding:8px 0; }
+  #tester dt{ flex:0 0 5em; } #tester dd{ margin:0; font-weight:800; }
+  #tester .btn{ background:#15171c; color:#fff; margin:18px 0 12px; } #tester .small{ font-size:14px; line-height:1.75; }
 </style>
 </head>
 <body>
@@ -90,6 +99,9 @@
 </div></header>
 
 <main>
+<!-- TESTER-STRIP -->
+<a class="tstrip" href="#tester"><div class="wrap"><span>Android版のテスターを20名募集中</span><u>くわしく見る</u></div></a>
+<!-- /TESTER-STRIP -->
 <div class="hero"><div class="wrap">
   <div>
     <h1>もしものとき、<br><span>声を出せなくても</span><br>助けを呼べる。</h1>
@@ -99,6 +111,27 @@
   </div>
   <figure><img src="/screenshots/narrow-home.png" alt="緊急SOSビーコンのホーム画面。SOSビーコン、夜道モード、痴漢撃退などの大きなボタンが並んでいる" width="300" height="533"></figure>
 </div></div>
+
+<!-- TESTER -->
+<section id="tester"><div class="wrap g">
+  <div>
+    <h2>皆様のご協力が、<br>多くの命を救う！</h2>
+    <p>緊急SOSビーコンをGoogle Playで公開する前に、2週間使って感想を聞かせてくださる方を募集しています。1日5分ほどで大丈夫です。</p>
+    <a class="btn" href="https://docs.google.com/forms/d/1MjdSlkISCJlgVRz2rKzWclmfM3xqh-q4siaVda1GJ3o/viewform" target="_blank" rel="noopener">募集要項を読んで申し込む</a>
+    <p class="small">Googleフォームが開きます。定員になりしだい締め切ります。<br>始まるのはGoogleの審査が終わってからです。日程はメールでお知らせします。</p>
+  </div>
+  <div>
+    <dl>
+      <div><dt>人数</dt><dd>20名</dd></div>
+      <div><dt>期間</dt><dd>2週間（連続14日間）</dd></div>
+      <div><dt>参加費</dt><dd>無料（通信料はご負担ください）</dd></div>
+      <div><dt>対象</dt><dd>日本国内に住む18歳以上で、Androidスマホをお持ちの方</dd></div>
+      <div><dt>お礼</dt><dd>ご希望の「あなた専用アプリ」を作成します</dd></div>
+    </dl>
+    <p class="small" style="margin-top:10px">お礼は、14日間参加して最後のアンケートに答えた方が対象です。評価やレビューの見返りではありません。</p>
+  </div>
+</div></section>
+<!-- /TESTER -->
 
 <section id="scenes"><div class="wrap">
   <h2>こんなときのためのアプリです</h2>
