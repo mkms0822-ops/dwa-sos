@@ -4546,7 +4546,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   // ---------- おしゃべりとの連携 ----------
   var talking = false, face = null;
   window.sosMmTalking = function (v) { talking = v; hits = {}; gap = 700; };
-  window.sosMmTalkDue = function () { return unanswered(Date.now()).length > 0; };
+  window.sosMmTalkDue = function () { return !!S.on && unanswered(Date.now()).length > 0; };   // 見守りモードを始めているときだけ
   window.sosMmFace = function () { if (face && Date.now() - face.t < 60000) return face; return S.people.length === 1 ? { id: S.people[0].id, name: call(S.people[0]), hap: 0 } : null; };
   // 会話の中で、助けが必要そうな言葉が出たとき（kind：body=体調／heart=つらい気持ち）
   window.sosMmTalkAsk = function (kind, head) { ask(nowWho(), head, kind); };
@@ -7207,7 +7207,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.11';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.12';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
