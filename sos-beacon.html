@@ -7242,7 +7242,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.12';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.13';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -16459,6 +16459,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function say(text, cb) {
     var done = false, fin = function () { if (done) return; done = true; S.speaking = false; $('hubAv').classList.remove('talk'); wakeKick(); if (cb) cb(); };
+    if (!(window.sosTalkIsOpen && window.sosTalkIsOpen())) text = String(text).replace(/⟪([^¦]*)¦[^⟫]*⟫/g, '$1').replace(/＋/g, '');   // 声の印は、スマホの声では読まない
     if (window.sosTalkIsOpen && window.sosTalkIsOpen() && window.sosTalkNotify) { window.sosTalkNotify(text); setTimeout(fin, 500); return; }
     S.speaking = true; wakeStop(true); $('hubAv').classList.add('talk'); musicDuck(true, 'say');   // 音楽は小さくして続ける
     try { var t = window.speechSynthesis; t.cancel(); var parts = text.replace(/([。！？])/g, '$1\n').split('\n').filter(function (x) { return /\S/.test(x); }), k = 0;
@@ -16610,12 +16611,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function jpNum(v) { return v == null ? '' : (v < 0 ? 'マイナス' + Math.abs(v) : String(v)); }
   function wxSay(i) {
     var w = S.wx; if (!w || !w.days[i]) return '天気予報を、まだ取れていません。少し待ってから、もう一度聞いてください。';
-    var d = w.days[i]; return ['今日', '明日', 'あさって'][i] + 'の' + C.loc.name.split(' ')[0] + 'の天気は、' + wmo(d.c)[1] + 'です。最高気温は' + jpNum(Math.round(d.hi)) + '度、最低気温は' + jpNum(Math.round(d.lo)) + '度、雨の降る確率は' + (d.p == null ? '分かりません' : d.p + 'パーセントです') + '。';
+    // ⟪画面¦声⟫ と ＋（声の区切り）：おしゃべり中は、前もって作った動物・人の声で読む（地名は声では言わない）
+    var d = w.days[i], dy = ['今日', '明日', 'あさって'][i];
+    return '⟪' + dy + 'の' + C.loc.name.split(' ')[0] + 'の天気は、¦' + dy + 'の天気は、⟫＋' + wmo(d.c)[1] + 'です。＋最高気温は＋' + jpNum(Math.round(d.hi)) + '度、＋最低気温は＋' + jpNum(Math.round(d.lo)) + '度、＋雨の降る確率は＋' + (d.p == null ? '分かりません。' : Math.round(d.p) + 'パーセントです。') + '＋';
   }
   function outSay() {
     var o = S.out || {}, cur = (S.wx || {}).cur || {}, t = o.temp != null ? o.temp : cur.temperature_2m;
     if (t == null) return '外の気温は、まだ分かりません。';
-    return '今の外の気温は、' + jpNum(Math.round(t * 10) / 10) + '度です。' + (o.rain > 0 ? '1時間に' + o.rain + 'ミリの雨が降っています。' : '') + (o.wind >= 10 ? '風が強く、' + Math.round(o.wind) + 'メートルの風が吹いています。' : '') + (t <= 5 ? '寒いので、暖かくしてくださいね。' : t >= 30 ? '暑いので、水分をとってくださいね。' : '');
+    var t1 = Math.round(t * 10) / 10, r1 = Math.max(1, Math.round(o.rain || 0));
+    return '今の外の気温は、＋⟪' + jpNum(t1) + '度です。¦' + jpNum(Math.round(t1)) + '度です。⟫＋' + (o.rain > 0 ? '1時間に＋⟪' + o.rain + 'ミリの雨が降っています。¦' + r1 + 'ミリの雨が降っています。⟫＋' : '') + (o.wind >= 10 ? '風が強く、＋' + Math.round(o.wind) + 'メートルの風が吹いています。＋' : '') + (t <= 5 ? '寒いので、暖かくしてくださいね。' : t >= 30 ? '暑いので、水分をとってくださいね。' : '');
   }
   function wnSay() {
     var sp = S.sp ? (S.sp.nankai ? S.sp.ttl + 'が出ています。画面の上の帯を押すと、くわしく説明します。' : (new Date(S.sp.at).getMonth() + 1) + '月' + new Date(S.sp.at).getDate() + '日に' + S.sp.ttl + 'が発表されていました。今は発表中ではありません。') : '';
