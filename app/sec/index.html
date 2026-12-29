@@ -1030,7 +1030,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <details><summary>📕 緊急対応マニュアル／🔎 近くを探す</summary>
         <p>ホーム画面の一番上のボタンから、防災情報センターの「緊急対応マニュアル」と「近くを探す」を開けます。<b>どちらも通信が必要です。</b>別ページを開いている間は、転倒検知・地震検知・防犯モードなどの<b>監視が止まることがあります</b>。戻ったら監視中か確認してください。</p></details>
       <details><summary>🕒 いまの犯罪リスク（時間と場所から危険度を見る）</summary>
-        <p>ホーム画面のボタンを押すと、「いまの犯罪リスク」が別ページで開きます。場所を選んで「対策を見る」を押すと、いまの時間に多い犯罪と対策が分かります。1時間後・今夜・明日の朝などの危険度や、防犯チェックリストも見られます。</p>
+        <p>ホーム画面のボタンを押すと、まず「いま、どこにいますか？」と聞かれます。<b>室内か屋外か</b>を選び、次に場所の種類（室内なら自宅・会社など、屋外なら道路・交通機関・教育機関のまわりなど）、さらに詳しい場所を選ぶと、いまの時間の危険度・多い犯罪・その場所での対策が出ます。1時間後・今夜・明日の朝などの危険度も切り替えて見られます。「8つの場所を一覧で比べる」で、場所ごとの危険度を並べて見ることもできます。</p>
         <p>危険度は、警察庁の全国の犯罪統計から計算した<b>目安</b>です。お住まいの地域の実際の危険や、安全を示すものではありません。「普通」の時間でも犯罪は起きます。危険を感じたら、すぐに110番へ通報してください。</p>
         <p>初めて開くときは通信が必要です。別ページを開いている間は、このアプリの転倒検知・地震検知・防犯モードなどの<b>監視が止まることがあります</b>。見終わったらSOSビーコンの画面に戻り、監視中か確認してください。</p></details>
       <details><summary>📡 登録地点の地震速報で鳴らす（地震検知）</summary>
@@ -7247,7 +7247,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.29.2';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.29.3';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -7705,6 +7705,26 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   #sosCrimeP .ms.warn{ border-color:#b28704; background:#231d0a; } #sosCrimeP .goods{ display:flex; gap:10px; align-items:center; margin:12px 0 0; padding:12px; border-radius:12px; border:1px solid #30363d; color:#eef2f5; text-decoration:none; } #sosCrimeP .goods small{ display:block; color:#a9b4bd; }
   .sos-light #sosCrimeP .cr-when button{ background:#fff; color:#14211b; border-color:#b0bec5; } .sos-light #sosCrimeP .cr-when button[aria-pressed=true]{ background:#14211b; color:#fff; }
   .sos-light #sosCrimeP .cr-det, .sos-light #sosCrimeP .ms{ background:#fff; border-color:#cbd6d0; } .sos-light #sosCrimeP .ms .fact{ color:#8d4b00; } .sos-light #sosCrimeP .goods{ color:#14211b; }
+  /* 場所を選ぶ（室内か屋外か → 種類 → 絞り込み） */
+  #sosCrimeP .cr-when[hidden], #sosCrimeP .cr-grid[hidden]{ display:none; }
+  #sosCrimeP .cs-q{ margin:6px 0 10px; font-size:20px; font-weight:900; }
+  #sosCrimeP .cs-io{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  #sosCrimeP .cs-big{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:170px; padding:14px 10px; border-radius:18px; border:0; color:#fff; font:inherit; cursor:pointer; touch-action:manipulation; box-shadow:0 4px 12px rgba(0,0,0,.35); text-align:center; transition:transform .06s; }
+  #sosCrimeP .cs-big:active, #sosCrimeP .cs-c:active{ transform:scale(.97); }
+  #sosCrimeP .cs-big .ic{ font-size:54px; line-height:1.1; } #sosCrimeP .cs-big b{ font-size:26px; } #sosCrimeP .cs-big small{ font-size:13.5px; opacity:.95; line-height:1.45; }
+  #sosCrimeP .cs-in{ background:linear-gradient(135deg,#1565c0,#0d3c78); } #sosCrimeP .cs-out{ background:linear-gradient(135deg,#2e7d32,#14501a); }
+  #sosCrimeP .cs-all{ display:block; width:100%; margin:14px 0 0; min-height:48px; border-radius:12px; border:1px solid #455a64; background:#161b22; color:#eef2f5; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+  #sosCrimeP .cs-list{ display:grid; grid-template-columns:1fr; gap:10px; }
+  @media (min-width:640px){ #sosCrimeP .cs-list{ grid-template-columns:1fr 1fr; } }
+  #sosCrimeP .cs-c{ display:flex; align-items:center; gap:12px; min-height:72px; padding:10px 12px; border-radius:14px; border:2px solid #30363d; background:#161b22; color:#eef2f5; font:inherit; text-align:left; cursor:pointer; touch-action:manipulation; transition:transform .06s; }
+  #sosCrimeP .cs-c .ic{ flex:none; font-size:34px; line-height:1; } #sosCrimeP .cs-c .tx{ flex:1; min-width:0; } #sosCrimeP .cs-c b{ display:block; font-size:17px; line-height:1.35; } #sosCrimeP .cs-c small{ display:block; font-size:13px; color:#a9b4bd; line-height:1.4; }
+  #sosCrimeP .cs-c .go{ flex:none; font-size:26px; color:#8b98a5; }
+  #sosCrimeP .cs-lv{ flex:none; padding:4px 9px; border-radius:10px; font-size:13px; font-weight:900; color:#fff; white-space:nowrap; }
+  #sosCrimeP .cs-crumb{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 6px; padding:8px 10px; border-radius:12px; background:#161b22; border:1px solid #30363d; font-weight:800; font-size:14.5px; }
+  #sosCrimeP .cs-crumb span{ flex:1; min-width:0; overflow-wrap:anywhere; } #sosCrimeP .cs-crumb button{ flex:none; min-height:40px; padding:6px 12px; border-radius:10px; border:1px solid #607d8b; background:#263238; color:#fff; font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+  #sosCrimeP[data-cv="3"] .cs-crumb, #sosCrimeP[data-cv="4"] .cs-crumb{ margin-bottom:10px; }
+  #sosCrimeP .cs-h{ display:block; margin-top:12px; } #sosCrimeP .cs-pt{ margin-top:0; border-color:#26a69a; } #sosCrimeP .cs-src{ margin:0 0 6px; font-size:12.5px; color:#8b98a5; }
+  .sos-light #sosCrimeP .cs-c, .sos-light #sosCrimeP .cs-all, .sos-light #sosCrimeP .cs-crumb{ background:#fff; color:#14211b; border-color:#cbd6d0; } .sos-light #sosCrimeP .cs-c small{ color:#4a5a52; }
   .sos-aid .aid-crime{ background:#4a1d1d; color:#fff; border:2px solid #ff8a65; flex-basis:100% !important; }
   .sos-aid.has-crime{ flex-wrap:wrap; }
 </style>
@@ -7712,8 +7732,9 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   <div class="pn-bar"><button type="button" data-cclose>◀ 戻る</button><b>🕒 いまの犯罪リスク</b><button type="button" data-chome>🏠 ホーム</button></div>
   <div class="pn-body"><div class="pn-in">
     <div class="cr-now"><b id="sosCrNow"></b><span id="sosCrBand"></span></div>
-    <div class="cr-when" id="sosCrWhen" role="group" aria-label="時間を選ぶ"></div>
-    <div class="cr-grid" id="sosCrGrid" role="list"></div>
+    <div id="sosCrStep" aria-live="polite"></div>
+    <div class="cr-when" id="sosCrWhen" role="group" aria-label="時間を選ぶ" hidden></div>
+    <div class="cr-grid" id="sosCrGrid" role="list" hidden></div>
     <div class="cr-leg" id="sosCrLeg"></div>
     <div class="cr-det" id="sosCrDet" hidden></div>
     <div class="pn-foot">危険度は、警察庁「犯罪統計書 令和7年の犯罪」の、罪種ごとの発生時間帯・曜日・場所の件数から、その場所の1週間の平均と比べて5段階にしたものです（人に危害が及ぶおそれが大きい犯罪を重く数えています）。<b>全国の統計から見た「起きやすい時間」の目安</b>で、お住まいの地域の実際の危険を示すものではありません。「普通」の時間でも犯罪は起きます。<br>出典：<a href="https://www.npa.go.jp/toukei/soubunkan/R07/R07hanzaitoukei.htm" target="_blank" rel="noopener">警察庁「犯罪統計書 令和7年の犯罪」</a>／<a href="https://www.npa.go.jp/safetylife/seianki26/top.html" target="_blank" rel="noopener">警察庁「住まいる防犯110番」</a>。この画面は、DWA防災情報センター「いまの犯罪リスク」をアプリに組み込んだものです。電波がなくても使えます。</div>
@@ -7854,9 +7875,73 @@ var GOODS='<a class="goods" href="https://mkms0822-ops.github.io/bouhan-goods-am
 var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110番</b>","下見らしい車や人、不審な電話は<b>#9110</b>（警察相談専用電話）に相談","家にある現金・家族構成・留守の予定を、電話やSNSで知らせない","「点検」「工事のあいさつ」の訪問者が窓や家の中を気にしたら要注意","強盗に出会ったら、武器で立ち向かわず、逃げる・閉じこもる・通報するを優先","子どもと「闇バイト」について話しておく（「高額」「即日」「運ぶだけ」は犯罪の入口）"];
 
 
-  /* ---------- 表示 ---------- */
+  /* ---------- 表示 ----------
+     開くと「いまどこにいますか？」から始まる。
+     室内／屋外 → 場所の種類 → さらに絞り込み → 結果（危険度・多い犯罪・対策）
+     各段階は履歴に積むので、「◀ 戻る」・端末の戻るで1段階ずつ戻れる */
   var P = $('sosCrimeP'), sel = '', when = 'now', timer = 0;
   var WH = [['now', '🕒 いま', 0], ['h1', '1時間後', 1], ['h3', '3時間後', 3], ['h6', '6時間後', 6], ['n22', '🌆 今夜22時', 'abs22'], ['n3', '🌙 深夜3時', 'abs3'], ['m7', '🌅 明日の朝7時', 'abs7'], ['d11', '☀️ 昼11時', 'abs11']];
+  /* 場所の選択肢（p は統計で使う場所の区分、x はその場所でのポイント） */
+  var TREE = {
+    in: { t: '室内', ic: '🏠', s: '家・職場・お店・車内など', c: [
+      { id: 'home', ic: '🏠', t: '自宅', s: '一戸建て・マンション', c: [
+        { id: 'house', ic: '🏡', t: '一戸建て', p: 'house', x: ['外出するときは、短い時間でも全部の窓と勝手口を施錠', '寝る前に「玄関→勝手口→窓」の順で施錠を確認'] },
+        { id: 'mansion', ic: '🏢', t: 'マンション・アパート', p: 'mansion', x: ['在宅中も玄関を施錠し、ドアガードをかける', 'オートロックでも、後ろから一緒に入る人に注意'] }
+      ] },
+      { id: 'work', ic: '🏢', t: '会社・職場', s: 'オフィス・お店・夜勤', c: [
+        { id: 'office', ic: '💼', t: 'オフィス・事務所', p: 'shop', x: ['最後に帰る人は、窓・裏口・通用口の施錠を確認', '夜や休日に一人で残るときは、入口を施錠して家族か同僚に知らせる', '業者や点検を名乗る人は、受付で予定を確かめてから通す', '現金や小切手、通帳を会社に置いたままにしない'] },
+        { id: 'store', ic: '🛒', t: 'お店で働いている', p: 'shop', x: ['レジの現金は少なく、こまめに金庫へ', '開店・閉店の作業は2人以上で', '強盗に出会ったら抵抗せず、去ってから110番'] },
+        { id: 'night', ic: '🌙', t: '夜勤・一人で店番', p: 'conv', x: ['深夜はできるだけ2人体制に。無理なら防犯カメラと通報ボタンの位置を確認', '入口から見える位置にいて、裏口は施錠', '脅されたら抵抗しない。命を守ることが最優先'] }
+      ] },
+      { id: 'shop', ic: '🛍️', t: 'お店・商業施設', s: 'スーパー・モール・コンビニ', c: [
+        { id: 'mall', ic: '🏬', t: 'スーパー・デパート・モール', p: 'shop', x: ['カートや試着室にバッグを置いたまま離れない', '混んだ売り場やエスカレーターでは、バッグを体の前に'] },
+        { id: 'conv', ic: '🏪', t: 'コンビニ', p: 'conv', x: ['深夜・未明のATMは避ける。お金は昼間に下ろす', '店内で強盗に出会ったら、近づかずに離れて110番'] },
+        { id: 'fun', ic: '🍽️', t: '飲食店・カラオケ・娯楽施設', p: 'shop', x: ['席を離れるとき、スマホやバッグを置いたままにしない', '知らない人から勧められた飲み物は飲まない', 'トイレや出口の場所を先に確かめておく'] }
+      ] },
+      { id: 'ride', ic: '🚃', t: '電車・バスの中', s: '混んだ車内・終電', c: [
+        { id: 'crowd', ic: '🚃', t: '混んだ電車・バス', p: 'station', x: ['バッグは体の前に抱え、ファスナーを閉める', '痴漢にあったら、大声か周りの人に助けを求める。駅員や110番へ'] },
+        { id: 'late', ic: '🌃', t: '空いた電車・終電', p: 'station', x: ['人の少ない車両を避け、乗務員室に近い車両に乗る', '寝てしまわないよう、貴重品は手元に', '降りる駅からの帰り道を、乗っているうちに決めておく'] }
+      ] },
+      { id: 'school', ic: '🏫', t: '学校・塾の中', s: '校舎・教室・塾', c: [
+        { id: 'bldg', ic: '🏫', t: '学校の校舎', p: 'park', x: ['知らない人が校内にいたら、近づかずに先生へ知らせる', '更衣室やロッカーに貴重品を置いたままにしない'] },
+        { id: 'juku', ic: '📚', t: '塾・習い事の教室', p: 'park', x: ['帰る時間を家族に知らせ、迎えか友達と一緒に帰る', '入口で待つときは、明るく人の目がある場所で'] }
+      ] }
+    ] },
+    out: { t: '屋外', ic: '🌳', s: '道・駅・学校のまわり・公園など', c: [
+      { id: 'road', ic: '🚶', t: '道路・歩道', s: '夜道・住宅街・繁華街', c: [
+        { id: 'dark', ic: '🌙', t: '夜道・人通りの少ない道', p: 'road', x: ['近道より、明るく人通りのある道を選ぶ', 'イヤホンやスマホに夢中にならない', '後ろをつけられたら、コンビニや人のいる店に入る'] },
+        { id: 'town', ic: '🏘️', t: '住宅街', p: 'road', x: ['家に入る前に、後ろに人がいないか確かめる', 'バッグは車道と反対側の手で持つ'] },
+        { id: 'busy', ic: '🌆', t: '繁華街・駅前の通り', p: 'road', x: ['しつこい客引きやスカウトには、立ち止まらずに離れる', '酔っている人とは目を合わせず、距離をとる'] }
+      ] },
+      { id: 'trans', ic: '🚉', t: '交通機関', s: '駅・バス停・タクシー乗り場', c: [
+        { id: 'stn', ic: '🚉', t: '駅のホーム・改札', p: 'station', x: ['ホームでは線路から離れて、壁ぎわに立つ', '人に押されたら、まず持ち物を確かめる'] },
+        { id: 'stop', ic: '🚏', t: '駅前・バス停・タクシー乗り場', p: 'station', x: ['夜のバス停では、明るい場所で待つ', '迎えの車は、乗る前にナンバーと運転手を確かめる'] },
+        { id: 'bike', ic: '🚲', t: '駅の駐輪場', p: 'parking', x: ['自転車は2つの鍵（ツーロック）で', '夜の駐輪場では、周りを見てから鍵を開ける'] }
+      ] },
+      { id: 'edu', ic: '🎒', t: '教育機関のまわり', s: '通学路・校門・塾の帰り', c: [
+        { id: 'way', ic: '🎒', t: '登下校の通学路', p: 'road', x: ['できるだけ友達と一緒に、決めた道を通る', '「こども110番の家」やお店の場所を覚えておく', '声をかけられても車に乗らない。防犯ブザーを手に'] },
+        { id: 'eve', ic: '🌆', t: '塾・部活の帰り（夜）', p: 'road', x: ['帰る時間を家族に知らせ、迎えか友達と一緒に', '暗い公園や駐車場を近道にしない'] },
+        { id: 'yard', ic: '⚽', t: '校庭・キャンパス', p: 'park', x: ['荷物をベンチや地面に置いたまま離れない', '知らない大人に呼ばれても、ついていかない'] }
+      ] },
+      { id: 'park2', ic: '🅿️', t: '駐車場・駐輪場', s: '車・自転車の乗り降り', c: [
+        { id: 'car', ic: '🚗', t: '駐車場', p: 'parking', x: ['乗ったらすぐドアをロック', '車内に貴重品やバッグを見える状態で置かない'] },
+        { id: 'cyc', ic: '🚲', t: '駐輪場', p: 'parking', x: ['自転車は2つの鍵で', 'かごにひったくり防止ネットを付ける'] }
+      ] },
+      { id: 'green', ic: '🌳', t: '公園・イベント会場', s: '公園・河川敷・お祭り', c: [
+        { id: 'pk', ic: '🌳', t: '公園・河川敷', p: 'park', x: ['夜の公園を近道に使わない', 'トイレは明るい時間に、できれば一緒に行く'] },
+        { id: 'ev', ic: '🎆', t: 'お祭り・イベント・行列', p: 'park', x: ['人混みではバッグを前に。財布とスマホは別々に', 'はぐれたときの集合場所を先に決めておく'] }
+      ] },
+      { id: 'atm', ic: '🏧', t: 'コンビニ・ATMの前', s: 'お金を下ろす・夜の店先', c: [
+        { id: 'atm1', ic: '🏧', t: 'ATMでお金を下ろす', p: 'conv', x: ['深夜・未明は避け、昼間の人がいる時間に', '後ろに人が立ったら、操作をやめていったん離れる'] },
+        { id: 'front', ic: '🏪', t: '夜の店先・駐車場', p: 'conv', x: ['店先でたむろするグループには近づかない', '車に戻るときは、鍵を手に持ってから'] }
+      ] }
+    ] }
+  };
+  /* いまの画面：v＝0 室内か屋外か／1 場所の種類／2 絞り込み／3 結果／4 一覧 */
+  var V = { v: 0, io: '', cat: '', lf: '' }, depth = 0;
+  function catOf() { var t = TREE[V.io]; return t && t.c.filter(function (c) { return c.id === V.cat; })[0]; }
+  function leafOf() { var c = catOf(); return c && c.c.filter(function (l) { return l.id === V.lf; })[0]; }
+  function plOf(id) { return PL.filter(function (x) { return x.id === id; })[0]; }
   function at() {
     var w = WH.filter(function (x) { return x[0] === when; })[0], d = new Date();
     if (typeof w[2] === 'number') return new Date(d.getTime() + w[2] * 3600000);
@@ -7871,33 +7956,83 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var b = e.target.closest('button'); if (!b) return; when = b.getAttribute('data-w');
     [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); }); draw();
   });
+  function badge(l) { return '<span class="cs-lv cr-l' + l + '">' + LV[l].s + ' ' + LBL[l] + '</span>'; }
+  function maxLv(list, t) { var m = 1; list.forEach(function (x) { var p = x.p ? plOf(x.p) : null; var l = p ? lvOf(p, t) : maxLv(x.c || [], t); if (l > m) m = l; }); return m; }
+  function card(attr, ic, t, s, l) {
+    return '<button type="button" class="cs-c" ' + attr + '><span class="ic" aria-hidden="true">' + ic + '</span><span class="tx"><b>' + esc(t) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span>' + (l ? badge(l) : '') + '<span class="go" aria-hidden="true">›</span></button>';
+  }
+  function crumb() {
+    var a = [], t = TREE[V.io], c = catOf(), lf = leafOf();
+    if (t) a.push(t.ic + ' ' + t.t); if (c && V.v >= 2) a.push(c.t); if (lf && V.v >= 3) a.push(lf.t);
+    return '<div class="cs-crumb"><span>📍 ' + a.map(esc).join(' › ') + '</span><button type="button" data-cre>場所を選び直す</button></div>';
+  }
   function draw() {
-    var t = at(), d = t.getDay(), b = band(t);
+    var t = at(), d = t.getDay(), b = band(t), h = '';
     $('sosCrNow').textContent = (when === 'now' ? 'いま ' : '') + (t.getMonth() + 1) + '月' + t.getDate() + '日（' + DOW[d] + '）' + t.getHours() + ':' + ('0' + t.getMinutes()).slice(-2);
     $('sosCrBand').textContent = bandLabel(b) + 'の傾向';
-    $('sosCrGrid').innerHTML = PL.map(function (p) {
-      var l = level(p, d, b), th = threats(p, d, b)[0], bars = '';
-      for (var i = 1; i <= 5; i++) bars += '<span' + (i <= l ? ' class="on"' : '') + '></span>';
-      return '<button type="button" role="listitem" class="cr-t cr-l' + l + (p.id === sel ? ' sel' : '') + '" data-p="' + p.id + '" aria-label="' + esc(p.nm) + '：' + LV[l].t + '">'
-        + '<span class="ic" aria-hidden="true">' + p.ic + '</span><span class="nm">' + esc(p.nm) + '</span>'
-        + '<span class="lv"><i aria-hidden="true">' + LV[l].s + '</i>' + LBL[l] + '</span>'
-        + (th ? '<span class="top">多い：' + esc(CR[th.k].t) + '</span>' : '') + '<span class="bar" aria-hidden="true">' + bars + '</span></button>';
-    }).join('');
-    if (sel) detail(false);
+    P.setAttribute('data-cv', V.v);
+    if (V.v === 0) {
+      h = '<p class="cs-q">いま、どこにいますか？</p><div class="cs-io">'
+        + ['in', 'out'].map(function (k) { var x = TREE[k]; return '<button type="button" class="cs-big cs-' + k + '" data-io="' + k + '"><span class="ic" aria-hidden="true">' + x.ic + '</span><b>' + x.t + '</b><small>' + esc(x.s) + '</small></button>'; }).join('')
+        + '</div><button type="button" class="cs-all" data-call>📋 8つの場所を一覧で比べる</button>';
+    } else if (V.v === 1) {
+      var T = TREE[V.io];
+      h = crumb() + '<p class="cs-q">' + T.t + 'の、どこですか？</p><div class="cs-list">' + T.c.map(function (c) { return card('data-cat="' + c.id + '"', c.ic, c.t, c.s, maxLv(c.c, t)); }).join('') + '</div>';
+    } else if (V.v === 2) {
+      var C = catOf();
+      h = crumb() + '<p class="cs-q">もう少し詳しく選んでください</p><div class="cs-list">' + C.c.map(function (l) { return card('data-lf="' + l.id + '"', l.ic, l.t, '', lvOf(plOf(l.p), t)); }).join('') + '</div>';
+    } else if (V.v === 3) {
+      h = crumb();
+    } else if (V.v === 4) {
+      h = '<div class="cs-crumb"><span>📋 8つの場所の一覧</span><button type="button" data-cre>場所を選んで見る</button></div>';
+    }
+    $('sosCrStep').innerHTML = h;
+    var res = V.v >= 3;
+    $('sosCrWhen').hidden = !res; $('sosCrGrid').hidden = V.v !== 4;
+    if (V.v === 4) {
+      $('sosCrGrid').innerHTML = PL.map(function (p) {
+        var l = level(p, d, b), th = threats(p, d, b)[0], bars = '';
+        for (var i = 1; i <= 5; i++) bars += '<span' + (i <= l ? ' class="on"' : '') + '></span>';
+        return '<button type="button" role="listitem" class="cr-t cr-l' + l + (p.id === sel ? ' sel' : '') + '" data-p="' + p.id + '" aria-label="' + esc(p.nm) + '：' + LV[l].t + '">'
+          + '<span class="ic" aria-hidden="true">' + p.ic + '</span><span class="nm">' + esc(p.nm) + '</span>'
+          + '<span class="lv"><i aria-hidden="true">' + LV[l].s + '</i>' + LBL[l] + '</span>'
+          + (th ? '<span class="top">多い：' + esc(CR[th.k].t) + '</span>' : '') + '<span class="bar" aria-hidden="true">' + bars + '</span></button>';
+      }).join('');
+    }
+    if (V.v === 3) { sel = (leafOf() || {}).p || ''; detail(false, leafOf()); }
+    else if (V.v === 4 && sel) detail(false, null);
+    else $('sosCrDet').hidden = true;
   }
+  /* 次の段階へ（履歴に積む） */
+  function step(o) {
+    for (var k in o) V[k] = o[k];
+    depth++; try { history.pushState({ sosPnl: 'sosCrimeP', cs: depth, cv: { v: V.v, io: V.io, cat: V.cat, lf: V.lf } }, '', location.href); } catch (e) {}
+    draw(); P.querySelector('.pn-body').scrollTop = 0;
+  }
+  $('sosCrStep').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-io')) { step({ v: 1, io: b.getAttribute('data-io'), cat: '', lf: '' }); }
+    else if (b.hasAttribute('data-cat')) { step({ v: 2, cat: b.getAttribute('data-cat'), lf: '' }); }
+    else if (b.hasAttribute('data-lf')) { step({ v: 3, lf: b.getAttribute('data-lf') }); try { if (window.sosTrack) window.sosTrack('crime', 'place_' + V.io + '_' + V.cat + '_' + V.lf); } catch (er) {} }
+    else if (b.hasAttribute('data-call')) { sel = ''; step({ v: 4 }); }
+    else if (b.hasAttribute('data-cre')) { if (depth > 0) { ours = true; resetTo = 1; history.go(-depth); } else { V = { v: 0, io: '', cat: '', lf: '' }; draw(); } }
+  });
   $('sosCrGrid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-p]'); if (!b) return; sel = b.getAttribute('data-p');
     [].forEach.call(this.children, function (c) { c.classList.toggle('sel', c === b); });
-    detail(true); try { if (window.sosTrack) window.sosTrack('crime', 'place_' + sel); } catch (er) {}
+    detail(true, null); try { if (window.sosTrack) window.sosTrack('crime', 'place_' + sel); } catch (er) {}
   });
-  function detail(scroll) {
-    var p = PL.filter(function (x) { return x.id === sel; })[0]; if (!p) return;
+  function detail(scroll, lf) {
+    var p = plOf(sel); if (!p) return;
     var t = at(), d = t.getDay(), b = band(t), l = level(p, d, b), th = threats(p, d, b), mm = M[p.id] || {};
-    var h = '<div class="cr-dh cr-l' + l + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><small>' + esc(p.nm) + '・' + bandLabel(b) + '</small><b>' + LV[l].s + ' ' + LV[l].t + '</b><small>' + LV[l].m + '</small></span></div><div class="cr-db">';
-    h += '<b>この場所の24時間（' + DOW[d] + '曜日）</b><div class="cr-day">';
+    var nm = lf ? lf.t : p.nm, ic = lf ? lf.ic : p.ic;
+    var h = '<div class="cr-dh cr-l' + l + '"><span class="ic" aria-hidden="true">' + ic + '</span><span><small>' + esc(nm) + '・' + bandLabel(b) + '</small><b>' + LV[l].s + ' ' + LV[l].t + '</b><small>' + LV[l].m + '</small></span></div><div class="cr-db">';
+    if (lf && lf.x) h += '<div class="ms cs-pt"><h3>📍 ' + esc(lf.t) + 'でのポイント</h3><ul>' + lf.x.map(function (li) { return '<li>' + li + '</li>'; }).join('') + '</ul></div>';
+    h += '<b class="cs-h">この場所の24時間（' + DOW[d] + '曜日）</b><div class="cr-day">';
     for (var i = 0; i < 12; i++) h += '<span class="cr-l' + level(p, d, i) + (i === b ? ' now' : '') + '" title="' + bandLabel(i) + '：' + LV[level(p, d, i)].t + '"></span>';
     h += '</div><div class="cr-dayx">' + [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>';
     h += '<b>この時間に多い犯罪</b><div class="cr-th">' + th.map(function (x) { return '<div><span>' + CR[x.k].ic + ' ' + esc(CR[x.k].t) + '</span><span class="g"><i style="width:' + Math.round(x.p * 100) + '%"></i></span><span>' + Math.round(x.p * 100) + '%</span></div>'; }).join('') + '</div>';
+    if (lf) h += '<p class="cs-src">危険度は、警察庁の統計の「' + esc(p.nm) + '」の区分から計算しています。</p>';
     h += '<div class="cr-act"><button type="button" style="background:#b71c1c" onclick="sosPaStart(\'night\')">📢 防犯ブザー</button><a href="tel:110" style="background:#1565c0">📞 110番</a><button type="button" style="background:#00693e" data-cnear>📍 近くの交番</button><button type="button" style="background:#3b2a6b" data-cman>📕 防犯マニュアル</button></div>';
     th.forEach(function (x) { var c = mm[x.k]; if (!c) return; h += '<div class="ms"><h3>' + CR[x.k].ic + ' ' + esc(CR[x.k].t) + 'の対策</h3><p class="fact">' + c.f + '</p><ul>' + c.l.map(function (li) { return '<li>' + li + '</li>'; }).join('') + '</ul></div>'; });
     if (p.id === 'house' || p.id === 'mansion') h += HOMEBOX;
@@ -7910,26 +8045,38 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     else if (e.target.closest('[data-cman]')) { if (window.sosManOpen) window.sosManOpen('night'); }
   });
 
-  /* ---------- 開く・閉じる（スマホの戻るボタンでも閉じる） ---------- */
-  var pushed = false;
+  /* ---------- 開く・閉じる（スマホの戻るボタンでも1段階ずつ戻る） ---------- */
+  var pushed = false, ours = false, resetTo = 0, goHome = false;
   window.sosCrimeOpen = function (ev) {
     var top = !!(ev && ev.currentTarget && ev.currentTarget.closest && ev.currentTarget.closest('#sosPaOverlay'));
     P.classList.toggle('top', top); P.classList.add('show'); P.querySelector('.pn-body').scrollTop = 0;
+    V = { v: 0, io: '', cat: '', lf: '' }; depth = 0; sel = '';
     draw(); clearInterval(timer); timer = setInterval(function () { if (when === 'now' && P.classList.contains('show')) draw(); }, 60000);
     try { if (!(history.state && history.state.sosPnl)) { history.pushState({ sosPnl: 'sosCrimeP' }, '', location.href); pushed = true; } } catch (e) {}
     try { if (window.sosTrack) window.sosTrack('crime', 'open'); } catch (er) {}
   };
-  var ours = false;
+  function hide() { P.classList.remove('show'); clearInterval(timer); depth = 0; }
   function close(home) {
-    P.classList.remove('show'); clearInterval(timer);
-    if (pushed && history.state && history.state.sosPnl === 'sosCrimeP') { pushed = false; if (home) { try { history.replaceState(null, '', location.href); } catch (e) {} } else { ours = true; history.back(); } }
-    if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+    var n = depth + (pushed ? 1 : 0);
+    hide(); pushed = false;
+    if (n > 0) { ours = true; goHome = !!home; resetTo = 0; history.go(-n); }
+    else if (home) { if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
   }
-  P.querySelector('[data-cclose]').addEventListener('click', function () { close(false); });
+  // 画面の「◀ 戻る」：選んでいる途中なら1段階戻る
+  P.querySelector('[data-cclose]').addEventListener('click', function () { if (depth > 0) history.back(); else close(false); });
   P.querySelector('[data-chome]').addEventListener('click', function () { close(true); });
   window.addEventListener('popstate', function (e) {
-    if (ours) { ours = false; e.stopImmediatePropagation(); return; }
-    if (P.classList.contains('show') && !(e.state && e.state.sosPnl)) { P.classList.remove('show'); clearInterval(timer); pushed = false; e.stopImmediatePropagation(); }
+    if (ours) {
+      ours = false; e.stopImmediatePropagation();
+      if (resetTo) { resetTo = 0; depth = 0; V = { v: 0, io: '', cat: '', lf: '' }; draw(); P.querySelector('.pn-body').scrollTop = 0; }
+      else if (goHome) { goHome = false; if (window.sosHomeAll) window.sosHomeAll(); else if (window.sosGo) window.sosGo('home'); }
+      return;
+    }
+    if (!P.classList.contains('show')) return;
+    var s = e.state;
+    if (s && s.sosPnl === 'sosCrimeP' && s.cs && s.cv) { depth = s.cs; V = { v: s.cv.v, io: s.cv.io, cat: s.cv.cat, lf: s.cv.lf }; draw(); P.querySelector('.pn-body').scrollTop = 0; e.stopImmediatePropagation(); }
+    else if (depth > 0) { depth = 0; V = { v: 0, io: '', cat: '', lf: '' }; draw(); P.querySelector('.pn-body').scrollTop = 0; e.stopImmediatePropagation(); }
+    else if (!(s && s.sosPnl)) { hide(); pushed = false; e.stopImmediatePropagation(); }
   }, true);
 
   /* ---------- 入口 ---------- */
