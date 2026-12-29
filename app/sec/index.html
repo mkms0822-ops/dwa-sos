@@ -1057,6 +1057,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>家族に知らせる：</b>「📲 家族のスマホに知らせる」で、「外出をはじめたとき」「休憩したとき」「家に着いたとき」を選ぶと、そのときに家族のスマホへ通知します（外出時間と歩数、選べば現在地の地図リンクも）。先に「📲 別のスマホに知らせる」をオンにして、家族のスマホを登録しておいてください。</p>
         <p><b>🎯 目標・ほめる声・スタンプ：</b>「🎯 目標とからだ」で1日の目標と月間目標を決めると、目標の4分の1・半分・4分の3・あと少しのときに、声でほめたり、はげましたりします。目標を達成すると、おめでとうの画面と音楽が流れ、カレンダーに🏅スタンプ（月間目標は🏆）が付きます。年齢と体重を入れると、消費カロリーの目安も出します。</p>
         <p><b>📅 歩数カレンダー：</b>「📅 歩数カレンダー」で、日ごとの歩数・消費カロリー・🏅を月のカレンダーで、月ごとの合計と🏆（月間目標を達成した月）を年の一覧で、外出の記録（日付・出発・帰宅・外出時間・歩数・消費カロリー）を一覧で見られます。記録はこの端末の中だけに保存し、<b>地図や家の場所、歩いた道は記録しません</b>。運営者には、目標を達成したかどうかだけが届きます（「利用状況の送信」がオンのとき）。</p>
+        <p><b>📺 24時間パネルに歩数を送る：</b>別の端末（タブレットなど）で24時間見守りパネルを使っていると、外出中の歩数をそのパネルに出せます。まずパネルの⚙設定で「📱 ほかのスマホの歩数も出す」の「番号を作る」を押します。次に、外出に持って行くスマホでパネルのQRコードを読み取るか、外出モードの「📺 24時間パネルに歩数を送る」に番号を入れ、端末の名前（例：お母さんのスマホ）を付けて「つなぐ」を押します。iPhoneは、ホーム画面に追加したアプリの方で番号を入れてください。</p>
+        <p>送るのは、今日の歩数・外出中かどうか・外出時間・目標と、端末の名前だけです。<b>場所は送りません。</b>パネルでは「📱 お母さんのスマホ 3,200歩」のように、今日送ってきたスマホを3台まで表示します。やめるときは「やめる」を押します。パネルで「番号を作り直す」を押すと、前の番号は使えなくなります。</p>
         <p><b>⌚ 腕時計の歩数：</b>腕時計やそのアプリ（Redmi・Xiaomiは「Mi Fitness」）に出ている歩数を入れて「取り込む」を押すと、その日の歩数を置きかえます（スマホの歩数とは足しません）。目標・スタンプ・カレンダー・消費カロリーにも反映します。自動では取り込みません。</p>
         <p><b>ご注意：</b>この画面を開いている間だけ数えます（画面は消えないようにします）。歩数は目安です。転倒が心配な方は、転倒検知もいっしょに使ってください。家の場所・歩数は、端末の中にだけ保存します。</p></details>
       <details><summary>🌐 地震検知</summary>
@@ -1079,30 +1081,67 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>スマホの着信も知らせる（Android）：</b>見守りの画面の「📱 スマホの着信も知らせる」をオンにすると、QRコードが出ます。スマホ（Android 7 以降）のカメラで読み取り、専用アプリ「電話の見守り」を入れてつなぎます（くわしい手順は画面にあります。無料のアプリ「MacroDroid」を使う方法もあります）。スマホはマナーモード・バイブのままで、知らない番号から電話が来ると、この端末に番号が大きく出て、注意の声が流れます。</p>
         <p>スマホの着信音そのものを注意の声にしたいときは、「詐欺電話 注意の着信音」（Android用 mp3・iPhone用 m4r）をお使いください。</p></details>
       <details><summary>🚗 ドライブモード（ルート上の警報・地震を音声で）</summary>
-        <p>ホームの「🚗 ドライブモード」から開きます。目的地を入れてルートを検索し、「▶ 見張りを始める」を押すと、<b>今いる場所とこの先のルート上</b>の特別警報・危険警報・警報（気象庁）、緊急地震速報・震度・津波警報を見張り、危険なときは<b>警報音と音声</b>で「約○km先の○○市に大雨特別警報」のように知らせます。</p>
+        <p>ホームの「🚗 ドライブモード」から開きます。目的地を入れてルートを検索し、「見張り」のスイッチをオンにすると、<b>今いる場所とこの先のルート上</b>の特別警報・危険警報・警報（気象庁）、緊急地震速報・震度・津波警報を見張り、危険なときは<b>警報音と音声</b>で「約○km先の○○市に大雨特別警報」のように知らせます。</p>
         <p><b>画面に出るもの：</b>今いる場所、速度、制限速度（地図データにある道路のみ）、外気温（近くのアメダス）、路面の危険度（凍結・積雪の目安）、積雪の深さ、いまの雨と3時間の予想雨量、この先の危険の一覧。</p>
-        <p><b>すぐ使えるボタン：</b>110番・119番・#9910（道路の異状）・#7119（救急相談）・#8139（JAFロードサービス）・171（災害用伝言ダイヤル）、道路交通情報（JARTIC・ドラとら・国土交通省）。「📖 運転中の緊急対応マニュアル」では、地震・冠水・故障・高速道路での停止・事故・大雪・車両火災・土砂災害のときの対応を読めます（🔊 音声で聞くこともできます）。</p>
+        <p><b>すぐ使えるボタン：</b>画面の上には、110番・119番・#9910（道路の異状）・#7119（救急相談）・#8139（JAFロードサービス）・171（災害用伝言ダイヤル）の番号が並んでいます。その下の4つのボタンは、見張り・SOSビーコン・サイレン・家族に知らせるです。「🚦 道路の情報」には、JARTIC・ドラとら・国土交通省へのリンクがあります。「📖 運転中の緊急対応マニュアル」では、地震・冠水・故障・高速道路での停止・事故・大雪・車両火災・土砂災害のときの対応を読めます（🔊 音声で聞くこともできます）。</p>
         <p><b>カーナビと一緒に使う（2画面）：</b>Androidのスマホ・タブレットはほとんどの機種で、iPadはiPadOSの画面分割で、地図アプリと並べて使えます。iPhoneは2画面にできないため、ドライブモードの画面を開いたままにしてください。機種ごとの手順は、ドライブモードの画面の「📱 カーナビと並べて使う（2画面）」に書いてあります。</p>
         <p><b>ご注意：</b>運転中に画面を操作しないでください。設定は停車中に行い、同乗者がいれば操作をお願いしてください。路面の危険度は気温などからの<b>目安</b>で、実際の路面を確かめたものではありません。画面を開いている間だけ動きます。位置は、住所の割り出し・ルート検索・制限速度・予想雨量のためだけに各サービスへ送ります。</p>
         <p><b>🎙 音声操作（オン・オフ）：</b>ドライブモードの画面の「音声操作」をオンにすると、おしゃべりなしで、話しかけるだけで操作と読み上げができます。「京都駅まで行きたい」「○○を検索」でルートを調べ（別の場所なら「違う」）、「リルート」「ルートを探し直して」で探し直します。「次はどっち？」で次に曲がる場所を、「今の気温は？」「路面の様子は？」「雪は積もってる？」「雨は降る？」「制限速度は？」「ここはどこ？」「この先の警報は？」「あと何キロ？」などで、それぞれの情報を読み上げます。「見張りを始めて」「音声案内を止めて」「警報音を消して」「110番」「JAF」もできます。同乗者の会話にまちがえて反応するときは、設定で「『ドライブ』と呼びかけたときだけ反応する」をオンにしてください（「ドライブ、今の気温は？」のように話します）。Androidでは、聞き取りを始めるときに「ピコン」と音が鳴ることがあります。音声操作では聞き取りをなるべく切らずに続けて、鳴る回数を減らしています。それでも気になるときは、設定で「『🎤 押して話す』を押したときだけ聞く」をオンにすると、押したときだけ鳴ります。</p>
+        <p><b>🎙 聞き取りのコツ：</b>「ドライブ」とだけ言うと「はい」と返して、10秒待ちます。そのあいだは、呼びかけなしで次の言葉を話せます。車内の雑音そのものは消せないので、スマホを口の近くに置くか、Bluetoothのマイクを使うと聞き取りやすくなります。うるさい道では「押したときだけ聞く」も使えます。</p>
         <p><b>🛣 ルートの種類：</b>目的地を検索すると、「🚀 高速道路あり」「💴 有料道路なし」「🛣 高速道路なし」「🏘 下道の最短ルート」から選べます（前回選んだものに枠が付きます）。音声操作では「どのルートにしますか？」と聞くので、「高速あり」「有料なし」「高速なし」「下道最短」のように答えます。走っている途中でも「下道の最短に変えて」「有料道路なしに変えて」のように話すと、ルートを変えます。条件どおりのルートを調べられないときは、通常のルートを出して、そのことを知らせます。</p>
         <p><b>🖥 タブレット・パソコン：</b>横幅の広い画面では、左に操作のボタン、まん中に大きな地図、右に走っている場所・警報・ルート・施設の情報を並べます（横幅が中くらいのときは、左に操作と情報、右に地図）。地図は、下に動かしても見えたままです。上の「⛶ 全画面」で、画面いっぱいに表示できます（iPhoneを除く）。</p>
-        <p><b>📷 車間距離カメラ：</b>スマホのカメラを前に向けてホルダーに固定し、「車間距離カメラを始める」を押すと、前の車（乗用車・トラック・バス・バイク）を見つけて、写った幅から距離の目安と「何秒の車間か」（GPSの速度から計算）を表示します。時速15km以上で、設定した車間（はじめは2秒＝「2秒ルール」）より近づくと「ピッ」と声で注意し、急に近づいてぶつかりそうなときや、とても近いときは、短い警報音を連続で鳴らして「前の車に近づきすぎです」と知らせます。距離は目安で、数mずれることがあります。止まっているときに「距離を合わせる」で補正できます。映像は端末の中で判定するだけで、録画・送信はしません。運転の補助で、安全確認の代わりにはなりません。</p>
+        <p><b>💥 衝撃検知：</b>「衝撃検知」のスイッチでオン・オフします。車間距離カメラと衝撃検知の説明や設定は、それぞれのスイッチの下の「説明と設定」を押すと開きます。</p>
+        <p><b>📷 車間距離カメラ：</b>スマホのカメラを前に向けてホルダーに固定し、「車間距離カメラ」のスイッチをオンにすると、前の車（乗用車・トラック・バス・バイク）を見つけて、写った幅から距離の目安と「何秒の車間か」（GPSの速度から計算）を表示します。時速15km以上で、設定した車間（はじめは2秒＝「2秒ルール」）より近づくと「ピッ」と声で注意し、急に近づいてぶつかりそうなときや、とても近いときは、短い警報音を連続で鳴らして「前の車に近づきすぎです」と知らせます。距離は目安で、数mずれることがあります。止まっているときに「距離を合わせる」で補正できます。映像は端末の中で判定するだけで、録画・送信はしません。運転の補助で、安全確認の代わりにはなりません。</p>
         <p><b>💥 衝撃検知：</b>見張り中にスマホが強い衝撃（はじめは4G）を受けると、転倒検知と同じように20秒数えます。「大丈夫です」を押すと取り消して、家族に「復旧」を知らせます。反応がなければ警報音と画面の点滅で周りに知らせ、家族に今いる場所の地図を通知します。警報を止めるときは「私は本人ではありません（通行人）」「私は救急隊員です（救急搬送）」「本人です。大丈夫です」から選び、それぞれ家族に知らせます。119番・110番の発信ボタンと、現在地の表示もあります。</p>
+        <p><b>🌡 スマホの表示：</b>スマホでは、走っている場所の様子を記号と短い言葉で出します。路面は ○（低い）△（注意）✕（危険）、積雪は「あり・なし」、雨は ☔（降っている）⛅（くもり）🌞（晴れ）、予想雨量は「あり・なし・ほぼなし」です。理由や数字は「くわしく見る」で確認できます。</p>
+        <p><b>📱 スマホの横向き：</b>ドライブモードは、スマホを横向きにしても使えます。横向きでは、左に「見張り・SOS・家族に知らせる」などの操作、右に地図を並べます。ホルダーに横向きで付けるときに便利です。向きが変わらないときは、スマホの「自動回転」をオンにしてください。ドライブモードを閉じると、縦向きに戻ります。<br>機種によっては、ホーム画面のアイコンから開くと「自動回転」がオンでも回らないことがあります。そのときは、上の「🔄 横向き」を押すと、全画面にして横向きにします。「📱 縦に戻す」で元に戻ります。</p>
         <p><b>🧩 画面のレイアウト：</b>ドライブモードの上の「🧩 表示」で、画面の並べ方を選べます（この端末に保存）。<br>
         ・<b>おしゃべりモードのときの画面</b>：「おしゃべりだけ（画面いっぱい）」「3画面（Live表示・地図・おしゃべり）」「2画面（地図・おしゃべり）」から選べます。Live表示には、見張りの状態・次の曲がり角・SOS・家族に知らせる・いまの場所・警報だけを出します。縦長のタブレットでは、おしゃべりを画面の下半分に出します。おしゃべり中も「🗺 地図と並べる」「⬜ おしゃべりだけ」ですぐ切り替えられます（2画面・3画面は、横幅900px以上のタブレット・パソコン、または縦長のタブレットで使えます）。<br>
         ・<b>おしゃべりの幅</b>（せまい・ふつう・ひろい）、<b>ふだんの画面の分け方</b>（自動・1列・2列・3列）、<b>文字とボタンの大きさ</b>（ふつう・大きい・とても大きい）、<b>左右の入れ替え</b>（操作ボタンを右側に）も選べます。<br>
         ・<b>走っている間は、大事な表示だけにする</b>（はじめからオン）：時速10km以上で走っている間は、マニュアル・施設検索・設定などの欄を隠し、止まると元に戻します。</p>
         <p><b>🗺 地図：</b>ドライブモードの画面に、国土地理院の地図を出します。現在地（進む向きの矢印）、ルートの線、目的地（🏁）、探した施設のマークが出て、施設のマークを押すと「ここに寄る」「Googleでナビ」を選べます。地図は現在地を追いかけて動きます。指で動かすと追いかけるのをやめるので、「📍 現在地」で戻します。「⤢ ルート全体」でルート全体を、「🌙 暗い地図」で夜でもまぶしくない地図にします（夜は自動で暗くなります）。「表示する」のチェックを外すと地図を消せます。地図の表示には通信が必要です。</p>
+        <p><b>🗺 2D・3Dの切り替え：</b>地図の下のボタンで選びます。「2D（北が上）」は平らな地図です。「3D（立体）」は、斜め上から見た立体の地図です。3Dは通信が必要で、2Dより通信量と電池を多く使います。古い端末で動きが重いときは、2Dにしてください。</p>
+        <p><b>🚗 現在地の印：</b>地図の下の「現在地の印」で、印の形と色を選べます。形は、自転車・バイク・普通乗用車・トラック・スポーツカー・丸・三角・ピン・人（男性）・人（女性）の10種類、色は赤・青・黄・緑・紫の5色です。乗り物・丸・三角は進む向きに合わせて回り、ピンと人は立ったまま表示します。3Dの地図では、印が立体になり、地図の傾きと向きに合わせて見え方が変わります。</p>
+        <p><b>↪ 右左折の拡大図：</b>3Dの地図で道案内をしているときは、曲がる約10秒前（走る速さから計算します）になると画面が分かれ、曲がる地点を大きくした図と、曲がる向きの矢印を出します。曲がり終わると元に戻ります。「閉じる」で、その場所の図を消せます。見張りをオンにして、目的地を入れているときに出ます。運転中は画面を見つめず、音声の案内と実際の標識・信号に従ってください。</p>
+        <p><b>🛣 現在地を道路に合わせる：</b>GPSの位置が道路から少しずれたときは、地図の上の現在地の印を、近くの道路に自動で合わせます（案内中のルートと、進む向きが合う道を選びます）。道路から大きく離れているときや、GPSの精度がとても悪いときは、そのままの位置を出します。直すのは地図の表示だけで、SOSや家族に知らせる位置は、GPSの位置をそのまま使います。</p>
+        <p><b>🧭 3Dの地図の向き：</b>3Dの地図の左上のボタンで、「進行方向」（進む向きが上）、「北向き」（北が上）、「自由」（指2本を回した向きのまま）を選べます。「進行方向」や「北向き」のときに指2本で大きく回すと、「自由」に切りかわります。声でも「ドライブ、地図を北向きにして」と言えます。</p>
+        <p><b>👁 3Dの視点：</b>3Dの地図の左下のボタンで、「上空」（真上に近い俯瞰）、「後方」（後ろ上からの俯瞰）、「後方低め」（後ろの低い位置からの俯瞰。先まで見えます）を選べます。指2本を地図に置いて、そろえて上下に動かすと、見る高さを細かく調整できます（上へ動かすと低い視点、下へ動かすと上空の視点）。選んだ視点と高さは、次も使います。声でも「ドライブ、視点を上空にして」と言えます。</p>
+        <p><b>⛶ 地図を全画面：</b>地図を画面いっぱいに出します。見張り・SOS・サイレン・家族・音声・電話・2Dと3Dの切り替え・現在地・全体・施設の小さいボタンが残ります。「位置」で、ボタンの場所を上・右・左に変えられます。「閉じる」で元の画面に戻ります。声でも「ドライブ、地図を全画面」「ドライブ、3Dの地図にして」と言えます。</p>
+        <p><b>📍 地図をタップして目的地に：</b>2D・3Dのどちらの地図でも、行きたい場所を指で軽く押すと、そこに📍の印と「🏁 ここを目的地にする」「⭐ 目的地に登録」のボタンが出ます。「ここを目的地にする」を押すと、そこまでのルートの候補（一般道・有料道・高速）を調べます。「目的地に登録」を押すと名前を付けて「⭐ 登録した目的地」に入ります（自宅・職場・実家など）。地図を指で動かしたときや、印・ボタンを押したときは出ません。やめるときは「✕」を押してください。運転中は操作しないでください。</p>
         <p><b>📲 家族に知らせる：</b>ドライブモードの紫のボタンで、「事故にあいました」「車が故障して止まっています」「体調が悪く、車を止めています」「動けなくなっています」「無事です」「遅れます」から選んで、<b>今いる場所の地図のリンク</b>といっしょに家族のスマホへ通知します（「📲 別のスマホに知らせる」＝ntfy の設定が必要です）。音声操作・おしゃべりでも「家族に知らせて」「家族に故障を知らせて」と話し、「はい」と答えると送ります。電波がないときは、つながったときに自動で送り直します。</p>
         <p><b>🆘 SOSビーコン・🚨 サイレン：</b>ドライブモードの画面の上にあるボタンで、音と光のSOSビーコンや、大きなサイレンをすぐ始められます（事故・立ち往生・閉じ込めのときなど）。音声操作・おしゃべりモードでも「サイレンを鳴らして」「SOSビーコン」で始まり、「サイレンを止めて」で止まります。「📍 近くを探す」ボタン（施設を探す欄の横）では、避難場所・病院・AED・交番などを探せます。</p>
-        <p><b>🏪 近くの施設を探す：</b>ガソリンスタンド・コンビニ・ファミレス・食事のできるお店・ファストフード・カフェ・サービスエリアや道の駅・トイレ・駐車場・EV充電・病院・警察を、ボタンや店の名前（「セブンイレブン」「ガスト」など）で探せます。ルートを設定して走っているときは、この先約20kmのルート沿いを優先し、見つからなければ周り（5km→15km）を探します。「🚗 ここに寄る」で寄り道のルートにし、あとで「元の目的地に戻って」と話すと、もとのルートに戻ります。音声操作では「近くのコンビニ」「ガソリンスタンドを探して」「トイレに行きたい」のように話すと、いちばん近い所を読み上げ、「はい」で寄り道、「次」でほかの候補を読み上げます。施設の情報は OpenStreetMap のもので、営業時間や閉店が反映されていないことがあります。</p>
+        <p><b>🏪 近くの施設を探す：</b>地図の右上の「近くの施設」を押すと開きます。ガソリンスタンド・コンビニ・ファミレス・食事のできるお店・ファストフード・カフェ・サービスエリアや道の駅・トイレ・駐車場・EV充電・病院・警察を、ボタンや店の名前（「セブンイレブン」「ガスト」など）で探せます。ルートを設定して走っているときは、この先約20kmのルート沿いを優先し、見つからなければ周り（5km→15km）を探します。「🚗 ここに寄る」で寄り道のルートにし、あとで「元の目的地に戻って」と話すと、もとのルートに戻ります。音声操作では「近くのコンビニ」「ガソリンスタンドを探して」「トイレに行きたい」のように話すと、いちばん近い所を読み上げ、「はい」で寄り道、「次」でほかの候補を読み上げます。施設の情報は OpenStreetMap のもので、営業時間や閉店が反映されていないことがあります。</p>
+        <p><b>🔎 店名・施設名で探す：</b>声でも文字でも、店や施設の名前で目的地を探せます。「○○に寄りたい」「○○はどこ」「京都駅の近くの○○」のように話せます。今いる場所に近いものから選びます。違う場所のときは「違う」と言ってください。地図の情報は OpenStreetMap のもので、載っていない店は見つからないことがあります。そのときは、地名と一緒に言うか、住所で探してください。</p>
         <p><b>🗺 Googleマップと一緒に使う：</b>施設の結果ごとに「🧭 Googleでナビ」（Googleマップのナビで向かう）と「🔎 Googleマップで確かめる」（営業時間・口コミを見る）を、検索結果の上に「Googleマップで『コンビニ』を探す」を付けています。目的地のルートの欄にも「🧭 Googleマップでナビ」があります。音声操作では「グーグルでナビ」と話すと、Googleマップを開く大きなボタンを出します。Googleマップに切り替えると、2画面にしていない場合、このアプリの見張り（警報・地震・津波）は止まります。</p>
         <p><b>🧭 ルートの音声案内：</b>目的地を入れて見張りを始めると、曲がる場所の手前（一般道は約300m手前と直前、高速道路は約1km手前と直前）で「約300メートル先、馬場一丁目の交差点を、右方向です。国道171号に入ります。」のように（交差点の名前が地図にあるときは、名前も）声で案内し、画面の上にも次の案内を出します。ルートを外れると、自動で探し直します（設定で止められます）。案内は目安です。実際の道路の標識・交通規制に従ってください。</p>
         <p><b>💬 おしゃべりモード：</b>黄色いボタンで始めると、選んだ動物とおしゃべりしながら運転できます。おしゃべり中も、上の質問や操作、ルートの案内にそのまま答えます。「おしゃべりを終わりにして」で、もとの画面に戻ります。</p>
         <p><b>🚑 緊急のとき（音声操作・おしゃべりの両方）：</b>「事故を起こした」と話すと「けがをした人はいますか？」と聞き返し、答えに合わせて事故の対応を読み上げ、110番か119番の電話の画面を出します。「車が故障した」「煙が出た」「車が水につかった」「雪で動けない」なども、合ったマニュアルを読み上げます。「眠い」と話すと休憩をすすめます。警報のお知らせがあるときは、そちらを先に知らせます。</p>
         <p>聞き取りにはブラウザの音声認識を使います（Chromeでは音声がGoogleのサーバーに送られます）。電話は自動ではかからず、大きなボタンを押してかけます。</p>
         <p>ドライブモードだけのアイコンをホーム画面に置くこともできます（ドライブモードの画面の「📲 ホーム画面に置く」）。</p></details>
+      <details><summary>📺 24時間見守りパネル（タブレットなどに一日中出しておく）</summary>
+        <p>ホームの「24時間見守りパネル」から開きます。時計・天気・警報・地震・ニュースのテロップを大きく表示し、キャラクターが話しかけたり、音楽を流したりします。地震検知・地震速報・防犯・見守り・電話の見守りを、パネルを出したまま動かせます。充電しながら、部屋に置いて使うのがおすすめです。</p>
+        <p><b>上の段：</b>時計・「LIVE」・今日の歩数・家族に緊急連絡・119番・110番・設定を、1行に並べています。「LIVE」は動いている見張りがあると点滅し、押すと一覧が開きます。歩数を押すと、ほかのスマホの歩数も見られます。音楽を流している間は、曲名と「次の曲」「止める」も出ます（消灯中は画面の下に出ます）。注意情報や警報が出ているときは、その下に1行の帯が出て、押すとくわしい内容が開きます。</p>
+        <p><b>⚙ 設定：</b>画面の「⚙️ 設定」で、配色・文字の大きさ・並び・テロップの色や速さ・音楽・声の大きさなどを変えられます。「設定ボタンは長押しで開く」をオンにすると、さわっただけでは設定が開きません。</p>
+        <p><b>🌙 消灯：</b>⚙の「さわらないと消灯する」をオンにすると、決めた時間（30秒・1分・3分・5分・10分）さわらないとき、時計と天気だけを暗く出して電池を節約します。画面にさわるか、「💬 おしゃべり」で決めた名前を呼ぶと点きます。地震・警報・緊急のときは自動で点きます。</p>
+        <p><b>⏰ アラーム：</b>⚙の「⏰ アラーム（目覚まし）」で、時刻・曜日・音（チャイム・やさしい音・音楽）を決めて6つまで作れます。鳴ったら「止める」か「5分後にもう一度」を押します。朝に止めると、今日の日付と天気を声で伝えます。パネルを開いている間だけ鳴ります。</p>
+        <p><b>🧳 持ち運び中：</b>パネルの端末を動かすと、地震の揺れとまちがえることがあります。運ぶ前に、⚙の「見張る機能」か「LIVE」の一覧で「持ち運び中（地震検知を一時停止）」をオンにすると、決めた時間（10分・30分・1時間・3時間）だけ地震検知を止め、時間がたつと自動で再開します。地震速報（気象庁の情報）は止まりません。</p>
+        <p><b>🌐 地震の地図：</b>緊急地震速報（警報）が出たとき、震度5弱以上の地震のとき、住んでいる所で震度3以上のときに、震度を色分けした地図を画面に出します（気象庁の情報）。「強震モニタで今の揺れを見る」を押すと、防災科学技術研究所の強震モニタが開きます。本アプリが地震を予測するものではありません。</p>
+        <p><b>📷 見守りの画面：</b>⚙の「見守りの画面（自分の顔が映るカメラ）」で、自分の顔が映るカメラの画面と見守りの様子を、キャラクター・天気予報・外のどこに出すかを選べます。映すだけで、録画や送信はしません。</p>
+        <p><b>🚶 歩数計：</b>⚙の「🚶 歩数計を出す」で今日の歩数を表示します。「📱 ほかのスマホの歩数も出す」で番号を作ると、外出モードで歩いている別のスマホの歩数も出せます（外出モードの「📺 24時間パネルに歩数を送る」を参照）。</p>
+        <p><b>画面の向き：</b>パネルは、横向きでも縦向きでも使えます。向きが変わらないときは、スマホの「自動回転」をオンにしてください。ホーム画面のアイコンから開いて変わらないときは、「機能ごとにホーム画面にショートカットを置く」でパネルのアイコンを置くと変わるようになります。</p></details>
+      <details><summary>📣 笛モード（スマホで笛を鳴らす・笛の音をさがす）</summary>
+        <p><b>📣 笛を鳴らす：</b>がれきの下などに閉じこめられて動けないとき、スマホが「ピーッ・ピーッ・ピーッ」と笛の音を鳴らして、居場所を知らせます。電池がもつように、間をあけて鳴らし続けます。鳴らしている間は画面を黒くします。止めるときは、画面の下を2秒押し続けます。本物の笛を吹けるときは、そちらも吹いてください。</p>
+        <p><b>🔎 笛をさがす：</b>探す人のスマホのマイクで、防災笛・犬笛と、ほかのスマホの笛モードの音を聞き分けます。近づくほど、メーターが大きくなり、「カチカチ」が速くなります。「方向をしらべる」を押して、その場でゆっくり1周まわると、強く聞こえた向きが分かります。音はその場で調べるだけで、録音はしません。</p></details>
+      <details><summary>🧭 方角ナビ（行きたい方角を向くとピッピッと鳴る）</summary>
+        <p>行き先（方角・自宅・地図で選んだ場所・名前で検索した場所）を選んで「案内をはじめる」を押すと、その方角を向いている間、ピッピッピッと鳴ります。ホワイトアウトのときや、目が見えにくいときに、スマホをポケットに入れたまま使えます。ずれたら「右へ」「左へ」と声で教えることもできます。</p>
+        <p>ポケットに入れるときは「ポケットに入れる」を押し、はじめに20歩ほどまっすぐ歩いて、向きのずれを覚えさせます。画面はつけたままにしてください。案内は目安です。段差や車は知らせません。</p></details>
+      <details><summary>🎧 Bluetoothイヤホンで聞く</summary>
+        <p>Bluetoothイヤホンでは、声の聞き取り中に音が「通話用」に切りかわり、声や音楽が聞こえなくなることがあります。ドライブモードと24時間見守りパネルの設定にある「🎧 Bluetoothイヤホン」を「使う」にすると、話す前に聞き取りを止めてから話すようにします。ふだんは「自動」のままで使えます。</p></details>
+      <details><summary>⚙️ 画面と設定（言語・声での操作・並べかえ・電池の節約）</summary>
+        <p><b>🌐 言語：</b>ホームのいちばん上か⚙設定の「🌐 Language」で、日本語・やさしい日本語・英語・中国語（簡体・繁体）・韓国語・ベトナム語・ネパール語・インドネシア語・タガログ語・ポルトガル語・スペイン語・タイ語・フランス語・ドイツ語・イタリア語・ロシア語を選べます。命に関わる場面では、翻訳がまちがっていることもあるので、119番・110番では日本語で話すか、まわりの人に助けを求めてください。</p>
+        <p><b>🗣 声での操作：</b>おしゃべり（見守りモード・夜道モード・ドライブモード・24時間見守りパネル）の中で、「笛を鳴らして」「方角ナビを開いて」「外出モードをはじめて」などと話すと、その機能が動きます。</p>
+        <p><b>並べかえ：</b>ホームのボタンを長押しすると、並べかえたり、使わないボタンを隠したりできます。</p>
+        <p><b>🔋 電池の節約：</b>見張り中や外出モード中に1分さわらないと、画面を黒くして電池を節約します。下の「解除」ボタンを2秒押し続けると戻ります。警報や案内が出たら、すぐに戻ります。見張りは止まりません。</p></details>
       <details><summary>📲 機能ごとにホーム画面にショートカットを置く</summary>
         <p>ホームの「機能ごとにホーム画面にショートカットを置く」から機能を選ぶと、その機能のショートカットを置く画面が出ます。「📲 ホーム画面にショートカットを置く」を押してください。確認画面では「インストール」と表示されることがありますが、置かれるのはその機能のショートカットアイコンです。8つとも別々に置けます。アイコンを押すと、その機能がすぐ開きます。設定（顔の登録・通知など）は本体と共通です。Androidでは、本体の「SOS」アイコンを長押ししても各機能のショートカットが出ます。</p></details>
       <details><summary>⌚ 24時間見守り（スマートウォッチ）</summary>
@@ -1120,7 +1159,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <h4 id="man-priv">5. プライバシーポリシー</h4>
       <p>情報の取り扱いは、プライバシーポリシーに定めています。免責事項（救急事案・窃盗事案を含む）も記載しています。</p>
       <button class="sos-btn gray" type="button" onclick="sosGo('privacy')">🔒 プライバシーポリシーを見る</button>
-      <p class="pp-date">制定：2026年12月5日</p>
+      <p class="pp-date">制定：2026年12月5日／改定：2026年12月22日</p>
     </div>
   </div>
 
@@ -7207,7 +7246,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.13';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.29.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8050,6 +8089,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-vsel{ display:grid; gap:6px; margin:10px 0; padding:10px; border-radius:12px; border:1px solid #37474f; background:#121821; } #sosDriveP .dv-vsel select{ max-width:100%; min-height:40px; font:inherit; font-size:15px; }
   #sosDriveP .dv-vsel small{ font-size:12.5px; color:#a9b4bd; line-height:1.5; }
   #sosDriveP .dv-rcov{ position:absolute; left:52px; right:6px; top:6px; z-index:600; display:flex; flex-wrap:wrap; gap:4px; padding:5px; border-radius:12px; background:rgba(13,17,23,.82); border:1px solid #37474f; max-height:48%; overflow:auto; }
+  #sosDriveP .dv-tapov{ position:absolute; left:52px; right:6px; top:6px; z-index:620; padding:8px 10px; border-radius:12px; background:rgba(13,17,23,.94); border:2px solid #64b5f6; color:#eef2f5; box-shadow:0 2px 10px rgba(0,0,0,.45); }
+  #sosDriveP .dv-tapov .h{ display:flex; align-items:flex-start; gap:6px; } #sosDriveP .dv-tapov .h b{ flex:1; min-width:0; font-size:15.5px; line-height:1.4; overflow-wrap:anywhere; } #sosDriveP .dv-tapov .h small{ display:block; font-size:12.5px; font-weight:600; color:#a9b4bd; }
+  #sosDriveP .dv-tapov .h button{ flex:none; min-width:40px; min-height:36px; border-radius:8px; border:1px solid #607d8b; background:#263238; color:#eef2f5; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+  #sosDriveP .dv-tapov .bt{ display:flex; gap:6px; margin-top:6px; } #sosDriveP .dv-tapov .bt button{ flex:1; min-height:46px; padding:4px 6px; border-radius:10px; border:0; background:#1565c0; color:#fff; font:inherit; font-size:14.5px; font-weight:900; line-height:1.25; cursor:pointer; }
+  #sosDriveP .dv-tapov .bt button.f{ background:#2e7d32; } #sosDriveP .dv-tapov .bt button:disabled{ background:#455a64; color:#cfd8dc; cursor:default; } #sosDriveP .dv-tapov .ms{ margin-top:4px; font-size:13px; color:#a5d6a7; } #sosDriveP .dv-tapov .ms:empty{ display:none; }
+  #sosDriveP .dv-tappin{ font-size:30px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); pointer-events:none; }
   #sosDriveP .dv-rcov .h{ display:flex; align-items:center; gap:6px; font-size:14px; font-weight:800; color:#cfd8dc; } #sosDriveP .dv-rcov .h span{ flex:1; } #sosDriveP .dv-rcov .h{ flex-basis:100%; }
   #sosDriveP .dv-rcov .h button{ min-height:34px; padding:2px 10px; border-radius:8px; border:1px solid #607d8b; background:#263238; color:#eef2f5; font:inherit; font-size:13.5px; font-weight:800; }
   #sosDriveP .dv-rcov .r{ display:flex; align-items:center; gap:8px; min-height:44px; padding:4px 8px; border-radius:10px; border:2px solid transparent; background:#161b22; color:#eef2f5; font:inherit; text-align:left; cursor:pointer; }
@@ -8062,6 +8107,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP #dvMap.dark .leaflet-tile-pane{ filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.8); }
   #sosDriveP .dv-me{ width:44px; height:44px; filter:drop-shadow(0 1px 3px rgba(0,0,0,.65)); } #sosDriveP .dv-me svg{ display:block; }
   #sosDriveP .dv-me.dot .dir{ display:none; }
+  #sosDriveP .g3me, #sosDriveP .g3me *{ pointer-events:none; }
+  #sosDriveP #dvMap3 .g3back{ position:absolute; left:50%; bottom:58px; transform:translateX(-50%); z-index:5; } #sosDriveP #dvMap3 .g3back[hidden]{ display:none; }
+  #sosDriveP #dvMap3 .g3back button{ min-height:44px; padding:6px 16px; border-radius:999px; border:2px solid #fff; background:#1565c0; color:#fff; font:inherit; font-size:15px; font-weight:900; box-shadow:0 2px 8px rgba(0,0,0,.4); cursor:pointer; white-space:nowrap; }   /* 現在地の印は押せないように（指が印に乗っても、地図の操作になる） */
   #sosDriveP .dv-me3{ width:110px; height:130px; filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.6)); } #sosDriveP .dv-me3 svg{ display:block; }
   #sosDriveP #dvJv{ position:relative; display:none; background:#e8eef2; overflow:hidden; } #sosDriveP #dvJv.on{ display:block; }
   #sosDriveP.jv-t .dv-mapsec #dvMapBox.jv-t, #sosDriveP.jv-r .dv-mapsec #dvMapBox.jv-r{ display:flex !important; }
@@ -8138,6 +8186,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP.wide:not(.mapfs) .dv-colM #dvMap, #sosDriveP.wide:not(.mapfs) .dv-colM #dvMap3{ min-height:60px !important; }
   #sosDriveP.wide:not(.mapfs) .dv-colM .dv-mapsec, #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-mapsec{ height:calc(var(--bh, 100dvh) - 36px) !important; }
   #sosDriveP.wide .dv-colM .dv-mapmode, #sosDriveP.wide .dv-colM .dv-maptools{ flex:none; flex-wrap:nowrap; }
+  /* スマホの横向き（全画面でないとき）：走行中は地図の見出しの行を隠し、ボタンの行を低くして、地図を広く出す */
+  #sosDriveP.pl.wide.run:not(.mapfs) .dv-colM .dv-maph{ display:none; } #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-mapsec{ padding-top:6px; padding-bottom:6px; }
+  #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-mapmode, #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-maptools{ margin-top:4px; gap:4px; } #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-mapmode button, #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-maptools button{ min-height:34px; }
   #sosDriveP.wide .dv-colM .dv-mapmode button, #sosDriveP.wide .dv-colM .dv-maptools button{ flex:1 1 0; min-width:0; min-height:38px; padding:0 2px; font-size:12px; letter-spacing:-.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #sosDriveP.wide .dv-colM #dvDestRs{ flex-basis:0; } #sosDriveP.wide .dv-colM .dv-maptools .ic{ display:none; }
   #sosDriveP.pl .dv-st{ padding:8px 12px; } #sosDriveP.pl .dv-st b{ font-size:19px; } #sosDriveP.pl .dv-st span{ font-size:13px; }
@@ -8845,7 +8896,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function favDraw() {
     var box = $('dvFavList'); if (!box) return; var L = FVTAB === 'fav' ? FAV : HIST;
     [].forEach.call(document.querySelectorAll('#dvFavBox [data-fv]'), function (b) { b.classList.toggle('on', b.getAttribute('data-fv') === FVTAB); });
-    if (!L.length) { box.innerHTML = '<div class="em">' + (FVTAB === 'fav' ? 'まだありません。目的地を決めたあと「⭐ この目的地を登録する」で登録できます（自宅・職場など）。' : 'まだありません。目的地を決めると、ここに残ります（20件まで）。') + '</div>'; return; }
+    if (!L.length) { box.innerHTML = '<div class="em">' + (FVTAB === 'fav' ? 'まだありません。目的地を決めたあと「⭐ この目的地を登録する」で登録できます（自宅・職場など）。地図をタップして、その場所を登録することもできます。' : 'まだありません。目的地を決めると、ここに残ります（20件まで）。') + '</div>'; return; }
     box.innerHTML = L.map(function (x, i) {
       var d = new Date(x.at), when = (d.getMonth() + 1) + '/' + d.getDate();
       return '<div class="fi"><button type="button" class="go" data-g="' + i + '">' + (FVTAB === 'fav' ? '⭐ ' : '🕘 ') + esc(x.n) + '<small>' + (S.pos ? '約' + Math.round(hav(S.pos, x.ll)) + 'km・' : '') + when + (FVTAB === 'fav' ? ' 登録' : '') + '</small></button>'
@@ -10097,6 +10148,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       MP.m = Lf.map('dvMap', { zoomControl: true, attributionControl: true, tap: true }).setView(c, S.pos ? 15 : 11);
       Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, minZoom: 5, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>' }).addTo(MP.m);
       MP.m.on('dragstart', function () { MP.follow = false; mapUi(); });
+      tapHook2();
       mapRoute(); if (S.pos) mapPos(S.pos, null); mapUi();
     }).catch(function () { $('dvMap').innerHTML = '<p class="dv-src" style="padding:14px">地図を読み込めませんでした（通信が必要です）。</p>'; });
   }
@@ -10137,6 +10189,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     (mopt.d3 ? g3Roads() : SN.roads).forEach(function (l) { look(l, 0); });
     return best ? best.p : ll;
   }
+  window.sosDrive3D = function () { return { touching: !!G3.touching, touchAt: G3.touchAt || 0, follow: MP.follow, ok: G3.ok, loading: !!G3.loading, d3: !!mopt.d3, pitch: mopt.pitch, zoom3: mopt.zoom3, head3: mopt.head3 }; };   // 確認用
   window.sosDriveMapPos = function () { return { gps: S.pos, map: MP.disp, roads: (mopt.d3 ? g3Roads() : SN.roads).length }; };
   /* ---------- 現在地の印（形と色を選べる） ---------- */
   var MK_C = { red: ['#e53935', '赤'], blue: ['#1e88e5', '青'], yellow: ['#fdd835', '黄'], green: ['#2e9d46', '緑'], purple: ['#8e24aa', '紫'] };
@@ -10250,7 +10303,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function jvInit() {
     if (JV.m || !G3.gl) return; jvBox();
-    JV.m = new G3.gl.Map({ container: 'dvJvMap', style: G3STYLE, center: S.pos, zoom: 17.6, pitch: 45, interactive: false, attributionControl: false, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0 });
+    JV.m = new G3.gl.Map({ container: 'dvJvMap', style: G3STYLE, center: S.pos, zoom: 17.6, pitch: 45, interactive: false, renderWorldCopies: false, attributionControl: false, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0 });
     JV.m.on('load', function () {
       JV.ok = true;
       (JV.m.getStyle().layers || []).forEach(function (l) { if (l.type === 'symbol' && l.layout && JSON.stringify(l.layout['text-field'] || '').indexOf('name') >= 0) try { JV.m.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ja'], ['get', 'name']]); } catch (e) {} });
@@ -10312,14 +10365,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (MP.me && !MP.m.hasLayer(MP.me)) { try { MP.me.remove(); } catch (e) {} MP.me = null; }   // 地図から外れていたら作り直す
     if (!MP.me) MP.me = Lf.marker([MP.disp[1], MP.disp[0]], { icon: mkIcon(h), zIndexOffset: 1000, keyboard: false }).addTo(MP.m);
     else { MP.me.setLatLng([MP.disp[1], MP.disp[0]]); MP.me.setIcon(mkIcon(h)); }
-    if (MP.follow) MP.m.panTo([MP.disp[1], MP.disp[0]], { animate: true });
+    if (MP.follow) { if (!MP.zoomed && MP.m.getZoom() < 14) MP.m.setView([MP.disp[1], MP.disp[0]], 15); else MP.m.panTo([MP.disp[1], MP.disp[0]], { animate: true }); }   // 地図を出したあとに初めて位置が分かったときは、近くを大きく出す
+    MP.zoomed = true;
   }
   function mapRoute() {
     if (mopt.d3) { g3Route(true); return; }
     if (!MP.m) return; var Lf = MP.Lf, r = S.route;
     if (MP.line) { MP.m.removeLayer(MP.line); MP.line = null; } if (MP.dest) { MP.m.removeLayer(MP.dest); MP.dest = null; }
     if (!r || !r.geo) return;
-    MP.line = Lf.polyline(r.geo.map(function (c) { return [c[1], c[0]]; }), { color: '#1e88e5', weight: 7, opacity: .85 }).addTo(MP.m);
+    MP.line = Lf.polyline(r.geo.map(function (c) { return [c[1], c[0]]; }), { color: '#1e88e5', weight: 7, opacity: .85, interactive: false }).addTo(MP.m);
     MP.dest = Lf.marker([+r.dest[1], +r.dest[0]], { icon: Lf.divIcon({ className: '', html: '<div class="dv-pin">🏁</div>', iconSize: [28, 28], iconAnchor: [6, 26] }) }).addTo(MP.m).bindPopup('<b>' + esc(r.name) + '</b>');
     if (!S.pos || !MP.follow) MP.m.fitBounds(MP.line.getBounds(), { padding: [24, 24] });
   }
@@ -10369,6 +10423,68 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var b = Lf.latLngBounds(list.map(function (x) { return [x.ll[1], x.ll[0]]; })); if (S.pos) b.extend([S.pos[1], S.pos[0]]);
     MP.follow = false; mapUi(); MP.m.fitBounds(b, { padding: [30, 30], maxZoom: 16 });
   }
+  /* ---------- 地図をタップした場所を、目的地にする・登録する ---------- */
+  var TAP = { ll: null, pin: null, gen: 0, popAt: 0 };
+  function tapClose() {
+    var o = $('dvTapOv'); if (o) o.remove(); TAP.ll = null; TAP.gen++;
+    if (TAP.pin) { try { TAP.pin.remove(); } catch (e) {} TAP.pin = null; }
+  }
+  function tapName(ll) {   // 住所（市区町村・町名）を調べる。だめなときは緯度・経度
+    var fb = '地図で選んだ場所（' + ll[1].toFixed(4) + ', ' + ll[0].toFixed(4) + '）';
+    return J('https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=' + ll[1].toFixed(6) + '&lon=' + ll[0].toFixed(6)).then(function (o) {
+      var r = o && o.results; if (!r || !r.muniCd) return fb; var c = String(r.muniCd).padStart(5, '0'), pf = PREF[+c.slice(0, 2)] || '';
+      return area().then(function (a) { return muniName(a, c); }).catch(function () { return ''; }).then(function (mn) { var t = (pf + (mn && mn.indexOf(pf) !== 0 ? mn : mn.replace(pf, '')) + (r.lv01Nm && r.lv01Nm !== '－' ? r.lv01Nm : '')).trim(); return t ? t + '付近' : fb; });
+    }).catch(function () { return fb; });
+  }
+  function tapAt(ll) {
+    if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) return;
+    tapClose(); TAP.ll = ll; var my = ++TAP.gen, name = '', box = $('dvMapBox'); if (!box) return;
+    var o = document.createElement('div'); o.className = 'dv-tapov'; o.id = 'dvTapOv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', '地図で選んだ場所');
+    var km = S.pos ? hav(S.pos, ll) : null;
+    o.innerHTML = '<div class="h"><b>📍 <span class="nm">場所を調べています…</span><small>' + (km != null ? 'ここから直線で約' + (km < 1 ? Math.max(10, Math.round(km * 100) * 10) + 'm' : (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km') + '・' : '') + '地図で選んだ場所</small></b><button type="button" data-t="x" aria-label="閉じる">✕</button></div>'
+      + '<div class="bt"><button type="button" data-t="go">🏁 ここを目的地にする</button><button type="button" class="f" data-t="fav">⭐ 目的地に登録</button></div><div class="ms" role="status"></div>';
+    box.appendChild(o);
+    var nm = o.querySelector('.nm'), fb = favHas(ll);
+    if (fb) { var fv = o.querySelector('[data-t=fav]'); fv.disabled = true; fv.textContent = '⭐ 登録ずみの場所です'; }
+    var np = tapName(ll).then(function (n) { if (my === TAP.gen) { name = n; nm.textContent = n; } return n; });
+    // 名前がまだ分からないときは、少し（最大3秒）待ってから使う
+    function withName(f) { if (name) { f(name); return; } var done = false, fb2 = '地図で選んだ場所（' + ll[1].toFixed(4) + ', ' + ll[0].toFixed(4) + '）', go = function (n) { if (done) return; done = true; if (my === TAP.gen) f(n || fb2); }; np.then(go, function () { go(fb2); }); setTimeout(function () { go(name || fb2); }, 3000); }
+    o.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-t]'); if (!b || b.disabled) return; var k = b.getAttribute('data-t');
+      if (k === 'x') { tapClose(); return; }
+      if (!name) { [].forEach.call(o.querySelectorAll('.bt button'), function (x) { x.disabled = true; }); o.querySelector('.ms').textContent = '⏳ 場所の名前を調べています…'; }
+      withName(function (n) {
+      o.querySelector('.ms').textContent = ''; [].forEach.call(o.querySelectorAll('.bt button'), function (x) { x.disabled = x.getAttribute('data-t') === 'fav' && favHas(ll); });
+      if (k === 'go') { tapClose(); S.vq = null; showCands(n, ll, false); try { if (window.sosTrack) window.sosTrack('drive', 'tap_dest'); } catch (e2) {} return; }
+      if (k === 'fav') {
+        var v = prompt('登録する名前（例：自宅、職場、実家）', n.replace(/付近$/, '')); if (v == null) return; v = String(v).trim().slice(0, 40); if (!v) return;
+        var ok = favAdd(v, ll); b.disabled = true; b.textContent = ok ? '⭐ 登録しました' : '⭐ 登録ずみの場所です';
+        o.querySelector('.ms').textContent = ok ? '「' + v + '」を「⭐ 登録した目的地」に入れました。' : '近くの場所が、すでに登録されています。';
+        FVTAB = 'fav'; favDraw();
+      }
+      });
+    });
+    // 地図に印を出す
+    try {
+      if (mopt.d3 && G3.m && G3.gl) TAP.pin = new G3.gl.Marker({ element: g3El('dv-tappin', '📍'), anchor: 'bottom' }).setLngLat(ll).addTo(G3.m);
+      else if (MP.m && MP.Lf) TAP.pin = MP.Lf.marker([ll[1], ll[0]], { icon: MP.Lf.divIcon({ className: '', html: '<div class="dv-tappin">📍</div>', iconSize: [30, 30], iconAnchor: [15, 29] }), interactive: false, keyboard: false, zIndexOffset: 900 }).addTo(MP.m);
+    } catch (e) {}
+  }
+  function tapHook2() {   // 2Dの地図：印・線・ふきだし・ボタンを押したときは除く
+    MP.m.on('popupclose', function () { TAP.popAt = Date.now(); });
+    MP.m.on('click', function (e) {
+      var t = e.originalEvent && e.originalEvent.target; if (t && t.closest && t.closest('.leaflet-interactive, .leaflet-marker-icon, .leaflet-popup, .leaflet-control')) return;
+      if (Date.now() - TAP.popAt < 400) return; tapAt([e.latlng.lng, e.latlng.lat]);
+    });
+  }
+  function tapHook3() {   // 3Dの地図：地図そのもの（キャンバス）を押したときだけ
+    G3.m.on('click', function (e) {
+      var t = e.originalEvent && e.originalEvent.target; if (t !== G3.m.getCanvas()) return;
+      if (document.querySelector('#dvMap3 .maplibregl-popup')) return;   // ふきだしを閉じるための操作
+      tapAt([e.lngLat.lng, e.lngLat.lat]);
+    });
+  }
+  window.sosDriveTap = function (ll) { tapAt(ll); };   // 確認用
   $('dvMapOn').addEventListener('change', function () { mopt.on = this.checked; sv('drive_map', mopt); mapUi(); if (mopt.on) mapInit(); });
   $('dvMapMe').addEventListener('click', function () { MP.follow = true; mapUi(); if (mopt.d3) { if (S.pos) g3Pos(); else getPos().then(function () { g3Pos(); }).catch(function () {}); return; } if (MP.m && S.pos) MP.m.setView([(MP.disp || S.pos)[1], (MP.disp || S.pos)[0]], Math.max(15, MP.m.getZoom())); else if (!S.pos) getPos().then(function (ll) { if (MP.m) MP.m.setView([ll[1], ll[0]], 15); }).catch(function () {}); });
   $('dvMapAll').addEventListener('click', function () { if (mopt.d3) { g3All(); return; } if (MP.m && MP.line) { MP.follow = false; mapUi(); MP.m.fitBounds(MP.line.getBounds(), { padding: [24, 24] }); } });
@@ -10418,6 +10534,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (G3.m) { if (S.pos) g3Pos(); else G3.m.easeTo({ pitch: v.p, zoom: v.z, duration: 600 }); }
   }
   function g3Views() {
+    var old = $('dvMap3').querySelector('.g3views'); if (old) old.remove();   // 地図を作り直したときに2つにならないように
     var d = g3El('g3views'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', '3Dの視点');
     d.innerHTML = ['high', 'back', 'low'].map(function (k) { return '<button type="button" data-v="' + k + '">' + G3V[k].n + '</button>'; }).join('');
     d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) g3View(b.getAttribute('data-v')); });
@@ -10433,6 +10550,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (G3.m) { if (S.pos) g3Pos(); else if (k === 'north') G3.m.easeTo({ bearing: 0, duration: 600 }); }
   }
   function g3Heads() {
+    var old = $('dvMap3').querySelector('.g3heads'); if (old) old.remove();
     var d = g3El('g3heads'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', '地図の向き');
     d.innerHTML = ['up', 'north', 'free'].map(function (k) { return '<button type="button" data-h="' + k + '">' + G3H[k] + '</button>'; }).join('');
     d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) g3Head(b.getAttribute('data-h')); });
@@ -10443,7 +10561,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (G3.loading) return; G3.loading = true;
     g3Lib().then(function (gl) {
       var c = S.pos || (S.route && S.route.geo ? S.route.geo[0] : [135.7681, 35.0116]);
-      G3.m = new gl.Map({ container: 'dvMap3', style: G3STYLE, center: c, zoom: S.pos ? g3Zoom() : 11, pitch: g3Pitch(), maxPitch: 80, touchPitch: true, bearing: g3HeadMode() === 'up' ? MP.head || 0 : 0, attributionControl: { compact: true }, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0 });
+      G3.m = new gl.Map({ container: 'dvMap3', style: G3STYLE, center: c, zoom: S.pos ? g3Zoom() : 11, pitch: g3Pitch(), maxPitch: 80, touchPitch: true, renderWorldCopies: false, bearing: g3HeadMode() === 'up' ? MP.head || 0 : 0, attributionControl: { compact: true }, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0 });
       G3.m.on('load', function () {
         G3.ok = true; g3Msg('');
         (G3.m.getStyle().layers || []).forEach(function (l) {   // 地名は日本語で
@@ -10455,6 +10573,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       G3.m.on('error', function () { if (!G3.ok) g3Fail(); });
       G3.m.on('webglcontextlost', function () { g3Lost(); });
       // 指1本で動かしたら追いかけるのをやめる。指2本（高さ・拡大の調整）では、追いかけたままにする
+      tapHook3();
       G3.m.on('dragstart', function (e) { var o = e && e.originalEvent; if (o && !(o.touches && o.touches.length > 1)) { MP.follow = false; mapUi(); } });
       // 指2本で大きく回したら「自由」に切りかえる（少しのずれは、元の向きに戻る）
       G3.m.on('rotateend', function (e) {
@@ -10465,26 +10584,49 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       G3.m.on('rotatestart', function (e) { if (e && e.originalEvent) G3.rot0 = G3.m.getBearing(); });
       G3.m.on('pitchend', function (e) { if (e && e.originalEvent) { mopt.pitch = Math.round(G3.m.getPitch()); sv('drive_map', mopt); g3Mark(); } });
       G3.m.on('zoomend', function (e) { if (e && e.originalEvent && MP.follow) { mopt.zoom3 = Math.max(14, Math.min(18.5, Math.round(G3.m.getZoom() * 10) / 10)); sv('drive_map', mopt); } });
-      var cc = G3.m.getCanvasContainer(), tc = function (e) { G3.touching = e.touches.length > 0; clearTimeout(G3.rc); if (!G3.touching) G3.rc = setTimeout(function () { if (MP.follow && !G3.touching && mopt.d3) g3Pos(); }, 700); };   // 指を離したら、現在地を元の位置に戻す
+      var cc = G3.m.getCanvasContainer(), tc = function (e) { G3.touching = e.touches.length > 0; G3.touchAt = Date.now(); clearTimeout(G3.rc); if (!G3.touching) G3.rc = setTimeout(function () { if (MP.follow && !G3.touching && mopt.d3) g3Pos(); }, 700); };   // 指を離したら、現在地を元の位置に戻す
       ['touchstart', 'touchend', 'touchcancel'].forEach(function (n) { cc.addEventListener(n, tc, { passive: true }); });
+      // 最後の指を地図の外（ボタンの上など）で離したときも、触っていないことにする
+      if (!G3.docTc) { G3.docTc = true; ['touchend', 'touchcancel'].forEach(function (n) { document.addEventListener(n, function (e) { if (G3.touching && !e.touches.length) { G3.touching = false; clearTimeout(G3.rc); G3.rc = setTimeout(function () { if (MP.follow && !G3.touching && mopt.d3) g3Pos(); }, 700); } }, { passive: true, capture: true }); }); }
       g3Views(); g3Heads();
       G3.m.on('rotate', g3Model); G3.m.on('pitch', g3Model);
+      G3.m.on('move', g3Far); G3.m.on('moveend', function () { G3.farAt = 0; g3Far(); });
       G3.loading = false;
     }).catch(function () { G3.loading = false; g3Fail(); });
   }
   function g3Lost() {   // 3Dの地図が描けなくなった（画面が空になる）ときは、地図を作り直す
     if (G3.lostT) return; G3.lostT = setTimeout(function () {
-      G3.lostT = null; try { G3.m.remove(); } catch (e) {} G3.m = null; G3.ok = false; G3.me = null; G3.mk = []; G3.cmk = []; G3.dest = null; G3.loading = false;
+      G3.lostT = null; tapClose(); try { G3.m.remove(); } catch (e) {} G3.m = null; G3.ok = false; G3.me = null; G3.mk = []; G3.cmk = []; G3.dest = null; G3.loading = false;
       if (mopt.d3 && mopt.on) g3Init();
     }, 1500);
+  }
+  // 地図を大きく傾けたとき、遠くの印（現在地・目的地など）が地平線の近くで空に浮いて見えるので、隠す
+  function g3Far() {
+    var m = G3.m; if (!m) return; var now = Date.now(); if (now - (G3.farAt || 0) < 150) return; G3.farAt = now;
+    var meOff = false, q, z = m.getZoom(), mpp = 156543 * Math.cos(m.getCenter().lat * Math.PI / 180) / Math.pow(2, z), H = m.getContainer().clientHeight;
+    [G3.me, G3.dest, TAP.pin].concat(G3.mk || [], G3.cmk || []).forEach(function (k) {
+      if (!k || !k.getElement) return; var e = k.getElement(), far = false;
+      try {
+        var ll = k.getLngLat(); q = m.project(ll); var u = m.unproject([q.x, Math.min(q.y + 10, H)]), c = Math.cos(ll.lat * Math.PI / 180) * 111320;
+        var d = Math.sqrt(Math.pow((u.lng - ll.lng) * c, 2) + Math.pow((u.lat - ll.lat) * 110540, 2));
+        far = m.getPitch() > 45 && (!isFinite(d) || d > Math.max(10 * mpp * 25, 60));   // 10ピクセルで、ふつうの25倍以上の距離になるのは、地平線の近く
+      } catch (x) { far = false; }
+      var v = far ? 'hidden' : ''; if (e.style.visibility !== v) e.style.visibility = v;
+      if (k === G3.me) { var W = m.getContainer().clientWidth; meOff = far || q.x < 0 || q.y < 0 || q.x > W || q.y > H; }
+    });
+    // 現在地が画面の外にあって、追いかけていないときは「現在地に戻る」を出す
+    var bk = $('dvMap3').querySelector('.g3back');
+    if (!bk) { bk = g3El('g3back'); bk.innerHTML = '<button type="button">📍 現在地に戻る</button>'; bk.hidden = true; bk.querySelector('button').addEventListener('click', function () { $('dvMapMe').click(); }); $('dvMap3').appendChild(bk); }
+    var sh = !!(meOff && !MP.follow && S.pos); if (bk.hidden === sh) bk.hidden = !sh;
   }
   function g3El(cls, html) { var e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; return e; }
   function g3Pos() {
     if (!G3.m || !S.pos) return; var gl = G3.gl, h = MP.head, at = MP.disp || S.pos;
     if (G3.me && (!G3.me.getElement().isConnected || G3.me._map !== G3.m)) { try { G3.me.remove(); } catch (e) {} G3.me = null; }   // 地図から外れていたら作り直す
     if (!G3.me) { G3.me = new gl.Marker({ element: g3El('g3me', '<div class="dv-me3"></div>'), rotationAlignment: 'viewport', pitchAlignment: 'viewport' }).setLngLat(at).addTo(G3.m); }
-    G3.me.setLngLat(at); g3Model();
+    G3.me.setLngLat(at); g3Model(); G3.farAt = 0; g3Far();
     // 進む向きを上に。先の道が広く見えるように、現在地は下寄りに置く
+    if (G3.touching && Date.now() - (G3.touchAt || 0) > 6000) G3.touching = false;   // 指を離した知らせが届かなかったときの保険
     if (MP.follow && !G3.touching) G3.m.easeTo({ center: at, bearing: g3Bearing(), pitch: g3Pitch(), zoom: g3Zoom(), padding: { top: Math.round(G3.m.getContainer().clientHeight * g3Top()), bottom: 40, left: 0, right: 0 }, duration: 900 });
   }
   function g3Line(id, coords, color, width) {
@@ -10530,7 +10672,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (fit) { var pts = list.map(function (x) { return x.ll; }); if (S.pos) pts.push(S.pos); g3Fit(pts); }
   }
   function setMode(d3) {
-    if (!!mopt.d3 === d3) return; mopt.d3 = d3; sv('drive_map', mopt); MP.follow = true; mapUi();
+    if (!!mopt.d3 === d3) return; tapClose(); mopt.d3 = d3; sv('drive_map', mopt); MP.follow = true; mapUi();
     if (d3) { mapInit(); if (G3.m) setTimeout(function () { G3.m.resize(); g3Route(false); g3Cands(false); g3Pois(false); g3Pos(); }, 80); }
     else {
       var cand = MP.candL, poi = MP.poiA; mapInit();

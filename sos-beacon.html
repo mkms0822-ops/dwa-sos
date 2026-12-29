@@ -1104,6 +1104,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>🧭 3Dの地図の向き：</b>3Dの地図の左上のボタンで、「進行方向」（進む向きが上）、「北向き」（北が上）、「自由」（指2本を回した向きのまま）を選べます。「進行方向」や「北向き」のときに指2本で大きく回すと、「自由」に切りかわります。声でも「ドライブ、地図を北向きにして」と言えます。</p>
         <p><b>👁 3Dの視点：</b>3Dの地図の左下のボタンで、「上空」（真上に近い俯瞰）、「後方」（後ろ上からの俯瞰）、「後方低め」（後ろの低い位置からの俯瞰。先まで見えます）を選べます。指2本を地図に置いて、そろえて上下に動かすと、見る高さを細かく調整できます（上へ動かすと低い視点、下へ動かすと上空の視点）。選んだ視点と高さは、次も使います。声でも「ドライブ、視点を上空にして」と言えます。</p>
         <p><b>⛶ 地図を全画面：</b>地図を画面いっぱいに出します。見張り・SOS・サイレン・家族・音声・電話・2Dと3Dの切り替え・現在地・全体・施設の小さいボタンが残ります。「位置」で、ボタンの場所を上・右・左に変えられます。「閉じる」で元の画面に戻ります。声でも「ドライブ、地図を全画面」「ドライブ、3Dの地図にして」と言えます。</p>
+        <p><b>📍 地図をタップして目的地に：</b>2D・3Dのどちらの地図でも、行きたい場所を指で軽く押すと、そこに📍の印と「🏁 ここを目的地にする」「⭐ 目的地に登録」のボタンが出ます。「ここを目的地にする」を押すと、そこまでのルートの候補（一般道・有料道・高速）を調べます。「目的地に登録」を押すと名前を付けて「⭐ 登録した目的地」に入ります（自宅・職場・実家など）。地図を指で動かしたときや、印・ボタンを押したときは出ません。やめるときは「✕」を押してください。運転中は操作しないでください。</p>
         <p><b>📲 家族に知らせる：</b>ドライブモードの紫のボタンで、「事故にあいました」「車が故障して止まっています」「体調が悪く、車を止めています」「動けなくなっています」「無事です」「遅れます」から選んで、<b>今いる場所の地図のリンク</b>といっしょに家族のスマホへ通知します（「📲 別のスマホに知らせる」＝ntfy の設定が必要です）。音声操作・おしゃべりでも「家族に知らせて」「家族に故障を知らせて」と話し、「はい」と答えると送ります。電波がないときは、つながったときに自動で送り直します。</p>
         <p><b>🆘 SOSビーコン・🚨 サイレン：</b>ドライブモードの画面の上にあるボタンで、音と光のSOSビーコンや、大きなサイレンをすぐ始められます（事故・立ち往生・閉じ込めのときなど）。音声操作・おしゃべりモードでも「サイレンを鳴らして」「SOSビーコン」で始まり、「サイレンを止めて」で止まります。「📍 近くを探す」ボタン（施設を探す欄の横）では、避難場所・病院・AED・交番などを探せます。</p>
         <p><b>🏪 近くの施設を探す：</b>地図の右上の「近くの施設」を押すと開きます。ガソリンスタンド・コンビニ・ファミレス・食事のできるお店・ファストフード・カフェ・サービスエリアや道の駅・トイレ・駐車場・EV充電・病院・警察を、ボタンや店の名前（「セブンイレブン」「ガスト」など）で探せます。ルートを設定して走っているときは、この先約20kmのルート沿いを優先し、見つからなければ周り（5km→15km）を探します。「🚗 ここに寄る」で寄り道のルートにし、あとで「元の目的地に戻って」と話すと、もとのルートに戻ります。音声操作では「近くのコンビニ」「ガソリンスタンドを探して」「トイレに行きたい」のように話すと、いちばん近い所を読み上げ、「はい」で寄り道、「次」でほかの候補を読み上げます。施設の情報は OpenStreetMap のもので、営業時間や閉店が反映されていないことがあります。</p>
@@ -7242,7 +7243,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.26.13';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.29.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -8085,6 +8086,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP .dv-vsel{ display:grid; gap:6px; margin:10px 0; padding:10px; border-radius:12px; border:1px solid #37474f; background:#121821; } #sosDriveP .dv-vsel select{ max-width:100%; min-height:40px; font:inherit; font-size:15px; }
   #sosDriveP .dv-vsel small{ font-size:12.5px; color:#a9b4bd; line-height:1.5; }
   #sosDriveP .dv-rcov{ position:absolute; left:52px; right:6px; top:6px; z-index:600; display:flex; flex-wrap:wrap; gap:4px; padding:5px; border-radius:12px; background:rgba(13,17,23,.82); border:1px solid #37474f; max-height:48%; overflow:auto; }
+  #sosDriveP .dv-tapov{ position:absolute; left:52px; right:6px; top:6px; z-index:620; padding:8px 10px; border-radius:12px; background:rgba(13,17,23,.94); border:2px solid #64b5f6; color:#eef2f5; box-shadow:0 2px 10px rgba(0,0,0,.45); }
+  #sosDriveP .dv-tapov .h{ display:flex; align-items:flex-start; gap:6px; } #sosDriveP .dv-tapov .h b{ flex:1; min-width:0; font-size:15.5px; line-height:1.4; overflow-wrap:anywhere; } #sosDriveP .dv-tapov .h small{ display:block; font-size:12.5px; font-weight:600; color:#a9b4bd; }
+  #sosDriveP .dv-tapov .h button{ flex:none; min-width:40px; min-height:36px; border-radius:8px; border:1px solid #607d8b; background:#263238; color:#eef2f5; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+  #sosDriveP .dv-tapov .bt{ display:flex; gap:6px; margin-top:6px; } #sosDriveP .dv-tapov .bt button{ flex:1; min-height:46px; padding:4px 6px; border-radius:10px; border:0; background:#1565c0; color:#fff; font:inherit; font-size:14.5px; font-weight:900; line-height:1.25; cursor:pointer; }
+  #sosDriveP .dv-tapov .bt button.f{ background:#2e7d32; } #sosDriveP .dv-tapov .bt button:disabled{ background:#455a64; color:#cfd8dc; cursor:default; } #sosDriveP .dv-tapov .ms{ margin-top:4px; font-size:13px; color:#a5d6a7; } #sosDriveP .dv-tapov .ms:empty{ display:none; }
+  #sosDriveP .dv-tappin{ font-size:30px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); pointer-events:none; }
   #sosDriveP .dv-rcov .h{ display:flex; align-items:center; gap:6px; font-size:14px; font-weight:800; color:#cfd8dc; } #sosDriveP .dv-rcov .h span{ flex:1; } #sosDriveP .dv-rcov .h{ flex-basis:100%; }
   #sosDriveP .dv-rcov .h button{ min-height:34px; padding:2px 10px; border-radius:8px; border:1px solid #607d8b; background:#263238; color:#eef2f5; font:inherit; font-size:13.5px; font-weight:800; }
   #sosDriveP .dv-rcov .r{ display:flex; align-items:center; gap:8px; min-height:44px; padding:4px 8px; border-radius:10px; border:2px solid transparent; background:#161b22; color:#eef2f5; font:inherit; text-align:left; cursor:pointer; }
@@ -8097,6 +8104,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP #dvMap.dark .leaflet-tile-pane{ filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.8); }
   #sosDriveP .dv-me{ width:44px; height:44px; filter:drop-shadow(0 1px 3px rgba(0,0,0,.65)); } #sosDriveP .dv-me svg{ display:block; }
   #sosDriveP .dv-me.dot .dir{ display:none; }
+  #sosDriveP .g3me, #sosDriveP .g3me *{ pointer-events:none; }
+  #sosDriveP #dvMap3 .g3back{ position:absolute; left:50%; bottom:58px; transform:translateX(-50%); z-index:5; } #sosDriveP #dvMap3 .g3back[hidden]{ display:none; }
+  #sosDriveP #dvMap3 .g3back button{ min-height:44px; padding:6px 16px; border-radius:999px; border:2px solid #fff; background:#1565c0; color:#fff; font:inherit; font-size:15px; font-weight:900; box-shadow:0 2px 8px rgba(0,0,0,.4); cursor:pointer; white-space:nowrap; }   /* 現在地の印は押せないように（指が印に乗っても、地図の操作になる） */
   #sosDriveP .dv-me3{ width:110px; height:130px; filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.6)); } #sosDriveP .dv-me3 svg{ display:block; }
   #sosDriveP #dvJv{ position:relative; display:none; background:#e8eef2; overflow:hidden; } #sosDriveP #dvJv.on{ display:block; }
   #sosDriveP.jv-t .dv-mapsec #dvMapBox.jv-t, #sosDriveP.jv-r .dv-mapsec #dvMapBox.jv-r{ display:flex !important; }
@@ -8173,6 +8183,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   #sosDriveP.wide:not(.mapfs) .dv-colM #dvMap, #sosDriveP.wide:not(.mapfs) .dv-colM #dvMap3{ min-height:60px !important; }
   #sosDriveP.wide:not(.mapfs) .dv-colM .dv-mapsec, #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-mapsec{ height:calc(var(--bh, 100dvh) - 36px) !important; }
   #sosDriveP.wide .dv-colM .dv-mapmode, #sosDriveP.wide .dv-colM .dv-maptools{ flex:none; flex-wrap:nowrap; }
+  /* スマホの横向き（全画面でないとき）：走行中は地図の見出しの行を隠し、ボタンの行を低くして、地図を広く出す */
+  #sosDriveP.pl.wide.run:not(.mapfs) .dv-colM .dv-maph{ display:none; } #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-mapsec{ padding-top:6px; padding-bottom:6px; }
+  #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-mapmode, #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-maptools{ margin-top:4px; gap:4px; } #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-mapmode button, #sosDriveP.pl.wide:not(.mapfs) .dv-colM .dv-maptools button{ min-height:34px; }
   #sosDriveP.wide .dv-colM .dv-mapmode button, #sosDriveP.wide .dv-colM .dv-maptools button{ flex:1 1 0; min-width:0; min-height:38px; padding:0 2px; font-size:12px; letter-spacing:-.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #sosDriveP.wide .dv-colM #dvDestRs{ flex-basis:0; } #sosDriveP.wide .dv-colM .dv-maptools .ic{ display:none; }
   #sosDriveP.pl .dv-st{ padding:8px 12px; } #sosDriveP.pl .dv-st b{ font-size:19px; } #sosDriveP.pl .dv-st span{ font-size:13px; }
@@ -8880,7 +8893,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function favDraw() {
     var box = $('dvFavList'); if (!box) return; var L = FVTAB === 'fav' ? FAV : HIST;
     [].forEach.call(document.querySelectorAll('#dvFavBox [data-fv]'), function (b) { b.classList.toggle('on', b.getAttribute('data-fv') === FVTAB); });
-    if (!L.length) { box.innerHTML = '<div class="em">' + (FVTAB === 'fav' ? 'まだありません。目的地を決めたあと「⭐ この目的地を登録する」で登録できます（自宅・職場など）。' : 'まだありません。目的地を決めると、ここに残ります（20件まで）。') + '</div>'; return; }
+    if (!L.length) { box.innerHTML = '<div class="em">' + (FVTAB === 'fav' ? 'まだありません。目的地を決めたあと「⭐ この目的地を登録する」で登録できます（自宅・職場など）。地図をタップして、その場所を登録することもできます。' : 'まだありません。目的地を決めると、ここに残ります（20件まで）。') + '</div>'; return; }
     box.innerHTML = L.map(function (x, i) {
       var d = new Date(x.at), when = (d.getMonth() + 1) + '/' + d.getDate();
       return '<div class="fi"><button type="button" class="go" data-g="' + i + '">' + (FVTAB === 'fav' ? '⭐ ' : '🕘 ') + esc(x.n) + '<small>' + (S.pos ? '約' + Math.round(hav(S.pos, x.ll)) + 'km・' : '') + when + (FVTAB === 'fav' ? ' 登録' : '') + '</small></button>'
@@ -10132,6 +10145,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       MP.m = Lf.map('dvMap', { zoomControl: true, attributionControl: true, tap: true }).setView(c, S.pos ? 15 : 11);
       Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, minZoom: 5, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>' }).addTo(MP.m);
       MP.m.on('dragstart', function () { MP.follow = false; mapUi(); });
+      tapHook2();
       mapRoute(); if (S.pos) mapPos(S.pos, null); mapUi();
     }).catch(function () { $('dvMap').innerHTML = '<p class="dv-src" style="padding:14px">地図を読み込めませんでした（通信が必要です）。</p>'; });
   }
@@ -10172,6 +10186,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     (mopt.d3 ? g3Roads() : SN.roads).forEach(function (l) { look(l, 0); });
     return best ? best.p : ll;
   }
+  window.sosDrive3D = function () { return { touching: !!G3.touching, touchAt: G3.touchAt || 0, follow: MP.follow, ok: G3.ok, loading: !!G3.loading, d3: !!mopt.d3, pitch: mopt.pitch, zoom3: mopt.zoom3, head3: mopt.head3 }; };   // 確認用
   window.sosDriveMapPos = function () { return { gps: S.pos, map: MP.disp, roads: (mopt.d3 ? g3Roads() : SN.roads).length }; };
   /* ---------- 現在地の印（形と色を選べる） ---------- */
   var MK_C = { red: ['#e53935', '赤'], blue: ['#1e88e5', '青'], yellow: ['#fdd835', '黄'], green: ['#2e9d46', '緑'], purple: ['#8e24aa', '紫'] };
@@ -10285,7 +10300,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function jvInit() {
     if (JV.m || !G3.gl) return; jvBox();
-    JV.m = new G3.gl.Map({ container: 'dvJvMap', style: G3STYLE, center: S.pos, zoom: 17.6, pitch: 45, interactive: false, attributionControl: false, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0 });
+    JV.m = new G3.gl.Map({ container: 'dvJvMap', style: G3STYLE, center: S.pos, zoom: 17.6, pitch: 45, interactive: false, renderWorldCopies: false, attributionControl: false, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0 });
     JV.m.on('load', function () {
       JV.ok = true;
       (JV.m.getStyle().layers || []).forEach(function (l) { if (l.type === 'symbol' && l.layout && JSON.stringify(l.layout['text-field'] || '').indexOf('name') >= 0) try { JV.m.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ja'], ['get', 'name']]); } catch (e) {} });
@@ -10347,14 +10362,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (MP.me && !MP.m.hasLayer(MP.me)) { try { MP.me.remove(); } catch (e) {} MP.me = null; }   // 地図から外れていたら作り直す
     if (!MP.me) MP.me = Lf.marker([MP.disp[1], MP.disp[0]], { icon: mkIcon(h), zIndexOffset: 1000, keyboard: false }).addTo(MP.m);
     else { MP.me.setLatLng([MP.disp[1], MP.disp[0]]); MP.me.setIcon(mkIcon(h)); }
-    if (MP.follow) MP.m.panTo([MP.disp[1], MP.disp[0]], { animate: true });
+    if (MP.follow) { if (!MP.zoomed && MP.m.getZoom() < 14) MP.m.setView([MP.disp[1], MP.disp[0]], 15); else MP.m.panTo([MP.disp[1], MP.disp[0]], { animate: true }); }   // 地図を出したあとに初めて位置が分かったときは、近くを大きく出す
+    MP.zoomed = true;
   }
   function mapRoute() {
     if (mopt.d3) { g3Route(true); return; }
     if (!MP.m) return; var Lf = MP.Lf, r = S.route;
     if (MP.line) { MP.m.removeLayer(MP.line); MP.line = null; } if (MP.dest) { MP.m.removeLayer(MP.dest); MP.dest = null; }
     if (!r || !r.geo) return;
-    MP.line = Lf.polyline(r.geo.map(function (c) { return [c[1], c[0]]; }), { color: '#1e88e5', weight: 7, opacity: .85 }).addTo(MP.m);
+    MP.line = Lf.polyline(r.geo.map(function (c) { return [c[1], c[0]]; }), { color: '#1e88e5', weight: 7, opacity: .85, interactive: false }).addTo(MP.m);
     MP.dest = Lf.marker([+r.dest[1], +r.dest[0]], { icon: Lf.divIcon({ className: '', html: '<div class="dv-pin">🏁</div>', iconSize: [28, 28], iconAnchor: [6, 26] }) }).addTo(MP.m).bindPopup('<b>' + esc(r.name) + '</b>');
     if (!S.pos || !MP.follow) MP.m.fitBounds(MP.line.getBounds(), { padding: [24, 24] });
   }
@@ -10404,6 +10420,68 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var b = Lf.latLngBounds(list.map(function (x) { return [x.ll[1], x.ll[0]]; })); if (S.pos) b.extend([S.pos[1], S.pos[0]]);
     MP.follow = false; mapUi(); MP.m.fitBounds(b, { padding: [30, 30], maxZoom: 16 });
   }
+  /* ---------- 地図をタップした場所を、目的地にする・登録する ---------- */
+  var TAP = { ll: null, pin: null, gen: 0, popAt: 0 };
+  function tapClose() {
+    var o = $('dvTapOv'); if (o) o.remove(); TAP.ll = null; TAP.gen++;
+    if (TAP.pin) { try { TAP.pin.remove(); } catch (e) {} TAP.pin = null; }
+  }
+  function tapName(ll) {   // 住所（市区町村・町名）を調べる。だめなときは緯度・経度
+    var fb = '地図で選んだ場所（' + ll[1].toFixed(4) + ', ' + ll[0].toFixed(4) + '）';
+    return J('https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=' + ll[1].toFixed(6) + '&lon=' + ll[0].toFixed(6)).then(function (o) {
+      var r = o && o.results; if (!r || !r.muniCd) return fb; var c = String(r.muniCd).padStart(5, '0'), pf = PREF[+c.slice(0, 2)] || '';
+      return area().then(function (a) { return muniName(a, c); }).catch(function () { return ''; }).then(function (mn) { var t = (pf + (mn && mn.indexOf(pf) !== 0 ? mn : mn.replace(pf, '')) + (r.lv01Nm && r.lv01Nm !== '－' ? r.lv01Nm : '')).trim(); return t ? t + '付近' : fb; });
+    }).catch(function () { return fb; });
+  }
+  function tapAt(ll) {
+    if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) return;
+    tapClose(); TAP.ll = ll; var my = ++TAP.gen, name = '', box = $('dvMapBox'); if (!box) return;
+    var o = document.createElement('div'); o.className = 'dv-tapov'; o.id = 'dvTapOv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', '地図で選んだ場所');
+    var km = S.pos ? hav(S.pos, ll) : null;
+    o.innerHTML = '<div class="h"><b>📍 <span class="nm">場所を調べています…</span><small>' + (km != null ? 'ここから直線で約' + (km < 1 ? Math.max(10, Math.round(km * 100) * 10) + 'm' : (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km') + '・' : '') + '地図で選んだ場所</small></b><button type="button" data-t="x" aria-label="閉じる">✕</button></div>'
+      + '<div class="bt"><button type="button" data-t="go">🏁 ここを目的地にする</button><button type="button" class="f" data-t="fav">⭐ 目的地に登録</button></div><div class="ms" role="status"></div>';
+    box.appendChild(o);
+    var nm = o.querySelector('.nm'), fb = favHas(ll);
+    if (fb) { var fv = o.querySelector('[data-t=fav]'); fv.disabled = true; fv.textContent = '⭐ 登録ずみの場所です'; }
+    var np = tapName(ll).then(function (n) { if (my === TAP.gen) { name = n; nm.textContent = n; } return n; });
+    // 名前がまだ分からないときは、少し（最大3秒）待ってから使う
+    function withName(f) { if (name) { f(name); return; } var done = false, fb2 = '地図で選んだ場所（' + ll[1].toFixed(4) + ', ' + ll[0].toFixed(4) + '）', go = function (n) { if (done) return; done = true; if (my === TAP.gen) f(n || fb2); }; np.then(go, function () { go(fb2); }); setTimeout(function () { go(name || fb2); }, 3000); }
+    o.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-t]'); if (!b || b.disabled) return; var k = b.getAttribute('data-t');
+      if (k === 'x') { tapClose(); return; }
+      if (!name) { [].forEach.call(o.querySelectorAll('.bt button'), function (x) { x.disabled = true; }); o.querySelector('.ms').textContent = '⏳ 場所の名前を調べています…'; }
+      withName(function (n) {
+      o.querySelector('.ms').textContent = ''; [].forEach.call(o.querySelectorAll('.bt button'), function (x) { x.disabled = x.getAttribute('data-t') === 'fav' && favHas(ll); });
+      if (k === 'go') { tapClose(); S.vq = null; showCands(n, ll, false); try { if (window.sosTrack) window.sosTrack('drive', 'tap_dest'); } catch (e2) {} return; }
+      if (k === 'fav') {
+        var v = prompt('登録する名前（例：自宅、職場、実家）', n.replace(/付近$/, '')); if (v == null) return; v = String(v).trim().slice(0, 40); if (!v) return;
+        var ok = favAdd(v, ll); b.disabled = true; b.textContent = ok ? '⭐ 登録しました' : '⭐ 登録ずみの場所です';
+        o.querySelector('.ms').textContent = ok ? '「' + v + '」を「⭐ 登録した目的地」に入れました。' : '近くの場所が、すでに登録されています。';
+        FVTAB = 'fav'; favDraw();
+      }
+      });
+    });
+    // 地図に印を出す
+    try {
+      if (mopt.d3 && G3.m && G3.gl) TAP.pin = new G3.gl.Marker({ element: g3El('dv-tappin', '📍'), anchor: 'bottom' }).setLngLat(ll).addTo(G3.m);
+      else if (MP.m && MP.Lf) TAP.pin = MP.Lf.marker([ll[1], ll[0]], { icon: MP.Lf.divIcon({ className: '', html: '<div class="dv-tappin">📍</div>', iconSize: [30, 30], iconAnchor: [15, 29] }), interactive: false, keyboard: false, zIndexOffset: 900 }).addTo(MP.m);
+    } catch (e) {}
+  }
+  function tapHook2() {   // 2Dの地図：印・線・ふきだし・ボタンを押したときは除く
+    MP.m.on('popupclose', function () { TAP.popAt = Date.now(); });
+    MP.m.on('click', function (e) {
+      var t = e.originalEvent && e.originalEvent.target; if (t && t.closest && t.closest('.leaflet-interactive, .leaflet-marker-icon, .leaflet-popup, .leaflet-control')) return;
+      if (Date.now() - TAP.popAt < 400) return; tapAt([e.latlng.lng, e.latlng.lat]);
+    });
+  }
+  function tapHook3() {   // 3Dの地図：地図そのもの（キャンバス）を押したときだけ
+    G3.m.on('click', function (e) {
+      var t = e.originalEvent && e.originalEvent.target; if (t !== G3.m.getCanvas()) return;
+      if (document.querySelector('#dvMap3 .maplibregl-popup')) return;   // ふきだしを閉じるための操作
+      tapAt([e.lngLat.lng, e.lngLat.lat]);
+    });
+  }
+  window.sosDriveTap = function (ll) { tapAt(ll); };   // 確認用
   $('dvMapOn').addEventListener('change', function () { mopt.on = this.checked; sv('drive_map', mopt); mapUi(); if (mopt.on) mapInit(); });
   $('dvMapMe').addEventListener('click', function () { MP.follow = true; mapUi(); if (mopt.d3) { if (S.pos) g3Pos(); else getPos().then(function () { g3Pos(); }).catch(function () {}); return; } if (MP.m && S.pos) MP.m.setView([(MP.disp || S.pos)[1], (MP.disp || S.pos)[0]], Math.max(15, MP.m.getZoom())); else if (!S.pos) getPos().then(function (ll) { if (MP.m) MP.m.setView([ll[1], ll[0]], 15); }).catch(function () {}); });
   $('dvMapAll').addEventListener('click', function () { if (mopt.d3) { g3All(); return; } if (MP.m && MP.line) { MP.follow = false; mapUi(); MP.m.fitBounds(MP.line.getBounds(), { padding: [24, 24] }); } });
@@ -10453,6 +10531,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (G3.m) { if (S.pos) g3Pos(); else G3.m.easeTo({ pitch: v.p, zoom: v.z, duration: 600 }); }
   }
   function g3Views() {
+    var old = $('dvMap3').querySelector('.g3views'); if (old) old.remove();   // 地図を作り直したときに2つにならないように
     var d = g3El('g3views'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', '3Dの視点');
     d.innerHTML = ['high', 'back', 'low'].map(function (k) { return '<button type="button" data-v="' + k + '">' + G3V[k].n + '</button>'; }).join('');
     d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) g3View(b.getAttribute('data-v')); });
@@ -10468,6 +10547,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (G3.m) { if (S.pos) g3Pos(); else if (k === 'north') G3.m.easeTo({ bearing: 0, duration: 600 }); }
   }
   function g3Heads() {
+    var old = $('dvMap3').querySelector('.g3heads'); if (old) old.remove();
     var d = g3El('g3heads'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', '地図の向き');
     d.innerHTML = ['up', 'north', 'free'].map(function (k) { return '<button type="button" data-h="' + k + '">' + G3H[k] + '</button>'; }).join('');
     d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) g3Head(b.getAttribute('data-h')); });
@@ -10478,7 +10558,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (G3.loading) return; G3.loading = true;
     g3Lib().then(function (gl) {
       var c = S.pos || (S.route && S.route.geo ? S.route.geo[0] : [135.7681, 35.0116]);
-      G3.m = new gl.Map({ container: 'dvMap3', style: G3STYLE, center: c, zoom: S.pos ? g3Zoom() : 11, pitch: g3Pitch(), maxPitch: 80, touchPitch: true, bearing: g3HeadMode() === 'up' ? MP.head || 0 : 0, attributionControl: { compact: true }, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0 });
+      G3.m = new gl.Map({ container: 'dvMap3', style: G3STYLE, center: c, zoom: S.pos ? g3Zoom() : 11, pitch: g3Pitch(), maxPitch: 80, touchPitch: true, renderWorldCopies: false, bearing: g3HeadMode() === 'up' ? MP.head || 0 : 0, attributionControl: { compact: true }, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), fadeDuration: 0 });
       G3.m.on('load', function () {
         G3.ok = true; g3Msg('');
         (G3.m.getStyle().layers || []).forEach(function (l) {   // 地名は日本語で
@@ -10490,6 +10570,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       G3.m.on('error', function () { if (!G3.ok) g3Fail(); });
       G3.m.on('webglcontextlost', function () { g3Lost(); });
       // 指1本で動かしたら追いかけるのをやめる。指2本（高さ・拡大の調整）では、追いかけたままにする
+      tapHook3();
       G3.m.on('dragstart', function (e) { var o = e && e.originalEvent; if (o && !(o.touches && o.touches.length > 1)) { MP.follow = false; mapUi(); } });
       // 指2本で大きく回したら「自由」に切りかえる（少しのずれは、元の向きに戻る）
       G3.m.on('rotateend', function (e) {
@@ -10500,26 +10581,49 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       G3.m.on('rotatestart', function (e) { if (e && e.originalEvent) G3.rot0 = G3.m.getBearing(); });
       G3.m.on('pitchend', function (e) { if (e && e.originalEvent) { mopt.pitch = Math.round(G3.m.getPitch()); sv('drive_map', mopt); g3Mark(); } });
       G3.m.on('zoomend', function (e) { if (e && e.originalEvent && MP.follow) { mopt.zoom3 = Math.max(14, Math.min(18.5, Math.round(G3.m.getZoom() * 10) / 10)); sv('drive_map', mopt); } });
-      var cc = G3.m.getCanvasContainer(), tc = function (e) { G3.touching = e.touches.length > 0; clearTimeout(G3.rc); if (!G3.touching) G3.rc = setTimeout(function () { if (MP.follow && !G3.touching && mopt.d3) g3Pos(); }, 700); };   // 指を離したら、現在地を元の位置に戻す
+      var cc = G3.m.getCanvasContainer(), tc = function (e) { G3.touching = e.touches.length > 0; G3.touchAt = Date.now(); clearTimeout(G3.rc); if (!G3.touching) G3.rc = setTimeout(function () { if (MP.follow && !G3.touching && mopt.d3) g3Pos(); }, 700); };   // 指を離したら、現在地を元の位置に戻す
       ['touchstart', 'touchend', 'touchcancel'].forEach(function (n) { cc.addEventListener(n, tc, { passive: true }); });
+      // 最後の指を地図の外（ボタンの上など）で離したときも、触っていないことにする
+      if (!G3.docTc) { G3.docTc = true; ['touchend', 'touchcancel'].forEach(function (n) { document.addEventListener(n, function (e) { if (G3.touching && !e.touches.length) { G3.touching = false; clearTimeout(G3.rc); G3.rc = setTimeout(function () { if (MP.follow && !G3.touching && mopt.d3) g3Pos(); }, 700); } }, { passive: true, capture: true }); }); }
       g3Views(); g3Heads();
       G3.m.on('rotate', g3Model); G3.m.on('pitch', g3Model);
+      G3.m.on('move', g3Far); G3.m.on('moveend', function () { G3.farAt = 0; g3Far(); });
       G3.loading = false;
     }).catch(function () { G3.loading = false; g3Fail(); });
   }
   function g3Lost() {   // 3Dの地図が描けなくなった（画面が空になる）ときは、地図を作り直す
     if (G3.lostT) return; G3.lostT = setTimeout(function () {
-      G3.lostT = null; try { G3.m.remove(); } catch (e) {} G3.m = null; G3.ok = false; G3.me = null; G3.mk = []; G3.cmk = []; G3.dest = null; G3.loading = false;
+      G3.lostT = null; tapClose(); try { G3.m.remove(); } catch (e) {} G3.m = null; G3.ok = false; G3.me = null; G3.mk = []; G3.cmk = []; G3.dest = null; G3.loading = false;
       if (mopt.d3 && mopt.on) g3Init();
     }, 1500);
+  }
+  // 地図を大きく傾けたとき、遠くの印（現在地・目的地など）が地平線の近くで空に浮いて見えるので、隠す
+  function g3Far() {
+    var m = G3.m; if (!m) return; var now = Date.now(); if (now - (G3.farAt || 0) < 150) return; G3.farAt = now;
+    var meOff = false, q, z = m.getZoom(), mpp = 156543 * Math.cos(m.getCenter().lat * Math.PI / 180) / Math.pow(2, z), H = m.getContainer().clientHeight;
+    [G3.me, G3.dest, TAP.pin].concat(G3.mk || [], G3.cmk || []).forEach(function (k) {
+      if (!k || !k.getElement) return; var e = k.getElement(), far = false;
+      try {
+        var ll = k.getLngLat(); q = m.project(ll); var u = m.unproject([q.x, Math.min(q.y + 10, H)]), c = Math.cos(ll.lat * Math.PI / 180) * 111320;
+        var d = Math.sqrt(Math.pow((u.lng - ll.lng) * c, 2) + Math.pow((u.lat - ll.lat) * 110540, 2));
+        far = m.getPitch() > 45 && (!isFinite(d) || d > Math.max(10 * mpp * 25, 60));   // 10ピクセルで、ふつうの25倍以上の距離になるのは、地平線の近く
+      } catch (x) { far = false; }
+      var v = far ? 'hidden' : ''; if (e.style.visibility !== v) e.style.visibility = v;
+      if (k === G3.me) { var W = m.getContainer().clientWidth; meOff = far || q.x < 0 || q.y < 0 || q.x > W || q.y > H; }
+    });
+    // 現在地が画面の外にあって、追いかけていないときは「現在地に戻る」を出す
+    var bk = $('dvMap3').querySelector('.g3back');
+    if (!bk) { bk = g3El('g3back'); bk.innerHTML = '<button type="button">📍 現在地に戻る</button>'; bk.hidden = true; bk.querySelector('button').addEventListener('click', function () { $('dvMapMe').click(); }); $('dvMap3').appendChild(bk); }
+    var sh = !!(meOff && !MP.follow && S.pos); if (bk.hidden === sh) bk.hidden = !sh;
   }
   function g3El(cls, html) { var e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; return e; }
   function g3Pos() {
     if (!G3.m || !S.pos) return; var gl = G3.gl, h = MP.head, at = MP.disp || S.pos;
     if (G3.me && (!G3.me.getElement().isConnected || G3.me._map !== G3.m)) { try { G3.me.remove(); } catch (e) {} G3.me = null; }   // 地図から外れていたら作り直す
     if (!G3.me) { G3.me = new gl.Marker({ element: g3El('g3me', '<div class="dv-me3"></div>'), rotationAlignment: 'viewport', pitchAlignment: 'viewport' }).setLngLat(at).addTo(G3.m); }
-    G3.me.setLngLat(at); g3Model();
+    G3.me.setLngLat(at); g3Model(); G3.farAt = 0; g3Far();
     // 進む向きを上に。先の道が広く見えるように、現在地は下寄りに置く
+    if (G3.touching && Date.now() - (G3.touchAt || 0) > 6000) G3.touching = false;   // 指を離した知らせが届かなかったときの保険
     if (MP.follow && !G3.touching) G3.m.easeTo({ center: at, bearing: g3Bearing(), pitch: g3Pitch(), zoom: g3Zoom(), padding: { top: Math.round(G3.m.getContainer().clientHeight * g3Top()), bottom: 40, left: 0, right: 0 }, duration: 900 });
   }
   function g3Line(id, coords, color, width) {
@@ -10565,7 +10669,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (fit) { var pts = list.map(function (x) { return x.ll; }); if (S.pos) pts.push(S.pos); g3Fit(pts); }
   }
   function setMode(d3) {
-    if (!!mopt.d3 === d3) return; mopt.d3 = d3; sv('drive_map', mopt); MP.follow = true; mapUi();
+    if (!!mopt.d3 === d3) return; tapClose(); mopt.d3 = d3; sv('drive_map', mopt); MP.follow = true; mapUi();
     if (d3) { mapInit(); if (G3.m) setTimeout(function () { G3.m.resize(); g3Route(false); g3Cands(false); g3Pois(false); g3Pos(); }, 80); }
     else {
       var cand = MP.candL, poi = MP.poiA; mapInit();
