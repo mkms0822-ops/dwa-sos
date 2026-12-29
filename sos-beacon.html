@@ -7244,7 +7244,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.29.4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.29.5';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -18168,5 +18168,49 @@ window.dwaAlertDemo=function(k){var d=new Date(Date.now()+324e5),p=function(n){r
 DWAAlert.show(DWAAlert.normalize(k==='eew'?{code:556,issue:{time:t,eventId:'T'},earthquake:{hypocenter:{name:'テスト県沖'}},areas:[{name:'テスト県北部'}]}:k==='tw'||k==='tmw'?{code:552,issue:{time:t},areas:[{grade:k==='tmw'?'MajorWarning':'Warning',name:'テスト県'}]}:{code:551,issue:{time:t,type:'DetailScale'},earthquake:{time:t,maxScale:+k.slice(1),domesticTsunami:'Checking',hypocenter:{name:'テスト県沖',magnitude:7.1,depth:20}},points:[{pref:'テスト県',addr:'テスト市',scale:+k.slice(1)}]}),true)};
 DWAAlert.start({drill:{at:'2026/12/29 13:00:00',min:3},quiet:function(a){return a.slot!=='tsunami'&&window.sosEqwIsOn&&sosEqwIsOn()&&document.querySelector('#sosEqwOv.show')}});</script>
 <!-- DWA共通警報 ここまで -->
+<!-- ===== ライト表示の読みやすさ（暗い背景に暗い文字になっていた所の修正） ===== -->
+<style id="sosLightFix">
+  /* 方角ナビ */
+  .sos-light #sosDirP .dr-sec, .sos-light #sosDirP .dr-g div{ background:#fff; border-color:#cbd6d0; color:#14211b; }
+  .sos-light #sosDirP .dr-g div{ color:#4b5b53; } .sos-light #sosDirP .dr-g b{ color:#14211b; }
+  .sos-light #sosDirP .dr-dest{ background:#f3f6f4; border-color:#b0bec5; color:#14211b; }
+  .sos-light #sosDirP .dr-warn{ background:#fdecea; border-color:#e57373; color:#5d1a12; }
+  .sos-light #sosDirP .dr-in input{ background:#fff; color:#14211b; border-color:#90a4ae; }
+  .sos-light #sosDirP .dr-small{ color:#4b5b53; } .sos-light #sosDirP #drMap{ background:#e3e9e6; }
+  .sos-light #sosDirP .dr-opt select{ background:#fff; color:#14211b; border:1px solid #90a4ae; }
+  /* 笛モード */
+  .sos-light #sosWhP .wh-lead, .sos-light #sosWhP .wh-sec{ background:#fff; border-color:#cbd6d0; color:#14211b; }
+  .sos-light #sosWhP .wh-tabs button:not(.sel){ background:#fff; color:#14211b; border:2px solid #b0bec5; }
+  .sos-light #sosWhP .wh-small{ color:#4b5b53; } .sos-light #sosWhP .wh-log li{ border-color:#cbd6d0; }
+  .sos-light #sosWhP .wh-mt{ background:#37474f; } .sos-light #sosWhP .wh-opt select{ background:#fff; color:#14211b; border:1px solid #90a4ae; }
+  /* 聞こえない音のビーコン */
+  .sos-light #sosUsP details{ background:#fff; border-color:#cbd6d0; color:#14211b; }
+  .sos-light #sosUsP .warnbox{ background:#fff8e1; color:#3e2a00; }
+  .sos-light #sosUsP .us-tabs button:not(.sel){ background:#fff; color:#14211b; border-color:#b0bec5; }
+  .sos-light #sosUsP select{ background:#fff; color:#14211b; border-color:#90a4ae; }
+  .sos-light #sosUsP .us-small{ color:#4b5b53; }
+  /* ドライブモード */
+  .sos-light #sosDriveP .dv-vsel{ background:#fff; border-color:#cbd6d0; color:#14211b; }
+  .sos-light #sosDriveP .dv-vsel small, .sos-light #sosDriveP .dv-c small, .sos-light #sosDriveP .dv-src, .sos-light #sosDriveP .dv-camst{ color:#4b5b53; }
+  .sos-light #sosDriveP #dvNtmS{ color:#4b5b53 !important; } .sos-light #sosDriveP .dv-radio label{ color:#6a1b9a; } .sos-light #sosDriveP #dvMap .dv-src{ color:#cfd8dc; }
+  .sos-light #sosDriveP .dv-music label{ color:#1b5e20; }
+  /* 外出・歩数・犯罪リスク・着信音 */
+  .sos-light #sosOutP .ot-small{ color:#4b5b53; }
+  .sos-light #sosStepP .sc-note, .sos-light #sosStepP .sc-g .h{ color:#4b5b53; }
+  .sos-light #sosStepP .sc-g .h:first-child{ color:#c62828; } .sos-light #sosStepP .sc-g .h:nth-child(7){ color:#1565c0; }
+  .sos-light #sosCrimeP .cr-now span, .sos-light #sosCrimeP .cr-leg{ color:#4b5b53; }
+  .sos-light #sosRingP .rg-v input:checked + span b{ color:#8a5a00; } .sos-light #sosRingP a{ color:#1565c0 !important; }
+  /* 共通のパネル（出典・注意書き・リンク） */
+  .sos-light .sos-pnl .pn-foot{ color:#4b5b53; } .sos-light .sos-pnl .pn-foot a, .sos-light .sos-pnl .pn-s a{ color:#1565c0; }
+  .sos-light .sos-pnl .pn-op .ar{ color:#4b5b53; }
+  /* 設定・ホーム */
+  .sos-light .sos-lang-set{ background:#fff; border-color:#d0d7de; color:#14211b; }
+  .sos-light .sos-pw-box .pw-seg button.on{ background:#0d47a1; border-color:#0d47a1; color:#fff; }
+  .sos-light .sos-lay-hint{ color:#546e7a; } .sos-light .sos-lay-hint button{ color:#1565c0; }
+  .sos-light .wz-skip{ color:#455a64; }
+  /* ダーク表示：設定の「更新の履歴」リンク */
+  #sosVerSec a{ color:#90caf9; } .sos-light #sosVerSec a{ color:#1565c0; }
+</style>
+<!-- ===== /ライト表示の読みやすさ ===== -->
 </body>
 </html>
