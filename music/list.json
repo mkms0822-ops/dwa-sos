@@ -90,6 +90,116 @@
 "sec": 229
 },
 {
+"g": "classic",
+"k": "danube",
+"f": "classic/danube.mp3",
+"t": "美しく青きドナウ",
+"a": "ヨハン・シュトラウス2世",
+"lic": "パブリックドメイン（アメリカ政府の著作物）",
+"by": "演奏：アメリカ海兵隊バンド",
+"src": "https://commons.wikimedia.org/wiki/File:%22An_der_sch%C3%B6nen,_blauen_Donau%22_performed_by_the_U.S._Marine_Band.mp3",
+"sec": 549
+},
+{
+"g": "classic",
+"k": "radetzky",
+"f": "classic/radetzky.mp3",
+"t": "ラデツキー行進曲",
+"a": "ヨハン・シュトラウス1世",
+"lic": "パブリックドメイン（アメリカ政府の著作物）",
+"by": "演奏：アメリカ海兵隊バンド",
+"src": "https://commons.wikimedia.org/wiki/File:STRAUSS_Radetzky_March_-_%22The_President's_Own%22_U.S._Marine_Band.opus",
+"sec": 155
+},
+{
+"g": "classic",
+"k": "pomp",
+"f": "classic/pomp.mp3",
+"t": "威風堂々 第1番",
+"a": "エルガー",
+"lic": "パブリックドメイン（アメリカ政府の著作物）",
+"by": "演奏：アメリカ海兵隊バンド",
+"src": "https://commons.wikimedia.org/wiki/File:ELGAR_Pomp_and_Circumstance_in_D,_Opus_39,_No._1_-_United_States_Marine_Band.mp3",
+"sec": 346
+},
+{
+"g": "classic",
+"k": "largo",
+"f": "classic/largo.mp3",
+"t": "交響曲第9番「新世界より」第2楽章（家路）",
+"a": "ドヴォルザーク",
+"lic": "パブリックドメイン",
+"by": "演奏：Musopen提供の録音",
+"src": "https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_'from_the_new_world',_op._95_-_ii._largo.ogg",
+"sec": 694
+},
+{
+"g": "classic",
+"k": "gymno",
+"f": "classic/gymno.mp3",
+"t": "ジムノペディ第1番",
+"a": "サティ",
+"lic": "パブリックドメイン",
+"by": "演奏：Robin Alciatore（Musopen提供の録音）",
+"src": "https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg",
+"sec": 184
+},
+{
+"g": "classic",
+"k": "clair",
+"f": "classic/clair.mp3",
+"t": "ベルガマスク組曲より「月の光」",
+"a": "ドビュッシー",
+"lic": "CC BY 3.0（録音）",
+"by": "演奏：Laurens Goedhart",
+"src": "https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg",
+"sec": 304
+},
+{
+"g": "classic",
+"k": "flowers",
+"f": "classic/flowers.mp3",
+"t": "組曲「くるみ割り人形」より「花のワルツ」",
+"a": "チャイコフスキー",
+"lic": "パブリックドメイン",
+"by": "演奏：Pracchia-78（シンセサイザー）",
+"src": "https://commons.wikimedia.org/wiki/File:Pyotr_Ilyich_Tchaikovsky_Valzer_dei_fiori.ogg",
+"sec": 384
+},
+{
+"g": "classic",
+"k": "wiegen",
+"f": "classic/wiegen.mp3",
+"t": "子守歌（ブラームスの子守歌）",
+"a": "ブラームス",
+"lic": "パブリックドメイン",
+"by": "歌：エルネスティーネ・シューマン＝ハインク（1915年の録音）",
+"src": "https://commons.wikimedia.org/wiki/File:Brahms_-_Schumann-Heink_-_Wiegenlied_(Berceuse)_(1915).ogg",
+"sec": 110
+},
+{
+"g": "classic",
+"k": "nocturne",
+"f": "classic/nocturne.mp3",
+"t": "ノクターン第2番",
+"a": "ショパン",
+"lic": "CC BY-SA 2.0（録音）",
+"by": "演奏：Martha Goldstein",
+"src": "https://commons.wikimedia.org/wiki/File:Frederic_Chopin_-_Nocturne_Eb_major_Opus_9,_number_2.ogg",
+"sec": 253
+},
+{
+"g": "classic",
+"k": "elise",
+"f": "classic/elise.mp3",
+"t": "エリーゼのために",
+"a": "ベートーベン",
+"lic": "CC BY-SA 3.0（録音）",
+"by": "演奏：Sebion7125",
+"src": "https://commons.wikimedia.org/wiki/File:Fur_Elise.ogg",
+"sec": 177
+},
+{
 "g": "pop",
 "k": "maou_shining_star",
 "f": "pop/maou_shining_star.mp3",
@@ -253,6 +363,105 @@
 "by": "音楽：魔王魂",
 "src": "https://maou.audio/49_piece_maker/",
 "sec": 350
+},
+{
+"g": "pop",
+"k": "maou_nostalgia",
+"f": "pop/maou_nostalgia.mp3",
+"t": "Nostalgia",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/09_nostalgia/",
+"sec": 431
+},
+{
+"g": "pop",
+"k": "maou_soreha_shinkiro_datta",
+"f": "pop/maou_soreha_shinkiro_datta.mp3",
+"t": "それは蜃気楼だった",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/11_soreha_shinkiro_datta/",
+"sec": 301
+},
+{
+"g": "pop",
+"k": "maou_utakata_no_recuerdo",
+"f": "pop/maou_utakata_no_recuerdo.mp3",
+"t": "泡沫のレクエルド",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/17_utakata_no_recuerdo/",
+"sec": 279
+},
+{
+"g": "pop",
+"k": "maou_vegalost",
+"f": "pop/maou_vegalost.mp3",
+"t": "ベガロスト",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/18_vegalost/",
+"sec": 300
+},
+{
+"g": "pop",
+"k": "maou_universe",
+"f": "pop/maou_universe.mp3",
+"t": "UNiVERSE",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/25_universe/",
+"sec": 320
+},
+{
+"g": "pop",
+"k": "maou_i_propose_you",
+"f": "pop/maou_i_propose_you.mp3",
+"t": "I propose you",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/13_i_propose_you/",
+"sec": 390
+},
+{
+"g": "pop",
+"k": "maou_iro_wo_nakushita_amethyst",
+"f": "pop/maou_iro_wo_nakushita_amethyst.mp3",
+"t": "彩を失くしたアメジスト",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/22_iro_wo_nakushita_amethyst/",
+"sec": 338
+},
+{
+"g": "pop",
+"k": "maou_murasaki_no_anemone",
+"f": "pop/maou_murasaki_no_anemone.mp3",
+"t": "ムラサキのアネモネ",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/16_murasaki_no_anemone/",
+"sec": 355
+},
+{
+"g": "pop",
+"k": "maou_sekaiga_bokurani_yurerumade",
+"f": "pop/maou_sekaiga_bokurani_yurerumade.mp3",
+"t": "世界が僕達に揺れるまで",
+"a": "魔王魂（森田交一）",
+"lic": "魔王魂の利用規約による利用",
+"by": "音楽：魔王魂",
+"src": "https://maou.audio/12_sekaiga_bokurani_yurerumade/",
+"sec": 269
 },
 {
 "g": "west",
