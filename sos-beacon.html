@@ -7245,7 +7245,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.29.6';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.30.1';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -16244,9 +16244,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var sv = function (k, v) { try { localStorage.setItem('dwa_sos_' + k, JSON.stringify(v)); } catch (e) {} };
   var J = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   var JMA = 'https://www.jma.go.jp/bosai/';
-  var C = ld('hub', {}); var DEF = { talk: true, theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, slp: false, slpT: '60', alm: [], carry: null, carryT: '30', hold: true, warnV: true, wake: false, wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true, step: true, mmv: 'off' };
+  var C = ld('hub', {}); var DEF = { talk: true, theme: 'navy', fz: '1', lay: 'a', tz: '1', tc: 'red', ts: '1', dim: true, slp: false, slpT: '60', alm: [], carry: null, carryT: '30', hold: true, warnV: true, wake: !!(window.SpeechRecognition || window.webkitSpeechRecognition), wakeW: '', lnews: true, bright: true, emMusic: 'stop', emResume: true, gv: '1', duckV: '0.15', callFam: true, step: true, mmv: 'off' };
   Object.keys(DEF).forEach(function (k) { if (C[k] == null) C[k] = DEF[k]; });
   function keep() { sv('hub', C); }
+  // これまでは、おしゃべりのスイッチが「ON」でも、名前を呼んで返事をする設定（話しかけ）がオフのままのことがあった。
+  // スイッチが ON なら名前を呼べるように、一度だけ合わせる（あとで設定の「話しかけ」をオフにした人は、そのまま）
+  if (!C.wakeV2) { if (C.talk !== false && DEF.wake) C.wake = true; C.wakeV2 = 1; keep(); }
   var S = { on: false, wx: null, out: null, wn: [], quake: null, news: [], newsAt: 0, area: null, alerted: {}, kiosk: false, speaking: false };
   window.__sosHub = S;
 
@@ -17188,7 +17191,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   function wakeTgSync() {
     var on = talkOn(), c = $('hubWakeTg'); if (!c) return;
     c.checked = on; $('hubWakeTgS').textContent = on ? 'ON' : 'OFF'; $('hubWakeTgL').classList.toggle('on', on);
-    $('hubWakeTgD').textContent = !on ? '話しません' : C.wake ? '名前を呼ぶと返事' : '🎤を押すと話せます';
+    $('hubWakeTgD').textContent = !on ? '話しません' : C.wake ? '名前を呼ぶと返事' : '名前呼びはオフ（🎤で話せます）';
     $('hubTalkB').classList.toggle('off', !on); $('hubTalkB').textContent = on ? '🎤 話しかける' : '🎤 おしゃべりはオフ';
   }
   /* おしゃべりの全体スイッチ。オフ：名前を呼んでも返事をしない・🎤でも開かない・話している画面は閉じる */
