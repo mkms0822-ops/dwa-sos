@@ -7248,7 +7248,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.30.1';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.30.2';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -9660,7 +9660,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     if (N.si >= st.length) { navUi('🏁 目的地に着きました'); return; }
     var s = st[N.si], d = hav(ll, s.ll) * 1000, NT = ntmDist(kmh), far = NT.far, nr = NT.nr;
     var dE = Math.max(0, d - Math.max(0, kmh || 0) / 3.6 * 2);   // GPSの遅れと、声が出るまでの時間（約2秒分）を見込んで、少し早めに判断する
-    navUi('➡️ 約' + esc(distTxt(d)) + '先：' + esc(act(s)).replace('。', '<br>') + '<small>ルートの音声案内' + (opt.nav ? 'オン' : 'オフ') + '・「次はどっち？」と聞くと読み上げます</small>');
+    navUi('<em>➡️ 約' + esc(distTxt(d)) + '先</em>：' + esc(act(s)).replace('。', '<br>') + '<small>ルートの音声案内' + (opt.nav ? 'オン' : 'オフ') + '・「次はどっち？」と聞くと読み上げます</small>');
     if (!N.said[N.si + 'f'] && dE <= far && dE > nr * 1.2) { N.said[N.si + 'f'] = 1; navSay(phrase(s, d)); }
     else if (!N.said[N.si + 'n'] && dE <= nr) { N.said[N.si + 'n'] = 1; N.said[N.si + 'f'] = 1; navSay(d >= 80 ? 'まもなく、約' + distTxt(d) + '先で、' + act(s) + '。' : phrase(s, 0)); }
     // ルートを外れた（3回続けて120m以上はなれた）ら探し直す
@@ -18476,6 +18476,23 @@ DWAAlert.start({drill:{at:'2026/12/29 13:00:00',min:3},quiet:function(a){return 
   .sos-light .sos-pw-box .pw-seg button.on{ background:#0d47a1; border-color:#0d47a1; color:#fff; }
   .sos-light .sos-lay-hint{ color:#546e7a; } .sos-light .sos-lay-hint button{ color:#1565c0; }
   .sos-light .wz-skip{ color:#455a64; }
+  /* ドライブモードの道案内の帯（ライト・ダークどちらでも、濃い青に白い大きな字。曲がるまでの距離は黄色） */
+  #sosDriveP .dv-next{ color:#fff; background:#0b2a55; border:2px solid #64b5f6; font-size:20px; line-height:1.45; text-shadow:0 1px 2px rgba(0,0,0,.55); }
+  #sosDriveP .dv-next em{ font-style:normal; color:#ffeb3b; font-size:1.12em; }
+  #sosDriveP .dv-next small{ color:#dbe9f7; font-size:14px; font-weight:700; text-shadow:none; margin-top:2px; }
+  #sosDriveP #dvFsInfo .dv-next{ background:rgba(6,24,52,.97); border:3px solid #90caf9; padding:10px 14px; font-size:24px; line-height:1.4; }
+  #sosDriveP #dvFsInfo .dv-next small{ font-size:15px; }
+  #sosDriveP.wide .dv-next{ font-size:23px; }
+  #sosDriveP .dv-eta{ color:#fff; } #sosDriveP #dvMap3.dark, #sosDriveP #dvMap3 .g3msg{ color:#eef2f5; }
+  .sos-light #sosDvTalkHost{ color:#eef2f5; }
+  /* 外出・聞こえない音・家族に知らせる・パネルの設定（ライト表示） */
+  .sos-light #sosOutP .ot-goal{ background:#fff; border-color:#cbd6d0; color:#14211b; } .sos-light #sosOutP .ot-goal .bar{ background:#e3e9e6; border-color:#b0bec5; }
+  .sos-light #sosOutP #otMap .ot-small{ color:#cfd8dc; } .sos-light #sosOutP .ot-goal small{ color:#4b5b53; }
+  .sos-light #sosUsP .us-big div{ background:#fff; border-color:#cbd6d0; color:#14211b; } .sos-light #sosUsP .us-big small{ color:#4b5b53; }
+  .sos-light #hubNtfyHost{ background:#fff; color:#14211b; border:1px solid #cbd6d0; }
+  .sos-light #hubSet .sos-pw-box{ background:#10263d; border-color:#2f5f8f; color:#fff; } .sos-light #hubSet .sos-pw-box .pw-now{ color:#a5d6a7; }
+  .sos-light #hubSet .sos-pw-box .pw-seg button{ color:#cfe3f7; border-color:#5d8fbf; } .sos-light #hubSet .sos-pw-box .pw-seg button.on{ background:#1e88e5; border-color:#1e88e5; color:#fff; }
+  #sosFamSet{ color:#90caf9; } .sos-light #sosFamSet{ color:#1565c0; }
   /* ダーク表示：設定の「更新の履歴」リンク */
   #sosVerSec a{ color:#90caf9; } .sos-light #sosVerSec a{ color:#1565c0; }
 </style>
