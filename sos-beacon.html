@@ -868,7 +868,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <li><b>OpenStreetMap Nominatim</b>（住所の変換）：「現在地を表示」で住所を表示するときに、緯度・経度をOpenStreetMap財団の地図サービスに送ります。電波が無いときは送りません。送られた情報は同財団の方針に従って扱われます。</li>
         <li><b>国土地理院</b>（避難場所のデータ・地名検索）：「📍 近くを探す」で避難場所を表示するとき、現在地の周辺の地図タイル（約30km四方）の番号を送ってデータを受け取ります。住所・地名で探すときは、入力した文字を送ります。受け取った避難場所のデータは、電波がないときのために端末の中に保存します。施設や道順のボタンを押すと、Googleマップなどに検索語と緯度・経度が送られます。</li>
         <li><b>P2P地震情報</b>（地震速報の受信）：地震検知の「登録地点の地震速報で鳴らす」で受信を開始すると、30秒ごとと常時接続で、全国の地震情報・緊急地震速報（警報）を受け取ります。登録した地点はこの端末の中だけで照合し、送りません。IPアドレスなどの接続記録が残る場合があります。「現在地の市区町村を登録」を押したときは、市区町村を調べるため緯度・経度（おおよその値）をOpenStreetMap Nominatimに送ります。</li>
-        <li><b>ドライブモード</b>（国土地理院・Valhalla・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（FOSSGIS e.V. が運営する Valhalla。つながらないときは OSRM）、地図の表示（国土地理院の地図。表示している範囲の地図の画像を受け取ります。「3D」に切り替えたときだけ、OpenFreeMap の地図データと、jsDelivr が配る地図の部品 MapLibre を受け取ります。表示している範囲の番号と、通信に必要な IP アドレスなどが相手に届きます）、制限速度の確認・地図の現在地を道路に合わせる表示と近くの施設の検索（OpenStreetMap の Photon と Overpass API。施設までの車での時間は OSRM）、施設の名前での目的地の検索（OpenStreetMap の Nominatim）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地・登録した目的地（自宅・職場などの名前を含む）・最近の目的地（履歴）は、お使いの端末の中にだけ保存し、運営者のサーバーにも、ほかのサービスにも送りません（ルートを調べるときに、その位置を上のサービスに送るだけです）。端末の「最近の目的地をすべて消す」・登録の🗑で消せます。</li>
+        <li><b>ドライブモード</b>（国土地理院・Valhalla・OSRM・OpenStreetMap・Open-Meteo・気象庁）：ドライブモードで見張っている間と、目的地を検索したときに限り、現在地とルートの位置（緯度・経度）を、住所と市区町村の割り出し（国土地理院）、ルートの検索（FOSSGIS e.V. が運営する Valhalla。つながらないときは OSRM）、地図の表示（国土地理院の地図。表示している範囲の地図の画像を受け取ります。「3D」に切り替えたときだけ、OpenFreeMap の地図データと、jsDelivr が配る地図の部品 MapLibre を受け取ります。表示している範囲の番号と、通信に必要な IP アドレスなどが相手に届きます）、制限速度の確認・地図の現在地を道路に合わせる表示と近くの施設の検索（OpenStreetMap の Photon と Overpass API。施設までの車での時間は OSRM）、施設の名前での目的地の検索（OpenStreetMap の Nominatim）、聞き取った住所の町名の確かめ（HeartRails Geo API。市区町村の名前だけを送ります）、予想雨量の取得（Open-Meteo）のために、それぞれのサービスに送ります。警報・気温・積雪は気象庁のデータを受け取るだけで、位置は送りません。運営者のサーバーには、位置もルートも送りません。設定した目的地・登録した目的地（自宅・職場などの名前を含む）・最近の目的地（履歴）は、お使いの端末の中にだけ保存し、運営者のサーバーにも、ほかのサービスにも送りません（ルートを調べるときに、その位置を上のサービスに送るだけです）。端末の「最近の目的地をすべて消す」・登録の🗑で消せます。</li>
         <li><b>24時間見守りパネル</b>（Open-Meteo・国土地理院・気象庁・P2P地震情報・DWAニュースデスク・Googleニュース）：パネルを表示している間に限り、設定した場所の位置（緯度・経度。市区町村程度の場所）を、天気予報といまの天気の取得（Open-Meteo）と、住所・市区町村の割り出し（国土地理院）のために送ります。気象庁の警報・観測、P2P地震情報、DWAニュースデスク（運営者のニュースサイト）のニュースは、データを受け取るだけで、位置は送りません。「話しかけ」をオンにすると、名前を呼ばれるのを待つため、パネルの表示中はブラウザの音声認識で聞き取りを続けます（Chromeでは音声がGoogleのサーバーに送られます）。会話の全文や録音は保存しません。「地域のニュースも流す」をオンにしているとき（初期設定はオン）は、設定した場所の市区町村名と都道府県名を運営者のサーバー（Google Apps Script）に送り、運営者のサーバーがGoogleニュースから見出しを受け取ってパネルに返します。緯度・経度や端末を見分ける情報は送らず、運営者のサーバーは市区町村名を保存しません（見出しは20分だけ一時保存します）。収録曲は運営者のサイト（bousai0111.net）から読み込みます。登録した音楽ファイルと設定は、お使いの端末の中にだけ保存します。地震の地図は、気象庁の情報（P2P地震情報経由）をもとに、国土地理院の地図の画像を受け取って表示します（位置は送りません）。「強震モニタ」のボタンは、防災科学技術研究所のサイトをブラウザで開くだけで、本アプリから情報は送りません。「ほかのスマホの歩数も出す」で番号を作ると、その番号あての歩数を運営者の通知サーバー（ntfy）から受け取ります。</li>
         <li><b>外出モード</b>（国土地理院・Valhalla）：家の場所を登録するときと、家までの道を調べるときに限り、現在地と家の位置（緯度・経度）を、住所の割り出し・住所の検索（国土地理院）と、歩く道の検索（FOSSGIS e.V. が運営する Valhalla）のために送ります。地図の表示では、表示している範囲の地図の画像を国土地理院から受け取ります。歩数・外出時間・家の場所は、お使いの端末の中にだけ保存します。</li>
         <li><b>方角ナビ</b>（国土地理院・Photon）：行き先を名前で検索するときに限り、検索した言葉を国土地理院の地名検索と、komoot が運営する Photon に送ります。Photon には、近い場所から並べるため、現在地の緯度・経度もあわせて送ります。地図の表示では、表示している範囲の地図の画像を国土地理院から受け取ります。最近の行き先は、お使いの端末の中にだけ保存します。</li>
@@ -926,7 +926,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       <h4>9. お問い合わせ</h4>
       <p>本ポリシーに関するお問い合わせは、dwa8791@bousai0111.info または防災情報センター（<a href="https://bousai0111.info/" target="_blank" rel="noopener">https://bousai0111.info/</a>）に掲載の連絡先までお願いします。</p>
 
-      <p class="pp-date">制定：2026年12月3日／改定：2026年12月23日</p>
+      <p class="pp-date">制定：2026年12月3日／改定：2026年12月29日</p>
     </div>
   </div>
 
@@ -1085,6 +1085,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         <p><b>ご注意：</b>運転中に画面を操作しないでください。設定は停車中に行い、同乗者がいれば操作をお願いしてください。路面の危険度は気温などからの<b>目安</b>で、実際の路面を確かめたものではありません。画面を開いている間だけ動きます。位置は、住所の割り出し・ルート検索・制限速度・予想雨量のためだけに各サービスへ送ります。</p>
         <p><b>🎙 音声操作（オン・オフ）：</b>ドライブモードの画面の「音声操作」をオンにすると、おしゃべりなしで、話しかけるだけで操作と読み上げができます。「京都駅まで行きたい」「○○を検索」でルートを調べ（別の場所なら「違う」）、「リルート」「ルートを探し直して」で探し直します。「次はどっち？」で次に曲がる場所を、「今の気温は？」「路面の様子は？」「雪は積もってる？」「雨は降る？」「制限速度は？」「ここはどこ？」「この先の警報は？」「あと何キロ？」などで、それぞれの情報を読み上げます。「見張りを始めて」「音声案内を止めて」「警報音を消して」「110番」「JAF」もできます。同乗者の会話にまちがえて反応するときは、設定で「『ドライブ』と呼びかけたときだけ反応する」をオンにしてください（「ドライブ、今の気温は？」のように話します）。Androidでは、聞き取りを始めるときに「ピコン」と音が鳴ることがあります。音声操作では聞き取りをなるべく切らずに続けて、鳴る回数を減らしています。それでも気になるときは、設定で「『🎤 押して話す』を押したときだけ聞く」をオンにすると、押したときだけ鳴ります。</p>
         <p><b>🎙 聞き取りのコツ：</b>「ドライブ」とだけ言うと「はい」と返して、10秒待ちます。そのあいだは、呼びかけなしで次の言葉を話せます。車内の雑音そのものは消せないので、スマホを口の近くに置くか、Bluetoothのマイクを使うと聞き取りやすくなります。うるさい道では「押したときだけ聞く」も使えます。</p>
+        <p><b>🎙 店や住所を声で探す：</b>「ドライブ、スシロー」「ドライブ、コメダ珈琲に行きたい」のように、店の名前だけでも探せます（チェーン店は、いちばん近い店を探します）。「好き家」「蔵寿司」「すしろー」のように、聞き取りで字がちがっても、読みが同じなら正しい店の名前に直して探します。住所も、「長岡今日市」「改田」のように字がちがっていたら、読みが同じ市区町村・町名に直して探します。見つからないときは、「長岡京のスシロー」のように地名を付けて言ってください。</p>
         <p><b>🛣 ルートの種類：</b>目的地を検索すると、「🚀 高速道路あり」「💴 有料道路なし」「🛣 高速道路なし」「🏘 下道の最短ルート」から選べます（前回選んだものに枠が付きます）。音声操作では「どのルートにしますか？」と聞くので、「高速あり」「有料なし」「高速なし」「下道最短」のように答えます。走っている途中でも「下道の最短に変えて」「有料道路なしに変えて」のように話すと、ルートを変えます。条件どおりのルートを調べられないときは、通常のルートを出して、そのことを知らせます。</p>
         <p><b>🖥 タブレット・パソコン：</b>横幅の広い画面では、左に操作のボタン、まん中に大きな地図、右に走っている場所・警報・ルート・施設の情報を並べます（横幅が中くらいのときは、左に操作と情報、右に地図）。地図は、下に動かしても見えたままです。上の「⛶ 全画面」で、画面いっぱいに表示できます（iPhoneを除く）。</p>
         <p><b>💥 衝撃検知：</b>「衝撃検知」のスイッチでオン・オフします。車間距離カメラと衝撃検知の説明や設定は、それぞれのスイッチの下の「説明と設定」を押すと開きます。</p>
@@ -7244,7 +7245,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
    ============================================================ */
 (function () {
   'use strict';
-  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.29.5';
+  var GAS = 'https://script.google.com/macros/s/AKfycbxRRyKP9FQUHksESg7pr3goU41OCSFMbw_pdmBHMqx4O7-daxQLfsOCXbfOMrdF_l0VaA/exec', APP_VER = '2026.12.29.6';
   window.SOS_APP_VER = APP_VER;
   var READY = /^https:\/\/script\.google(usercontent)?\.com\//.test(GAS) || /^http:\/\/localhost:\d+\//.test(GAS);
   var $ = function (id) { return document.getElementById(id); }, MODE = window.__sosMode || '';
@@ -9857,7 +9858,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function vOn() {
     if (!SRC) { alert('この端末のブラウザは、音声の聞き取りに対応していません。AndroidのChrome、またはiPhone・iPadのSafari（iOS 14.5以降）でお使いください。'); return; }
-    ac(); V.on = true; vUi(); if (!S.on) start(true); VL0 = Date.now(); VL.length = 0; vLog('● 音声操作オン');
+    ac(); V.on = true; vUi(); if (!S.on) start(true); YM.load(); VL0 = Date.now(); VL.length = 0; vLog('● 音声操作オン');
     pttUi(); if (PT()) vHear('🎤 話す前に「🎤 押して話す」ボタンを押してください。押してから10秒の間に「近くのコンビニ」のように話すと操作できます。'); else vHear('👂 聞いています。' + (opt.wake ? '「ドライブ、今の気温は？」のように、呼びかけてから話してください。「ドライブ」だけ言うと、10秒待ちます。' : '「今の気温は？」「次はどっち？」「京都駅まで行きたい」のように話してください。'));
     vSpeak('音声操作をオンにしました。' + (PT() ? '押して話すボタンを押してから、話してください。' : opt.wake ? '「ドライブ」と呼びかけてから、話してください。' : '話しかけてください。'));
     try { if (window.sosTrack) window.sosTrack('drive', 'voice'); } catch (e) {}
@@ -10950,7 +10951,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     ['ガスト', 'fam'], ['サイゼリヤ', 'fam', 'サイゼ'], ['ジョイフル', 'fam'], ['デニーズ', 'fam'], ['ココス', 'fam'], ['バーミヤン', 'fam'], ['ロイヤルホスト', 'fam', 'ロイホ'], ['ジョナサン', 'fam'], ['びっくりドンキー', 'fam'], ['夢庵', 'fam'], ['ビッグボーイ', 'fam'], ['華屋与兵衛', 'fam'], ['和食さと', 'fam'], ['しゃぶ葉', 'fam'], ['ステーキ宮', 'fam'], ['ジョリーパスタ', 'fam'], ['木曽路', 'fam'], ['かごの屋', 'fam'], ['ブロンコビリー', 'fam'], ['ステーキガスト', 'fam'], ['ばんどう太郎', 'fam'], ['フライングガーデン', 'fam'], ['いきなりステーキ', 'yakiniku'], ['大戸屋', 'food'], ['やよい軒', 'food'], ['ザ・どん', 'gyudon'],
     ['マクドナルド', 'fast', 'マクド', 'マック'], ['モスバーガー', 'fast', 'モス'], ['ケンタッキー', 'fast', 'ケンタッキーフライドチキン', 'ケンタ'], ['ロッテリア', 'fast'], ['バーガーキング', 'fast'], ['フレッシュネスバーガー', 'fast', 'フレッシュネス'], ['サブウェイ', 'fast'],
     ['スターバックス', 'cafe', 'スタバ'], ['ドトール', 'cafe'], ['コメダ珈琲', 'cafe', 'コメダ'], ['タリーズ', 'cafe'], ['ベローチェ', 'cafe'], ['サンマルクカフェ', 'cafe', 'サンマルク'], ['エクセルシオール', 'cafe'], ['星乃珈琲', 'cafe'], ['珈琲館', 'cafe'], ['上島珈琲', 'cafe'], ['ミスタードーナツ', 'donut', 'ミスド'], ['クリスピー・クリーム・ドーナツ', 'donut', 'クリスピークリーム'],
-    ['天下一品', 'ramen', '天一', 'てんかいっぴん'], ['一蘭', 'ramen'], ['一風堂', 'ramen'], ['幸楽苑', 'ramen'], ['来来亭', 'ramen'], ['魁力屋', 'ramen'], ['丸源ラーメン', 'ramen', '丸源'], ['スガキヤ', 'ramen'], ['山岡家', 'ramen'], ['日高屋', 'ramen'], ['神座', 'ramen'], ['花月嵐', 'ramen'], ['横浜家系', 'ramen'], ['8番らーめん', 'ramen'],
+    ['天下一品', 'ramen', '天一', 'てんかいっぴん'], ['一蘭', 'ramen'], ['一風堂', 'ramen'], ['幸楽苑', 'ramen'], ['来来亭', 'ramen'], ['魁力屋', 'ramen'], ['丸源ラーメン', 'ramen', '丸源'], ['スガキヤ', 'ramen'], ['山岡家', 'ramen'], ['日高屋', 'ramen'], ['神座', 'ramen'], ['花月嵐', 'ramen'], ['横浜家系', 'ramen'], ['8番らーめん', 'ramen', 'ハチバンらーめん', 'ハチバン'],
     ['丸亀製麺', 'noodle', '丸亀'], ['はなまるうどん', 'noodle', 'はなまる'], ['資さんうどん', 'noodle', '資さん'], ['ゆで太郎', 'noodle'], ['富士そば', 'noodle'], ['小諸そば', 'noodle'], ['杵屋', 'noodle'],
     ['スシロー', 'sushi'], ['くら寿司', 'sushi'], ['はま寿司', 'sushi'], ['かっぱ寿司', 'sushi'], ['魚べい', 'sushi'], ['元気寿司', 'sushi'], ['がってん寿司', 'sushi'], ['銚子丸', 'sushi'],
     ['焼肉きんぐ', 'yakiniku'], ['牛角', 'yakiniku'], ['安楽亭', 'yakiniku'], ['叙々苑', 'yakiniku'], ['焼肉ライク', 'yakiniku'], ['ワンカルビ', 'yakiniku'], ['あみやき亭', 'yakiniku'], ['ペッパーランチ', 'yakiniku'],
@@ -10972,7 +10973,9 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     ['ゆうちょ銀行', 'bank', 'ゆうちょ'], ['三菱UFJ銀行', 'bank', '三菱UFJ'], ['三井住友銀行', 'bank'], ['みずほ銀行', 'bank'], ['りそな銀行', 'bank'],
     ['エニタイムフィットネス', 'gym', 'エニタイム'], ['カーブス', 'gym'], ['コナミスポーツ', 'gym'], ['チョコザップ', 'gym', 'chocoZAP'],
     ['ジャンカラ', 'karaoke', 'ジャンボカラオケ広場'], ['まねきねこ', 'karaoke'], ['ビッグエコー', 'karaoke'], ['カラオケ館', 'karaoke'],
-    ['極楽湯', 'onsen'], ['竜泉寺の湯', 'onsen'], ['QBハウス', 'hair']
+    ['極楽湯', 'onsen'], ['竜泉寺の湯', 'onsen'], ['QBハウス', 'hair'],
+    ['かつや', 'gyudon'], ['ほっともっと', 'food'], ['オリジン弁当', 'food', 'キッチンオリジン'], ['サーティワン', 'sweets', 'サーティワンアイスクリーム', 'バスキン・ロビンス'], ['無印良品', 'clothes', 'MUJI', '無印'], ['ゲオ', 'book', 'GEO'], ['ハードオフ', 'disc', 'HARD OFF'],
+    ['セカンドストリート', 'clothes', '2nd STREET', 'セカスト'], ['ラウンドワン', 'gym', 'ROUND1', 'ラウワン'], ['アカチャンホンポ', 'clothes'], ['スポーツデポ', 'clothes'], ['ゼビオ', 'clothes'], ['アルペン', 'clothes'], ['ベイシア', 'super'], ['カメラのキタムラ', 'elec', 'キタムラ'], ['はるやま', 'clothes'], ['コナカ', 'clothes'], ['ケーズ', 'elec']
   ];
   (function () {   // チェーン店の名前を、その種類の言葉にも入れる（「天下一品」→ ラーメン）
     var by = {}; CH.forEach(function (c) { (by[c[1]] = by[c[1]] || []).push.apply(by[c[1]], c.slice(2).concat(c[0])); });
@@ -11054,6 +11057,14 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function poiFind(kind, name) {
     return getPos().then(function (me) {
+      var bq = !kind && name ? brandOnly(name) : '';
+      if (bq) return brandNear(bq, me).then(function (L) { if (!L.length) throw new Error('none'); return poiFinish('', bq, me, L.map(function (x) { return { n: x.n, ll: x.ll, km: x.km, tg: {}, named: true }; }), false); })
+        .catch(function () { return poiFind0(kind, name, me); });
+      return poiFind0(kind, name, me);
+    });
+  }
+  function poiFind0(kind, name, me) {
+    return Promise.resolve(me).then(function (me) {
       var named = !kind && name && !isGeneric(name) ? placeFind(name, me).then(function (a) {
         var L = a.filter(function (x) { return x.tier <= 1.5 && x.km <= 30; }); if (!L.length) throw new Error('none');
         return poiFinish(kind, name, me, L.map(function (x) { return { n: x.n, ll: x.ll, km: x.km, tg: {}, named: true }; }), false);
@@ -11181,6 +11192,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     var x = L[0]; return (r.along ? 'この先のルート沿いで、' : '') + 'いちばん近い' + label + 'は、' + x.n + 'です。' + (x.min != null ? '車で約' + Math.max(1, Math.round(x.min)) + '分、' : '約' + kmTxt(x.km) + '、') + dirOf(r.me, x.ll) + 'の方向です。' + (L.length > 1 ? 'ほかに' + (L.length - 1) + '件あります。' : '') + '寄りますか？「はい」「次」「いいえ」で答えてください。Googleマップで向かうときは、「グーグルでナビ」と言ってください。';
   }
   function voicePoi(kind, name) {
+    if (S.test && S.test.cap) { S.test.cap.push(['poi', kind, name]); return; }   // 動作確認用
     var label = kind ? POI[kind][1] : name;
     poiFind(kind, name).then(function (r) { poiDraw(kind, r); tell(sayPoi(kind, r, label)); })
       .catch(function () { tell(label + 'を探せませんでした。電波の状態を確かめてください。'); });
@@ -11331,11 +11343,15 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     return s.toLowerCase().replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 96); }).replace(/[\s・\-‐－−ー―.,、。'’&()「」]/g, '').replace(/[ヶヵ]/g, 'ケ');
   }
   function pAlias(q) { for (var a in ALIAS) if (q === a || (q.indexOf(a) === 0 && q.indexOf(ALIAS[a]) !== 0 && /店$/.test(q))) return ALIAS[a] + q.slice(a.length); return q; }
+  var SUBF = new RegExp('(郵便局|駐車場|駐輪場|派出所|交番|駐在所|バス停|停留所|乗り場|のりば|出張所|ATM|入口|入り口|前|眺望|展望所|売店|案内所|トイレ|公衆便所|自転車|構内図|案内図|案内板|地図|看板|' + pNorm('バス') + ')$');
   // 0 名前が同じ ／ 1 名前が言葉で始まる ／ 1.5 言葉を含む ／ 2 名前だけ合う（地名が合わない） ／ 3 似ているだけ
   function pTier(q, c) {
     var k = pNorm(q), k2 = k.replace(/店$/, ''), nm = pNorm(c.name), full = nm + pNorm(c.branch), addr = pNorm(c.addr);
     if (!nm || !k) return 3;
     if (nm === k || full === k || full === k2 || full === k + '店' || (c.sta && nm + '駅' === k)) return 0;
+    // 「京都御所」で「京都御所ノ内郵便局」、「大阪城」で「大阪城東郵便局」のような、名前に地名として入っているだけの別の施設は後回し
+    var tail = full.slice(full.indexOf(k2) + k2.length);
+    if (full.indexOf(k2) >= 0 && SUBF.test(tail) && !SUBF.test(k2)) return 2;
     if (full.indexOf(k2) === 0) return 1;
     if (full.indexOf(k2) >= 0) return 1.5;
     var i = k2.indexOf(nm);
@@ -11347,7 +11363,10 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   var PMINOR = /^(bus_stop|parking|bicycle_rental|bicycle_parking|traffic_signals|map|stop|platform|social_facility)$/;   // 同じ名前なら、建物そのものを先にする
   function pPhoton(q, me) {
     var u = 'https://photon.komoot.io/api/?lang=default&q=' + encodeURIComponent(q) + (me ? '&lat=' + me[1].toFixed(4) + '&lon=' + me[0].toFixed(4) + '&zoom=12&location_bias_scale=0.1' : '') + '&limit=30';
-    return J(u).catch(function () { return J(u); }).then(function (o) {
+    // 全国の検索では、有名な遠くの同じ名前が先に出て、近くのものが漏れることがあるため、近く（約50km四方）だけの検索も合わせる
+    var nb = me ? J(u.replace('&zoom=12&location_bias_scale=0.1', '') + '&bbox=' + (me[0] - 0.45).toFixed(3) + ',' + (me[1] - 0.36).toFixed(3) + ',' + (me[0] + 0.45).toFixed(3) + ',' + (me[1] + 0.36).toFixed(3)).catch(function () { return null; }) : Promise.resolve(null);
+    return Promise.all([J(u).catch(function () { return J(u); }).catch(function () { return null; }), nb]).then(function (R) {
+      var o = { features: [].concat((R[1] && R[1].features) || [], (R[0] && R[0].features) || []) };
       return ((o && o.features) || []).map(function (f) {
         var x = f.properties || {}, c = f.geometry && f.geometry.coordinates; if (!c || !x.name || (x.countrycode && x.countrycode !== 'JP')) return null;
         return { minor: PMINOR.test(x.osm_value || ''), name: x.name, branch: '', addr: [x.state, x.county, x.city, x.district, x.locality, x.street].join(''), area: (x.city || x.county || '') + (x.district || ''), sta: /^(station|halt)$/.test(x.osm_value || ''), ll: [c[0], c[1]] };
@@ -11370,7 +11389,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   }
   function pRank(q, L, me) {
     L.forEach(function (c) { if (c.tier == null || c.q !== q) { c.q = q; c.tier = pTier(q, c); } c.km = me ? hav(me, c.ll) : 0; });
-    var pen = { 0: 0, 1: 2, 1.5: 6, 2: 1000, 3: 100000 };
+    var pen = { 0: 0, 1: 2, 1.5: 12, 2: 1000, 3: 100000 };   // 名前がぴったり合うものは、少し遠くても先に（「太宰府天満宮」で近くの「天満宮」より）
     L = L.slice().sort(function (a, b) { return (a.km + pen[a.tier] + (a.minor && !/バス|駐車|停/.test(q) ? 1.5 : 0)) - (b.km + pen[b.tier] + (b.minor && !/バス|駐車|停/.test(q) ? 1.5 : 0)); });
     var out = [];
     L.forEach(function (c) { if (!out.some(function (o) { return hav(o.ll, c.ll) < 0.4 && (pNorm(o.name).indexOf(pNorm(c.name)) >= 0 || pNorm(c.name).indexOf(pNorm(o.name)) >= 0); })) out.push(c); });
@@ -11407,7 +11426,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     });
   }
   function pAround(name, anchor, me) {   // 「○○の△△」「セブン○○店」：先に○○の場所を調べて、その近くの△△を探す
-    anchor = anchor.replace(/駅(前|の前|の近く)$/, '駅');
+    anchor = anchor.replace(/駅(前|の前|の近く)$/, '駅'); anchor = cityFix(anchor) || anchor;
     return pName(anchor, me).then(function (a) {
       var base = a.length && a[0].tier <= 1.5 ? Promise.resolve(a[0].ll) : gsiFind(anchor).then(function (g) { return g.length ? g[0].geometry.coordinates : null; });
       return base.then(function (at) {
@@ -11418,6 +11437,195 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         });
       });
     });
+  }
+  /* ---------- 聞き取りの漢字の書きまちがいを、読み（ひらがな）で直す ---------- */
+  // 音声入力は、同じ読みの別の漢字で書くことがある（長岡京市→長岡今日市、開田→改田、すき家→好き家）。
+  // 漢字の読みの表（data/yomi.json）を使って、聞き取った言葉の読みが、正しい名前の読みと同じかを調べる。
+  var YM = (function () {
+    var D = null, KR = null, ld = null;
+    function load() {
+      if (ld) return ld;
+      ld = fetch('data/yomi.json').then(function (r) { return r.json(); }).then(function (o) {
+        D = o; KR = {}; o.k.split('|').forEach(function (e) { var a = e.split(','); KR[a[0]] = a.slice(1); });
+        Object.keys(o.j).forEach(function (w) { o.j[w] = o.j[w].split(','); });
+        Object.keys(o.x || {}).forEach(function (c) { KR[c] = (KR[c] || []).concat(o.x[c].split(',')); }); return true;
+      }).catch(function () { ld = null; return false; });
+      return ld;
+    }
+    function kn(s) {   // 読みをそろえる（カタカナ→ひらがな、のばす音・記号を取る、ぢ→じ など）
+      s = String(s || ''); try { s = s.normalize('NFKC'); } catch (e) {}
+      return s.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); }).replace(/[ー－―‐\-・\s　.。、,]/g, '').replace(/ぢ/g, 'じ').replace(/づ/g, 'ず').replace(/を/g, 'お').replace(/ゐ/g, 'い').replace(/ゑ/g, 'え').replace(/ヵ|ゕ/g, 'か').replace(/ヶ|ゖ/g, 'が');
+    }
+    var DK = 'かきくけこさしすせそたちつてとはひふへほ', DV = 'がぎぐげござじずぜぞだじずでどばびぶべぼ', DP = 'ぱぴぷぺぽ';
+    function vars(r, mid) {   // 連濁（ほん→ぼん）・促音（いち→いっ）
+      var out = [r], c = r.charAt(0), i = DK.indexOf(c);
+      if (mid && i >= 0) { out.push(DV.charAt(i) + r.slice(1)); if (i >= 15) out.push(DP.charAt(i - 15) + r.slice(1)); }
+      if (r.length >= 2 && /[つちくき]$/.test(r)) out.slice().forEach(function (x) { out.push(x.slice(0, -1) + 'っ'); });
+      return out;
+    }
+    function rd(ch, mid) {
+      if (/[ぁ-ゖァ-ヶ]/.test(ch)) return [kn(ch)];
+      if (/[ー－―‐\-・\s]/.test(ch)) return [''];
+      if (/[0-9０-９]/.test(ch)) return null;
+      var a = KR && KR[ch]; if (!a) return [kn(ch).toLowerCase()];
+      var o = []; a.forEach(function (r) { vars(r, mid).forEach(function (v) { if (o.indexOf(v) < 0) o.push(v); }); }); return o;
+    }
+    // s の先頭から、読み t をぴったり言えるところ（s の何文字目まで）を返す
+    function pre(s, t) {
+      s = String(s || ''); t = kn(t); if (!t) return [];
+      var R = [{}]; R[0][0] = 1; var ends = [];
+      for (var i = 0; i < s.length; i++) {
+        var js = Object.keys(R[i] || {}); if (!js.length) continue;
+        var ch = s.charAt(i), rs = rd(ch, i > 0) || [];
+        js.forEach(function (j0) {
+          var j = +j0;
+          rs.forEach(function (r) { if (t.substr(j, r.length) === r) (R[i + 1] = R[i + 1] || {})[j + r.length] = 1; });
+          if (D) Object.keys(D.j).forEach(function (w) { if (s.substr(i, w.length) === w) D.j[w].forEach(function (r) { if (t.substr(j, r.length) === r) (R[i + w.length] = R[i + w.length] || {})[j + r.length] = 1; }); });
+        });
+      }
+      for (var k = 1; k <= s.length; k++) if (R[k] && R[k][t.length]) ends.push(k);
+      return ends;
+    }
+    function same(s, t) { var e = pre(s, t); return e.indexOf(String(s).length) >= 0; }
+    return { load: load, ready: function () { return !!D; }, pre: pre, same: same, kn: kn, cities: function () { return D ? D.c : []; } };
+  })();
+  /* ---------- 聞き取りのまちがいを直す（店の名前・住所） ---------- */
+  // よくある聞き取りのまちがい（同じ読みの別の字・言いまちがい） → 正しい名前
+  var MISS = { '蔵寿司': 'くら寿司', '倉寿司': 'くら寿司', 'クラ寿司': 'くら寿司', 'くらずし': 'くら寿司', 'クラズシ': 'くら寿司', '浜寿司': 'はま寿司', 'ハマ寿司': 'はま寿司', 'はまずし': 'はま寿司', 'ハマズシ': 'はま寿司',
+    '河童寿司': 'かっぱ寿司', 'カッパ寿司': 'かっぱ寿司', 'かっぱずし': 'かっぱ寿司', 'カッパズシ': 'かっぱ寿司', 'すし郎': 'スシロー', '寿司郎': 'スシロー', '寿司ロー': 'スシロー', 'すしろー': 'スシロー', 'すしろう': 'スシロー', 'スシロウ': 'スシロー',
+    '好き家': 'すき家', '好きや': 'すき家', 'スキヤ': 'すき家', '吉野屋': '吉野家', '中卯': 'なか卯', 'ナカウ': 'なか卯', 'サイゼリア': 'サイゼリヤ', 'サイゼリャ': 'サイゼリヤ',
+    'ケーズ電気': 'ケーズデンキ', 'ケイズデンキ': 'ケーズデンキ', 'ケイズ電気': 'ケーズデンキ', '山田電機': 'ヤマダデンキ', '山田電気': 'ヤマダデンキ', 'ヤマダ電気': 'ヤマダデンキ', 'ウェルシア': 'ウエルシア',
+    'コメダコーヒー': 'コメダ珈琲', 'こめだ珈琲': 'コメダ珈琲', 'コメダ珈琲店': 'コメダ珈琲', '星野珈琲': '星乃珈琲', '星乃コーヒー': '星乃珈琲', '来々亭': '来来亭', 'らいらいてい': '来来亭', 'ライライテイ': '来来亭', '丸亀製面': '丸亀製麺',
+    '業務用スーパー': '業務スーパー', '焼肉キング': '焼肉きんぐ', '焼き肉きんぐ': '焼肉きんぐ', '焼き肉キング': '焼肉きんぐ', 'ギョウザの王将': '餃子の王将', 'ギョーザの王将': '餃子の王将', '餃子王将': '餃子の王将',
+    'ココ一': 'CoCo壱番屋', 'ココ壱番屋': 'CoCo壱番屋', 'ココイチバンヤ': 'CoCo壱番屋', 'ミスタードーナッツ': 'ミスタードーナツ', 'ビックリドンキー': 'びっくりドンキー', 'ビッグリドンキー': 'びっくりドンキー', 'びっくりどんきー': 'びっくりドンキー',
+    '一欄': '一蘭', '光楽園': '幸楽苑', '怪力屋': '魁力屋', '赤ちゃん本舗': 'アカチャンホンポ', '赤ちゃんホンポ': 'アカチャンホンポ', '松本清': 'マツモトキヨシ', '松本キヨシ': 'マツモトキヨシ', '杉薬局': 'スギ薬局', 'すぎ薬局': 'スギ薬局',
+    'ラウンド1': 'ラウンドワン', 'ラウンド・ワン': 'ラウンドワン', 'セリヤ': 'セリア', 'ファミリマート': 'ファミリーマート', 'ドンキーホーテ': 'ドン・キホーテ', 'ドンキホーテー': 'ドン・キホーテ', 'ジーユ': 'ジーユー', 'G・U': 'ジーユー',
+    'マクドナル': 'マクドナルド', 'スターバックスコーヒー': 'スターバックス', 'スタバックス': 'スターバックス', 'タリーズコーヒー': 'タリーズ', 'ケンタッキーフライドチキン': 'ケンタッキー', '花まるうどん': 'はなまるうどん', 'ハナマルうどん': 'はなまるうどん',
+    '光南': 'コーナン', 'コーナンプロ': 'コーナン', '上新電機': 'ジョーシン', 'ジョーシン電機': 'ジョーシン', '平和道': '平和堂', 'エディオンー': 'エディオン', 'イエローハッド': 'イエローハット',
+    'サーティーワン': 'サーティワン', 'ほっと もっと': 'ほっともっと', 'ホットモット': 'ほっともっと', 'カツヤ': 'かつや', '西松や': '西松屋', 'ニシマツヤ': '西松屋', 'シマムラ': 'しまむら' };
+  // 漢字の入るチェーン店の読み（ひらがな・カタカナで聞き取られたときや、同じ読みの別の字のときに使う）
+  var BYM = { '出光': 'いでみつ', 'コスモ石油': 'こすもせきゆ', '宇佐美': 'うさみ', 'ジョイフル本田': 'じょいふるほんだ', '夢庵': 'ゆめあん', '華屋与兵衛': 'はなやよへえ', '和食さと': 'わしょくさと', 'しゃぶ葉': 'しゃぶよう', '木曽路': 'きそじ', 'かごの屋': 'かごのや',
+    '大戸屋': 'おおとや', 'やよい軒': 'やよいけん', 'コメダ珈琲': 'こめだこーひー', '星乃珈琲': 'ほしのこーひー', '珈琲館': 'こーひーかん', '上島珈琲': 'うえしまこーひー', '天下一品': 'てんかいっぴん', '一蘭': 'いちらん', '一風堂': 'いっぷうどう', '幸楽苑': 'こうらくえん',
+    '来来亭': 'らいらいてい', '8番らーめん': 'はちばんらーめん', '魁力屋': 'かいりきや', '丸源ラーメン': 'まるげんらーめん', '山岡家': 'やまおかや', '日高屋': 'ひだかや', '神座': 'かむくら', '花月嵐': 'かげつあらし', '丸亀製麺': 'まるがめせいめん', '資さんうどん': 'すけさんうどん', 'ゆで太郎': 'ゆでたろう',
+    '富士そば': 'ふじそば', '杵屋': 'きねや', 'くら寿司': 'くらずし', 'はま寿司': 'はまずし', 'かっぱ寿司': 'かっぱずし', '魚べい': 'うおべい', '元気寿司': 'げんきずし', 'がってん寿司': 'がってんずし', '銚子丸': 'ちょうしまる', '焼肉きんぐ': 'やきにくきんぐ',
+    '牛角': 'ぎゅうかく', '安楽亭': 'あんらくてい', '叙々苑': 'じょじょえん', '焼肉ライク': 'やきにくらいく', 'ワンカルビ': 'わんかるび', '吉野家': 'よしのや', 'すき家': 'すきや', '松屋': 'まつや', 'なか卯': 'なかう', 'CoCo壱番屋': 'ここいちばんや',
+    '餃子の王将': 'ぎょうざのおうしょう', '王将': 'おうしょう', '大阪王将': 'おおさかおうしょう', '鳥貴族': 'とりきぞく', '和民': 'わたみ', '白木屋': 'しろきや', '魚民': 'うおたみ', '笑笑': 'わらわら', '磯丸水産': 'いそまるすいさん', '串カツ田中': 'くしかつたなか',
+    '不二家': 'ふじや', '高島屋': 'たかしまや', '三越': 'みつこし', '伊勢丹': 'いせたん', '松坂屋': 'まつざかや', '東急ハンズ': 'とうきゅうはんず', '西友': 'せいゆう', '業務スーパー': 'ぎょうむすーぱー', '平和堂': 'へいわどう', '成城石井': 'せいじょういしい',
+    '関西スーパー': 'かんさいすーぱー', 'スギ薬局': 'すぎやっきょく', 'キリン堂': 'きりんどう', 'カワチ薬品': 'かわちやくひん', '島忠': 'しまちゅう', 'ヤマダデンキ': 'やまだでんき', 'ベスト電器': 'べすとでんき', '西松屋': 'にしまつや', '洋服の青山': 'ようふくのあおやま',
+    '紀伊國屋書店': 'きのくにやしょてん', 'ジュンク堂': 'じゅんくどう', '未来屋書店': 'みらいやしょてん', 'タイヤ館': 'たいやかん', '東横イン': 'とうよこいん', '極楽湯': 'ごくらくゆ', '竜泉寺の湯': 'りゅうせんじのゆ', '無印良品': 'むじるしりょうひん', 'かつや': 'かつや',
+    'ケーズデンキ': 'けーずでんき', 'イオンモール': 'いおんもーる', 'びっくりドンキー': 'びっくりどんきー', 'ドン・キホーテ': 'どんきほーて', 'マクドナルド': 'まくどなるど', 'スターバックス': 'すたーばっくす', 'ジーユー': 'じーゆー', 'ゲオ': 'げお', 'サイゼリヤ': 'さいぜりや' };
+  var BY = [];   // [正しい名前, 読み]
+  CH.forEach(function (c) {
+    [c[0]].concat(c.slice(2)).forEach(function (a) {
+      var y = /^[ぁ-ゖァ-ヶー・\s]+$/.test(a) ? YM.kn(a) : BYM[a] ? YM.kn(BYM[a]) : ''; var cn = BRN[a] && BRN[a] !== 'セブン' ? BRN[a] : (a === 'セブン' ? 'セブンイレブン' : c[0]);
+      if (y.length >= 3 && !BY.some(function (b) { return b[1] === y; })) BY.push([cn, y]);
+    });
+  });
+  // 話した言葉の中の店の名前を、正しい書き方に直す（「好き家に行きたい」→「すき家に行きたい」）
+  // phon：読みで直すのは、元の言葉で探して見つからなかったときだけ（「後楽園」→「幸楽苑」のように、本当にある名前を変えてしまわないように）
+  function spokenFix(n, phon) {
+    var s = String(n || ''), ks = Object.keys(MISS).sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < ks.length; i++) if (s.indexOf(ks[i]) >= 0 && s.indexOf(MISS[ks[i]]) < 0) s = s.split(ks[i]).join(MISS[ks[i]]);
+    if (!phon || !YM.ready() || !/[一-龥々ぁ-ゖ]/.test(s)) return s;
+    var END = /^(?:$|に|へ|まで|を|は|の|で|って|店|、|行|寄|探|さが|検索|どこ|案内|ルート|お願い)/, best = null;
+    for (var p = 0; p < s.length; p++) {
+      if (p > 0 && !/[のはをでとへ]/.test(s.charAt(p - 1)) && !/^(近くの|最寄りの|この先の)$/.test(s.slice(0, p))) continue;
+      var rest = s.slice(p), bm = BRAND.exec(rest); if (bm && bm.index === 0 && END.test(rest.slice(bm[0].length))) continue;   // もう正しい名前（「丸亀精麺」は「丸亀」だけ合うので直す）
+      BY.forEach(function (b) {
+        YM.pre(rest, b[1]).forEach(function (e) {
+          var seg = rest.slice(0, e); if (!/[一-龥々ぁ-ゖ]/.test(seg) || pNorm(seg) === pNorm(b[0]) || !END.test(rest.slice(e))) return;
+          if (!best || e > best.e) best = { p: p, e: e, c: b[0] };
+        });
+      });
+      if (best) break;
+    }
+    return best ? s.slice(0, best.p) + best.c + s.slice(best.p + best.e) : s;
+  }
+  // チェーン店の名前だけの言葉か（「スシロー」「近くのコメダ珈琲」）。そうならチェーン店の名前を返す
+  function brandOnly(q) {
+    var x = String(q || '').replace(/^(近くの|この辺の|このへんの|この先の|最寄りの|いちばん近い|一番近い)+/, '').replace(/(さん|のお店|の店|店)$/, '');
+    var m = BRAND.exec(x); return m && m.index === 0 && m[0].length === x.length ? (BRN[m[0]] === 'セブン' ? 'セブンイレブン' : BRN[m[0]] || m[0]) : '';
+  }
+  // チェーン店を、名前で近い順に探す（Photon の範囲指定と、Nominatim）。お店の種類の分け方に左右されない
+  function brandNear(name, me) {
+    var V = chainVars(name).concat(pNorm(name)).map(pNorm).filter(function (v, i, l) { return v && l.indexOf(v) === i; });
+    var Q = (CHV[name] || (function () { for (var k in BRN) if (BRN[k] === name && CHV[k]) return CHV[k]; return [name]; })()).slice().sort(function (a, b) { return b.length - a.length; }).slice(0, 2);
+    if (Q.indexOf(name) < 0) Q.unshift(name); Q = Q.slice(0, 3);
+    var box = function (d) { return (me[0] - d).toFixed(3) + ',' + (me[1] - d * 0.8).toFixed(3) + ',' + (me[0] + d).toFixed(3) + ',' + (me[1] + d * 0.8).toFixed(3); };
+    var ph = function (w, d) {
+      return J('https://photon.komoot.io/api/?lang=default&q=' + encodeURIComponent(w) + '&bbox=' + box(d) + '&lat=' + me[1].toFixed(4) + '&lon=' + me[0].toFixed(4) + '&limit=50').catch(function () { return null; }).then(function (o) {
+        return ((o && o.features) || []).map(function (f) { var x = f.properties || {}, c = f.geometry && f.geometry.coordinates; return c && x.name ? { n: x.name, ll: [c[0], c[1]], minor: PMINOR.test(x.osm_value || ''), ar: (x.city || x.county || '') + (x.district || '') } : null; }).filter(Boolean);
+      });
+    };
+    var run = function (d) {
+      return Promise.all(Q.map(function (w) { return ph(w, d); }).concat([pNomi(name, me, true, d).then(function (a) { return a.map(function (c) { return { n: c.name + (c.branch && pNorm(c.name).indexOf(pNorm(c.branch)) < 0 ? ' ' + c.branch : ''), ll: c.ll, minor: c.minor, ar: c.area }; }); })])).then(function (R) {
+        var seen = [], L = [].concat.apply([], R).filter(function (x) {
+          var nn = pNorm(x.n); if (x.minor || /駐車場|駐輪場|バス停|のりば|乗り場|ATM/.test(x.n) && !/駐車場|ATM/.test(name)) return false;
+          if (!V.some(function (v) { return nn.indexOf(v) >= 0; })) return false;
+          x.km = hav(me, x.ll); if (seen.some(function (o) { return hav(o.ll, x.ll) < 0.12; })) return false; seen.push(x); return true;
+        });
+        L.sort(function (a, b) { return a.km - b.km; }); return L;
+      });
+    };
+    return run(0.3).then(function (L) { return L.length ? L : run(0.9); }).then(function (L) { return L.filter(function (x) { return x.km <= 60; }).slice(0, 8); });
+  }
+  // 住所：聞き取りで字がちがっていた市区町村・町名を、読みで直す（「長岡今日市」→「長岡京市」、「改田」→「開田」）
+  var TOWNS = {};
+  function towns(pref, city) {
+    var k = pref + city; if (TOWNS[k]) return TOWNS[k];
+    return (TOWNS[k] = J('https://geoapi.heartrails.com/api/json?method=getTowns&prefecture=' + encodeURIComponent(pref) + '&city=' + encodeURIComponent(city)).then(function (o) {
+      var L = (o && o.response && o.response.location) || [], out = [];
+      L.forEach(function (x) {
+        var n = String(x.town || '').replace(/[〇一二三四五六七八九十]+丁目$/, ''), y = String(x.town_kana || '').replace(/(いっ|に|さん|よん|ご|ろっ|なな|はっ|きゅう|じゅっ|じっ|じゅう)ちょうめ$/, '');
+        if (n && !out.some(function (t) { return t.n === n; })) out.push({ n: n, k: y });
+      });
+      return out;
+    }).catch(function () { delete TOWNS[k]; return []; }));
+  }
+  // 地名の聞きまちがい（「長岡今日」→「長岡京市」）。言葉全体の読みが、市区町村の名前の読みと同じなら、その名前
+  function cityFix(w) {
+    if (!YM.ready() || !w || /[0-9]/.test(w)) return '';
+    var C = YM.cities(), hit = '', sh = -1;
+    for (var i = 0; i < C.length; i++) { var nm = C[i][1].replace(/^.+?市(?=.+区$)/, ''); if (w === C[i][1] || w === nm.replace(/[市区町村]$/, '')) return ''; }
+    C.forEach(function (c) {
+      var k = c[2].replace(/^.+?し(?=.+く$)/, ''), st = k.replace(/(し|く|ちょう|まち|むら|そん)$/, '');
+      if (YM.same(w, st) || YM.same(w, k) || YM.same(w, c[2])) { var x = shared(w, c[1]); if (x > sh) { sh = x; hit = c[1]; } }
+    });
+    return hit;
+  }
+  function shared(a, b) { var n = 0; for (var i = 0; i < a.length; i++) if (b.indexOf(a.charAt(i)) >= 0) n++; return n; }
+  function addrFix(q) {
+    return YM.load().then(function (ok) {
+      if (!ok) return null;
+      var pm = /^(.{2,3}?[都道府県])/.exec(q), pref = pm ? pm[1] : '', s = q.slice(pref.length), C = YM.cities(), best = null;
+      C.forEach(function (c) { if ((!pref || c[0] === pref) && s.indexOf(c[1]) === 0 && (!best || c[1].length > best.e)) best = { c: c, e: c[1].length }; });
+      if (!best) C.forEach(function (c) {
+        if (pref && c[0] !== pref) return; var E = YM.pre(s, c[2]); if (!E.length) return; var e = Math.max.apply(null, E), sh = shared(s.slice(0, e), c[1]);
+        if (!best || e > best.e || (e === best.e && sh > best.sh)) best = { c: c, e: e, sh: sh };
+      });
+      if (!best) return null;
+      var c = best.c, rest = s.slice(best.e), head = (/^(.*?)(?=[0-9]|[〇一二三四五六七八九十]+(?:丁目|番|号|の|-)|$)/.exec(rest) || ['', rest])[1];
+      return towns(c[0], c[1]).then(function (T) {
+        var out = function (t, e) { return c[0] + c[1] + t + rest.slice(e); };
+        if (!head) return out('', 0);
+        // 字が同じ町名と、読みが同じ町名のうち、言った言葉のいちばん長くまで合うもの（「宇治びわ」→「宇治」より「宇治琵琶」）
+        var bt = null, take = function (t, e, ex) { var sh = shared(rest.slice(0, e), t.n); if (!bt || e > bt.e || (e === bt.e && (ex > bt.ex || (ex === bt.ex && sh > bt.sh)))) bt = { t: t, e: e, sh: sh, ex: ex }; };
+        T.forEach(function (t) {
+          if (rest.indexOf(t.n) === 0) take(t, t.n.length, 1);
+          YM.pre(rest, t.k).forEach(function (e) { if (e <= head.length + 1) take(t, e, 0); });
+        });
+        if (!bt) T.forEach(function (t) { var sh = shared(head, t.n); if (t.n.length === head.length && sh >= Math.max(1, head.length - 1) && (!bt || sh > bt.sh)) bt = { t: t, e: head.length, sh: sh, ex: 0 }; });
+        return bt && !bt.ex ? out(bt.t.n, bt.e) : out('', 0);
+      });
+    }).catch(function () { return null; });
+  }
+  // 国土地理院の答えが、言った住所（市区町村と町名）に合っているか
+  function aGood(a, q) {
+    if (!a || !a.length) return false;
+    var t = String(a[0].properties && a[0].properties.title || ''), s = q.replace(/^.{2,3}?[都道府県]/, ''), m = /^(.+?市.{1,4}?区|.+?[市区]|.+?郡.+?[町村]|.+?[町村])/.exec(s);
+    if (!m || t.indexOf(m[1].replace(/^.+?郡/, '')) < 0) return false;   // 市区町村が言った言葉と合わない（聞きまちがいかもしれない）
+    var head = m ? (/^(.*?)(?=[0-9]|[〇一二三四五六七八九十]+(?:丁目|番|号|の|-)|$)/.exec(s.slice(m[1].length)) || ['', ''])[1] : '';
+    return !head || t.indexOf(head.slice(0, 2)) >= 0;
   }
   var CHAIN = new RegExp('^(' + BRAND.source + ')', 'i');
   // 高速道路の施設の言い方をそろえる（OpenStreetMap では「京都南IC」「吹田JCT」「草津PA」のように書くことが多い）
@@ -11445,16 +11653,25 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         return pName(full, me).then(function (L2) { var A = pRank(hq, L.concat(L2), me); return pOut(A.filter(function (x) { return x.tier < 3; })); });
       });
       return pName(q, me).then(function (L) {
-        if (pGood(L)) return pOut(L);
+        if (pGood(L) && (!me || L[0].km <= 30)) return pOut(L);
         var tries = [], m = /^(.{2,}?)(?:の近くの|の近くにある|近くの|の横の|の隣の|の前の|の中の|にある|の)(.{2,})$/.exec(q), b = CHAIN.exec(q);
-        if (m && !(b && m.index + m[1].length < b[0].length)) tries.push([pAlias(m[2]), m[1]]);
+        if (m && brandOnly(m[1]) && /店$/.test(m[2])) tries.push([m[1], m[2].replace(/店$/, '')]);
+        else if (m && !(b && m.index + m[1].length < b[0].length)) tries.push([pAlias(m[2]), m[1]]);
         if (b && q.length > b[0].length + 2) tries.push([b[0], q.slice(b[0].length).replace(/店$/, '')]);
         var sp = /^(.+?)\s+(.+?)店?$/.exec(q); if (sp) tries.push([sp[1], sp[2]]);
         return tries.reduce(function (p, t) { return p.then(function (a) { return a.length ? a : pAround(t[0], t[1], me); }); }, Promise.resolve([])).then(function (a) {
           if (a.length) return pOut(pRank(q, [], me).concat(a));
-          var cut = q.replace(/(の)?(お店|店)$/, '');
+          if (pGood(L) && L[0].km <= 30) return pOut(L);
+          var cut = q.replace(/(の)?(お店|店)$/, ''), c2 = q.replace(/(百貨店|デパート|ショッピングセンター|ショッピングモール)/, '');   // 「阪急百貨店うめだ本店」→「阪急うめだ本店」
           return (cut !== q && cut.length >= 2 ? pName(cut, me) : Promise.resolve([])).then(function (c) {
-            if (pGood(c)) return pOut(c);
+            if (pGood(c) && (!me || c[0].km <= 30)) return c;
+            return c2 !== q && c2.length >= 2 ? pName(c2, me).then(function (d) { return pGood(d) && (!pGood(c) || d[0].km < c[0].km) ? d : c; }) : c;
+          }).then(function (c) {
+            if (pGood(c) && (!pGood(L) || c[0].km < L[0].km)) return pOut(c);
+            if (pGood(L)) return pOut(L);
+            // チェーン店の名前で始まるのに見つからないとき（「ららぽーと東京ベイ」など）は、いちばん近いその店
+            var bb = CHAIN.exec(q), bn = bb && brandOnly(bb[0]);
+            if (bn && me) return brandNear(bn, me).then(function (B) { return B.length ? bFeat(B) : pOut(L.filter(function (x) { return x.tier < 3; })); });
             return pOut(L.filter(function (x) { return x.tier < 3; }));
           });
         });
@@ -11481,35 +11698,70 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
     return d && d.length >= 2 && !NOTDEST.test(d) && !/^(ここ|そこ|今|いま|何|どこ|現在地|目的地|地図|音|画面|カメラ|近く|私|わたし|次|もう|また)/.test(d) && !/(天気|情報|地図|画面|方法|使い方)/.test(d) ? d : null;
   }
   function voiceDest(q, alts) {
-    q = qNorm(q); var addr = ADDR.test(q);
-    var byName = function (w) {
-      return placeFind(w).then(function (a) {
-        return a.length && a[0].tier <= 2 ? a : gsiFind(w).then(function (g) { return g.length ? g : a; });
-      });
-    };
-    var main = addr ? gsiFind(q).then(function (a) { return a.length ? a : byName(q); }) : byName(q);
-    main.then(function (a) {   // 見つからないときは、聞き取りのほかの候補でも探す
-      if (a.length && !(a[0].tier > 2)) return { q: q, a: a };
-      return (alts || []).slice(0, 2).reduce(function (p, w) {
-        return p.then(function (r) { return r || placeFind(w).then(function (b) { return b.length && b[0].tier <= 1.5 ? { q: w, a: b } : null; }); });
-      }, Promise.resolve(null)).then(function (r) { return r || { q: q, a: a }; });
-    }).then(function (r) {
+    if (S.test && S.test.cap) { S.test.cap.push(['dest', q, alts || []]); return; }   // 動作確認用
+    vdFind(q, alts).then(function (r) {
       if (!r.a.length) { tell('「' + r.q + '」が見つかりませんでした。「地名の、店の名前」のように、もう一度言ってください。'); return; }
       S.cand = { l: r.a, i: 0 }; pickCand(r.a[0]);
     }).catch(function () { tell('目的地を調べられませんでした。電波の状態を確かめてください。'); });
   }
+  function bFeat(L) { return L.map(function (x) { return { geometry: { coordinates: x.ll }, properties: { title: x.n + (x.ar ? '（' + x.ar + '）' : '') }, n: x.n, ll: x.ll, km: x.km, tier: 0 }; }); }
+  function vdFind(q, alts) {
+    q = qNorm(q);
+    return YM.load().then(function () {
+      q = spokenFix(q);
+      var one = function (w) {
+        var bq = brandOnly(w); if (!bq) return vdFind0(w, alts);
+        // チェーン店の名前だけのときは、いちばん近いその店
+        return getPos().then(function (me) { return brandNear(bq, me); }).then(function (L) { return L.length ? { q: w, a: bFeat(L) } : vdFind0(w, alts); }, function () { return vdFind0(w, alts); });
+      };
+      return Promise.all([one(q), getPos().catch(function () { return null; })]).then(function (R) {
+        var r = R[0], me = R[1], x = r.a[0], km = x && me ? hav(me, x.geometry.coordinates) : 0;
+        if (x && !(x.tier > 0) && km <= 10) return r;   // 名前がぴったり合い、近い
+        // 見つからない・遠いものしかないときは、読みが同じチェーン店の名前に直して、もう一度（「好き家」→「すき家」、「蔵寿司」→「くら寿司」）
+        var q2 = ADDR.test(q) ? q : spokenFix(q, true); if (q2 === q) return r;
+        return one(q2).then(function (r2) { var y = r2.a[0]; return y && !(y.tier > 1.5) && (!me || hav(me, y.geometry.coordinates) <= 40) ? r2 : r; });
+      });
+    });
+  }
+  function vdFind0(q, alts) {
+    var addr = ADDR.test(q);
+    var fixA = function (w, a) {   // 住所の字のまちがいを直して、もう一度
+      if (aGood(a, w)) return Promise.resolve(a);
+      return addrFix(w).then(function (w2) { return w2 && w2 !== w ? gsiFind(w2).then(function (b) { return aGood(b, w2) || !a.length ? b : a; }) : a; });
+    };
+    var byName = function (w) {
+      return placeFind(w).then(function (a) {
+        if (a.length && a[0].tier <= 2) return a;
+        return gsiFind(w).then(function (g) { return /[市区町村郡]/.test(w) ? fixA(w, g) : g; }).then(function (g) {
+          if (g.length) return g;
+          var kw = w.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 96); });   // ひらがなで聞き取られた名前は、カタカナでも
+          return kw !== w && /[ぁ-ゖ]{2}/.test(w) ? placeFind(kw).then(function (b) { return b.length && b[0].tier <= 2 ? b : a; }) : a;
+        });
+      });
+    };
+    var main = addr ? gsiFind(q).then(function (a) { return fixA(q, a); }).then(function (a) { return a.length ? a : byName(q); }) : byName(q);
+    return main.then(function (a) {   // 見つからないときは、聞き取りのほかの候補でも探す
+      if (a.length && !(a[0].tier > 2)) return { q: q, a: a };
+      return (alts || []).slice(0, 2).reduce(function (p, w) {
+        return p.then(function (r) { return r || placeFind(w).then(function (b) { return b.length && b[0].tier <= 1.5 ? { q: w, a: b } : null; }); });
+      }, Promise.resolve(null)).then(function (r) { return r || { q: q, a: a }; });
+    });
+  }
+  window.sosDriveVoiceFind = function (q, alts) { return vdFind(q, alts); };   // 確認用
+  window.sosDrivePoiFind = function (kind, name) { return poiFind(kind, name); };   // 確認用
+  window.sosDriveFix = { addr: addrFix, spoken: spokenFix, brand: brandOnly, ym: YM };   // 確認用
   window.sosDriveParse = function (t) { var b = BRAND.exec(t); return { kind: kindOf(t), brand: b ? (BRN[b[0]] || b[0]) : '', gen: isGeneric(t), q: qNorm(t), addr: ADDR.test(qNorm(t)), dest: destOf(t), named: namedOf(t) }; };   // 確認用
   window.sosDriveFind = function (q) { q = qNorm(q); return ADDR.test(q) ? gsiFind(q) : placeFind(q); };   // 確認用
   // 話した言葉から目的地を取り出す：「ルート検索○○」「ルート○○」「目的地○○」「○○に行きたい」「○○まで」「○○を検索」など
   var NOTDEST = /警報|注意報|天気|気温|路面|雪|雨|速度|渋滞|通行止め|リルート|探し直|変え|変更|消し|消して|取り消|やめ|削除|全体|上の|沿い|残り|あと何|案内を|音声|声|一般道|下道|高速|有料/;
   function destOf(n) {
     var m = /^(?:ルート|るーと|道順|みちじゅん)(?:を)?(?:検索|けんさく|探して|さがして|調べて|しらべて|案内|設定)?(?:して)?(?:で|は|を|、)?(.{2,40})$/.exec(n)
-      || /^(?:目的地|行き先|行先|いきさき|ナビ|なび|案内|あんない)(?:を|は|で)?(?:検索|設定|して)?(?:して)?(.{2,40})$/.exec(n)
-      || /^(.{2,40}?)(?:まで|に|へ)(?:の)?(?:行きたい|いきたい|行く|いく|行って|いって|向かう|向かって|ルート|案内|ナビ|連れて行って|つれていって|お願い)/.exec(n)
+      || /^(?:目的地|行き先|行先|いきさき|ナビ|なび|案内|あんない)(?:を|は|で)?(?:検索|設定|して)?(?:して)?(.{2,40})$/.exec(n), pre = !!m;
+    m = m || /^(.{2,40}?)(?:まで|に|へ)(?:の)?(?:行きたい|いきたい|行く|いく|行って|いって|向かう|向かって|ルート|案内|ナビ|連れて行って|つれていって|お願い)/.exec(n)
       || /^目的地(?:を|は)(.{2,40}?)(?:に(?:して|する|設定))?$/.exec(n)
       || /^(.{2,40}?)(?:を|の|まで|へ)?(?:ルート)?(?:検索|けんさく|探して|さがして)(?:して)?$/.exec(n)
       || /^(.{2,40}?)(?:まで|へ)$/.exec(n);
-    var d = m && m[1].replace(/^(?:の|は|を|まで|へ)/, '').replace(/(?:まで|へ|に)$/, '');
+    var d = m && (pre ? m[1].replace(/^(?:の|は|を|まで|へ)/, '') : m[1]).replace(/(?:まで|へ|に)$/, '');   // 「はま寿司」の「は」を消さないように、前の言葉のあとだけ
     return d && d.length >= 2 && !NOTDEST.test(d) ? d : null;
   }
 
@@ -11576,13 +11828,16 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
   $('dvMusicG').addEventListener('change', function () { var m = window.sosMusic; dmList(); if (m && m.on()) dmPlay(this.value); });
   setTimeout(function () { dmGen(); dmUi(); dmList(); }, 0); setTimeout(function () { dmGen(); dmList(); }, 3000);
   window.__sosDriveMusicRefresh = function () { dmGen(); dmUi(); dmList(); };
+  // 場所や施設の名前らしい言葉の終わり（名前だけを言ったときに、目的地として探すかどうかに使う）
+  var PLACEW = /(店|駅|病院|医院|クリニック|公園|寺|神社|宮|大社|城|館|タワー|ツリー|ドーム|モール|センター|ホール|空港|港|IC|インター|SA|PA|サービスエリア|パーキングエリア|道の駅|役所|役場|学校|大学|高校|中学|小学校|幼稚園|保育園|図書館|博物館|美術館|水族館|動物園|植物園|球場|スタジアム|アリーナ|ホテル|旅館|温泉|銀行|郵便局|交番|警察署|消防署|ビル|プラザ|市場|商店街|タウン|シティ|パーク|ランド|ガーデン|ワールド|スクエア|ヒルズ|テラス|ストア|マート|スーパー|百貨店|デパート|書店|薬局|ドラッグ|ラーメン|うどん|そば|寿司|食堂|カフェ|珈琲|コーヒー|屋|亭|庵|苑|園|堂|閣|殿|院|山|湖|橋|海岸|岬|滝|峠|渓谷|島|丘|台|町|村|市|区|郡|通り|交差点|ジャンクション|JCT|工場|倉庫|会館|劇場|教会|霊園|墓地|斎場|キャンプ場|ゴルフ場|スキー場|牧場|農園)$/i;
   window.sosDriveCmd = function (raw, n) {
     n = n || String(raw).replace(/[\s、。！？!?]/g, '');
     // おしゃべり中など、「ドライブ」を付けて話したときは、呼びかけの部分を外す
     var wk = /^(?:ねえ|ねぇ)?(?:ドライブ|どらいぶ)(?:さん)?(.+)$/.exec(n); if (wk && !/^(モード)?(を|は)?(終|閉|やめ|終了|始め|開始)/.test(wk[1])) n = wk[1];
+    n = spokenFix(n);   // 店の名前の聞き取りのまちがいを直す
     var q = S.vq; if (q && Date.now() - Math.max(q.at || 0, V.endAt || 0) > 90000) q = S.vq = null;
     // 音楽：24時間パネルと同じ曲を流す
-    if (window.sosMusic && (/(音楽|おんがく|曲|きょく|ミュージック|bgm)/i.test(n) || (/(クラシック|童謡|唱歌|洋楽|ポップス?|DWA|眼鏡|めがね|メガネ)/i.test(n) && /(かけ|流|なが|聴|聞|つけ)/.test(n) && !/(眼鏡|めがね|メガネ)を(かけ|つけ)/.test(n.replace(/あなたの(眼鏡|めがね|メガネ)/g, '曲'))))) {
+    if (window.sosMusic && !/やっきょく|薬局/.test(n) && (/(音楽|おんがく|曲|きょく|ミュージック|bgm)/i.test(n) || (/(クラシック|童謡|唱歌|洋楽|ポップス?|DWA|眼鏡|めがね|メガネ)/i.test(n) && /(かけ|流|なが|聴|聞|つけ)/.test(n) && !/(眼鏡|めがね|メガネ)を(かけ|つけ)/.test(n.replace(/あなたの(眼鏡|めがね|メガネ)/g, '曲'))))) {
       var MU = window.sosMusic;
       if (/(一時停止|いちじ|ポーズ|ちょっと止め|ちょっととめ)/.test(n)) { MU.pause(); return { t: '音楽を一時停止しました。続けるときは、「ドライブ、音楽を再開」と言ってください。' }; }
       if (/(再開|さいかい|続き|つづき)/.test(n)) { MU.resume(); return { t: '音楽を再開します。' }; }
@@ -11738,7 +11993,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
         var s1 = R1.steps[(N1 && N1.si) || 1]; return { t: s1 ? phrase(s1, hav(S.pos, s1.ll) * 1000) : 'この先は、目的地までまっすぐです。' };
       }
       if (/(音声案内|案内|ナビ|道案内).*(オフ|消|止め|やめ|いらない|切)/.test(n)) { opt.nav = false; sv('drive_opt', opt); optUi(); navUi(); return { t: 'ルートの音声案内を止めました。' }; }
-      if (/(音声案内|案内|ナビ|道案内).*(オン|つけ|始め|開始|して|再開)/.test(n)) { opt.nav = true; sv('drive_opt', opt); optUi(); if (S.nav) S.nav.said = {}; return { t: 'ルートの音声案内をつけました。曲がる場所を声で知らせます。' }; }
+      if (/(音声案内|案内|ナビ|道案内).*(オン|つけ|始め|開始|して|再開)/.test(n) && !/^.{2,}(まで|へ|に)(の)?(道)?(案内|ナビ|道案内)/.test(n)) { opt.nav = true; sv('drive_opt', opt); optUi(); if (S.nav) S.nav.said = {}; return { t: 'ルートの音声案内をつけました。曲がる場所を声で知らせます。' }; }
       if (/^(違う|ちがう|そこじゃない|別の(場所|候補)|次の候補)/.test(n) && S.cand && S.cand.l.length > S.cand.i + 1) { S.cand.i++; var c2 = S.cand.l[S.cand.i]; pickCand(c2, (S.route && S.route.mode) || opt.rt || 'fast'); return { t: '「' + c2.properties.title + '」でルートを調べます。' }; }
       // ---- 操作 ----
       if (/(見張り|監視|見守り|ドライブモード).*(始め|開始|スタート|オン|して)|^(スタート|出発|出発します|出発する)$/.test(n)) { if (S.on) return { t: 'もう見張っていますよ。' }; start(true); return { t: '見張りを始めました。' + (S.route ? S.route.name + 'までのルートも見張ります。' : '今いる場所の周りを見張ります。') + '危険があれば、音と声で知らせます。' }; }
@@ -11763,6 +12018,7 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       var fv = dq ? favFind(dq) : favFind(n.length <= 10 ? n : '');
       if (fv && (dq || FAV.some(function (f) { return f.n === n; }))) { showCands(fv.n, fv.ll, true); return { t: '登録した「' + fv.n + '」までのルートを調べます。少し待ってくださいね。' }; }
       if (dq && !isGeneric(dq) && !/^(自宅|家|うち)$/.test(dq) && !/(避難場所|AED)/.test(dq)) return goName(dq);
+      if (dq && brandOnly(dq)) { voicePoi('', brandOnly(dq)); return { t: brandOnly(dq) + 'を探します。少し待ってくださいね。' }; }   // 「スシローに連れて行って」など
       if (/(警報音|お知らせの音|音)(を)?(消|オフ|止|切)/.test(n)) { opt.snd = false; $('dvOptSound').checked = false; sv('drive_opt', opt); return { t: '警報音と音声のお知らせを止めました。もとに戻すときは、「警報音をつけて」と言ってください。' }; }
       if (/(警報音|お知らせの音|音)(を)?(つけ|オン|鳴らし|戻)/.test(n)) { opt.snd = true; $('dvOptSound').checked = true; sv('drive_opt', opt); return { t: '警報音と音声のお知らせを、つけました。' }; }
       if (/渋滞|通行止め|道路情報|交通情報|混んで/.test(n)) return { t: '渋滞や通行止めは、ドライブモードの画面の「道路交通情報」で確かめられます。運転中は画面を操作せず、同乗者に見てもらうか、止まってから確かめてくださいね。' };
@@ -11800,6 +12056,12 @@ var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110�
       if (nmq) return goName(nmq);   // 種類の言葉を含まない店名（「○○に寄りたい」など）
       // 住所や地名だけを言ったとき（「ドライブ、京都府長岡京市開田1丁目」など）も、目的地として探す
       if (n.length >= 3 && n.length <= 40 && ADDR.test(qNorm(n)) && !NOTDEST.test(n) && !/[？?]|何|どこ|どう|教えて/.test(n)) { voiceDest(n); return { t: qNorm(n).replace(/-/g, 'の') + 'までのルートを調べます。少し待ってくださいね。' }; }
+      // 店や施設の名前だけを言ったとき（「ドライブ、スシロー」「ドライブ、京都タワー」）も、目的地として探す
+      var bo = brandOnly(n), bt = BRAND.exec(n);
+      if (!bo && bt && n.length <= 20 && /^(.{2,12}の)?$/.test(n.slice(0, bt.index)) && /^(店|のお店)?$/.test(n.slice(bt.index + bt[0].length))) bo = brandOnly(bt[0]);   // 「ガソリンスタンドのエネオス」
+      if (bo) { voicePoi('', bo); return { t: bo + 'を探します。少し待ってくださいね。' }; }
+      if (bt && n.length <= 20 && !NOTDEST.test(n) && !/(して|ます|です|たい|ない|ください|何|どこ|教え)/.test(n)) return goName(n);
+      if (n.length >= 2 && n.length <= 30 && (PLACEW.test(n) || CHAIN.test(n) || /^(.{2,3}[都道府県])?[^、]{1,8}?[市区町村郡][^、]+/.test(n)) && !NOTDEST.test(n) && !/(して|した|する|します|しよう|ます|です|でした|たい|ない|ません|ください|ちょうだい|かな|かも|だよ|だね|よね|ですね|ありがと|おはよう|こんにちは|こんばんは|おやすみ|すみません|ごめん|もしもし|はい|いいえ|うん|ううん|何|なに|なん|どこ|いつ|どう|なぜ|だれ|誰|教え|聞いて|わかっ|分かっ|できる|ある|いる|今日|明日|昨日|天気|時間|気温)/.test(n) && !/^[ぁ-ゖ]{1,3}$/.test(n) && !/[？?]$/.test(n)) return goName(n);
       return null;
     })();
     if (r) { r.t = yomi(r.t).replace(/-(\d)/g, 'マイナス$1').replace(/℃/g, '度').replace(/km\/h/g, 'キロ').replace(/(\d)\s*km/g, '$1キロ').replace(/(\d)\s*mm/g, '$1ミリ').replace(/(\d)\s*cm/g, '$1センチ'); S.vlast = r.t; }
