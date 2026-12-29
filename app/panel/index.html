@@ -6733,7 +6733,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   #sosEqwSec .eqw-log{ font-size:13px; color:#a9b4bd; margin:6px 0 0; padding-left:1.2em; } #sosEqwSec .eqw-log li{ margin:2px 0; }
   .sos-light #sosEqwSec .eqw-pts li{ background:#fff; border-color:#cbd6d0; } .sos-light #sosEqwSec select{ background:#fff; color:#14211b; }
   .sos-light #sosEqwSec .eqw-st{ background:#e3f2fd; color:#0d3c78; } .sos-light #sosEqwSec .eqw-st.on{ background:#e8f5e9; color:#1b5e20; }
-  #sosEqwOv{ position:fixed; inset:0; z-index:100009; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); box-sizing:border-box; overflow:auto; background:#7f0000; color:#fff; text-align:center; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #sosEqwOv{ position:fixed; inset:0; z-index:2147483002; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); box-sizing:border-box; overflow:auto; background:#7f0000; color:#fff; text-align:center; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
   #sosEqwOv.show{ display:flex; } #sosEqwOv.eew{ animation:sosEqwBlink 1s steps(2) infinite; } #sosEqwOv.info{ background:#0d3c78; }
   @keyframes sosEqwBlink{ 0%{ background:#d50000; } 100%{ background:#4a0000; } }
   #sosEqwOv .w-k{ font-size:18px; font-weight:900; letter-spacing:.05em; padding:4px 14px; border-radius:99px; background:rgba(0,0,0,.35); }
@@ -17689,5 +17689,12 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
 })();
 </script>
 <!-- ===== /はじめの設定 ===== -->
+<!-- DWA共通警報 ここから -->
+<script src="dwa-alert.js?v=20261229a"></script>
+<script>/* 登録地点の警報（音声つき）が動いているときは、そちらを手前に出し、音も任せる */
+window.dwaAlertDemo=function(k){var d=new Date(Date.now()+324e5),p=function(n){return('0'+n).slice(-2)},t=d.getUTCFullYear()+'/'+p(d.getUTCMonth()+1)+'/'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds());
+DWAAlert.show(DWAAlert.normalize(k==='eew'?{code:556,issue:{time:t,eventId:'T'},earthquake:{hypocenter:{name:'テスト県沖'}},areas:[{name:'テスト県北部'}]}:k==='tw'||k==='tmw'?{code:552,issue:{time:t},areas:[{grade:k==='tmw'?'MajorWarning':'Warning',name:'テスト県'}]}:{code:551,issue:{time:t,type:'DetailScale'},earthquake:{time:t,maxScale:+k.slice(1),domesticTsunami:'Checking',hypocenter:{name:'テスト県沖',magnitude:7.1,depth:20}},points:[{pref:'テスト県',addr:'テスト市',scale:+k.slice(1)}]}),true)};
+DWAAlert.start({drill:{at:'2026/12/29 13:00:00',min:3},quiet:function(a){return a.slot!=='tsunami'&&window.sosEqwIsOn&&sosEqwIsOn()&&document.querySelector('#sosEqwOv.show')}});</script>
+<!-- DWA共通警報 ここまで -->
 </body>
 </html>
