@@ -197,17 +197,29 @@
     ws.onmessage = function (e) { var r; try { r = JSON.parse(e.data); } catch (x) { return; } take(r); };
     ws.onclose = function () { stat('poll'); setTimeout(open, back + Math.random() * 500); back = Math.min(back * 2, 30000); };
   }
-  /* 予告した一斉テスト。opt.drill = {at:'2026/12/29 11:00:00', min:3}。音は鳴らさず、1台につき1回、1分で自動で閉じる */
-  function drill() {
-    var d = opt.drill, t0 = d && ms(d.at); if (!t0) return;
-    var end = t0 + (d.min || 3) * MIN, key = 'dwa_drill_' + t0, h = setInterval(function () {
-      var n = Date.now(); if (n >= end) return clearInterval(h); if (n < t0) return; clearInterval(h);
-      try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) {}
-      if (Object.keys(act).length) return;                                  /* 本物の警報が出ていれば中止 */
-      var a = normalize({ code: 551, issue: { time: d.at, type: 'DetailScale' }, earthquake: { time: d.at, maxScale: 60, domesticTsunami: 'None', hypocenter: { name: 'テスト（実際の地震ではありません）', magnitude: -1, depth: -1 } }, points: [{ pref: '', addr: 'テスト配信（全サイト共通）', scale: 60 }] });
-      a.silent = true; show(a, true); setTimeout(function () { if (act.quake === a) { delete act.quake; render(false); } }, MIN);
-    }, 500);
+  /* 一斉テスト。opt.drill に書いた時刻と、drill.json の予約（タスクボタンから登録）の時刻に【テスト】を出す。
+     音は鳴らさず、1回のテストにつき1台1回、1分で自動で閉じる。本物の警報が出ているときは中止する */
+  var plans = {}, DRILL = 'https://bousai0111.info/alert-desk/drill.json';
+  function plan(d, from) {
+    var t = d && /^\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d$/.test(d.at) ? ms(d.at) : NaN, c = Number(d && d.scale) || 60;
+    if (isNaN(t) || [45, 50, 55, 60, 70].indexOf(c) < 0) { delete plans[from]; return; }
+    plans[from] = { t: t, at: d.at, scale: c };
   }
+  function drillLoad() {
+    if (document.hidden) return;
+    fetch(DRILL + '?t=' + Math.floor(Date.now() / MIN), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { plan(d, 'net'); }).catch(function () {});
+  }
+  function drillTick() {
+    var n = Date.now(); Object.keys(plans).forEach(function (k) {
+      var p = plans[k], key = 'dwa_drill_' + p.t; if (n < p.t || n >= p.t + 3 * MIN) return; delete plans[k];
+      if (drillTick[key]) return; drillTick[key] = 1;
+      try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) {}
+      if (Object.keys(act).length) return;
+      var a = normalize({ code: 551, issue: { time: p.at, type: 'DetailScale' }, earthquake: { time: p.at, maxScale: p.scale, domesticTsunami: 'None', hypocenter: { name: 'テスト（実際の地震ではありません）', magnitude: -1, depth: -1 } }, points: [{ pref: '', addr: 'テスト配信（全サイト共通）', scale: p.scale }] });
+      a.silent = true; show(a, true); setTimeout(function () { if (act.quake === a) { delete act.quake; render(false); } }, MIN);
+    });
+  }
+  function drill() { plan(opt.drill, 'page'); drillLoad(); setInterval(drillTick, 500); setInterval(drillLoad, MIN); document.addEventListener('visibilitychange', drillLoad); }
   function start(o) {
     for (var k in o || {}) opt[k] = o[k]; if (stT) return;
     ['pointerdown', 'keydown'].forEach(function (e) { document.addEventListener(e, unlock, { once: true, passive: true }); });

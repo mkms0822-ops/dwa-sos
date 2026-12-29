@@ -17690,7 +17690,7 @@ html:not([lang|=ja]) .sos-rvban{display:none!important}
 </script>
 <!-- ===== /はじめの設定 ===== -->
 <!-- DWA共通警報 ここから -->
-<script src="dwa-alert.js?v=20261229a"></script>
+<script src="dwa-alert.js?v=20261229b"></script>
 <script>/* 登録地点の警報（音声つき）が動いているときは、そちらを手前に出し、音も任せる */
 window.dwaAlertDemo=function(k){var d=new Date(Date.now()+324e5),p=function(n){return('0'+n).slice(-2)},t=d.getUTCFullYear()+'/'+p(d.getUTCMonth()+1)+'/'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds());
 DWAAlert.show(DWAAlert.normalize(k==='eew'?{code:556,issue:{time:t,eventId:'T'},earthquake:{hypocenter:{name:'テスト県沖'}},areas:[{name:'テスト県北部'}]}:k==='tw'||k==='tmw'?{code:552,issue:{time:t},areas:[{grade:k==='tmw'?'MajorWarning':'Warning',name:'テスト県'}]}:{code:551,issue:{time:t,type:'DetailScale'},earthquake:{time:t,maxScale:+k.slice(1),domesticTsunami:'Checking',hypocenter:{name:'テスト県沖',magnitude:7.1,depth:20}},points:[{pref:'テスト県',addr:'テスト市',scale:+k.slice(1)}]}),true)};
